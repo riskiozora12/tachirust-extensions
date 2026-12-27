@@ -56,6 +56,12 @@ abstract class MangaThemesiaSource(
     // Archive slug differs per site: /manga/ on most, /komik/ on
     // Komikmu/KomikRemaja/Mangasusu (proven live 27 Dec 2026).
     private val archivePath: String = "manga",
+    // Server-rendered chapter lists only (proven Manhwa List 27 Dec 2026:
+    // Lookism detail carries 639 #chapterlist li server-side): an empty
+    // #chapterlist container then means the series genuinely has no
+    // chapter yet (newly posted), not a parse failure. Leave false for
+    // AJAX-loaded lists (Astral Scans) so a broken AJAX stays an error.
+    private val emptyChapterListIsValid: Boolean = false,
 ) : HttpSource() {
     override val baseUrl: String = baseUrl.trimEnd('/')
     override val supportsLatest = true
@@ -394,6 +400,13 @@ abstract class MangaThemesiaSource(
             }
         }.distinctBy { it.url }
         if (chapters.isNotEmpty()) return chapters
+        // Empty-but-present container on a server-rendered site: series
+        // posted before its first chapter (proven Manhwa List 27 Dec 2026,
+        // "This Field Mouse Has Taken Cinderella" posted that day with an
+        // empty #chapterlist ul). Returning empty keeps the details
+        // (status/genre) instead of failing the whole update with a toast.
+        val hasChapterContainer = doc.selectFirst("#chapterlist, .eplister, .clstyle") != null
+        if (emptyChapterListIsValid && hasChapterContainer) return emptyList()
         // Some variants (proven astralscans.site 27 Dec 2026) render no
         // chapter rows server-side; the theme loads them from
         // POST /wp-admin/admin-ajax.php action=get_chapters&id=<post_id>,
@@ -442,7 +455,8 @@ abstract class MangaThemesiaSource(
     override suspend fun getPageList(chapter: SChapter): List<Page> {
         val url = getChapterUrl(chapter)
         val doc = fetchDocument(url)
-        val images = tsReaderImages(doc) ?: readerAreaImages(doc)
+        val images = tsReaderImages(doc)?.takeIf { it.isNotEmpty() }
+            ?: readerAreaImages(doc).ifEmpty { genericReaderImages(doc) }
         if (images.isEmpty()) {
             // Some sites password-protect the newest chapter(s)
             // (ts_reader "protected":true, sources empty; proven noromax02.my.id).
@@ -465,8 +479,15 @@ abstract class MangaThemesiaSource(
             for (i in 0 until sources.length()) {
                 val images = sources.optJSONObject(i)?.optJSONArray("images") ?: continue
                 val urls = (0 until images.length())
-                    .map { images.optString(it).trim() }
-                    .filter { it.startsWith("http") }
+                    .map { idx ->
+                        // Entries are usually plain URL strings; some
+                        // variants wrap them as {"url": ...} / {"src": ...}.
+                        val obj = images.optJSONObject(idx)
+                        (obj?.optString("url")?.ifBlank { null }
+                            ?: obj?.optString("src")?.ifBlank { null }
+                            ?: images.optString(idx)).trim()
+                    }
+                    .mapNotNull { resolveImageUrl(it) }
                 if (urls.isNotEmpty()) return urls.distinct()
             }
             null
@@ -474,9 +495,86 @@ abstract class MangaThemesiaSource(
     }
 
     private fun readerAreaImages(doc: Document): List<String> =
-        doc.select("#readerarea img, .readerarea img, #reader img, div.images img, img.ts-main-image")
+        doc.select(
+            "#readerarea img, .readerarea img, #reader img, div.images img, " +
+                "img.ts-main-image, .md-reader img, .md-readerarea img, " +
+                "[class*=reader] img, .chapter-content img, .reading-content img",
+        )
             .mapNotNull { imgUrl(it) }
+            .filter { isPageImage(it) }
             .distinct()
+
+    /**
+     * Last-resort reader scan for custom MangaThemesia variants whose
+     * reader container class is unknown (proven needed on ManhwaDesu
+     * 27 Dec 2026: detail/chapters parsed on the phone, reader empty —
+     * its md-* theme has no #readerarea/ts_reader images we matched).
+     * Only runs when the proven paths found nothing. Page images are
+     * the large repeated <img> set inside the article body; logos,
+     * avatars, banners, flags and small WP thumbnails are excluded.
+     * Also scans inline scripts/noscript/textarea raw HTML for image
+     * URL lists some themes embed instead of <img> tags.
+     */
+    private fun genericReaderImages(doc: Document): List<String> {
+        val bodyImgs = doc.select(
+            "article img, main img, .entry-content img, .post-content img, " +
+                ".content img, #content img, .md-content img",
+        ).mapNotNull { imgUrl(it) }.filter { isPageImage(it) }.distinct()
+        if (bodyImgs.size >= 3) return bodyImgs
+
+        val embedded = mutableListOf<String>()
+        doc.select("noscript, textarea").forEach { el ->
+            // Raw HTML hidden in noscript/textarea (lazy-load themes).
+            Jsoup.parseBodyFragment(el.html(), baseUrl).select("img")
+                .mapNotNull { imgUrl(it) }
+                .filter { isPageImage(it) }
+                .forEach { embedded += it }
+        }
+        if (embedded.distinct().size >= 3) return embedded.distinct()
+
+        val scriptUrls = doc.select("script").flatMap { script ->
+            IMAGE_URL_REGEX.findAll(script.data().replace("\\/", "/"))
+                .map { it.value }
+                .toList()
+        }.mapNotNull { resolveImageUrl(it) }
+            .filter { isPageImage(it) }
+            .distinct()
+        if (scriptUrls.size >= 3) {
+            // Keep the largest same-host group: page images share a CDN
+            // host, stray cover/OG images do not.
+            return scriptUrls.groupBy { runCatching { URI(it).host }.getOrNull() }
+                .values.maxByOrNull { it.size } ?: scriptUrls
+        }
+        return bodyImgs.ifEmpty { embedded.distinct() }
+    }
+
+    private fun resolveImageUrl(raw: String): String? {
+        val url = raw.trim().replace("\\/", "/")
+        return when {
+            url.startsWith("http://") || url.startsWith("https://") -> url
+            url.startsWith("//") -> "https:$url"
+            url.startsWith("/") -> baseUrl + url
+            else -> null
+        }
+    }
+
+    private fun isPageImage(url: String): Boolean {
+        val lower = url.lowercase(Locale.ROOT)
+        if (lower.startsWith("data:")) return false
+        val banned = listOf(
+            "logo", "avatar", "banner", "placeholder", "/flags/",
+            "favicon", "icon-", "-icon", "ads.", "/ads/", "gravatar",
+        )
+        if (banned.any { it in lower }) return false
+        // Small WordPress thumbnails (cover/avatar sizes), e.g. -150x150,
+        // -193x278; real pages are full-size or large.
+        WP_THUMB_REGEX.find(lower)?.let { match ->
+            val w = match.groupValues[1].toIntOrNull() ?: 0
+            val h = match.groupValues[2].toIntOrNull() ?: 0
+            if (w in 1..399 && h in 1..399) return false
+        }
+        return true
+    }
 
     override fun getMangaUrl(manga: SManga): String =
         if (manga.url.startsWith("http")) manga.url else baseUrl + manga.url
@@ -552,6 +650,11 @@ abstract class MangaThemesiaSource(
         // and a greedy match swallows it and breaks the JSON (proven on
         // komikindo.blog / rosyscans.com).
         val TS_READER_REGEX = Regex("""ts_reader\.run\((\{.*?\})\)\s*;""", RegexOption.DOT_MATCHES_ALL)
+        val IMAGE_URL_REGEX = Regex(
+            """https?://[^\s"'<>\\]+?\.(?:jpe?g|png|webp|avif)(?:\?[^\s"'<>\\]*)?""",
+            RegexOption.IGNORE_CASE,
+        )
+        val WP_THUMB_REGEX = Regex("""-(\d+)x(\d+)\.(?:jpe?g|png|webp|avif)(?:\?|$)""")
         val RELATIVE_REGEX = Regex(
             """(\d+)\s*(detik|menit|jam|hari|minggu|bulan|tahun|seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|weeks?|months?|years?)\b""",
         )
