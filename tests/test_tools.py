@@ -232,6 +232,10 @@ class ToolsTest(unittest.TestCase):
         self.assertIn("apkContentsSigners", lock)
         self.assertIn("signingCertificateHistory", lock)
         self.assertIn("GET_SIGNATURES", lock)
+        # Real release cert fingerprint (openssl, tachiris.apk); the
+        # first shipped hash was wrong and rejected the real host.
+        self.assertIn("4f302b088a3019e3fafe3183c0121521270f96d231d7b343af0c030508b610d8", lock)
+        self.assertNotIn("ad707eed", lock)
         import glob as _glob
         for gradle in _glob.glob(os.path.join(root, "src/*/*/build.gradle.kts")):
             self.assertIn(":lib-multisrc:hostlock", open(gradle).read(), gradle)

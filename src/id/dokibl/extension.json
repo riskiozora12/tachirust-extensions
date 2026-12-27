@@ -3,7 +3,7 @@
   "slug": "dokibl",
   "pkg": "eu.kanade.tachiyomi.extension.id.dokibltr",
   "lang": "id",
-  "versionCode": 3,
+  "versionCode": 4,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [

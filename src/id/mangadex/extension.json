@@ -3,7 +3,7 @@
   "slug": "mangadex",
   "pkg": "eu.kanade.tachiyomi.extension.id.mangadextr",
   "lang": "id",
-  "versionCode": 8,
+  "versionCode": 9,
   "libVersion": "1.6",
   "contentWarning": "MIXED",
   "sources": [

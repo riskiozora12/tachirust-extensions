@@ -15,6 +15,13 @@ import java.security.MessageDigest
  * ours is not enough -- its signature still differs. The certificate
  * hash is public information (extracted from the released APK).
  *
+ * The fingerprint below is the SHA-256 of the release APK signing
+ * certificate (META-INF/TACHIRIS.RSA in tachiris.apk, CN=TachiRis),
+ * verified with openssl 27 Dec 2026 night. The first shipped hash was
+ * extracted wrong, so the real host was rejected too ("Tidak dimuat"
+ * even after updating, IniOtaku 1.6.5) -- that, not the Injekt binding,
+ * was the root cause.
+ *
  * The host is reached through Injekt.get<Application>() -- the binding
  * every Tachiyomi-family host registers (the canonical keiyoushi
  * pattern). Asking for Context instead made every extension show
@@ -27,7 +34,7 @@ import java.security.MessageDigest
 object HostLock {
     private const val HOST_PACKAGE = "eu.kanade.tachiyomi.sy.rust"
     private const val HOST_CERT_SHA256 =
-        "ad707eed22c42bd2fe9c24c42a287478acc974fc25ca9304336c05435919aa91"
+        "4f302b088a3019e3fafe3183c0121521270f96d231d7b343af0c030508b610d8"
 
     fun verify() {
         val context: Context = Injekt.get<Application>()
