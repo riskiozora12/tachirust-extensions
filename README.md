@@ -36,6 +36,7 @@ https://raw.githubusercontent.com/riskiozora12/tachirust-extensions/repo/index.m
 | Source | Language | Content | Site |
 |---|---|---|---|
 | MangaDex (TachiRust) | English | MIXED | https://mangadex.org |
+| Astral Scans | Indonesia | MIXED | https://astralscans.site |
 | APKOMIK | Indonesia | SAFE | https://01.apkomik.com |
 | Aarlas | Indonesia | MIXED | https://www.arlas.online |
 | CrotPedia | Indonesia | NSFW | https://crotpedia.net |
@@ -46,6 +47,7 @@ https://raw.githubusercontent.com/riskiozora12/tachirust-extensions/repo/index.m
 | Komikindo | Indonesia | NSFW | https://komikindo.blog |
 | Komikmu | Indonesia | NSFW | https://komikmu.top |
 | KomikRemaja | Indonesia | NSFW | https://komikremaja.art |
+| KumaPoi | Indonesia | NSFW | https://kumapoi.cc |
 | Kiryuu | Indonesia | MIXED | https://v8.kiryuu.to |
 | Komik Station | Indonesia | SAFE | https://komikstation.org |
 | Komiktap | Indonesia | NSFW | https://komiktap.info |

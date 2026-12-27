@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.multisrc.mangathemesia
 
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.network.POST
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
@@ -10,6 +11,7 @@ import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import eu.kanade.tachiyomi.source.online.HttpSource
+import okhttp3.FormBody
 import okhttp3.Headers
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.json.JSONObject
@@ -362,7 +364,7 @@ abstract class MangaThemesiaSource(
         else -> SManga.UNKNOWN
     }
 
-    private fun parseChapters(doc: Document, mangaUrl: String): List<SChapter> {
+    private suspend fun parseChapters(doc: Document, mangaUrl: String): List<SChapter> {
         val rows = doc.select(
             "#chapterlist li, .eplister li, .clstyle li, #chapterlist .eph-num",
         )
@@ -384,10 +386,46 @@ abstract class MangaThemesiaSource(
                 date_upload = dateText?.let { parseDate(it) } ?: 0L
             }
         }.distinctBy { it.url }
-        if (chapters.isEmpty()) {
+        if (chapters.isNotEmpty()) return chapters
+        // Some variants (proven astralscans.site 27 Dec 2026) render no
+        // chapter rows server-side; the theme loads them from
+        // POST /wp-admin/admin-ajax.php action=get_chapters&id=<post_id>,
+        // which returns <option value="chapter-url">Chapter N</option> rows.
+        val ajaxChapters = fetchAjaxChapters(doc, mangaUrl)
+        if (ajaxChapters.isEmpty()) {
             throw IOException("Tidak ada chapter ditemukan / no chapters parsed (#chapterlist) — $mangaUrl")
         }
-        return chapters
+        return ajaxChapters
+    }
+
+    private suspend fun fetchAjaxChapters(doc: Document, mangaUrl: String): List<SChapter> {
+        val postId = doc.selectFirst("link[rel=shortlink]")?.attr("href")
+            ?.let { Regex("""[?&]p=(\d+)""").find(it)?.groupValues?.get(1) }
+            ?: Regex(""""series_id"\s*:\s*(\d+)""").find(doc.html())?.groupValues?.get(1)
+            ?: return emptyList()
+        val body = FormBody.Builder()
+            .add("action", "get_chapters")
+            .add("id", postId)
+            .build()
+        val html = try {
+            client.newCall(POST("$baseUrl/wp-admin/admin-ajax.php", headers, body))
+                .awaitSuccess()
+                .use { it.body.string() }
+        } catch (e: Exception) {
+            throw IOException("Chapter AJAX gagal / chapter AJAX failed: ${e.message} — $mangaUrl", e)
+        }
+        return Jsoup.parse(html, baseUrl).select("option[value]").mapNotNull { option ->
+            val href = option.absUrl("value").ifBlank { option.attr("value") }
+            val name = option.text().trim()
+            if (href.isBlank() || name.isBlank() || !href.startsWith("http")) return@mapNotNull null
+            SChapter.create().apply {
+                url = pathOf(href)
+                this.name = name
+                chapter_number = CHAPTER_NUMBER_REGEX.find(name)?.groupValues?.get(1)
+                    ?.toFloatOrNull() ?: -1f
+                date_upload = 0L
+            }
+        }.distinctBy { it.url }
     }
 
     // ------------------------------------------------------------------

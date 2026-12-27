@@ -1,0 +1,17 @@
+{
+  "name": "Astral Scans (TachiRust)",
+  "slug": "astralscans",
+  "pkg": "eu.kanade.tachiyomi.extension.id.astralscanstr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Astral Scans",
+      "lang": "id",
+      "baseUrl": "https://astralscans.site",
+      "versionId": 2
+    }
+  ]
+}

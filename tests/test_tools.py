@@ -90,5 +90,21 @@ class ToolsTest(unittest.TestCase):
             self.assertEqual(len(m["sources"]), 1, m["pkg"])
             self.assertTrue(os.path.getsize(os.path.join(m["_dir"], "icon.png")) > 500, m["pkg"])
 
+    def test_ur_tested_sources_20261227(self):
+        # 27 Dec 2026: 12 failed ID sources retested via UR exit. Astral
+        # Scans chapters load only via admin-ajax get_chapters (no server
+        # rows); KumaPoi (Kombatch successor) has a public JSON API.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        themesia = open(os.path.join(root, "lib-multisrc/mangathemesia/src/main/kotlin/"
+            "eu/kanade/tachiyomi/multisrc/mangathemesia/MangaThemesiaSource.kt")).read()
+        self.assertIn('"get_chapters"', themesia)
+        self.assertIn("admin-ajax.php", themesia)
+        kuma = open(os.path.join(root, "src/id/kumapoi/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/kumapoitr/KumaPoi.kt")).read()
+        for needle in ("/api/latest", "/api/series/", "/api/read/", '"genre"'):
+            self.assertIn(needle, kuma)
+        slugs = {m["slug"] for m in find_extensions()}
+        self.assertTrue({"astralscans", "kumapoi"} <= slugs)
+
 if __name__ == "__main__":
     unittest.main()
