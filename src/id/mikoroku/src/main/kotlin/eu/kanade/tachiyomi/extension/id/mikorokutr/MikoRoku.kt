@@ -124,7 +124,7 @@ class MikoRoku : HttpSource() {
         val title = item.optString("title")
         if (slug.isBlank() || title.isBlank()) return null
         return SManga.create().apply {
-            chapter.url = "/series/$slug"
+            url = "/series/$slug"
             this.title = title
             thumbnail_url = item.optString("cover").ifBlank { item.optString("img") }
                 .ifBlank { null }

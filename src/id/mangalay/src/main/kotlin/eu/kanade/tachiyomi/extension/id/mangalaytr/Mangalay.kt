@@ -87,7 +87,7 @@ class Mangalay : HttpSource() {
         val slice = series.subList(from, minOf(from + pageSize, series.size))
         val mangas = slice.map { (name, posts) ->
             SManga.create().apply {
-                chapter.url = "/series/${slug(name)}"
+                url = "/series/${slug(name)}"
                 title = name
                 thumbnail_url = posts.firstNotNullOfOrNull { it.thumbnail }
                 status = SManga.COMPLETED
@@ -148,7 +148,7 @@ class Mangalay : HttpSource() {
             series = series,
             number = number,
             part = part,
-            chapter.url = href,
+            url = href,
             published = parseIsoDate(entry.optJSONObject("published")?.optString("\$t").orEmpty()),
             thumbnail = thumbnail,
         )
@@ -166,7 +166,7 @@ class Mangalay : HttpSource() {
             ?: throw IOException("Seri tidak ditemukan / series not found — ${manga.url}")
         val details = if (fetchDetails) {
             SManga.create().apply {
-                chapter.url = manga.url
+                url = manga.url
                 title = seriesName
                 thumbnail_url = posts.firstNotNullOfOrNull { it.thumbnail } ?: manga.thumbnail_url
                 description = "Arsip Mangalay (blogspot), ${posts.size} post chapter."
