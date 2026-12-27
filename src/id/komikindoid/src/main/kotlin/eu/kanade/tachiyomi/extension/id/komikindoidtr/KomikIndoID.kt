@@ -22,25 +22,28 @@ import java.net.URLEncoder
 import java.util.Locale
 
 /**
- * KomikIndoID: komikindo.sh -> komikindo.lat -> komikindo.to (27 Dec 2026);
- * daftar /komik-terbaru/, genre /komik/?genre={Nama}&urut=terbaru,
- * cari /komik/?s=, detail /komik/{slug}/.
- * Cards are a.bookcard with the title in an inner h3 and a placeholder
- * cover img (alt "Belum ada Gambar", src /ki/belum-ada-gambar.svg) —
- * never use that alt as the title (user screenshot 27 Dec 2026 night).
- * Custom HttpSource (SSR HTML), live-tested via curl Chrome UA 27 Dec 2026.
+ * KomikIndoID: real site is s1.komikindo.cv (27 Dec 2026 night).
+ * komikindo.to is only an SEO front: its detail pages have NO chapters
+ * ("Mulai Baca" links out to s1.../#chapter_list) and placeholder
+ * covers (alt "Belum ada Gambar", src /ki/belum-ada-gambar.svg) —
+ * user screenshot 27 Dec 2026 23:59 WITA: 0 bab + cover kosong.
+ * On s1: cards article.k3-card with real wp-content/uploads covers,
+ * latest /komik-terbaru/, popular /komik-populer/,
+ * genre /genres/{slug}/, search /?s=, detail /komik/{slug}/ with
+ * #chapter_list links /{slug}-chapter-{n}/, reader page images
+ * /media/{id}/chapter-{n}/..._{NNN}.webp (alt "... halaman N"),
+ * everything else on the reader page is ads.
+ * Custom HttpSource (SSR HTML), live-tested via curl Chrome UA.
  * versionId = 2. Own extension + site logo icon.
  */
 class KomikIndoID : HttpSource() {
     init { HostLock.verify() }
 
     override val name = "KomikIndoID"
-    override val baseUrl = "https://komikindo.to"
+    override val baseUrl = "https://s1.komikindo.cv"
     override val lang = "id"
     override val supportsLatest = true
     override val versionId = 2
-
-    @Volatile private var popularMode = false
 
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Referer", "$baseUrl/")
@@ -52,46 +55,80 @@ class KomikIndoID : HttpSource() {
 
     override fun getFilterList(): FilterList = FilterList(GenreFilter())
 
-    override suspend fun getPopularManga(page: Int): MangasPage {
-        popularMode = true
-        return browse(page, "", "")
-    }
+    override suspend fun getPopularManga(page: Int): MangasPage =
+        browse(page, "", "", popular = true)
 
-    override suspend fun getLatestUpdates(page: Int): MangasPage {
-        popularMode = false
-        return browse(page, "", "")
-    }
+    override suspend fun getLatestUpdates(page: Int): MangasPage =
+        browse(page, "", "", popular = false)
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        popularMode = false
         var genre = ""
         filters.forEach { if (it is GenreFilter) genre = it.value }
-        return browse(page, query, genre)
+        return browse(page, query, genre, popular = false)
     }
 
-    private fun listUrl(page: Int, query: String, genre: String): String = when {
-        genre.isNotBlank() -> "$baseUrl/komik/?genre=" + enc(genre) +
-            "&urut=terbaru" + if (page > 1) "&page=$page" else ""
-        query.isNotBlank() -> "$baseUrl/komik/?s=" + enc(query) +
+    private fun listUrl(page: Int, query: String, genre: String, popular: Boolean): String = when {
+        genre.isNotBlank() -> "$baseUrl/genres/$genre/" +
+            if (page > 1) "page/$page/" else ""
+        query.isNotBlank() -> "$baseUrl/?s=" + enc(query) +
             if (page > 1) "&page=$page" else ""
+        popular -> "$baseUrl/komik-populer/" + if (page > 1) "page/$page/" else ""
         else -> "$baseUrl/komik-terbaru/" + if (page > 1) "page/$page/" else ""
     }
 
-    private suspend fun browse(page: Int, query: String, genre: String): MangasPage {
-        val doc = fetchDocument(listUrl(page, query, genre))
+    private suspend fun browse(
+        page: Int,
+        query: String,
+        genre: String,
+        popular: Boolean,
+    ): MangasPage {
+        val doc = fetchDocument(listUrl(page, query, genre, popular))
         val mangas = parseCards(doc)
         if (mangas.isEmpty() && page == 1) {
             throw IOException("Tidak ada komik ditemukan / no manga found — $name")
         }
-        val hasNext = mangas.isNotEmpty() && doc.select("a[href]").any { a ->
+        // Search pages carry no pagination links; a full page (20
+        // cards) means another page may exist (?s=..&page=2 works).
+        val hasNext = mangas.isNotEmpty() && (doc.select("a[href]").any { a ->
             val href = a.attr("href")
             href.contains("/page/${page + 1}") || href.contains("page=${page + 1}") ||
                 a.text().contains("Berikutnya", true) || a.text().equals("Next", true)
-        }
+        } || (query.isNotBlank() && mangas.size >= 20))
         return MangasPage(mangas, hasNext)
     }
 
     private fun parseCards(doc: Document): List<SManga> {
+        // s1 cards: article.k3-card > a.k3-picture (real cover img)
+        // + h3 title link. Restricting to cards keeps header menu
+        // detail links (Boruto, One Piece) out of the list.
+        val cards = doc.select("article.k3-card")
+        if (cards.isNotEmpty()) {
+            val seen = mutableSetOf<String>()
+            val result = mutableListOf<SManga>()
+            for (card in cards) {
+                val a = card.selectFirst("a.k3-picture[href]")
+                    ?: card.selectFirst("h3 a[href]") ?: continue
+                val path = pathOf(a.attr("abs:href").ifBlank { a.attr("href") })
+                if (!DETAIL_REGEX.matches(path)) continue
+                if (!seen.add(path)) continue
+                val img = card.selectFirst("img")
+                val title = cleanTitle(
+                    card.selectFirst("h3, h2")?.text()?.ifBlank { null }
+                        ?: a.attr("title").ifBlank { null }
+                        ?: img?.attr("alt")?.takeUnless {
+                            it.isBlank() || it.contains("Belum ada Gambar", true)
+                        }
+                        ?: "",
+                )
+                if (title.isBlank()) continue
+                result += SManga.create().apply {
+                    url = path
+                    this.title = title
+                    thumbnail_url = img?.let { imageUrl(it) }
+                }
+            }
+            if (result.isNotEmpty()) return result
+        }
         val seen = mutableSetOf<String>()
         val result = mutableListOf<SManga>()
         for (a in doc.select("a[href]")) {
@@ -149,24 +186,30 @@ class KomikIndoID : HttpSource() {
                         it.isBlank() || it.contains("belum-ada-gambar", true) ||
                             it.contains("/ki/hero", true)
                     }
-                    ?: doc.select("img").firstOrNull {
+                    ?: doc.select("img[itemprop*=image]").firstOrNull {
                         val s = imageUrl(it) ?: ""
                         s.isNotBlank() && !PAGE_EXCLUDE.containsMatchIn(s)
                     }?.let { imageUrl(it) }
                     ?: manga.thumbnail_url
+                // Full synopsis lives in #sinopsis; the longest <p> on
+                // the page is script/chapter-list junk, never use it.
+                val synopsis = (doc.selectFirst("#sinopsis p[itemprop=description]")
+                    ?: doc.selectFirst("#sinopsis p")
+                    ?: doc.selectFirst(".ks-intro p"))?.text()?.trim()
+                    ?.removeSuffix("Selengkapnya")?.trim().orEmpty()
                 val metaDesc = doc.selectFirst("meta[name=description]")?.attr("content")
                     ?.trim().orEmpty()
-                val bodyDesc = doc.select("p").map { it.text().trim() }
-                    .filter { it.length > 80 }.maxByOrNull { it.length }.orEmpty()
-                description = bodyDesc.ifBlank { metaDesc }.ifBlank { null }
-                genre = doc.select("a[href]").filter { a ->
-                    val h = a.attr("href")
-                    (h.contains("genre", true) || h.contains("/tag", true)) &&
+                description = synopsis.ifBlank { metaDesc }.ifBlank { null }
+                genre = doc.select(".ks-genres a[href], a[href*=/genres/]").filter { a ->
+                    a.attr("href").contains("/genres/") &&
                         a.text().trim().length in 2..30
                 }.map { it.text().trim() }.distinct().joinToString().ifBlank { null }
-                val text = doc.body()?.text().orEmpty()
-                author = Regex("(?i)(?:penulis|author|pengarang)\\s*[:：]\\s*([^·|]{2,60})")
-                    .find(text)?.groupValues?.get(1)?.trim()?.ifBlank { null }
+                val text = doc.selectFirst(".ks-facts")?.text()
+                    ?: doc.body()?.text().orEmpty()
+                author = Regex(
+                    "(?i)(?:pengarang|penulis|author)\\s*[:：]\\s*(.+?)" +
+                        "(?=\\s+(?:ilustrator|grafis|jenis komik|status|informasi)\\b|$)",
+                ).find(text)?.groupValues?.get(1)?.trim()?.ifBlank { null }
                 status = when {
                     text.contains("Completed", true) || text.contains("Tamat", true) -> SManga.COMPLETED
                     text.contains("Hiatus", true) -> SManga.ON_HIATUS
@@ -189,17 +232,23 @@ class KomikIndoID : HttpSource() {
     private fun parseChapters(doc: Document): List<SChapter> {
         val seen = mutableSetOf<String>()
         val result = mutableListOf<SChapter>()
-        for (a in doc.select("a[href]")) {
+        val links = doc.select("#chapter_list a[href]")
+            .ifEmpty { doc.select("a[href]") }
+        for (a in links) {
             val path = pathOf(a.attr("abs:href").ifBlank { a.attr("href") })
             if (!CHAPTER_REGEX.matches(path)) continue
             if (!seen.add(path)) continue
-            val number = Regex("(?i)chapter[- ]?(\\d+(?:\\.\\d+)?)").find(path)
+            // /{slug}-chapter-11-1/ is chapter 11.1, not 11.
+            val dashed = Regex("(?i)chapter-(\\d+)-(\\d+)/?$").find(path)
+            val number = dashed?.let {
+                "${it.groupValues[1]}.${it.groupValues[2]}".toFloatOrNull()
+            } ?: Regex("(?i)chapter[- ]?(\\d+(?:\\.\\d+)?)").find(path)
                 ?.groupValues?.get(1)?.toFloatOrNull()
                 ?: Regex("(?i)chapter\\s+(\\d+(?:\\.\\d+)?)").find(a.text())
                     ?.groupValues?.get(1)?.toFloatOrNull()
-                ?: path.trim('/').substringAfterLast('/').toFloatOrNull()
                 ?: -1f
             val label = a.text().replace(Regex("\\s+"), " ").trim()
+                .replace(Regex("(?i)\\s+UP$"), "")
             result += SChapter.create().apply {
                 url = path
                 name = when {
@@ -218,9 +267,20 @@ class KomikIndoID : HttpSource() {
 
     override suspend fun getPageList(chapter: SChapter): List<Page> {
         val doc = fetchDocument(baseUrl + chapter.url)
-        val urls = doc.select("img").mapNotNull { imageUrl(it) }
+        // Real pages: /media/{id}/chapter-{n}/..._{NNN}.webp with
+        // alt "... halaman N". The rest of the page is slot ads
+        // (blogger .gif) and the series cover — never pages.
+        val pageUrls = doc.select("img").filter { img ->
+            val src = imageUrl(img) ?: ""
+            src.contains("/media/") || img.attr("alt").contains("halaman", true)
+        }.mapNotNull { imageUrl(it) }
             .filter { it.startsWith("http") && !PAGE_EXCLUDE.containsMatchIn(it) }
             .distinct()
+        val urls = pageUrls.ifEmpty {
+            doc.select("img").mapNotNull { imageUrl(it) }
+                .filter { it.startsWith("http") && !PAGE_EXCLUDE.containsMatchIn(it) }
+                .distinct()
+        }
         if (urls.isEmpty()) {
             throw IOException("Tidak ada halaman gambar / no page images — ${chapter.url}")
         }
@@ -273,7 +333,7 @@ class KomikIndoID : HttpSource() {
         private val RESERVED_REGEX = Regex("(?i)daftar-genre")
         private val PAGE_EXCLUDE = Regex("(?i)logo|mark\\.svg|belum-ada-gambar|\\.svg|\\.gif|avatar|dmca")
         private val GENRE_NAMES = arrayOf("Semua", "Action", "Adventure", "Comedy", "Drama", "Fantasy", "Historical", "Horror", "Isekai", "Mystery", "Psychological", "Romance", "Sci-Fi", "Shounen", "Slice of Life", "Thriller", "Tragedy", "Wuxia", "Yuri")
-        // Site genre pills use display names: /komik/?genre=Action
-        private val GENRE_VALUES = arrayOf("", "Action", "Adventure", "Comedy", "Drama", "Fantasy", "Historical", "Horror", "Isekai", "Mystery", "Psychological", "Romance", "Sci-Fi", "Shounen", "Slice of Life", "Thriller", "Tragedy", "Wuxia", "Yuri")
+        // s1 genre route uses slugs: /genres/action/
+        private val GENRE_VALUES = arrayOf("", "action", "adventure", "comedy", "drama", "fantasy", "historical", "horror", "isekai", "mystery", "psychological", "romance", "sci-fi", "shounen", "slice-of-life", "thriller", "tragedy", "wuxia", "yuri")
     }
 }

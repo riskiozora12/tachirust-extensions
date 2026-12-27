@@ -360,24 +360,33 @@ class ToolsTest(unittest.TestCase):
         self.assertGreaterEqual(meta["versionCode"], 6)
 
     def test_komikindoid_placeholder_alt_title_20261227(self):
-        # Regression 27 Dec 2026 night (user screenshot): every
-        # KomikIndoID card title showed "Belum ada Gambar". Live
-        # cards are a.bookcard with the real title in an inner h3
-        # and a placeholder cover img alt="Belum ada Gambar"
-        # src=/ki/belum-ada-gambar.svg; the parser took img alt
-        # first. Domain also moved komikindo.lat -> komikindo.to,
-        # genre moved /genres/{slug}/ (404) -> /komik/?genre=Action.
+        # Regression 27 Dec 2026 night (user screenshots 23:37 +
+        # 23:59 WITA): titles showed "Belum ada Gambar", then after
+        # the title fix detail still showed 0 bab + cover kosong.
+        # Root cause: komikindo.to is only an SEO front — no
+        # chapters on its detail pages ("Mulai Baca" links out to
+        # s1.komikindo.cv/#chapter_list) and placeholder covers.
+        # Real site s1.komikindo.cv: article.k3-card with real
+        # covers, /komik-populer/, /genres/{slug}/, #chapter_list
+        # /{slug}-chapter-{n}/, reader /media/... halaman N.
         root = os.path.join(os.path.dirname(__file__), "..")
         src = open(os.path.join(root, "src/id/komikindoid/src/main/kotlin/"
             "eu/kanade/tachiyomi/extension/id/komikindoidtr/KomikIndoID.kt")).read()
         self.assertIn('selectFirst("h3, h2")', src)
         self.assertIn("Belum ada Gambar", src)
         self.assertIn("belum-ada-gambar", src)
-        self.assertIn("https://komikindo.to", src)
-        self.assertIn('"$baseUrl/komik/?genre="', src)
-        self.assertNotIn("/genres/", src)
+        self.assertIn('baseUrl = "https://s1.komikindo.cv"', src)
+        self.assertNotIn('baseUrl = "https://komikindo.to"', src)
+        self.assertIn("article.k3-card", src)
+        self.assertIn("/komik-populer/", src)
+        self.assertIn('"$baseUrl/genres/$genre/"', src)
+        self.assertIn("#chapter_list", src)
+        self.assertIn("/media/", src)
+        self.assertIn("halaman", src)
         meta = [m for m in find_extensions() if m["slug"] == "komikindoid"][0]
-        self.assertGreaterEqual(meta["versionCode"], 5)
+        self.assertGreaterEqual(meta["versionCode"], 6)
+        self.assertEqual(meta["sources"][0]["baseUrl"],
+                         "https://s1.komikindo.cv")
 
 
     def test_komiknesia_reader_logo_not_page_20261227(self):
