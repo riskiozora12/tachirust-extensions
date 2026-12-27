@@ -37,8 +37,12 @@ import java.util.TimeZone
  *    chapterlist:[{chapter_id,chapter_number,chapter_title,created_at}]}
  *  - Reader: GET /read/{chapterUuid} -> pageProps {prefix,image:[file]}
  *    pages are https://cdn.thrive.moe/data/{prefix}/{file}
- * Covers in __NEXT_DATA__ point at uploads.mangadex.org; the rendered
- * pages use cdn.thrive.moe/covers/... .256.jpg, both serve the cover.
+ * Covers in __NEXT_DATA__ point at uploads.mangadex.org, but that host
+ * answers browser-like User-Agents with an HTML block page (200 text/html),
+ * so the app image loader showed blank covers (user screenshot 27 Dec
+ * 2026 night). The rendered pages use cdn.thrive.moe/covers/... .256.jpg
+ * (detail .512.jpg), which serves the image to any UA; coverUrl() rewrites
+ * to that CDN.
  * versionId = 2. Own extension + site icon
  * (thrive.moe/android-chrome-512x512.png from site.webmanifest).
  */
@@ -104,7 +108,7 @@ class ThriveMoe : HttpSource() {
                         SManga.create().also { created ->
                             created.url = a.attr("href")
                             created.title = title
-                            created.thumbnail_url = a.selectFirst("img")?.absUrl("src")
+                            created.thumbnail_url = coverUrl(a.selectFirst("img")?.absUrl("src"))
                         }
                     }
                 }.distinctBy { it.url }
@@ -128,6 +132,24 @@ class ThriveMoe : HttpSource() {
         return MangasPage(mangas, false)
     }
 
+    // __NEXT_DATA__ covers point at uploads.mangadex.org, which serves an
+    // HTML block page to browser-like UAs (blank covers in the app).
+    // cdn.thrive.moe mirrors the same /covers/<id>/<file> path and serves
+    // resized variants as <file>.256.jpg / <file>.512.jpg to any UA.
+    private fun coverUrl(raw: String?, suffix: String = ".256.jpg"): String? {
+        val url = raw?.trim().orEmpty()
+        if (url.isBlank()) return null
+        val cdn = url.replace("https://uploads.mangadex.org/", "https://cdn.thrive.moe/")
+            .replace("http://uploads.mangadex.org/", "https://cdn.thrive.moe/")
+        if (!cdn.contains("cdn.thrive.moe/covers/")) return cdn
+        val sized = Regex("""\.(256|512)\.jpg$""")
+        return if (sized.containsMatchIn(cdn)) {
+            cdn.replace(sized, suffix)
+        } else {
+            cdn + suffix
+        }
+    }
+
     private fun parseList(array: JSONArray?): List<SManga> {
         if (array == null) return emptyList()
         return (0 until array.length()).mapNotNull { i ->
@@ -138,7 +160,7 @@ class ThriveMoe : HttpSource() {
             SManga.create().also { created ->
                 created.url = "/title/$id"
                 created.title = title
-                created.thumbnail_url = item.optString("cover").ifBlank { null }
+                created.thumbnail_url = coverUrl(item.optString("cover"))
                 val tags = item.optJSONArray("tags")
                 if (tags != null) {
                     created.genre = (0 until tags.length()).mapNotNull { j ->
@@ -164,7 +186,8 @@ class ThriveMoe : HttpSource() {
             SManga.create().also { created ->
                 created.url = manga.url
                 created.title = props.optString("title").ifBlank { manga.title }
-                created.thumbnail_url = props.optString("image").ifBlank { null } ?: manga.thumbnail_url
+                created.thumbnail_url = coverUrl(props.optString("image"), ".512.jpg")
+                    ?: manga.thumbnail_url
                 created.author = joinArray(props.optJSONArray("author"))
                 created.artist = joinArray(props.optJSONArray("artist"))
                 created.description = listOfNotNull(
