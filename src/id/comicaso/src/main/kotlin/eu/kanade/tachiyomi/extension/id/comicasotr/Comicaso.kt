@@ -28,7 +28,13 @@ import java.util.Locale
  * reader /read/{slug}/{id}.
  * The reader sometimes shows a slide-to-verify human check; that gate is NOT
  * automated here — getPageList parses images when present and otherwise
- * tells the user to verify in WebView first. Own extension + site icon.
+ * tells the user to verify in WebView first. Adult chapters redirect to
+ * /login?adult_content=1 (account login, 18+ declaration, live-proven
+ * 27 Dec 2026 on Deeply Rooted in You ch.1) — that gate is not bypassed
+ * either; the user logs in via WebView, then the shared cookie lets the
+ * reader load. Page images live in #reader-images img[data-offline-src]
+ * (site reader-offline.js), so that attribute wins over src/data-src.
+ * Own extension + site icon.
  */
 class Comicaso : HttpSource() {
     init { HostLock.verify() }
@@ -172,11 +178,42 @@ class Comicaso : HttpSource() {
                     "dulu, lalu coba lagi: " + getChapterUrl(chapter),
             )
         }
-        val urls = doc.select("main img, .reader img, .chapter-content img, article img")
+        // Adult chapters redirect to the login page (title "Masuk",
+        // hidden adult_content=1 field); without this check the login
+        // page parsed as zero pages and showed a misleading
+        // "Tidak ada halaman gambar".
+        if (doc.selectFirst("input[name=adult_content]") != null ||
+            doc.selectFirst("form.auth-form[action=/login]") != null
+        ) {
+            throw IOException(
+                "Chapter dewasa Comicaso wajib login akun (18+) — buka " +
+                    "chapter ini di WebView, masuk/buat akun Comicaso, " +
+                    "lalu coba lagi: " + getChapterUrl(chapter),
+            )
+        }
+        val readerImages = doc.select("#reader-images img")
+        val candidates = readerImages.ifEmpty {
+            doc.select("main img, .reader img, .chapter-content img, article img")
+        }
+        val urls = candidates
+            .filter { !it.hasAttr("data-end-card-version") }
             .mapNotNull { img ->
-                abs(img.attr("data-src").ifBlank { img.attr("src") })
+                abs(
+                    img.attr("data-offline-src")
+                        .ifBlank { img.attr("data-src") }
+                        .ifBlank { img.attr("data-lazy-src") }
+                        .ifBlank { img.attr("src") }
+                        .ifBlank {
+                            img.attr("srcset").substringBefore(",")
+                                .trim().substringBefore(" ")
+                        },
+                )
             }
-            .filter { !it.contains("logo", true) && !it.contains("icon", true) }
+            .filter {
+                !it.contains("logo", true) && !it.contains("icon", true) &&
+                    !it.contains("avatar", true) &&
+                    !it.endsWith(".svg", true)
+            }
             .distinct()
         if (urls.isEmpty()) throw IOException("Tidak ada halaman gambar / no pages — ${chapter.url}")
         return urls.mapIndexed { index, imageUrl -> Page(index, getChapterUrl(chapter), imageUrl) }
