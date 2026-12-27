@@ -1,0 +1,17 @@
+{
+  "name": "KomikRealm (TachiRust)",
+  "slug": "komikrealm",
+  "pkg": "eu.kanade.tachiyomi.extension.id.komikrealmtr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "KomikRealm",
+      "lang": "id",
+      "baseUrl": "https://komikrealm.org",
+      "versionId": 2
+    }
+  ]
+}

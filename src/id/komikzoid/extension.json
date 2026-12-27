@@ -1,0 +1,17 @@
+{
+  "name": "Komikzoid (TachiRust)",
+  "slug": "komikzoid",
+  "pkg": "eu.kanade.tachiyomi.extension.id.komikzoidtr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Komikzoid",
+      "lang": "id",
+      "baseUrl": "https://01.komikzoid.id",
+      "versionId": 2
+    }
+  ]
+}

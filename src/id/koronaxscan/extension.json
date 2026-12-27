@@ -1,0 +1,17 @@
+{
+  "name": "KoronaxScan (TachiRust)",
+  "slug": "koronaxscan",
+  "pkg": "eu.kanade.tachiyomi.extension.id.koronaxscantr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "KoronaxScan",
+      "lang": "id",
+      "baseUrl": "https://project.koronaxscan.my.id",
+      "versionId": 2
+    }
+  ]
+}
