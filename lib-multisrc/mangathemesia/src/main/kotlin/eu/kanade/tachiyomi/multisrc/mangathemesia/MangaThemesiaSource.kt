@@ -317,7 +317,7 @@ abstract class MangaThemesiaSource(
                 ".bigcontent a[href*=/genres/], .series-info a[href*=/genres/]",
         ).map { it.text().trim() }.filter { it.isNotBlank() }.distinct()
 
-        val description = doc.selectFirst(
+        val description: String? = doc.selectFirst(
             ".entry-content, .desc, [itemprop=description], .sinopsis",
         )?.let { el ->
             el.select("p").joinToString("\n\n") { it.text().trim() }
