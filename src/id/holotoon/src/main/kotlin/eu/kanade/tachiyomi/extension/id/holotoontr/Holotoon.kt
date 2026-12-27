@@ -26,7 +26,7 @@ import java.net.URLEncoder
 import java.util.Locale
 
 /**
- * Holotoon (https://holodek.run): Astro SSR (holodek.run, given URL): /comic listing, /browse?sort=popular|latest&page=N&q=&genre= (genre values from site select; browse/search 200), detail /comic/<slug> chapters /read/<slug>/chapter-N. Detail is behind an age gate: GET /comic/<slug> 302 -> /age-gate until POST /api/age-consent (form redirect=<path>) sets the holo_age_ok cookie, so fetchDocument posts consent itself and retries once (user screenshot 27 Dec 2026: detail showed 0 chapters because the gate page was parsed). Reader page returned Cloudflare 403 from build VM while detail/browse were 200 -> page-image host unproven from VM, user tests on phone; parser takes imgsvr images. Adult/hentai genres -> MIXED.
+ * Holotoon (https://holodek.run): Astro SSR (holodek.run, given URL): /comic listing, /browse?sort=popular|latest&page=N&q=&genre= (genre values from site select; browse/search 200), detail /comic/<slug> chapters /read/<slug>/chapter-N. Detail is behind an age gate: GET /comic/<slug> 302 -> /age-gate until POST /api/age-consent (form redirect=<path>) sets the holo_age_ok cookie, so fetchDocument posts consent itself and retries once (user screenshot 27 Dec 2026: detail showed 0 chapters because the gate page was parsed). Reader /read/... has its own Cloudflare rule (user screenshot 28 Dec 2026: "Gagal untuk menembus Cloudflare" even after WebView, browse/detail fine): live-probed via phone proxy, plain/Accept-only/Sec-Fetch-only requests get 403 "Just a moment", adding the sec-ch-ua client hint alone flips reader to 200, so headersBuilder sends a Chrome-Android UA plus sec-ch-ua hints. Reader pages are the /image/comic/ panels only; novel chapters are article.novel-content text and error honestly. Adult/hentai genres -> MIXED.
  * versionId = 2 so the source ID differs from any Keiyoushi source of
  * the same name/lang. Own extension + site logo icon.
  */
@@ -40,8 +40,29 @@ class Holotoon : HttpSource() {
     override val versionId = 2
 
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
+        .set(
+            "User-Agent",
+            "Mozilla/5.0 (Linux; Android 13; SM-S918B) AppleWebKit/537.36 " +
+                "(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+        )
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
+        .set(
+            "Accept",
+            "text/html,application/xhtml+xml,application/xml;q=0.9," +
+                "image/avif,image/webp,*/*;q=0.8",
+        )
+        // The /read/ Cloudflare rule keys on the sec-ch-ua client hint:
+        // without it reader is 403 "Just a moment" while browse/detail
+        // pass; with it reader is 200 (live-probed 28 Dec 2026).
+        .set("sec-ch-ua", "\"Chromium\";v=\"131\", \"Not_A Brand\";v=\"24\"")
+        .set("sec-ch-ua-mobile", "?1")
+        .set("sec-ch-ua-platform", "\"Android\"")
+        .set("Sec-Fetch-Dest", "document")
+        .set("Sec-Fetch-Mode", "navigate")
+        .set("Sec-Fetch-Site", "same-origin")
+        .set("Sec-Fetch-User", "?1")
+        .set("Upgrade-Insecure-Requests", "1")
 
     // ------------------------------------------------------------- HTTP
 
@@ -370,20 +391,34 @@ class Holotoon : HttpSource() {
                 val lower = img.lowercase(Locale.ROOT)
                 !lower.endsWith(".gif") && "banner" !in lower && "avatar" !in lower &&
                     "gravatar" !in lower && "coming" !in lower && "-cover" !in lower &&
-                    "/ads/" !in lower && "/cover/" !in lower && "histats" !in lower
+                    "/ads/" !in lower && "/cover/" !in lower && "histats" !in lower &&
+                    "chapter-header" !in lower && "chapter-footer" !in lower &&
+                    "/image/covers/" !in lower && "/api/image/" !in lower
             }
             .distinct()
-        if (PAGE_HOST.isNotBlank()) {
+        // Real panels live under /image/comic/<slug>/chapter-N/; the
+        // header/footer/cover/recommendation images around them are
+        // not pages.
+        val panels = images.filter { "/image/comic/" in it }
+        if (panels.isNotEmpty()) {
+            images = panels
+        } else if (PAGE_HOST.isNotBlank()) {
             val hosted = images.filter { PAGE_HOST in it }
             if (hosted.isNotEmpty()) images = hosted
         }
         if (images.isEmpty()) {
             // Some readers keep page URLs only in the embedded JSON payload.
             images = IMAGE_URL_REGEX.findAll(doc.html()).map { it.value }
-                .filter { PAGE_HOST.isBlank() || PAGE_HOST in it }
+                .filter { "/image/comic/" in it }
                 .distinct().toList()
         }
         if (images.isEmpty()) {
+            if (doc.selectFirst("article.novel-content") != null) {
+                throw IOException(
+                    "Chapter novel teks, bukan komik gambar — baca lewat " +
+                        "WebView / text novel chapter, read via WebView: $url",
+                )
+            }
             throw IOException("Tidak ada halaman gambar / no page images — $url")
         }
         return images.mapIndexed { index, imageUrl -> Page(index, url, imageUrl) }

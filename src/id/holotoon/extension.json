@@ -3,7 +3,7 @@
   "slug": "holotoon",
   "pkg": "eu.kanade.tachiyomi.extension.id.holotoontr",
   "lang": "id",
-  "versionCode": 5,
+  "versionCode": 6,
   "libVersion": "1.6",
   "contentWarning": "MIXED",
   "sources": [

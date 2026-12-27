@@ -689,6 +689,30 @@ class ToolsTest(unittest.TestCase):
         meta = [m for m in find_extensions() if m["slug"] == "ainzscans"][0]
         self.assertGreaterEqual(meta["versionCode"], 5)
 
+    def test_holotoon_reader_sec_ch_ua_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Holotoon reader
+        # failed "Gagal untuk menembus Cloudflare" even after opening
+        # WebView, while browse/detail worked. Live-probed via phone
+        # proxy: /read/... answers 403 "Just a moment" to plain
+        # requests, Accept-only and Sec-Fetch-only still 403, but
+        # adding the sec-ch-ua client hint alone flips it to 200
+        # (60 panels). The extension must send a Chrome-Android UA
+        # plus sec-ch-ua client hints. Reader pages are the
+        # /image/comic/ panels only (header/footer/cover/ads are not
+        # pages); novel chapters are article.novel-content text and
+        # must error honestly instead of returning cover/footer.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "src/id/holotoon/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/holotoontr/Holotoon.kt")).read()
+        self.assertIn('"sec-ch-ua"', src)
+        self.assertIn('"sec-ch-ua-mobile"', src)
+        self.assertIn('"sec-ch-ua-platform"', src)
+        self.assertIn("Chrome/131.0.0.0 Mobile Safari/537.36", src)
+        self.assertIn("/image/comic/", src)
+        self.assertIn("novel-content", src)
+        meta = [m for m in find_extensions() if m["slug"] == "holotoon"][0]
+        self.assertGreaterEqual(meta["versionCode"], 6)
+
 
 if __name__ == "__main__":
     unittest.main()
