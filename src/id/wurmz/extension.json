@@ -1,0 +1,17 @@
+{
+  "name": "Wurmz (TachiRust)",
+  "slug": "wurmz",
+  "pkg": "eu.kanade.tachiyomi.extension.id.wurmztr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Wurmz",
+      "lang": "id",
+      "baseUrl": "https://wurmz.net",
+      "versionId": 2
+    }
+  ]
+}

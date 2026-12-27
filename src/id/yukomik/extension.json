@@ -1,0 +1,17 @@
+{
+  "name": "YuKomik (TachiRust)",
+  "slug": "yukomik",
+  "pkg": "eu.kanade.tachiyomi.extension.id.yukomiktr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "YuKomik",
+      "lang": "id",
+      "baseUrl": "https://v1.yukomik.com",
+      "versionId": 2
+    }
+  ]
+}

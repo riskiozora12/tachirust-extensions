@@ -1,0 +1,268 @@
+package eu.kanade.tachiyomi.extension.id.yukomiktr
+
+import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.network.awaitSuccess
+import eu.kanade.tachiyomi.source.model.Filter
+import eu.kanade.tachiyomi.source.model.FilterList
+import eu.kanade.tachiyomi.source.model.MangasPage
+import eu.kanade.tachiyomi.source.model.Page
+import eu.kanade.tachiyomi.source.model.SChapter
+import eu.kanade.tachiyomi.source.model.SManga
+import eu.kanade.tachiyomi.source.model.SMangaUpdate
+import eu.kanade.tachiyomi.source.online.HttpSource
+import okhttp3.Headers
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import org.jsoup.Jsoup
+import org.jsoup.nodes.Document
+import java.io.IOException
+import java.util.Locale
+
+/**
+ * YuKomik (https://v1.yukomik.com): Indonesian custom Qwik SSR site,
+ * live-tested 27 Dec 2026:
+ *  - Latest: GET /?page=N ; Popular: GET /popular/
+ *  - Search: GET /search/?search=... ; Genre: GET /tax/genre/{slug}/
+ *    (the site genre list has 500+ junk tags; a curated subset is used)
+ *  - Type lists: GET /type/manga|manhwa|manhua/ , /comic-list/
+ *  - Cards: a[href^=/{manga,manhwa,manhua,comic}/] with h3 title + img
+ *  - Detail: GET /{type}/{slug}/ — h1, a[href^=/tax/genre/] genre chips,
+ *    "Author" info row, chapter anchors a[href$=/chapter-{n}/] labelled
+ *    "Chapter {n}" + relative date ("1 mgg lalu")
+ *  - Reader: GET /{type}/{slug}/chapter-{n}/ — #readerarea img.imgku
+ * Cover/page images are signed imgkomik.xyz URLs served in the HTML.
+ * versionId = 2. Own extension + site icon
+ * (v1.yukomik.com/android-icon-192x192.png from manifest.json).
+ */
+class YuKomik : HttpSource() {
+    override val name = "YuKomik"
+    override val baseUrl = "https://v1.yukomik.com"
+    override val lang = "id"
+    override val supportsLatest = true
+    override val versionId = 2
+
+    override fun headersBuilder(): Headers.Builder = super.headersBuilder()
+        .set("Referer", "$baseUrl/")
+        .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
+
+    private class GenreFilter(name: String, val slug: String) : Filter.TriState(name)
+    private class GenreGroup(genres: List<Pair<String, String>>) :
+        Filter.Group<GenreFilter>("Genre", genres.map { GenreFilter(it.first, it.second) })
+
+    private class TypeFilter : Filter.Select<String>(
+        "Tipe",
+        arrayOf("Semua", "Manga", "Manhwa", "Manhua", "Comic"),
+    ) {
+        val value: String get() = arrayOf("", "manga", "manhwa", "manhua", "comic")[state]
+    }
+
+    override fun getFilterList(): FilterList = FilterList(
+        TypeFilter(),
+        Filter.Separator(),
+        GenreGroup(GENRES),
+    )
+
+    override suspend fun getPopularManga(page: Int): MangasPage =
+        listPage(if (page > 1) "$baseUrl/popular/?page=$page" else "$baseUrl/popular/", page)
+
+    override suspend fun getLatestUpdates(page: Int): MangasPage =
+        listPage("$baseUrl/?page=$page", page)
+
+    override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
+        var type = ""
+        var genre = ""
+        val excluded = mutableSetOf<String>()
+        filters.forEach { filter ->
+            when (filter) {
+                is TypeFilter -> type = filter.value
+                is GenreGroup -> filter.state.forEach { g ->
+                    when (g.state) {
+                        Filter.TriState.STATE_INCLUDE -> if (genre.isBlank()) genre = g.slug
+                        Filter.TriState.STATE_EXCLUDE -> excluded += g.name.lowercase(Locale.ROOT)
+                    }
+                }
+                else -> Unit
+            }
+        }
+        val url = when {
+            query.isNotBlank() -> "$baseUrl/search/".toHttpUrl().newBuilder()
+                .addQueryParameter("search", query)
+                .apply { if (page > 1) addQueryParameter("page", page.toString()) }
+                .build().toString()
+            genre.isNotBlank() ->
+                "$baseUrl/tax/genre/$genre/" + if (page > 1) "?page=$page" else ""
+            type == "comic" -> "$baseUrl/comic-list/" + if (page > 1) "?page=$page" else ""
+            type.isNotBlank() -> "$baseUrl/type/$type/" + if (page > 1) "?page=$page" else ""
+            else -> "$baseUrl/?page=$page"
+        }
+        val result = listPage(url, page)
+        if (excluded.isEmpty()) return result
+        return MangasPage(
+            result.mangas.filter { manga ->
+                manga.genre.orEmpty().split(",")
+                    .none { it.trim().lowercase(Locale.ROOT) in excluded }
+            },
+            result.hasNextPage,
+        )
+    }
+
+    private suspend fun listPage(url: String, page: Int): MangasPage {
+        val doc = fetchDocument(url)
+        val mangas = parseCards(doc)
+        if (page == 1 && mangas.isEmpty()) {
+            throw IOException("Tidak ada hasil / no results — $url")
+        }
+        val hasNext = doc.select("a[href*='page=${page + 1}']").isNotEmpty() ||
+            mangas.size >= 18
+        return MangasPage(mangas, hasNext && mangas.isNotEmpty())
+    }
+
+    private fun parseCards(doc: Document): List<SManga> =
+        doc.select(
+            "a[href^=/manga/], a[href^=/manhwa/], a[href^=/manhua/], a[href^=/comic/]",
+        ).mapNotNull { a ->
+            val href = a.attr("href")
+            // Series links only: /{type}/{slug}/ (no chapter segment).
+            if (href.trim('/').split('/').size != 2) return@mapNotNull null
+            val title = a.selectFirst("h3")?.text()?.trim().orEmpty()
+            if (title.isBlank()) return@mapNotNull null
+            SManga.create().apply {
+                url = href
+                this.title = title
+                thumbnail_url = a.selectFirst("img")?.let { img ->
+                    img.absUrl("src").ifBlank { img.absUrl("data-src") }
+                }?.ifBlank { null }
+                genre = href.trim('/').substringBefore('/')
+                    .replaceFirstChar { it.uppercase() }
+            }
+        }.distinctBy { it.url }
+
+    override suspend fun getMangaUpdate(
+        manga: SManga,
+        chapters: List<SChapter>,
+        fetchDetails: Boolean,
+        fetchChapters: Boolean,
+    ): SMangaUpdate {
+        if (!fetchDetails && !fetchChapters) return SMangaUpdate(manga, chapters)
+        val doc = fetchDocument(baseUrl + manga.url)
+        val details = if (fetchDetails) {
+            val heading = doc.selectFirst("h1")?.text()?.trim().orEmpty()
+            if (heading.isBlank()) {
+                throw IOException("Detail tidak ditemukan / series not found — ${manga.url}")
+            }
+            val bodyText = doc.body().text()
+            SManga.create().apply {
+                url = manga.url
+                title = heading
+                thumbnail_url = doc.selectFirst("meta[property=og:image]")
+                    ?.attr("content")?.ifBlank { null }
+                    ?: doc.select("img").firstOrNull {
+                        it.absUrl("src").contains("imgkomik")
+                    }?.absUrl("src")?.ifBlank { null }
+                    ?: manga.thumbnail_url
+                author = Regex("Author\\s+(.+?)\\s+(?:Total Chapters|Chapters|Views)")
+                    .find(bodyText)?.groupValues?.get(1)?.trim()?.ifBlank { null }
+                description = doc.select("p").map { it.text().trim() }
+                    .filter { it.length > 80 }
+                    .maxByOrNull { it.length }
+                genre = doc.select("a[href^=/tax/genre/]")
+                    .map { it.text().trim() }
+                    .filter { it.isNotBlank() && it != "18+" }
+                    .distinct().joinToString().ifBlank { null }
+                status = parseStatus(bodyText)
+                initialized = true
+            }
+        } else {
+            manga
+        }
+        val chapterList = if (fetchChapters) {
+            doc.select("a[href*=/chapter-]").mapNotNull { a ->
+                val href = a.attr("href")
+                val number = Regex("chapter-([0-9]+(?:\\.[0-9]+)?)")
+                    .find(href)?.groupValues?.get(1)?.toFloatOrNull()
+                if (href.isBlank() || number == null) return@mapNotNull null
+                SChapter.create().apply {
+                    url = href
+                    name = "Chapter ${trimNumber(number)}"
+                    chapter_number = number
+                    date_upload = parseRelativeDate(a.text())
+                }
+            }.distinctBy { it.url }
+        } else {
+            chapters
+        }
+        if (fetchChapters && chapterList.isEmpty()) {
+            throw IOException("Tidak ada chapter ditemukan / no chapters — ${manga.url}")
+        }
+        return SMangaUpdate(details, chapterList)
+    }
+
+    private fun trimNumber(value: Float): String =
+        if (value % 1f == 0f) value.toInt().toString() else value.toString()
+
+    private fun parseStatus(text: String): Int = when {
+        text.contains("on-going", true) || text.contains("ongoing", true) -> SManga.ONGOING
+        text.contains("completed", true) || text.contains("tamat", true) -> SManga.COMPLETED
+        text.contains("hiatus", true) -> SManga.ON_HIATUS
+        else -> SManga.UNKNOWN
+    }
+
+    /** "1 mgg lalu", "2 hari lalu", "3 jam lalu", "4 thn lalu", "5 bln lalu". */
+    private fun parseRelativeDate(text: String): Long {
+        val match = Regex("(\\d+)\\s*(mnt|menit|jam|hari|mgg|minggu|bln|bulan|thn|tahun)\\s*lalu")
+            .find(text.lowercase(Locale.ROOT)) ?: return 0L
+        val amount = match.groupValues[1].toLongOrNull() ?: return 0L
+        val unitMs = when (match.groupValues[2]) {
+            "mnt", "menit" -> 60_000L
+            "jam" -> 3_600_000L
+            "hari" -> 86_400_000L
+            "mgg", "minggu" -> 604_800_000L
+            "bln", "bulan" -> 2_592_000_000L
+            else -> 31_536_000_000L
+        }
+        return System.currentTimeMillis() - amount * unitMs
+    }
+
+    override suspend fun getPageList(chapter: SChapter): List<Page> {
+        val doc = fetchDocument(baseUrl + chapter.url)
+        val urls = doc.select("#readerarea img, .readerarea img, img.imgku")
+            .mapNotNull { img ->
+                img.absUrl("src").ifBlank { img.absUrl("data-src") }.ifBlank { null }
+            }
+            .filter { !it.contains("banner") && !it.contains("favicon") }
+            .distinct()
+        if (urls.isEmpty()) {
+            throw IOException("Tidak ada halaman gambar / no page images — ${chapter.url}")
+        }
+        return urls.mapIndexed { index, imageUrl -> Page(index, getChapterUrl(chapter), imageUrl) }
+    }
+
+    override fun getMangaUrl(manga: SManga): String = baseUrl + manga.url
+    override fun getChapterUrl(chapter: SChapter): String = baseUrl + chapter.url
+
+    private suspend fun fetchDocument(url: String): Document = try {
+        val body = client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+        Jsoup.parse(body, url)
+    } catch (e: Exception) {
+        throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
+    }
+
+    companion object {
+        // Curated subset of /tax/genre/ (500+ tags on site), 27 Dec 2026.
+        private val GENRES = listOf(
+            "Action" to "action", "Adult" to "adult", "Adventure" to "adventure",
+            "Comedy" to "comedy", "Drama" to "drama", "Ecchi" to "ecchi",
+            "Fantasy" to "fantasy", "Harem" to "harem", "Historical" to "historical",
+            "Horror" to "horror", "Isekai" to "isekai", "Josei" to "josei",
+            "Magic" to "magic", "Martial Arts" to "martial-arts",
+            "Mature" to "mature", "Mecha" to "mecha", "Murim" to "murim",
+            "Mystery" to "mystery", "Psychological" to "psychological",
+            "Reincarnation" to "reincarnation", "Romance" to "romance",
+            "School Life" to "school-life", "Sci-fi" to "sci-fi",
+            "Seinen" to "seinen", "Shoujo" to "shoujo", "Shounen" to "shounen",
+            "Slice of Life" to "slice-of-life", "Smut" to "smut",
+            "Sports" to "sports", "Supernatural" to "supernatural",
+            "Thriller" to "thriller", "Wuxia" to "wuxia", "Yaoi" to "yaoi",
+            "Yuri" to "yuri",
+        )
+    }
+}

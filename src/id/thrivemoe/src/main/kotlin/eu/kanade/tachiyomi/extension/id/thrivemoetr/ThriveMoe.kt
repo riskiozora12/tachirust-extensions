@@ -1,0 +1,296 @@
+package eu.kanade.tachiyomi.extension.id.thrivemoetr
+
+import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.network.awaitSuccess
+import eu.kanade.tachiyomi.source.model.Filter
+import eu.kanade.tachiyomi.source.model.FilterList
+import eu.kanade.tachiyomi.source.model.MangasPage
+import eu.kanade.tachiyomi.source.model.Page
+import eu.kanade.tachiyomi.source.model.SChapter
+import eu.kanade.tachiyomi.source.model.SManga
+import eu.kanade.tachiyomi.source.model.SMangaUpdate
+import eu.kanade.tachiyomi.source.online.HttpSource
+import okhttp3.Headers
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import org.json.JSONArray
+import org.json.JSONObject
+import org.jsoup.Jsoup
+import java.io.IOException
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
+
+/**
+ * Thrive.moe (https://thrive.moe): Indonesian Next.js (pages router) site,
+ * live-tested 27 Dec 2026. All data comes from the __NEXT_DATA__ JSON:
+ *  - Home: pageProps {terbaru:[], terpopuler:[{id,title,cover}],
+ *    thrive:[{id,title,cover}]} (terbaru was empty at test time)
+ *  - Search: GET /search?q=... -> pageProps {res:[...]} (route exists in
+ *    the site JS but res was always empty at test time; kept so it works
+ *    when the site fixes it, empty results surface as an error)
+ *  - Genre: site links /genre/<slug> but that route 404s at test time;
+ *    the filter is kept and the 404 surfaces as an HTTP error.
+ *  - Detail: GET /title/{uuid} -> pageProps {title,alt_title,desc_ID,
+ *    image,status,author[],artist[],tags[],demographic,
+ *    chapterlist:[{chapter_id,chapter_number,chapter_title,created_at}]}
+ *  - Reader: GET /read/{chapterUuid} -> pageProps {prefix,image:[file]}
+ *    pages are https://cdn.thrive.moe/data/{prefix}/{file}
+ * Covers in __NEXT_DATA__ point at uploads.mangadex.org; the rendered
+ * pages use cdn.thrive.moe/covers/... .256.jpg, both serve the cover.
+ * versionId = 2. Own extension + site icon
+ * (thrive.moe/android-chrome-512x512.png from site.webmanifest).
+ */
+class ThriveMoe : HttpSource() {
+    override val name = "Thrive.moe"
+    override val baseUrl = "https://thrive.moe"
+    override val lang = "id"
+    override val supportsLatest = true
+    override val versionId = 2
+
+    override fun headersBuilder(): Headers.Builder = super.headersBuilder()
+        .set("Referer", "$baseUrl/")
+        .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
+
+    private class GenreFilter(name: String, val slug: String) : Filter.TriState(name)
+    private class GenreGroup(genres: List<Pair<String, String>>) :
+        Filter.Group<GenreFilter>("Genre", genres.map { GenreFilter(it.first, it.second) })
+
+    override fun getFilterList(): FilterList = FilterList(GenreGroup(GENRES))
+
+    override suspend fun getPopularManga(page: Int): MangasPage {
+        if (page > 1) return MangasPage(emptyList(), false)
+        val props = nextData("$baseUrl/")
+        val mangas = parseList(props.optJSONArray("terpopuler"))
+        if (mangas.isEmpty()) throw IOException("Daftar populer kosong / empty popular list — $name")
+        return MangasPage(mangas, false)
+    }
+
+    override suspend fun getLatestUpdates(page: Int): MangasPage {
+        if (page > 1) return MangasPage(emptyList(), false)
+        val props = nextData("$baseUrl/")
+        val mangas = (parseList(props.optJSONArray("terbaru")) +
+            parseList(props.optJSONArray("thrive"))).distinctBy { it.url }
+        if (mangas.isEmpty()) throw IOException("Daftar terbaru kosong / empty latest list — $name")
+        return MangasPage(mangas, false)
+    }
+
+    override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
+        var genre = ""
+        val excluded = mutableSetOf<String>()
+        filters.forEach { filter ->
+            if (filter is GenreGroup) {
+                filter.state.forEach { g ->
+                    when (g.state) {
+                        Filter.TriState.STATE_INCLUDE -> if (genre.isBlank()) genre = g.slug
+                        Filter.TriState.STATE_EXCLUDE -> excluded += g.name.lowercase(Locale.ROOT)
+                    }
+                }
+            }
+        }
+        if (page > 1) return MangasPage(emptyList(), false)
+        val mangas = when {
+            genre.isNotBlank() -> {
+                // Site genre route (404 at test time; error surfaces honestly).
+                val doc = fetchDocument("$baseUrl/genre/$genre")
+                doc.select("a[href^=/title/]").mapNotNull { a ->
+                    val title = a.text().trim()
+                    if (title.isBlank()) {
+                        null
+                    } else {
+                        SManga.create().apply {
+                            url = a.attr("href")
+                            this.title = title
+                            thumbnail_url = a.selectFirst("img")?.absUrl("src")
+                        }
+                    }
+                }.distinctBy { it.url }
+            }
+            query.isNotBlank() -> {
+                val url = "$baseUrl/search".toHttpUrl().newBuilder()
+                    .addQueryParameter("q", query).build().toString()
+                parseList(nextData(url).optJSONArray("res"))
+            }
+            else -> getLatestUpdates(1).mangas
+        }.filter { manga ->
+            excluded.isEmpty() ||
+                manga.genre.orEmpty().split(",").none { it.trim().lowercase(Locale.ROOT) in excluded }
+        }
+        if (mangas.isEmpty()) {
+            throw IOException(
+                "Tidak ada hasil / no results (pencarian & genre Thrive.moe " +
+                    "sedang rusak dari sisi situs saat dites 27 Des 2026) — $name",
+            )
+        }
+        return MangasPage(mangas, false)
+    }
+
+    private fun parseList(array: JSONArray?): List<SManga> {
+        if (array == null) return emptyList()
+        return (0 until array.length()).mapNotNull { i ->
+            val item = array.optJSONObject(i) ?: return@mapNotNull null
+            val id = item.optString("id").ifBlank { item.optString("manga_id") }
+            val title = item.optString("title")
+            if (id.isBlank() || title.isBlank()) return@mapNotNull null
+            SManga.create().apply {
+                url = "/title/$id"
+                this.title = title
+                thumbnail_url = item.optString("cover").ifBlank { null }
+                val tags = item.optJSONArray("tags")
+                if (tags != null) {
+                    genre = (0 until tags.length()).mapNotNull { j ->
+                        tags.optString(j).ifBlank { null }
+                    }.joinToString().ifBlank { null }
+                }
+            }
+        }
+    }
+
+    override suspend fun getMangaUpdate(
+        manga: SManga,
+        chapters: List<SChapter>,
+        fetchDetails: Boolean,
+        fetchChapters: Boolean,
+    ): SMangaUpdate {
+        if (!fetchDetails && !fetchChapters) return SMangaUpdate(manga, chapters)
+        val props = nextData(baseUrl + manga.url)
+        if (props.optString("title").isBlank()) {
+            throw IOException("Detail tidak ditemukan / series not found — ${manga.url}")
+        }
+        val details = if (fetchDetails) {
+            SManga.create().apply {
+                url = manga.url
+                title = props.optString("title").ifBlank { manga.title }
+                thumbnail_url = props.optString("image").ifBlank { null } ?: manga.thumbnail_url
+                author = joinArray(props.optJSONArray("author"))
+                artist = joinArray(props.optJSONArray("artist"))
+                description = listOfNotNull(
+                    props.optString("desc_ID").ifBlank { null },
+                    props.optString("alt_title").ifBlank { null }
+                        ?.let { "Judul alternatif: $it" },
+                ).joinToString("\n\n").ifBlank { null }
+                genre = listOfNotNull(
+                    joinArray(props.optJSONArray("tags")),
+                    props.optString("demographic").ifBlank { null }
+                        ?.replaceFirstChar { it.uppercase() },
+                ).joinToString().ifBlank { null }
+                status = parseStatus(props.optString("status"))
+                initialized = true
+            }
+        } else {
+            manga
+        }
+        val chapterList = if (fetchChapters) {
+            val array = props.optJSONArray("chapterlist") ?: JSONArray()
+            (0 until array.length()).mapNotNull { i ->
+                val ch = array.optJSONObject(i) ?: return@mapNotNull null
+                val chapterId = ch.optString("chapter_id")
+                if (chapterId.isBlank()) return@mapNotNull null
+                val number = ch.optString("chapter_number")
+                SChapter.create().apply {
+                    url = "/read/$chapterId"
+                    name = listOf(
+                        "Chapter ${number.ifBlank { "?" }}",
+                        ch.optString("chapter_title"),
+                    ).filter { it.isNotBlank() }.joinToString(" - ")
+                    chapter_number = number.toFloatOrNull() ?: -1f
+                    date_upload = parseIsoDate(ch.optString("created_at"))
+                }
+            }.distinctBy { it.url }
+        } else {
+            chapters
+        }
+        if (fetchChapters && chapterList.isEmpty()) {
+            throw IOException("Tidak ada chapter ditemukan / no chapters — ${manga.url}")
+        }
+        return SMangaUpdate(details, chapterList)
+    }
+
+    private fun joinArray(array: JSONArray?): String? {
+        if (array == null) return null
+        return (0 until array.length()).mapNotNull { i ->
+            array.optString(i).ifBlank { null }
+        }.joinToString().ifBlank { null }
+    }
+
+    private fun parseStatus(text: String): Int = when {
+        text.contains("ongoing", true) -> SManga.ONGOING
+        text.contains("complete", true) -> SManga.COMPLETED
+        text.contains("hiatus", true) -> SManga.ON_HIATUS
+        text.contains("cancel", true) -> SManga.CANCELLED
+        else -> SManga.UNKNOWN
+    }
+
+    override suspend fun getPageList(chapter: SChapter): List<Page> {
+        val props = nextData(baseUrl + chapter.url)
+        val prefix = props.optString("prefix")
+        val images = props.optJSONArray("image") ?: JSONArray()
+        val urls = (0 until images.length()).mapNotNull { i ->
+            val file = images.optString(i)
+            when {
+                file.isBlank() -> null
+                file.startsWith("http") -> file
+                prefix.isNotBlank() -> "https://cdn.thrive.moe/data/$prefix/$file"
+                else -> null
+            }
+        }
+        if (urls.isEmpty()) {
+            throw IOException("Tidak ada halaman gambar / no page images — ${chapter.url}")
+        }
+        return urls.mapIndexed { index, imageUrl -> Page(index, getChapterUrl(chapter), imageUrl) }
+    }
+
+    override fun getMangaUrl(manga: SManga): String = baseUrl + manga.url
+    override fun getChapterUrl(chapter: SChapter): String = baseUrl + chapter.url
+
+    private suspend fun nextData(url: String): JSONObject {
+        val doc = fetchDocument(url)
+        val script = doc.selectFirst("script#__NEXT_DATA__")?.data()
+            ?: throw IOException("Data halaman tidak ditemukan / no __NEXT_DATA__ — $url")
+        return try {
+            JSONObject(script).optJSONObject("props")?.optJSONObject("pageProps") ?: JSONObject()
+        } catch (e: Exception) {
+            throw IOException("Data halaman bukan JSON / non-JSON page data — $url", e)
+        }
+    }
+
+    private suspend fun fetchDocument(url: String) = try {
+        val body = client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+        Jsoup.parse(body, url)
+    } catch (e: Exception) {
+        throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
+    }
+
+    private fun parseIsoDate(text: String): Long {
+        if (text.isBlank()) return 0L
+        val formats = listOf(
+            "yyyy-MM-dd'T'HH:mm:ssXXX",
+            "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+            "yyyy-MM-dd'T'HH:mm:ss'Z'",
+            "yyyy-MM-dd",
+        )
+        for (pattern in formats) {
+            val parsed = runCatching {
+                SimpleDateFormat(pattern, Locale.ROOT).apply {
+                    timeZone = TimeZone.getTimeZone("UTC")
+                }.parse(text)?.time
+            }.getOrNull()
+            if (parsed != null) return parsed
+        }
+        return 0L
+    }
+
+    companion object {
+        // Genre links shown on the site home page, 27 Dec 2026 (name to slug).
+        private val GENRES = listOf(
+            "Action" to "action", "Adventure" to "adventure", "Boys Love" to "boys-love",
+            "Comedy" to "comedy", "Crime" to "crime", "Drama" to "drama",
+            "Fantasy" to "fantasy", "Girls Love" to "girls-love",
+            "Historical" to "historical", "Horror" to "horror", "Isekai" to "isekai",
+            "Mecha" to "mecha", "Medical" to "medical", "Mystery" to "mystery",
+            "Psychological" to "psychological", "Romance" to "romance",
+            "Sci-Fi" to "sci-fi", "Slice of Life" to "slice-of-life",
+            "Sports" to "sports", "Superhero" to "superhero",
+            "Thriller" to "thriller", "Tragedy" to "tragedy",
+        )
+    }
+}
