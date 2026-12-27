@@ -156,7 +156,6 @@ class OtaScans : HttpSource() {
                 created.genre = doc.select(".genres-content a").map { it.text().trim() }
                     .filter { it.isNotBlank() }.distinct().joinToString().ifBlank { null }
                 created.status = parseStatus(doc.selectFirst(".post-status .summary-content")?.text())
-                created.initialized = true
             }
         } else {
             manga

@@ -122,7 +122,6 @@ class Siikomik : HttpSource() {
                     text.contains("Hiatus", true) -> SManga.ON_HIATUS
                     else -> SManga.UNKNOWN
                 }
-                created.initialized = true
             }
         } else {
             manga

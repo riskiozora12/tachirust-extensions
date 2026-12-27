@@ -146,7 +146,6 @@ class MirrorKomik : HttpSource() {
                 created.author = infoValue(doc, "Author", "Penulis")
                 created.artist = infoValue(doc, "Artist", "Ilustrator")
                 created.status = parseStatus(infoValue(doc, "Status"))
-                created.initialized = true
             }
         } else {
             manga

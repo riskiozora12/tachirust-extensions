@@ -199,7 +199,6 @@ class TheManga : HttpSource() {
                     .map { it.text().trim() }.filter { it.isNotBlank() }
                     .distinct().joinToString().ifBlank { null }
                 created.status = parseStatus(doc.body().text())
-                created.initialized = true
             }
         } else {
             manga

@@ -170,7 +170,6 @@ class StoryAboutUs : HttpSource() {
                         .filter { it.length > 80 }.maxByOrNull { it.length }
                 created.genre = manga.genre
                 created.status = manga.status
-                created.initialized = true
             }
         } else {
             manga

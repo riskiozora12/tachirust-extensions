@@ -173,7 +173,6 @@ class YuKomik : HttpSource() {
                     .filter { it.isNotBlank() && it != "18+" }
                     .distinct().joinToString().ifBlank { null }
                 created.status = parseStatus(bodyText)
-                created.initialized = true
             }
         } else {
             manga

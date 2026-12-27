@@ -133,7 +133,6 @@ class Ryukomik : HttpSource() {
                 created.genre = doc.select("a[href*=/genre/]").map { it.text().trim() }
                     .filter { it.isNotBlank() }.distinct().joinToString().ifBlank { null }
                 created.status = SManga.UNKNOWN
-                created.initialized = true
             }
         } else {
             manga

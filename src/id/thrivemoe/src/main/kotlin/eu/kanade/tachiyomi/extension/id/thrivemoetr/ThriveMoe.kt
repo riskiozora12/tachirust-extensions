@@ -178,7 +178,6 @@ class ThriveMoe : HttpSource() {
                         ?.replaceFirstChar { it.uppercase() },
                 ).joinToString().ifBlank { null }
                 created.status = parseStatus(props.optString("status"))
-                created.initialized = true
             }
         } else {
             manga

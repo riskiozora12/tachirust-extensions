@@ -153,7 +153,6 @@ class Softkomik : HttpSource() {
                     text.contains("hiatus", true) -> SManga.ON_HIATUS
                     else -> SManga.UNKNOWN
                 }
-                created.initialized = true
             }
         } else {
             manga

@@ -203,7 +203,6 @@ class Wurmz : HttpSource() {
                 created.genre = doc.select("a.chip[href^=/genre/]").joinToString { it.text().trim() }
                     .ifBlank { null }
                 created.status = parseStatus(doc.body().text())
-                created.initialized = true
             }
         } else {
             manga

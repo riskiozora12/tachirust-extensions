@@ -135,7 +135,6 @@ class Pramramadhan : HttpSource() {
                 created.genre = doc.select("a[href*=genre], a[href*=tag]").map { it.text().trim() }
                     .filter { it.isNotBlank() }.distinct().joinToString().ifBlank { null }
                 created.status = SManga.UNKNOWN
-                created.initialized = true
             }
         } else {
             manga
