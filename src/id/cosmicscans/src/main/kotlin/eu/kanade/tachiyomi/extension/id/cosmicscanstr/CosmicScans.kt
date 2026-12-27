@@ -211,15 +211,15 @@ class CosmicScans : HttpSource() {
     }
 
     private fun JSONObject.toSManga(): SManga = SManga.create().also { manga ->
-        manga.url = "/series/${optString("slug")}"
-        manga.title = optString("title")
-        manga.thumbnail_url = optString("cover").takeIf { it.isNotBlank() }
+        manga.url = "/series/${optText("slug").orEmpty()}"
+        manga.title = optText("title").orEmpty()
+        manga.thumbnail_url = optText("cover")
         manga.genre = optJSONArray("genres")?.let { arr ->
             (0 until arr.length()).mapNotNull { arr.optString(it).takeIf { g -> g.isNotBlank() } }
                 .joinToString()
         }?.takeIf { it.isNotBlank() }
-        manga.status = parseStatus(optString("status"))
-        manga.description = optString("type").takeIf { it.isNotBlank() }
+        manga.status = parseStatus(optText("status"))
+        manga.description = optText("type")
         manga.initialized = false
     }
 
@@ -239,21 +239,21 @@ class CosmicScans : HttpSource() {
         val details = if (fetchDetails) {
             SManga.create().also { created ->
                 created.url = "/series/$slug"
-                created.title = data.optString("title").ifBlank { manga.title }
-                created.thumbnail_url = data.optString("cover").takeIf { it.isNotBlank() }
+                created.title = data.optText("title") ?: manga.title
+                created.thumbnail_url = data.optText("cover")
                     ?: manga.thumbnail_url
-                created.author = data.optString("author").takeIf { it.isNotBlank() }
-                created.artist = data.optString("artist").takeIf { it.isNotBlank() }
+                created.author = data.optText("author")
+                created.artist = data.optText("artist")
                 created.description = listOf(
-                    data.optString("type"),
-                    data.optString("rating").takeIf { it.isNotBlank() }?.let { "Rating: $it" }.orEmpty(),
-                    data.optString("sinopsis"),
+                    data.optText("type").orEmpty(),
+                    data.optText("rating")?.let { "Rating: $it" }.orEmpty(),
+                    data.optText("sinopsis").orEmpty(),
                 ).filter { it.isNotBlank() }.joinToString("\n\n").takeIf { it.isNotBlank() }
                 created.genre = data.optJSONArray("genre")?.let { arr ->
                     (0 until arr.length()).mapNotNull { arr.optString(it).takeIf { g -> g.isNotBlank() } }
                         .joinToString()
                 }?.takeIf { it.isNotBlank() }
-                created.status = parseStatus(data.optString("status"))
+                created.status = parseStatus(data.optText("status"))
                 created.initialized = true
             }
         } else {
@@ -262,13 +262,13 @@ class CosmicScans : HttpSource() {
         val chapterList = if (fetchChapters) {
             val arr = data.optJSONArray("chapters") ?: JSONArray()
             arr.mapObjects { chapter ->
-                if (chapter.optString("redirect_link").isNotBlank()) return@mapObjects null
-                val num = chapter.optString("chapterNum")
+                if (chapter.optText("redirect_link") != null) return@mapObjects null
+                val num = chapter.optText("chapterNum").orEmpty()
                 SChapter.create().also { created ->
-                    created.url = "/chapter/${chapter.optString("slug")}"
+                    created.url = "/chapter/${chapter.optText("slug").orEmpty()}"
                     created.name = "Chapter $num"
                     created.chapter_number = num.toFloatOrNull() ?: -1f
-                    created.date_upload = parseDate(chapter.optString("time"))
+                    created.date_upload = parseDate(chapter.optText("time"))
                 }
             }
         } else {
@@ -311,7 +311,7 @@ class CosmicScans : HttpSource() {
     override suspend fun getPageList(chapter: SChapter): List<Page> {
         val slug = chapter.url.substringAfterLast('/')
         val data = fetchJson("$apiUrl/readingPage/$slug").optJSONObject("data")
-        if (data != null && data.optString("redirect_link").isNotBlank()) {
+        if (data != null && data.optText("redirect_link") != null) {
             throw IOException(
                 "Chapter ini dialihkan situs ke luar / redirected externally — ${chapter.url}",
             )
@@ -326,6 +326,7 @@ class CosmicScans : HttpSource() {
     }
 
     override fun getMangaUrl(manga: SManga): String = baseUrl + manga.url
+
     override fun getChapterUrl(chapter: SChapter): String = baseUrl + chapter.url
 
     private fun imageInterceptor(chain: Interceptor.Chain): Response {
@@ -507,6 +508,19 @@ class CosmicScans : HttpSource() {
             JSONObject(it.body.string())
         }
     }
+
+    // The API sends explicit JSON nulls (redirect_link, author, artist,
+    // big_cover, ...). On older Android org.json, optString() turns an
+    // explicit null into the literal text "null", which is not blank:
+    // the chapter filter then treated every chapter as externally
+    // redirected and dropped all 642 Lookism chapters (user screenshot
+    // 28 Dec 2026, "0 bab"). Never read nullable fields with optString.
+    private fun JSONObject.optText(key: String): String? =
+        if (isNull(key)) {
+            null
+        } else {
+            optString(key).takeIf { it.isNotBlank() && it != "null" }
+        }
 
     private inline fun <T> JSONArray.mapObjects(transform: (JSONObject) -> T?): List<T> =
         (0 until length()).mapNotNull { optJSONObject(it)?.let(transform) }

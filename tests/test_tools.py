@@ -666,6 +666,24 @@ class ToolsTest(unittest.TestCase):
         meta = [m for m in find_extensions() if m["slug"] == "cosmicscans"][0]
         self.assertGreaterEqual(meta["versionCode"], 5)
 
+    def test_cosmicscans_null_redirect_link_chapters_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Lookism detail
+        # showed "0 bab / no chapters" on CosmicScans v1.6.5. The API
+        # sends redirect_link: null for every chapter (642/642 live),
+        # and older Android org.json optString() turns explicit null
+        # into the literal text "null" (not blank), so the redirect
+        # filter dropped every chapter. Nullable fields must go
+        # through optText() (isNull check), never optString().
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "src/id/cosmicscans/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/cosmicscanstr/CosmicScans.kt")).read()
+        self.assertIn("fun JSONObject.optText", src)
+        self.assertIn("isNull(key)", src)
+        self.assertNotIn('optString("redirect_link")', src)
+        self.assertIn('optText("redirect_link")', src)
+        meta = [m for m in find_extensions() if m["slug"] == "cosmicscans"][0]
+        self.assertGreaterEqual(meta["versionCode"], 6)
+
 
 
     def test_ainzscans_cover_host_rewrite_20261227(self):
