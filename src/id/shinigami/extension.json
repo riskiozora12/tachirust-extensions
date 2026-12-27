@@ -1,0 +1,17 @@
+{
+  "name": "Shinigami (TachiRust)",
+  "slug": "shinigami",
+  "pkg": "eu.kanade.tachiyomi.extension.id.shinigamitr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Shinigami",
+      "lang": "id",
+      "baseUrl": "https://s2.shinigami.mx",
+      "versionId": 2
+    }
+  ]
+}

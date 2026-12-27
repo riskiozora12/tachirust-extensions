@@ -1,0 +1,17 @@
+{
+  "name": "Sekte Komik (TachiRust)",
+  "slug": "sektekomik",
+  "pkg": "eu.kanade.tachiyomi.extension.id.sektekomiktr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Sekte Komik",
+      "lang": "id",
+      "baseUrl": "https://01.sektekomik.id",
+      "versionId": 2
+    }
+  ]
+}

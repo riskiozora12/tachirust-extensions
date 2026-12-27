@@ -1,0 +1,249 @@
+package eu.kanade.tachiyomi.extension.id.shinigamitr
+
+import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.network.awaitSuccess
+import eu.kanade.tachiyomi.source.model.Filter
+import eu.kanade.tachiyomi.source.model.FilterList
+import eu.kanade.tachiyomi.source.model.MangasPage
+import eu.kanade.tachiyomi.source.model.Page
+import eu.kanade.tachiyomi.source.model.SChapter
+import eu.kanade.tachiyomi.source.model.SManga
+import eu.kanade.tachiyomi.source.model.SMangaUpdate
+import eu.kanade.tachiyomi.source.online.HttpSource
+import okhttp3.Headers
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.IOException
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
+
+/**
+ * Shinigami (s1.shinigami.mx, 301 -> s2.shinigami.mx): public JSON
+ * API, live-tested 27 Dec 2026:
+ *  - Browse/search: GET api.shinigami.io/v1/manga/list
+ *    ?offset&sort=latest&q&genre=<slug> (12 per page, meta.has_next;
+ *    no sort = popular/rank order, genre filter verified)
+ *  - Detail: GET /v1/manga/detail/{manga_id} (taxonomy Genre/Author)
+ *  - Chapters: GET /v1/chapter/{manga_id}/list with cursor pagination
+ *    (meta.next_cursor, followed until has_next is false)
+ *  - Reader: GET /v1/chapter/detail/{chapter_id}
+ *    -> base_url + chapter.path + chapter.data[] file names
+ * Site route: /series/{manga_id}. Own extension + site favicon icon
+ * (shinigami.to/favicon.ico 32x32).
+ */
+class Shinigami : HttpSource() {
+    override val name = "Shinigami"
+    override val baseUrl = "https://s2.shinigami.mx"
+    override val lang = "id"
+    override val supportsLatest = true
+    override val versionId = 2
+
+    private val apiUrl = "https://api.shinigami.io/v1"
+
+    override fun headersBuilder(): Headers.Builder = super.headersBuilder()
+        .set("Referer", "https://s1.shinigami.mx/")
+        .set("Accept", "application/json")
+        .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
+
+    private class GenreFilter(name: String, val slug: String) : Filter.TriState(name)
+    private class GenreGroup(genres: List<Pair<String, String>>) :
+        Filter.Group<GenreFilter>("Genre", genres.map { GenreFilter(it.first, it.second) })
+
+    override fun getFilterList(): FilterList = FilterList(GenreGroup(GENRES))
+
+    override suspend fun getPopularManga(page: Int): MangasPage = browse(page, sort = "")
+    override suspend fun getLatestUpdates(page: Int): MangasPage = browse(page, sort = "latest")
+
+    override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
+        var genre = ""
+        filters.forEach { filter ->
+            if (filter is GenreGroup) {
+                filter.state.forEach { g ->
+                    if (g.state == Filter.TriState.STATE_INCLUDE && genre.isBlank()) genre = g.slug
+                }
+            }
+        }
+        return browse(page, sort = "latest", query = query, genre = genre)
+    }
+
+    private suspend fun browse(
+        page: Int,
+        sort: String,
+        query: String = "",
+        genre: String = "",
+    ): MangasPage {
+        val builder = "$apiUrl/manga/list".toHttpUrl().newBuilder()
+            .addQueryParameter("offset", ((page - 1) * PAGE_SIZE).toString())
+        if (sort.isNotBlank()) builder.addQueryParameter("sort", sort)
+        if (query.isNotBlank()) builder.addQueryParameter("q", query)
+        if (genre.isNotBlank()) builder.addQueryParameter("genre", genre)
+        val json = apiGet(builder.build().toString())
+        val data = json.optJSONArray("data") ?: JSONArray()
+        val mangas = (0 until data.length()).mapNotNull { parseManga(data.optJSONObject(it)) }
+            .distinctBy { it.url }
+        if (mangas.isEmpty() && page == 1) {
+            throw IOException("Tidak ada hasil / no results — $query")
+        }
+        val hasNext = json.optJSONObject("meta")?.optBoolean("has_next") ?: false
+        return MangasPage(mangas, hasNext)
+    }
+
+    private fun taxonomyNames(item: JSONObject, type: String): List<String> {
+        val array = item.optJSONObject("taxonomy")?.optJSONArray(type) ?: return emptyList()
+        return (0 until array.length()).mapNotNull {
+            array.optJSONObject(it)?.optString("name")?.ifBlank { null }
+        }
+    }
+
+    private fun parseManga(item: JSONObject?): SManga? {
+        if (item == null) return null
+        val id = item.optString("manga_id")
+        val title = item.optString("title")
+        if (id.isBlank() || title.isBlank()) return null
+        return SManga.create().apply {
+            url = "/series/$id"
+            this.title = title
+            thumbnail_url = item.optString("cover_portrait_url")
+                .ifBlank { item.optString("cover_image_url") }.ifBlank { null }
+            author = taxonomyNames(item, "Author").joinToString().ifBlank { null }
+            artist = taxonomyNames(item, "Artist").joinToString().ifBlank { null }
+            genre = (taxonomyNames(item, "Genre") + taxonomyNames(item, "Format"))
+                .joinToString().ifBlank { null }
+            status = when (item.optInt("status", -1)) {
+                1 -> SManga.ONGOING
+                2 -> SManga.COMPLETED
+                3 -> SManga.ON_HIATUS
+                else -> SManga.UNKNOWN
+            }
+        }
+    }
+
+    override suspend fun getMangaUpdate(
+        manga: SManga,
+        chapters: List<SChapter>,
+        fetchDetails: Boolean,
+        fetchChapters: Boolean,
+    ): SMangaUpdate {
+        val id = manga.url.trimEnd('/').substringAfterLast('/')
+        val details = if (fetchDetails) {
+            val data = apiGet("$apiUrl/manga/detail/$id").optJSONObject("data")
+                ?: throw IOException("Detail tidak ditemukan / not found — ${manga.url}")
+            (parseManga(data) ?: manga).apply {
+                description = listOfNotNull(
+                    data.optString("description").ifBlank { null },
+                    data.optString("alternative_title").ifBlank { null }
+                        ?.let { "Judul alternatif: $it" },
+                ).joinToString("\n\n").ifBlank { null }
+                initialized = true
+            }
+        } else {
+            manga
+        }
+        val chapterList = if (fetchChapters) {
+            val all = mutableListOf<SChapter>()
+            var cursor: String? = null
+            var guard = 0
+            while (guard < 200) {
+                guard++
+                val builder = "$apiUrl/chapter/$id/list".toHttpUrl().newBuilder()
+                if (!cursor.isNullOrBlank()) builder.addQueryParameter("cursor", cursor)
+                val json = apiGet(builder.build().toString())
+                val data = json.optJSONArray("data") ?: JSONArray()
+                for (i in 0 until data.length()) {
+                    val ch = data.optJSONObject(i) ?: continue
+                    val chapterId = ch.optString("chapter_id")
+                    if (chapterId.isBlank()) continue
+                    val number = ch.optString("chapter_number")
+                    all += SChapter.create().apply {
+                        url = "/chapter/$chapterId"
+                        name = ch.optString("chapter_title").ifBlank { "Chapter $number" }
+                        chapter_number = number.toFloatOrNull() ?: -1f
+                        date_upload = parseIsoDate(ch.optString("release_date"))
+                    }
+                }
+                val meta = json.optJSONObject("meta")
+                cursor = meta?.optString("next_cursor")?.ifBlank { null }
+                if (meta?.optBoolean("has_next") != true || cursor == null) break
+            }
+            all.distinctBy { it.url }.sortedByDescending { it.chapter_number }
+        } else {
+            chapters
+        }
+        if (fetchChapters && chapterList.isEmpty()) {
+            throw IOException("Tidak ada chapter ditemukan / no chapters — ${manga.url}")
+        }
+        return SMangaUpdate(details, chapterList)
+    }
+
+    override suspend fun getPageList(chapter: SChapter): List<Page> {
+        val chapterId = chapter.url.trimEnd('/').substringAfterLast('/')
+        val data = apiGet("$apiUrl/chapter/detail/$chapterId").optJSONObject("data")
+            ?: throw IOException("Chapter tidak ditemukan / not found — ${chapter.url}")
+        val base = data.optString("base_url").trimEnd('/')
+        val chapterObj = data.optJSONObject("chapter")
+            ?: throw IOException("Tidak ada halaman gambar / no page images — ${chapter.url}")
+        val path = chapterObj.optString("path")
+        val files = chapterObj.optJSONArray("data") ?: JSONArray()
+        val images = (0 until files.length()).mapNotNull { i ->
+            val file = files.optString(i)
+            if (file.isBlank()) null else base + path + file
+        }
+        if (images.isEmpty()) {
+            throw IOException("Tidak ada halaman gambar / no page images — ${chapter.url}")
+        }
+        return images.mapIndexed { index, imageUrl ->
+            Page(index, getChapterUrl(chapter), imageUrl)
+        }
+    }
+
+    override fun getMangaUrl(manga: SManga): String = baseUrl + manga.url
+    override fun getChapterUrl(chapter: SChapter): String = baseUrl + chapter.url
+
+    private suspend fun apiGet(url: String): JSONObject {
+        val body = try {
+            client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+        } catch (e: Exception) {
+            throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
+        }
+        return try {
+            JSONObject(body)
+        } catch (e: Exception) {
+            throw IOException("Respons bukan JSON / non-JSON response — $url", e)
+        }
+    }
+
+    private fun parseIsoDate(text: String): Long {
+        if (text.isBlank()) return 0L
+        val formats = listOf("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
+        for (pattern in formats) {
+            val parsed = runCatching {
+                SimpleDateFormat(pattern, Locale.ROOT).apply {
+                    timeZone = TimeZone.getTimeZone("UTC")
+                }.parse(text)?.time
+            }.getOrNull()
+            if (parsed != null) return parsed
+        }
+        return 0L
+    }
+
+    companion object {
+        private const val PAGE_SIZE = 12
+
+        // Common genres from GET /v1/taxonomy/list?type=genre (27 Dec 2026).
+        private val GENRES = listOf(
+            "Action" to "action", "Adult" to "adult", "Adventure" to "adventure",
+            "Comedy" to "comedy", "Drama" to "drama", "Ecchi" to "ecchi",
+            "Fantasy" to "fantasy", "Harem" to "harem", "Historical" to "historical",
+            "Horror" to "horror", "Isekai" to "isekai", "Josei" to "josei",
+            "Martial Arts" to "martial-arts", "Mature" to "mature", "Mecha" to "mecha",
+            "Murim" to "murim", "Mystery" to "mystery", "Psychological" to "psychological",
+            "Romance" to "romance", "School Life" to "school-life", "Sci-Fi" to "sci-fi",
+            "Seinen" to "seinen", "Shoujo" to "shoujo", "Shounen" to "shounen",
+            "Slice of Life" to "slice-of-life", "Sports" to "sports",
+            "Supernatural" to "supernatural", "Thriller" to "thriller",
+            "Tragedy" to "tragedy", "Wuxia" to "wuxia",
+        )
+    }
+}

@@ -1,0 +1,214 @@
+package eu.kanade.tachiyomi.extension.id.ryukomiktr
+
+import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.network.awaitSuccess
+import eu.kanade.tachiyomi.source.model.Filter
+import eu.kanade.tachiyomi.source.model.FilterList
+import eu.kanade.tachiyomi.source.model.MangasPage
+import eu.kanade.tachiyomi.source.model.Page
+import eu.kanade.tachiyomi.source.model.SChapter
+import eu.kanade.tachiyomi.source.model.SManga
+import eu.kanade.tachiyomi.source.model.SMangaUpdate
+import eu.kanade.tachiyomi.source.online.HttpSource
+import okhttp3.Headers
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import org.json.JSONArray
+import org.json.JSONObject
+import org.jsoup.Jsoup
+import org.jsoup.nodes.Document
+import java.io.IOException
+
+/**
+ * Ryukomik (ryukomik.com): multi-source aggregator (Next.js SSR),
+ * live-tested 27 Dec 2026. This extension uses its main "kiryuu"
+ * source: latest at /terbaru, genre archives at
+ * /genre/<slug>?source=kiryuu, detail /komik/kiryuu/<slug> with
+ * chapters /chapter/kiryuu/<slug>/chapter-<n>.<id>, reader images
+ * server-rendered. Search uses the site's own JSON helper
+ * api.ryukomik.com/kiryuu/search?q= (detail_link slug is mapped back
+ * to the ryukomik route). Listing pagination is client-side only, so
+ * browse returns the first SSR page. Own extension + site icon
+ * (/icon-v3-192.png 192x192).
+ */
+class Ryukomik : HttpSource() {
+    override val name = "Ryukomik"
+    override val baseUrl = "https://ryukomik.com"
+    override val lang = "id"
+    override val supportsLatest = true
+    override val versionId = 2
+
+    override fun headersBuilder(): Headers.Builder = super.headersBuilder()
+        .set("Referer", "$baseUrl/")
+        .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
+
+    private class GenreFilter(name: String, val slug: String) : Filter.TriState(name)
+    private class GenreGroup(genres: List<Pair<String, String>>) :
+        Filter.Group<GenreFilter>("Genre", genres.map { GenreFilter(it.first, it.second) })
+
+    override fun getFilterList(): FilterList = FilterList(GenreGroup(GENRES))
+
+    override suspend fun getPopularManga(page: Int): MangasPage = fetchCards("$baseUrl/terbaru", page)
+    override suspend fun getLatestUpdates(page: Int): MangasPage = fetchCards("$baseUrl/terbaru", page)
+
+    override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
+        var genre = ""
+        filters.forEach { filter ->
+            if (filter is GenreGroup) {
+                filter.state.forEach { g ->
+                    if (g.state == Filter.TriState.STATE_INCLUDE && genre.isBlank()) genre = g.slug
+                }
+            }
+        }
+        if (query.isBlank() && genre.isNotBlank()) {
+            return fetchCards("$baseUrl/genre/$genre?source=kiryuu", page)
+        }
+        if (page > 1 || query.isBlank()) return getLatestUpdates(page)
+        val url = "https://api.ryukomik.com/kiryuu/search".toHttpUrl().newBuilder()
+            .addQueryParameter("q", query).build().toString()
+        val data = apiGet(url).optJSONArray("data") ?: JSONArray()
+        val mangas = (0 until data.length()).mapNotNull { i ->
+            val item = data.optJSONObject(i) ?: return@mapNotNull null
+            val title = item.optString("title")
+            val slug = item.optString("detail_link").trimEnd('/').substringAfterLast('/')
+            if (title.isBlank() || slug.isBlank()) return@mapNotNull null
+            SManga.create().apply {
+                this.url = "/komik/kiryuu/$slug"
+                this.title = title
+                thumbnail_url = item.optString("image").ifBlank { null }
+            }
+        }.distinctBy { it.url }
+        if (mangas.isEmpty()) throw IOException("Tidak ada hasil / no results — $query")
+        return MangasPage(mangas, false)
+    }
+
+    private suspend fun fetchCards(url: String, page: Int): MangasPage {
+        if (page > 1) return MangasPage(emptyList(), false)
+        val doc = fetchDocument(url)
+        val mangas = parseCards(doc)
+        if (mangas.isEmpty()) throw IOException("Tidak ada hasil / no results — $url")
+        return MangasPage(mangas, false)
+    }
+
+    private fun parseCards(doc: Document): List<SManga> {
+        val byUrl = linkedMapOf<String, SManga>()
+        doc.select("a[href*=/komik/]").forEach { link ->
+            val path = pathOf(link.absUrl("href"))
+            if (!DETAIL_REGEX.matches(path)) return@forEach
+            val img = link.selectFirst("img:not([src*=/flags/])")
+            val title = listOf(
+                img?.attr("alt") ?: "",
+                link.attr("title"),
+                link.selectFirst("h1, h2, h3, h4")?.text() ?: "",
+            ).firstOrNull { it.isNotBlank() }?.trim() ?: return@forEach
+            if (path !in byUrl) {
+                byUrl[path] = SManga.create().apply {
+                    url = path
+                    this.title = title
+                    thumbnail_url = img?.absUrl("src")?.ifBlank { null }
+                }
+            }
+        }
+        return byUrl.values.toList()
+    }
+
+    override suspend fun getMangaUpdate(
+        manga: SManga,
+        chapters: List<SChapter>,
+        fetchDetails: Boolean,
+        fetchChapters: Boolean,
+    ): SMangaUpdate {
+        val doc = fetchDocument(baseUrl + manga.url)
+        val details = if (fetchDetails) {
+            SManga.create().apply {
+                url = manga.url
+                title = doc.selectFirst("h1")?.text()?.trim()?.ifBlank { null } ?: manga.title
+                thumbnail_url = doc.selectFirst("meta[property=og:image]")?.attr("content")
+                    ?.ifBlank { null } ?: manga.thumbnail_url
+                description = doc.select("p").map { it.text().trim() }
+                    .filter { it.length > 40 }.maxByOrNull { it.length }
+                genre = doc.select("a[href*=/genre/]").map { it.text().trim() }
+                    .filter { it.isNotBlank() }.distinct().joinToString().ifBlank { null }
+                status = SManga.UNKNOWN
+                initialized = true
+            }
+        } else {
+            manga
+        }
+        val chapterList = if (fetchChapters) {
+            doc.select("a[href*=/chapter/]").mapNotNull { link ->
+                val path = pathOf(link.absUrl("href"))
+                val match = CHAPTER_REGEX.find(path) ?: return@mapNotNull null
+                val number = match.groupValues[1].toFloatOrNull() ?: -1f
+                SChapter.create().apply {
+                    url = path
+                    name = "Chapter ${match.groupValues[1]}"
+                    chapter_number = number
+                }
+            }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
+        } else {
+            chapters
+        }
+        if (fetchChapters && chapterList.isEmpty()) {
+            throw IOException("Tidak ada chapter ditemukan / no chapters — ${manga.url}")
+        }
+        return SMangaUpdate(details, chapterList)
+    }
+
+    override suspend fun getPageList(chapter: SChapter): List<Page> {
+        val url = baseUrl + chapter.url
+        val doc = fetchDocument(url)
+        val images = doc.select("img").mapNotNull { img ->
+            img.absUrl("data-src").ifBlank { img.absUrl("src") }.ifBlank { null }
+        }.filter {
+            !it.contains("/flags/") && !it.contains("icon", ignoreCase = true) &&
+                !it.contains("premium", ignoreCase = true) &&
+                !it.contains("histats", ignoreCase = true) &&
+                !it.endsWith(".svg", ignoreCase = true)
+        }.distinct()
+        if (images.isEmpty()) throw IOException("Tidak ada halaman gambar / no page images — $url")
+        return images.mapIndexed { index, imageUrl -> Page(index, url, imageUrl) }
+    }
+
+    override fun getMangaUrl(manga: SManga): String = baseUrl + manga.url
+    override fun getChapterUrl(chapter: SChapter): String = baseUrl + chapter.url
+
+    private suspend fun fetchString(url: String): String = try {
+        client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+    } catch (e: Exception) {
+        throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
+    }
+
+    private suspend fun fetchDocument(url: String): Document = Jsoup.parse(fetchString(url), url)
+
+    private suspend fun apiGet(url: String): JSONObject = try {
+        JSONObject(fetchString(url))
+    } catch (e: IOException) {
+        throw e
+    } catch (e: Exception) {
+        throw IOException("Respons bukan JSON / non-JSON response — $url", e)
+    }
+
+    private fun pathOf(href: String): String = runCatching {
+        href.toHttpUrl().encodedPath
+    }.getOrDefault(href.trim().removePrefix(baseUrl))
+
+    companion object {
+        private val DETAIL_REGEX = Regex("^/komik/[^/]+/[^/]+/?$")
+        private val CHAPTER_REGEX = Regex("/chapter-([0-9]+(?:\\.[0-9]+)?)\\.")
+
+        // From /genre?source=kiryuu (live 27 Dec 2026), common subset.
+        private val GENRES = listOf(
+            "Action" to "action", "Adult" to "adult", "Adventure" to "adventure",
+            "Comedy" to "comedy", "Drama" to "drama", "Ecchi" to "ecchi",
+            "Fantasy" to "fantasy", "Harem" to "harem", "Historical" to "historical",
+            "Horror" to "horror", "Isekai" to "isekai", "Josei" to "josei",
+            "Martial Arts" to "martial-arts", "Mature" to "mature", "Mecha" to "mecha",
+            "Murim" to "murim", "Mystery" to "mystery", "Psychological" to "psychological",
+            "Romance" to "romance", "School Life" to "school-life", "Sci-Fi" to "sci-fi",
+            "Seinen" to "seinen", "Shoujo" to "shoujo", "Shounen" to "shounen",
+            "Slice of Life" to "slice-of-life", "Sports" to "sports",
+            "Supernatural" to "supernatural", "Thriller" to "thriller",
+            "Tragedy" to "tragedy", "Wuxia" to "wuxia", "Yaoi" to "yaoi", "Yuri" to "yuri",
+        )
+    }
+}

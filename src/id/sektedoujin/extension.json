@@ -1,0 +1,17 @@
+{
+  "name": "Sekte Doujin (TachiRust)",
+  "slug": "sektedoujin",
+  "pkg": "eu.kanade.tachiyomi.extension.id.sektedoujintr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Sekte Doujin",
+      "lang": "id",
+      "baseUrl": "https://sektedoujin.cc",
+      "versionId": 2
+    }
+  ]
+}
