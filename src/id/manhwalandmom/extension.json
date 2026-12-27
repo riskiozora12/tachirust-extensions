@@ -1,0 +1,17 @@
+{
+  "name": "ManhwaLand.mom (TachiRust)",
+  "slug": "manhwalandmom",
+  "pkg": "eu.kanade.tachiyomi.extension.id.manhwalandmomtr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "ManhwaLand.mom",
+      "lang": "id",
+      "baseUrl": "https://link.manhwaland.land",
+      "versionId": 2
+    }
+  ]
+}

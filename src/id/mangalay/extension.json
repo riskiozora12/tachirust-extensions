@@ -1,0 +1,17 @@
+{
+  "name": "Mangalay (TachiRust)",
+  "slug": "mangalay",
+  "pkg": "eu.kanade.tachiyomi.extension.id.mangalaytr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Mangalay",
+      "lang": "id",
+      "baseUrl": "https://mangalay.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

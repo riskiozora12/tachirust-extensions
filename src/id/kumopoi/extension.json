@@ -1,0 +1,17 @@
+{
+  "name": "KumoPoi (TachiRust)",
+  "slug": "kumopoi",
+  "pkg": "eu.kanade.tachiyomi.extension.id.kumopoitr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "KumoPoi",
+      "lang": "id",
+      "baseUrl": "https://beta.kumopoi.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "LumosKomik (TachiRust)",
+  "slug": "lumoskomik",
+  "pkg": "eu.kanade.tachiyomi.extension.id.lumoskomiktr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "LumosKomik",
+      "lang": "id",
+      "baseUrl": "https://01.lumosgg.top",
+      "versionId": 2
+    }
+  ]
+}
