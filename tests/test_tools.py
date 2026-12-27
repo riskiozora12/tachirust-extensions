@@ -713,6 +713,25 @@ class ToolsTest(unittest.TestCase):
         meta = [m for m in find_extensions() if m["slug"] == "holotoon"][0]
         self.assertGreaterEqual(meta["versionCode"], 6)
 
+    def test_holotoon_api_reader_20261228(self):
+        # Batch C 28 Dec 2026: /read/... HTML is behind a Cloudflare
+        # rule (403 "Just a moment" for plain clients on both VM and
+        # phone-proxy egress; sec-ch-ua hint flips it to 200), but
+        # /api/reader/<slug>/chapter-N is not challenged at all and
+        # returns pages[].imagePath; it only needs the age-consent
+        # cookie (403 age_consent_required without it, 429 when
+        # hammered). API is primary, HTML reader stays as fallback.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "src/id/holotoon/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/holotoontr/Holotoon.kt")).read()
+        self.assertIn("/api/reader/", src)
+        self.assertIn("age_consent_required", src)
+        self.assertIn("imagePath", src)
+        self.assertIn("https://holo.imgsvr.my.id", src)
+        self.assertIn("apiPageList(chapter, url)", src)
+        meta = [m for m in find_extensions() if m["slug"] == "holotoon"][0]
+        self.assertGreaterEqual(meta["versionCode"], 7)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -385,6 +385,14 @@ class Holotoon : HttpSource() {
 
     override suspend fun getPageList(chapter: SChapter): List<Page> {
         val url = getChapterUrl(chapter)
+        // Primary path: the JSON reader API is NOT behind the /read/
+        // Cloudflare rule (live-probed 28 Dec 2026: /api/reader/<slug>/
+        // chapter-N returns 200 pages[] from both VM and phone egress
+        // while /read/... HTML was 403 "Just a moment" without the
+        // sec-ch-ua hint). It only needs the age-consent cookie:
+        // without it the API answers 403 age_consent_required, so post
+        // consent and retry once. HTML parsing below stays as fallback.
+        apiPageList(chapter, url)?.let { return it }
         val doc = fetchDocument(url)
         var images = doc.select("img").mapNotNull { imgUrl(it) }
             .filter { img ->
@@ -424,6 +432,59 @@ class Holotoon : HttpSource() {
         return images.mapIndexed { index, imageUrl -> Page(index, url, imageUrl) }
     }
 
+    /**
+     * GET /api/reader/<slug>/chapter-N -> pages[].imagePath
+     * ("/api/image/comic/<slug>/chapter-N/001_xxx.webp", served
+     * directly by https://holo.imgsvr.my.id/image/...). Returns null
+     * on any failure so the HTML reader path can take over, except a
+     * 429 which is reported honestly instead of hammering the site.
+     */
+    private suspend fun apiPageList(chapter: SChapter, chapterUrl: String): List<Page>? {
+        val match = READER_API_REGEX.find(pathOf(chapter.url)) ?: return null
+        val apiUrl = "$baseUrl/api/reader/${match.groupValues[1]}/${match.groupValues[2]}"
+        var consentDone = false
+        while (true) {
+            val (code, body) = try {
+                client.newCall(GET(apiUrl, headers)).awaitSuccess().use {
+                    it.code to it.body.string()
+                }
+            } catch (e: Exception) {
+                return null
+            }
+            when {
+                code == 200 -> {
+                    val pages = runCatching {
+                        val array = JSONObject(body).optJSONArray("pages")
+                            ?: return null
+                        (0 until array.length()).mapNotNull { i ->
+                            val obj = array.optJSONObject(i) ?: return@mapNotNull null
+                            val path = obj.optString("imagePath").trim()
+                            if (path.isBlank()) return@mapNotNull null
+                            obj.optInt("pageNumber", i + 1) to when {
+                                path.startsWith("http") -> path
+                                path.startsWith("/api/image/") ->
+                                    "https://holo.imgsvr.my.id" +
+                                        path.removePrefix("/api")
+                                else -> baseUrl + path
+                            }
+                        }.sortedBy { it.first }.map { it.second }.distinct()
+                    }.getOrNull()
+                    return pages?.takeIf { it.isNotEmpty() }
+                        ?.mapIndexed { index, imageUrl -> Page(index, chapterUrl, imageUrl) }
+                }
+                code == 403 && "age_consent_required" in body && !consentDone -> {
+                    consentDone = true
+                    runCatching { postAgeConsent(chapterUrl) }.getOrElse { return null }
+                }
+                code == 429 -> throw IOException(
+                    "Holotoon membatasi permintaan (429) — tunggu sebentar lalu " +
+                        "coba lagi / rate limited, wait and retry: $chapterUrl",
+                )
+                else -> return null
+            }
+        }
+    }
+
     override fun getMangaUrl(manga: SManga): String =
         if (manga.url.startsWith("http")) manga.url else baseUrl + manga.url
 
@@ -450,6 +511,7 @@ class Holotoon : HttpSource() {
         const val SINGLE_CHAPTER = false
         val DETAIL_REGEX = Regex("""/comic/[^/]+/?$""")
         val CHAPTER_REGEX = Regex("""/read/[^/]+/chapter-[^/]+/?$""")
+        val READER_API_REGEX = Regex("""/read/([^/]+)/(chapter-[^/]+)/?$""")
         val NUMBER_REGEX = Regex("""(?:chapter[-/ ]?|ch\.?\s*)([\d]+(?:[.-][\d]+)?)""", RegexOption.IGNORE_CASE)
         val RELATIVE_REGEX = Regex(
             """(\d+)\s*(seconds?|minutes?|hours?|days?|weeks?|months?|years?|detik|menit|jam|hari|minggu|bulan|tahun)\b""",
