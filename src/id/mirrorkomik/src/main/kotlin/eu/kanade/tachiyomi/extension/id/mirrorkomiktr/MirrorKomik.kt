@@ -186,11 +186,17 @@ class MirrorKomik : HttpSource() {
         val url = getChapterUrl(chapter)
         val doc = fetchDocument(url)
         val token = doc.selectFirst("#thisch")?.attr("data-token")?.trim().orEmpty()
+            .ifBlank { doc.selectFirst("[data-token]")?.attr("data-token")?.trim().orEmpty() }
         if (token.isNotBlank()) {
             val images = fetchListChapImages(token, url)
             if (images.isNotEmpty()) {
                 return images.mapIndexed { index, imageUrl -> Page(index, url, imageUrl) }
             }
+            // Token exists but listchap gave nothing usable: error
+            // honestly. Falling through to DOM images served the
+            // PASANG IKLAN banner as page 1 (user screenshot
+            // 27 Dec 2026 23:55, Genius Blinker ch.6, 2 pages).
+            throw IOException("Tidak ada halaman gambar / no page images (listchap kosong) — $url")
         }
         if (doc.selectFirst("form[action*=login], input[type=password]") != null) {
             throw IOException("Reader butuh login di situs / reader is login-walled — $url")
@@ -199,7 +205,8 @@ class MirrorKomik : HttpSource() {
         // loader, which the image decoder cannot read
         // (UnknownFormatException), so loaders/ads are filtered out
         // and an empty result errors honestly instead.
-        val images = doc.select("#readerarea img, .reader-area img, .entry-content img")
+        // Never .entry-content: that is where the ad banner lives.
+        val images = doc.select("#readerarea img, .reader-area img, #listchs img")
             .mapNotNull { imgOf(it) }
             .filter { !it.contains("logo", true) && !isAdOrLoader(it) }
             .distinct()
@@ -319,6 +326,8 @@ class MirrorKomik : HttpSource() {
         )
         private val AD_MARKERS = listOf(
             "pasang-iklan", "bookmark-dulu", "readerarea.svg", "loader.svg",
+            "cdngue", "uangjajan", "gifyu", "lazyload.gif", "trakteer",
+            "histats", "copynime",
         )
         private val GENRES = listOf(
             "Action", "Adventure", "Comedy", "Drama", "Ecchi", "Fantasy", "Harem",

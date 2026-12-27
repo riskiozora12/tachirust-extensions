@@ -339,6 +339,26 @@ class ToolsTest(unittest.TestCase):
         meta = [m for m in find_extensions() if m["slug"] == "mirrorkomik"][0]
         self.assertGreaterEqual(meta["versionCode"], 5)
 
+    def test_mirrorkomik_no_ad_fallback_20261227(self):
+        # Regression 27 Dec 2026 23:55 WITA (user screenshot, Genius
+        # Blinker ch.6): reader still showed the PASANG IKLAN banner
+        # as page 1/2 + UnknownFormatException. Live simulation of
+        # the v1.6.5 listchap logic on ch.6 gives 19 real webp pages
+        # and no ad, so the 2-page ad result can only come from the
+        # DOM fallback (.entry-content img holds the ad banner) or a
+        # stale cached page list. The fallback must never serve ads:
+        # no .entry-content selector, and when a listchap token
+        # exists an empty/failed listchap errors honestly instead of
+        # falling through to DOM images.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "src/id/mirrorkomik/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/mirrorkomiktr/MirrorKomik.kt")).read()
+        self.assertNotIn(".entry-content img", src)
+        self.assertIn("cdngue", src)
+        self.assertIn("lazyload.gif", src)
+        meta = [m for m in find_extensions() if m["slug"] == "mirrorkomik"][0]
+        self.assertGreaterEqual(meta["versionCode"], 6)
+
     def test_komikindoid_placeholder_alt_title_20261227(self):
         # Regression 27 Dec 2026 night (user screenshot): every
         # KomikIndoID card title showed "Belum ada Gambar". Live
