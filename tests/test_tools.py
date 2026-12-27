@@ -265,6 +265,24 @@ class ToolsTest(unittest.TestCase):
         meta = [m for m in find_extensions() if m["slug"] == "yukomik"][0]
         self.assertGreaterEqual(meta["versionCode"], 5)
 
+    def test_mgkomik_search_archive_20261227(self):
+        # Regression 27 Dec 2026 night (user screenshot): MG Komik
+        # Terbaru 404'd on /manga/?status=&type=&order=update&page=1
+        # while the website worked. The site is a custom theme, not
+        # MangaThemesia: browse/search lives at /search/?order=latest
+        # (24 article.card/page), detail /komik/{slug}/, reader
+        # .rd-pages img. Live-verified via phone proxy + cfbypass.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "src/id/mgkomik/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/mgkomiktr/MgKomik.kt")).read()
+        self.assertNotIn("MangaThemesiaSource", src)
+        self.assertIn('"$baseUrl/search/"', src)
+        self.assertIn('addQueryParameter("genres[]", it)', src)
+        self.assertIn('doc.select("article.card")', src)
+        self.assertIn('doc.select(".rd-pages img, .rd-page img")', src)
+        meta = [m for m in find_extensions() if m["slug"] == "mgkomik"][0]
+        self.assertGreaterEqual(meta["versionCode"], 5)
+
     def test_ryukomik_no_referer_cover_hotlink_20261227(self):
         # Regression 27 Dec 2026 night (user screenshot): Ryukomik
         # covers were partly empty — only the webp cover loaded.
