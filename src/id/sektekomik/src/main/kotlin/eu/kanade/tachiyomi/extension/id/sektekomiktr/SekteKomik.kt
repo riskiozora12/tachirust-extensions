@@ -26,7 +26,7 @@ import java.util.TimeZone
 /**
  * Sekte Komik (01.sektekomik.id): behind Cloudflare from the test
  * network on 27 Dec 2026 (403 "Just a moment..." on /, /manga and
- * /api/*), so this is built from public evidence: the indexed
+ * /api/...), so this is built from public evidence: the indexed
  * "Daftar Komik" page lives at /manga?categorie=<genre> with
  * Order/Type/Genre selectors, and the same operator runs
  * sektedoujin.cc whose public JSON API shape is
