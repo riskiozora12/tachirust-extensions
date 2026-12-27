@@ -144,12 +144,12 @@ class Riztranslation : HttpSource() {
             ?: throw IOException("Detail tidak ditemukan / not found — ${manga.url}")
         val details = if (fetchDetails) {
             (parseBook(book) ?: manga).apply {
-                created.description = listOfNotNull(
+                description = listOfNotNull(
                     book.optString("synopsis").ifBlank { null },
                     book.optString("alt_judul").ifBlank { null }
                         ?.let { "Judul alternatif: $it" },
                 ).joinToString("\n\n").ifBlank { null }
-                created.initialized = true
+                initialized = true
             }
         } else {
             manga

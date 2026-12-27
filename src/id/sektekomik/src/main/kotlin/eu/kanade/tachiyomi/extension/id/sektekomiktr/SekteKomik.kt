@@ -160,9 +160,9 @@ class SekteKomik : HttpSource() {
         if (apiSeries != null) {
             val details = if (fetchDetails) {
                 (parseApiManga(apiSeries) ?: manga).apply {
-                    created.description = apiSeries.optString("synopsis").ifBlank { null }
-                    created.artist = apiSeries.optString("artist").ifBlank { null }
-                    created.initialized = true
+                    description = apiSeries.optString("synopsis").ifBlank { null }
+                    artist = apiSeries.optString("artist").ifBlank { null }
+                    initialized = true
                 }
             } else {
                 manga

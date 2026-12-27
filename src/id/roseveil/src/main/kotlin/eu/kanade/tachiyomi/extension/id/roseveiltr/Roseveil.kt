@@ -140,14 +140,14 @@ class Roseveil : HttpSource() {
         }
         val details = if (fetchDetails) {
             (parseManga(series) ?: manga).apply {
-                created.description = series.optString("synopsis").ifBlank { null }
+                description = series.optString("synopsis").ifBlank { null }
                 val genres = series.optJSONArray("genres")
                 if (genres != null) {
-                    created.genre = (0 until genres.length()).mapNotNull {
+                    genre = (0 until genres.length()).mapNotNull {
                         genres.optJSONObject(it)?.optString("name")?.ifBlank { null }
                     }.joinToString().ifBlank { genre }
                 }
-                created.initialized = true
+                initialized = true
             }
         } else {
             manga

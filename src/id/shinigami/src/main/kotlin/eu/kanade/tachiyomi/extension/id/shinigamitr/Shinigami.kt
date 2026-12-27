@@ -135,12 +135,12 @@ class Shinigami : HttpSource() {
             val data = apiGet("$apiUrl/manga/detail/$id").optJSONObject("data")
                 ?: throw IOException("Detail tidak ditemukan / not found — ${manga.url}")
             (parseManga(data) ?: manga).apply {
-                created.description = listOfNotNull(
+                description = listOfNotNull(
                     data.optString("description").ifBlank { null },
                     data.optString("alternative_title").ifBlank { null }
                         ?.let { "Judul alternatif: $it" },
                 ).joinToString("\n\n").ifBlank { null }
-                created.initialized = true
+                initialized = true
             }
         } else {
             manga

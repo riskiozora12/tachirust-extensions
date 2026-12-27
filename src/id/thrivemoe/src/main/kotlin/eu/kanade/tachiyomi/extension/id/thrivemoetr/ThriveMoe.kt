@@ -177,8 +177,8 @@ class ThriveMoe : HttpSource() {
                     props.optString("demographic").ifBlank { null }
                         ?.replaceFirstChar { it.uppercase() },
                 ).joinToString().ifBlank { null }
-                created.status = parseStatus(props.optString("status"))
-                created.initialized = true
+                status = parseStatus(props.optString("status"))
+                initialized = true
             }
         } else {
             manga

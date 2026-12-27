@@ -199,8 +199,8 @@ class SekteDoujin : HttpSource() {
                     series.optString("type"),
                     series.optString("released"),
                 ).filter { it.isNotBlank() }.joinToString().ifBlank { null }
-                created.status = parseStatus(series.optString("status"))
-                created.initialized = true
+                status = parseStatus(series.optString("status"))
+                initialized = true
             }
         } else {
             manga

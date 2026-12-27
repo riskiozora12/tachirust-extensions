@@ -165,7 +165,7 @@ class MyNimeku : HttpSource() {
                     bodyClasses.any { it.contains("completed", true) } -> SManga.COMPLETED
                     else -> SManga.UNKNOWN
                 }
-                created.initialized = true
+                initialized = true
             }
         } else {
             manga
