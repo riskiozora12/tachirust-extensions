@@ -140,11 +140,11 @@ abstract class MangaDexSource(override val lang: String) : HttpSource(), Configu
                     "rating", "createdAt", "title",
                 )[filter.state]
                 is StatusFilter -> listOf(null, "ongoing", "completed", "hiatus", "cancelled")
-                    [filter.state]?.let { extra += ("status[]" to it })
+                    [filter.state]?.let { extra += ("status[]" to it) }
                 is OriginFilter -> listOf(null, "ja", "ko", "zh", "en", "id")
-                    [filter.state]?.let { extra += ("originalLanguage[]" to it })
+                    [filter.state]?.let { extra += ("originalLanguage[]" to it) }
                 is DemographicFilter -> listOf(null, "shounen", "shoujo", "seinen", "josei")
-                    [filter.state]?.let { extra += ("publicationDemographic[]" to it })
+                    [filter.state]?.let { extra += ("publicationDemographic[]" to it) }
                 is TagGroup -> filter.state.forEach { tag ->
                     when (tag.state) {
                         Filter.TriState.STATE_INCLUDE -> extra += ("includedTags[]" to tag.tag.id)
@@ -164,9 +164,9 @@ abstract class MangaDexSource(override val lang: String) : HttpSource(), Configu
         fetchDetails: Boolean,
         fetchChapters: Boolean,
     ): SMangaUpdate {
-        // Suspend lambdas let the host fetch details and chapters in parallel.
-        return SMangaUpdate(
-            manga = {
+        // Details and chapters in parallel: one round-trip time, not two.
+        return coroutineScope {
+            val mangaDeferred = async {
                 if (!fetchDetails) manga else {
                     val url = "$apiUrl/manga/${manga.url}".toHttpUrl().newBuilder()
                         .addQueryParameter("includes[]", "cover_art")
@@ -175,9 +175,12 @@ abstract class MangaDexSource(override val lang: String) : HttpSource(), Configu
                         .build().toString()
                     parseManga(apiGet(url, ttlMs = 60_000).getJSONObject("data"))
                 }
-            },
-            chapters = { if (fetchChapters) fetchChapters(manga.url) else chapters },
-        )
+            }
+            val chaptersDeferred = async {
+                if (fetchChapters) fetchChapters(manga.url) else chapters
+            }
+            SMangaUpdate(mangaDeferred.await(), chaptersDeferred.await())
+        }
     }
 
     private suspend fun fetchChapters(mangaId: String): List<SChapter> {
