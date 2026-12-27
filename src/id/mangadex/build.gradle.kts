@@ -4,6 +4,7 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
+    id("org.jetbrains.kotlin.android")
 }
 
 val meta = JsonSlurper().parse(file("extension.json")) as Map<*, *>
