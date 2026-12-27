@@ -176,22 +176,53 @@ class Hatsu : HttpSource() {
             }
         }
         return byUrl.mapNotNull { (path, anchors) ->
+            // Homepage hero slides link the detail page only from a
+            // "Lihat Detail" button: no img/title text inside the
+            // anchor, the real title is in its title attribute
+            // ("Lihat detail <title>") and in the slide <h1>, and the
+            // cover is the slide background img next to the anchor.
+            // Cards carry the title in .ctitle / img alt. Taking the
+            // anchor text first showed "Lihat Detail" + blank cover
+            // for every hero-only series (user screenshot 27 Dec 2026).
+            val cardTitle = anchors.firstNotNullOfOrNull { a ->
+                a.selectFirst(".ctitle")?.text()?.trim()?.takeIf { it.length > 2 }
+            }
             val alt = anchors.firstNotNullOfOrNull { a ->
                 a.select("img").firstNotNullOfOrNull { img ->
-                    img.attr("alt").trim().removePrefix("Cover ").takeIf { it.length > 2 }
+                    img.attr("alt").trim().removePrefix("Cover ")
+                        .takeIf {
+                            it.length > 2 && !it.equals("No Cover", true) &&
+                                !it.equals("Lihat Detail", true)
+                        }
                 }
+            }
+            val attrTitle = anchors.firstNotNullOfOrNull { a ->
+                a.attr("title").trim()
+                    .replace(Regex("""^Lihat detail\s+""", RegexOption.IGNORE_CASE), "")
+                    .takeIf { it.length > 2 && !it.equals("Lihat Detail", true) }
+            }
+            val slideTitle = anchors.firstNotNullOfOrNull { a ->
+                a.parents().firstOrNull { it.hasClass("slide") }
+                    ?.selectFirst("h1")?.text()?.trim()?.takeIf { it.length > 2 }
             }
             val text = anchors.map { it.text().trim() }
                 .flatMap { it.lines() }
                 .map { it.trim() }
                 .filter {
                     it.length > 2 && !it.startsWith("Chapter", true) &&
-                        !it.equals("Start Reading", true) && it.toFloatOrNull() == null
+                        !it.equals("Start Reading", true) &&
+                        !it.equals("Lihat Detail", true) &&
+                        !it.equals("Baca Sekarang", true) &&
+                        !it.equals("No Cover", true) && it.toFloatOrNull() == null
                 }
                 .maxByOrNull { it.length }
-            val title = alt ?: text ?: return@mapNotNull null
+            val title = cardTitle ?: alt ?: attrTitle ?: slideTitle ?: text
+                ?: return@mapNotNull null
             val cover = anchors.firstNotNullOfOrNull { a ->
                 a.select("img").firstNotNullOfOrNull { imgUrl(it) }
+            } ?: anchors.firstNotNullOfOrNull { a ->
+                a.parents().firstOrNull { it.hasClass("slide") }
+                    ?.select("img")?.firstNotNullOfOrNull { imgUrl(it) }
             }
             SManga.create().apply {
                 url = path
