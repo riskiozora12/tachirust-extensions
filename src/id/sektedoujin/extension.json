@@ -3,7 +3,7 @@
   "slug": "sektedoujin",
   "pkg": "eu.kanade.tachiyomi.extension.id.sektedoujintr",
   "lang": "id",
-  "versionCode": 2,
+  "versionCode": 3,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [

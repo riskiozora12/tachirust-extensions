@@ -220,6 +220,18 @@ class ToolsTest(unittest.TestCase):
             "eu/kanade/tachiyomi/multisrc/hostlock/HostLock.kt")).read()
         self.assertIn("eu.kanade.tachiyomi.sy.rust", lock)
         self.assertIn("GET_SIGNING_CERTIFICATES", lock)
+        # 27 Dec 2026 night: every extension showed "Tidak dimuat" on
+        # the phone after the host lock shipped. The host registers
+        # Application in Injekt (the canonical keiyoushi pattern);
+        # Context is not guaranteed in the shipped build, so verify()
+        # must ask for Application. Certificates must be collected
+        # from every path (history + contents signers + legacy
+        # GET_SIGNATURES), not one branch that can come back empty.
+        self.assertIn("Injekt.get<Application>()", lock)
+        self.assertNotIn("Injekt.get<Context>()", lock)
+        self.assertIn("apkContentsSigners", lock)
+        self.assertIn("signingCertificateHistory", lock)
+        self.assertIn("GET_SIGNATURES", lock)
         import glob as _glob
         for gradle in _glob.glob(os.path.join(root, "src/*/*/build.gradle.kts")):
             self.assertIn(":lib-multisrc:hostlock", open(gradle).read(), gradle)

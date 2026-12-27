@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.multisrc.mangadex
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
 
+import android.app.Application
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.preference.ListPreference
@@ -100,7 +101,7 @@ abstract class MangaDexSource(override val lang: String) : HttpSource(), Configu
     override fun getFilterList(): FilterList = mangaDexFilters()
 
     private val preferences: SharedPreferences by lazy {
-        Injekt.get<Context>().getSharedPreferences("source_$id", Context.MODE_PRIVATE)
+        Injekt.get<Application>().getSharedPreferences("source_$id", Context.MODE_PRIVATE)
     }
 
     override fun setupPreferenceScreen(screen: PreferenceScreen) {
