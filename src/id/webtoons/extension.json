@@ -1,0 +1,17 @@
+{
+  "name": "Webtoons.com (TachiRust)",
+  "slug": "webtoons",
+  "pkg": "eu.kanade.tachiyomi.extension.id.webtoonstr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Webtoons.com",
+      "lang": "id",
+      "baseUrl": "https://www.webtoons.com/id",
+      "versionId": 2
+    }
+  ]
+}

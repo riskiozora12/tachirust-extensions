@@ -1,0 +1,17 @@
+{
+  "name": "Komiku (TachiRust)",
+  "slug": "komiku",
+  "pkg": "eu.kanade.tachiyomi.extension.id.komikutr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Komiku",
+      "lang": "id",
+      "baseUrl": "https://komiku.to",
+      "versionId": 2
+    }
+  ]
+}

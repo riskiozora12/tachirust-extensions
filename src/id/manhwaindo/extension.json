@@ -1,0 +1,17 @@
+{
+  "name": "Manhwa Indo (TachiRust)",
+  "slug": "manhwaindo",
+  "pkg": "eu.kanade.tachiyomi.extension.id.manhwaindotr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manhwa Indo",
+      "lang": "id",
+      "baseUrl": "https://www.manhwaindo.my",
+      "versionId": 2
+    }
+  ]
+}
