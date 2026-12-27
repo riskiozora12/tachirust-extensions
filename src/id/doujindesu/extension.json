@@ -1,0 +1,17 @@
+{
+  "name": "Doujindesu (TachiRust)",
+  "slug": "doujindesu",
+  "pkg": "eu.kanade.tachiyomi.extension.id.doujindesutr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Doujindesu",
+      "lang": "id",
+      "baseUrl": "https://doujin.desu.xxx",
+      "versionId": 2
+    }
+  ]
+}

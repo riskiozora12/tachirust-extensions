@@ -1,0 +1,17 @@
+{
+  "name": "DokiBL (TachiRust)",
+  "slug": "dokibl",
+  "pkg": "eu.kanade.tachiyomi.extension.id.dokibltr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "DokiBL",
+      "lang": "id",
+      "baseUrl": "https://dokibl.com",
+      "versionId": 2
+    }
+  ]
+}

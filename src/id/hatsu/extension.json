@@ -1,0 +1,17 @@
+{
+  "name": "Hatsu (TachiRust)",
+  "slug": "hatsu",
+  "pkg": "eu.kanade.tachiyomi.extension.id.hatsutr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Hatsu",
+      "lang": "id",
+      "baseUrl": "https://new.hatsu.to",
+      "versionId": 2
+    }
+  ]
+}
