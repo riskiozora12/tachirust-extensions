@@ -13,6 +13,17 @@ class ToolsTest(unittest.TestCase):
     def test_repo_validates(self):
         self.assertEqual(validate(), [])
 
+    def test_mangadex_single_user_agent(self):
+        # Regression 27 Dec 2026: add("User-Agent") sent two UA headers
+        # (host browser UA + ours) and MangaDex replied 400, so Terbaru
+        # and Jelajahi showed "Hasil tidak ditemukan". Must stay set().
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        src = open(os.path.join(
+            root, "lib-multisrc/mangadex/src/main/kotlin/eu/kanade/"
+                  "tachiyomi/multisrc/mangadex/MangaDexSource.kt")).read()
+        self.assertIn('.set("User-Agent"', src)
+        self.assertNotIn('.add("User-Agent"', src)
+
     def test_only_en_and_id(self):
         self.assertEqual({m["lang"] for m in find_extensions()}, {"en", "id"})
 

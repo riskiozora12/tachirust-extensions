@@ -48,7 +48,7 @@ def build(apk_dir, out_dir, fingerprint):
         "name": "TachiRust Extensions", "badgeLabel": "TachiRust",
         "signingKey": fingerprint,
         "contact": {"website": "https://github.com/riskiozora12/tachirust-extensions"},
-        "iconUrl": f"{BASE}/icon/eu.kanade.tachiyomi.extension.en.mangadex.png",
+        "iconUrl": f"{BASE}/icon/eu.kanade.tachiyomi.extension.en.mangadextr.png",
         "extensionList": {"extensions": modern},
     }
     with open(os.path.join(out_dir, "index.json"), "w", encoding="utf-8") as f:

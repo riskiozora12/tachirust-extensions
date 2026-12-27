@@ -47,8 +47,13 @@ abstract class MangaDexSource(override val lang: String) : HttpSource(), Configu
 
     private val apiUrl = "https://api.mangadex.org"
 
+    // set(), not add(): the host builder already carries a browser-like
+    // User-Agent. A second UA header makes MangaDex reply 400 ("You must
+    // set an appropriate User-Agent header"), and the browser UA alone
+    // gets a bot-challenge redirect. Exactly one app UA must go out.
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
-        .add("User-Agent", "TachiRust-Extensions/1.0 (https://github.com/riskiozora12/tachirust-extensions)")
+        .set("User-Agent", "TachiRust-Extensions/1.0 (https://github.com/riskiozora12/tachirust-extensions)")
+        .set("Accept", "application/json")
 
     // Small in-memory cache: latest stays near-realtime (30s), browsing is
     // cached longer so scrolling/searching does not hammer the API.
@@ -73,7 +78,12 @@ abstract class MangaDexSource(override val lang: String) : HttpSource(), Configu
             override fun onResponse(call: Call, response: Response) {
                 response.use {
                     if (!it.isSuccessful) {
-                        if (cont.isActive) cont.resumeWithException(IOException("HTTP ${it.code}"))
+                        // Surface the API's own error text instead of a bare
+                        // code, so failures never look like "no results".
+                        val detail = runCatching { it.body.string().take(200) }.getOrDefault("")
+                        if (cont.isActive) cont.resumeWithException(
+                            IOException("MangaDex HTTP ${it.code}: $detail")
+                        )
                     } else if (cont.isActive) {
                         cont.resume(it.body.string())
                     }
