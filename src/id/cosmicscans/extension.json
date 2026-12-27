@@ -3,7 +3,7 @@
   "slug": "cosmicscans",
   "pkg": "eu.kanade.tachiyomi.extension.id.cosmicscanstr",
   "lang": "id",
-  "versionCode": 4,
+  "versionCode": 5,
   "libVersion": "1.6",
   "contentWarning": "MIXED",
   "sources": [

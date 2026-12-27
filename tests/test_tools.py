@@ -614,5 +614,29 @@ class ToolsTest(unittest.TestCase):
 
 
 
+    def test_cosmicscans_api_not_gated_html_20261227(self):
+        # Regression 27 Dec 2026 night (user screenshot): CosmicScans
+        # Terbaru showed HTTP 403 on /manga/?order=update. The site
+        # sits behind a Turnstile browser gate ("Memeriksa browser")
+        # for every non-browser client, so MangaThemesia HTML
+        # scraping can never work. The frontend JSON API on the CDN
+        # host answers without the gate (filter/search/mangaDetail/
+        # readingPage/img/config all 200 live), and reader pages come
+        # from a sealed image session (ECDH+HKDF+AES-GCM, HMAC/XOR
+        # page tokens, verified page 0 JPEG live). The source must
+        # use that API, never the gated HTML archive.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "src/id/cosmicscans/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/cosmicscanstr/CosmicScans.kt")).read()
+        self.assertNotIn("MangaThemesiaSource", src)
+        self.assertIn("https://cdncid.csmcscns.id/v1/manga", src)
+        self.assertIn("/filter", src)
+        self.assertIn("mangaDetail/", src)
+        self.assertIn("/img/session", src)
+        self.assertIn("dev-bypass", src)
+        self.assertIn("cosmic-img-axis", src)
+        meta = [m for m in find_extensions() if m["slug"] == "cosmicscans"][0]
+        self.assertGreaterEqual(meta["versionCode"], 5)
+
 if __name__ == "__main__":
     unittest.main()
