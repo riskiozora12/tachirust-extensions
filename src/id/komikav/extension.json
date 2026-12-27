@@ -1,0 +1,17 @@
+{
+  "name": "Komik AV (TachiRust)",
+  "slug": "komikav",
+  "pkg": "eu.kanade.tachiyomi.extension.id.komikavtr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Komik AV",
+      "lang": "id",
+      "baseUrl": "https://komikav.net",
+      "versionId": 2
+    }
+  ]
+}

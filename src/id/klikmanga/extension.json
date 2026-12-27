@@ -1,0 +1,17 @@
+{
+  "name": "KlikManga (TachiRust)",
+  "slug": "klikmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.id.klikmangatr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "KlikManga",
+      "lang": "id",
+      "baseUrl": "https://v1.klikmanga.net",
+      "versionId": 2
+    }
+  ]
+}

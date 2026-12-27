@@ -1,0 +1,17 @@
+{
+  "name": "Kaguya (TachiRust)",
+  "slug": "kaguya",
+  "pkg": "eu.kanade.tachiyomi.extension.id.kaguyatr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Kaguya",
+      "lang": "id",
+      "baseUrl": "https://02.kaguya.re",
+      "versionId": 2
+    }
+  ]
+}
