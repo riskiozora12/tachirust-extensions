@@ -87,7 +87,11 @@ internal val GENRE_TAGS = listOf(
         Tag("Villainess", "d14322ac-4d6f-4e9b-afd9-629d5f4d8a41"),
         Tag("Virtual Reality", "8c86611e-fab7-4986-9dec-d1a2f44acdd5"),
         Tag("Wuxia", "acc803a4-c95a-4c22-86fc-eb6b582d82a2"),
-        Tag("Zombies", "631ef465-9aba-4afb-b0fc-ea10efe274a8")
+        Tag("Zombies", "631ef465-9aba-4afb-b0fc-ea10efe274a8"),
+        // Content tags (safe+suggestive relevant, excludable).
+        // Incest/Loli/Shota intentionally omitted: outside content policy.
+        Tag("Gore", "b29d6a3d-1569-4e7a-8caf-7557bc92cd5d"),
+        Tag("Sexual Violence", "97893a4c-12af-4dac-b6be-0dffb353568e")
 )
 internal val FORMAT_TAGS = listOf(
         Tag("4-Koma", "b11fda93-8f1d-4bef-b2ed-8803d3733170"),
