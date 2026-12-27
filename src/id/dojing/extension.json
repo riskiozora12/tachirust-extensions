@@ -1,0 +1,17 @@
+{
+  "name": "Dojing.net (TachiRust)",
+  "slug": "dojing",
+  "pkg": "eu.kanade.tachiyomi.extension.id.dojingtr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Dojing.net",
+      "lang": "id",
+      "baseUrl": "https://dojing.net",
+      "versionId": 2
+    }
+  ]
+}

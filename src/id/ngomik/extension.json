@@ -1,0 +1,17 @@
+{
+  "name": "Ngomik (TachiRust)",
+  "slug": "ngomik",
+  "pkg": "eu.kanade.tachiyomi.extension.id.ngomiktr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Ngomik",
+      "lang": "id",
+      "baseUrl": "https://02.ngomik.cc",
+      "versionId": 2
+    }
+  ]
+}

@@ -78,5 +78,15 @@ class ToolsTest(unittest.TestCase):
         health = open(os.path.join(root, "tools/health_check.py")).read()
         self.assertNotIn('method="HEAD"', health)
 
+    def test_every_source_has_own_icon(self):
+        # 27 Dec 2026: user wajib icon semua sumber. Host shows the
+        # extension icon for all sources in an APK, so each source is its
+        # own extension with its site logo; no generic/shared icons.
+        exts = find_extensions()
+        self.assertEqual(len(exts), 28)
+        for m in exts:
+            self.assertEqual(len(m["sources"]), 1, m["pkg"])
+            self.assertTrue(os.path.getsize(os.path.join(m["_dir"], "icon.png")) > 500, m["pkg"])
+
 if __name__ == "__main__":
     unittest.main()

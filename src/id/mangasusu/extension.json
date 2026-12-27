@@ -1,0 +1,17 @@
+{
+  "name": "Mangasusu (TachiRust)",
+  "slug": "mangasusu",
+  "pkg": "eu.kanade.tachiyomi.extension.id.mangasusutr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Mangasusu",
+      "lang": "id",
+      "baseUrl": "https://mangasusuku.com",
+      "versionId": 2
+    }
+  ]
+}

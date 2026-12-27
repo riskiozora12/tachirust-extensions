@@ -1,0 +1,17 @@
+{
+  "name": "ShiyuraSub (TachiRust)",
+  "slug": "shiyurasub",
+  "pkg": "eu.kanade.tachiyomi.extension.id.shiyurasubtr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "ShiyuraSub",
+      "lang": "id",
+      "baseUrl": "https://shiyurasub.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

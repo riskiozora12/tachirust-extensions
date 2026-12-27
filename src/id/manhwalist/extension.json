@@ -1,0 +1,17 @@
+{
+  "name": "Manhwa List (TachiRust)",
+  "slug": "manhwalist",
+  "pkg": "eu.kanade.tachiyomi.extension.id.manhwalisttr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Manhwa List",
+      "lang": "id",
+      "baseUrl": "https://m1.manhwalist.my.id",
+      "versionId": 2
+    }
+  ]
+}

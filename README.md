@@ -33,13 +33,41 @@ https://raw.githubusercontent.com/riskiozora12/tachirust-extensions/repo/index.m
 
 ## Sources / Sumber
 
-| Source | Language | Type |
-|---|---|---|
-| MangaDex | English | Official public API, safe + suggestive only |
-| MangaDex | Indonesia | API publik resmi, safe + suggestive saja |
-| Indonesia Aman (7 sumber) | Indonesia | Komik Station, Manhwa List, Ngomik, ReYume, LepoyTL, NgamenKomik, ShiyuraSub — SAFE |
-| Indonesia Campuran (4 sumber) | Indonesia | Rosyscans, Aarlas, IniOtaku, Maid - Manga — MIXED |
-| Indonesia Dewasa 18+ (15 sumber) | Indonesia | Dojing.net, Kanzenin, Komik Dewasak, Komikindo, Komiktap, Mihentai, Sasangeyou, Lightsaber Scanlation, CrotPedia, Mangapoi, Shiro Doujin, Komikmu, Noromax, Mangasusu, KomikRemaja — NSFW |
+| Source | Language | Content | Site |
+|---|---|---|---|
+| MangaDex (TachiRust) | English | MIXED | https://mangadex.org |
+| Aarlas | Indonesia | MIXED | https://www.arlas.online |
+| CrotPedia | Indonesia | NSFW | https://crotpedia.net |
+| Dojing.net | Indonesia | NSFW | https://dojing.net |
+| IniOtaku | Indonesia | MIXED | https://www.iniotaku2.com |
+| Kanzenin | Indonesia | NSFW | https://kanzenin.info |
+| Komik Dewasak | Indonesia | NSFW | https://komikdewasa.mom |
+| Komikindo | Indonesia | NSFW | https://komikindo.blog |
+| Komikmu | Indonesia | NSFW | https://komikmu.top |
+| KomikRemaja | Indonesia | NSFW | https://komikremaja.art |
+| Komik Station | Indonesia | SAFE | https://komikstation.org |
+| Komiktap | Indonesia | NSFW | https://komiktap.info |
+| LepoyTL | Indonesia | SAFE | https://www.lepoytl.my.id |
+| Lightsaber Scanlation | Indonesia | NSFW | https://lsscanlation.blogspot.com |
+| Maid - Manga | Indonesia | MIXED | https://www.maid.my.id |
+| MangaDex (TachiRust) | Indonesia | MIXED | https://mangadex.org |
+| Mangapoi | Indonesia | NSFW | https://mangapoi.io |
+| Mangasusu | Indonesia | NSFW | https://mangasusuku.com |
+| Manhwa List | Indonesia | SAFE | https://m1.manhwalist.my.id |
+| Mihentai | Indonesia | NSFW | https://mihentai.net |
+| NgamenKomik | Indonesia | SAFE | https://ngamenkomik05.blogspot.com |
+| Ngomik | Indonesia | SAFE | https://02.ngomik.cc |
+| Noromax | Indonesia | NSFW | https://noromax02.my.id |
+| ReYume | Indonesia | SAFE | https://www.re-yume.my.id |
+| Rosyscans | Indonesia | MIXED | https://rosyscans.com |
+| Sasangeyou | Indonesia | NSFW | https://sasangeyou.net |
+| Shiro Doujin | Indonesia | NSFW | https://shirodoujin.com |
+| ShiyuraSub | Indonesia | SAFE | https://shiyurasub.blogspot.com |
+
+Every source is its own extension APK with its own site-logo icon (wajib icon semua sumber).
+The old bundled Indonesia Aman/Campuran/Dewasa packages were replaced by these per-source
+extensions on 27 Dec 2026 — uninstall the three old packages, then install the sources you want;
+source IDs are unchanged, so library entries keep working.
 
 Extensions are system-installed APKs, never embedded in the app. Updates go through the
 system installer. Extension adalah APK terpasang di sistem, tidak dibenamkan di aplikasi.

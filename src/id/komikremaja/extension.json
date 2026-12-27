@@ -1,0 +1,17 @@
+{
+  "name": "KomikRemaja (TachiRust)",
+  "slug": "komikremaja",
+  "pkg": "eu.kanade.tachiyomi.extension.id.komikremajatr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "KomikRemaja",
+      "lang": "id",
+      "baseUrl": "https://komikremaja.art",
+      "versionId": 2
+    }
+  ]
+}

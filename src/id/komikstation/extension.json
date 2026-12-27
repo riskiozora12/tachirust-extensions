@@ -1,0 +1,17 @@
+{
+  "name": "Komik Station (TachiRust)",
+  "slug": "komikstation",
+  "pkg": "eu.kanade.tachiyomi.extension.id.komikstationtr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Komik Station",
+      "lang": "id",
+      "baseUrl": "https://komikstation.org",
+      "versionId": 2
+    }
+  ]
+}

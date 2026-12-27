@@ -1,0 +1,17 @@
+{
+  "name": "IniOtaku (TachiRust)",
+  "slug": "iniotaku",
+  "pkg": "eu.kanade.tachiyomi.extension.id.iniotakutr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "IniOtaku",
+      "lang": "id",
+      "baseUrl": "https://www.iniotaku2.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Komiktap (TachiRust)",
+  "slug": "komiktap",
+  "pkg": "eu.kanade.tachiyomi.extension.id.komiktaptr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Komiktap",
+      "lang": "id",
+      "baseUrl": "https://komiktap.info",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Aarlas (TachiRust)",
+  "slug": "aarlas",
+  "pkg": "eu.kanade.tachiyomi.extension.id.aarlastr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Aarlas",
+      "lang": "id",
+      "baseUrl": "https://www.arlas.online",
+      "versionId": 2
+    }
+  ]
+}

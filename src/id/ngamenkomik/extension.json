@@ -1,0 +1,17 @@
+{
+  "name": "NgamenKomik (TachiRust)",
+  "slug": "ngamenkomik",
+  "pkg": "eu.kanade.tachiyomi.extension.id.ngamenkomiktr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "NgamenKomik",
+      "lang": "id",
+      "baseUrl": "https://ngamenkomik05.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

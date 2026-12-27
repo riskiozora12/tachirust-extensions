@@ -1,0 +1,17 @@
+{
+  "name": "Komikindo (TachiRust)",
+  "slug": "komikindo",
+  "pkg": "eu.kanade.tachiyomi.extension.id.komikindotr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Komikindo",
+      "lang": "id",
+      "baseUrl": "https://komikindo.blog",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Noromax (TachiRust)",
+  "slug": "noromax",
+  "pkg": "eu.kanade.tachiyomi.extension.id.noromaxtr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Noromax",
+      "lang": "id",
+      "baseUrl": "https://noromax02.my.id",
+      "versionId": 2
+    }
+  ]
+}

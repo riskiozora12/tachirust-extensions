@@ -1,0 +1,17 @@
+{
+  "name": "Maid - Manga (TachiRust)",
+  "slug": "maidmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.id.maidmangatr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Maid - Manga",
+      "lang": "id",
+      "baseUrl": "https://www.maid.my.id",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Sasangeyou (TachiRust)",
+  "slug": "sasangeyou",
+  "pkg": "eu.kanade.tachiyomi.extension.id.sasangeyoutr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Sasangeyou",
+      "lang": "id",
+      "baseUrl": "https://sasangeyou.net",
+      "versionId": 2
+    }
+  ]
+}

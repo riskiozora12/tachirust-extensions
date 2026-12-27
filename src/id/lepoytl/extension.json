@@ -1,0 +1,17 @@
+{
+  "name": "LepoyTL (TachiRust)",
+  "slug": "lepoytl",
+  "pkg": "eu.kanade.tachiyomi.extension.id.lepoytltr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "LepoyTL",
+      "lang": "id",
+      "baseUrl": "https://www.lepoytl.my.id",
+      "versionId": 2
+    }
+  ]
+}

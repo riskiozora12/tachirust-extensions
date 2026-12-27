@@ -1,0 +1,17 @@
+{
+  "name": "CrotPedia (TachiRust)",
+  "slug": "crotpedia",
+  "pkg": "eu.kanade.tachiyomi.extension.id.crotpediatr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "CrotPedia",
+      "lang": "id",
+      "baseUrl": "https://crotpedia.net",
+      "versionId": 2
+    }
+  ]
+}

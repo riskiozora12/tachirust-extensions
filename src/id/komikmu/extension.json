@@ -1,0 +1,17 @@
+{
+  "name": "Komikmu (TachiRust)",
+  "slug": "komikmu",
+  "pkg": "eu.kanade.tachiyomi.extension.id.komikmutr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Komikmu",
+      "lang": "id",
+      "baseUrl": "https://komikmu.top",
+      "versionId": 2
+    }
+  ]
+}

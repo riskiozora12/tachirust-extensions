@@ -1,0 +1,17 @@
+{
+  "name": "Lightsaber Scanlation (TachiRust)",
+  "slug": "lightsaber",
+  "pkg": "eu.kanade.tachiyomi.extension.id.lightsabertr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Lightsaber Scanlation",
+      "lang": "id",
+      "baseUrl": "https://lsscanlation.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

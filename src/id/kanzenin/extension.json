@@ -1,0 +1,17 @@
+{
+  "name": "Kanzenin (TachiRust)",
+  "slug": "kanzenin",
+  "pkg": "eu.kanade.tachiyomi.extension.id.kanzenintr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Kanzenin",
+      "lang": "id",
+      "baseUrl": "https://kanzenin.info",
+      "versionId": 2
+    }
+  ]
+}

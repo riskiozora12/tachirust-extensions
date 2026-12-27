@@ -1,0 +1,17 @@
+{
+  "name": "Mangapoi (TachiRust)",
+  "slug": "mangapoi",
+  "pkg": "eu.kanade.tachiyomi.extension.id.mangapoitr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Mangapoi",
+      "lang": "id",
+      "baseUrl": "https://mangapoi.io",
+      "versionId": 2
+    }
+  ]
+}

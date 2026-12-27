@@ -1,0 +1,17 @@
+{
+  "name": "Komik Dewasak (TachiRust)",
+  "slug": "komikdewasak",
+  "pkg": "eu.kanade.tachiyomi.extension.id.komikdewasaktr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Komik Dewasak",
+      "lang": "id",
+      "baseUrl": "https://komikdewasa.mom",
+      "versionId": 2
+    }
+  ]
+}

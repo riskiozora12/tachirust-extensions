@@ -1,0 +1,17 @@
+{
+  "name": "Rosyscans (TachiRust)",
+  "slug": "rosyscans",
+  "pkg": "eu.kanade.tachiyomi.extension.id.rosyscanstr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Rosyscans",
+      "lang": "id",
+      "baseUrl": "https://rosyscans.com",
+      "versionId": 2
+    }
+  ]
+}

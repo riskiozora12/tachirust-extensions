@@ -1,0 +1,17 @@
+{
+  "name": "Mihentai (TachiRust)",
+  "slug": "mihentai",
+  "pkg": "eu.kanade.tachiyomi.extension.id.mihentaitr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Mihentai",
+      "lang": "id",
+      "baseUrl": "https://mihentai.net",
+      "versionId": 2
+    }
+  ]
+}
