@@ -141,5 +141,22 @@ class ToolsTest(unittest.TestCase):
         self.assertIn("zeist-raw-data", zeist)
         self.assertIn("parseBodyFragment", zeist)
 
+    def test_kiryuu_search_advanced_20261227(self):
+        # Regression 27 Dec 2026: archive ?search_term= matches any word
+        # and sorts by popularity, so exact long titles were buried past
+        # page 1 and migration found no alternative for any Kiryuu title.
+        # Search must use the site's advanced_search AJAX (exact phrase),
+        # with apostrophe-variant + shortened-phrase retries.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        kiryuu = open(os.path.join(root, "src/id/kiryuu/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/kiryuutr/Kiryuu.kt")).read()
+        for needle in ("action=advanced_search", "action=get_nonce",
+                       "queryVariants", "genre_exclude", '"updated"'):
+            self.assertIn(needle, kiryuu)
+        # The broken archive search must not be the primary search path:
+        # search_term may only remain in the fallback browseUrl.
+        self.assertEqual(kiryuu.count('"search_term"'), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

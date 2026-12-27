@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.kiryuutr
 
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.network.POST
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
@@ -10,6 +11,7 @@ import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import eu.kanade.tachiyomi.source.online.HttpSource
+import okhttp3.FormBody
 import okhttp3.Headers
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.jsoup.Jsoup
@@ -28,8 +30,20 @@ import java.util.Locale
  *  - Browse:  GET /manga/?the_genre=action,comedy&the_status=ongoing
  *             &the_type=manhwa&orderby=popular|date|title|rating
  *             (values taken from the site's own filter selector, 151 genres)
- *  - Search:  GET /manga/?search_term=<query>    (WordPress /?s= does not
- *             return the archive; search_term is the theme's own field)
+ *  - Search:  POST /wp-admin/admin-ajax.php?action=advanced_search with
+ *             nonce from ?type=search_form&action=get_nonce (the site's
+ *             own advanced search; 24 cards/page, genre include+exclude,
+ *             status/type arrays, orderby popular|updated|title|rating).
+ *             The archive ?search_term= field is NOT used: it matches any
+ *             single word and sorts by popularity, so an exact long title
+ *             ("Legendary Hero Is an Academy Honors Student") is buried
+ *             past page 1 and migration reported "alternative not found"
+ *             for every Kiryuu title (27 Dec 2026). advanced_search
+ *             matches the title phrase exactly, punctuation included:
+ *             "To Hell With Being A Saint, I'm A Doctor" (straight ')
+ *             finds nothing, the curly-’ spelling finds it, so search
+ *             retries apostrophe variants, then progressively shortened
+ *             phrases, before giving up.
  *  - Paging:  /manga/page/<n>/?<same params>
  *  - Detail:  h1 title, og:image cover, a[href*=/genre/] genres,
  *             "Summary" synopsis block, Type row; chapter anchors
@@ -45,9 +59,8 @@ import java.util.Locale
  *
  * versionId = 2 so the source ID differs from Keiyoushi's Kiryuu
  * (same name/lang with versionId 1 would collide and mix libraries).
- * Genre EXCLUDE has no server-side support and cards expose no genres,
- * so only INCLUDE is applied; exclude selections are ignored rather
- * than silently emptying the list.
+ * Genre include AND exclude both go to advanced_search (proven live:
+ * genre=["action"] and genre_exclude=["action"] filter server-side).
  */
 class Kiryuu : HttpSource() {
     override val name = "Kiryuu"
@@ -101,22 +114,125 @@ class Kiryuu : HttpSource() {
         var status = ""
         var type = ""
         val includedGenres = mutableListOf<String>()
+        val excludedGenres = mutableListOf<String>()
         filters.forEach { filter ->
             when (filter) {
-                is OrderFilter -> order = filter.value
+                // advanced_search calls latest "updated"; "date" silently
+                // falls back to popular there (proven live).
+                is OrderFilter -> order = if (filter.value == "date") "updated" else filter.value
                 is StatusFilter -> status = filter.value
                 is TypeFilter -> type = filter.value
                 is GenreGroup -> filter.state.forEach { genre ->
-                    if (genre.state == Filter.TriState.STATE_INCLUDE) {
-                        includedGenres += genre.slug
+                    when (genre.state) {
+                        Filter.TriState.STATE_INCLUDE -> includedGenres += genre.slug
+                        Filter.TriState.STATE_EXCLUDE -> excludedGenres += genre.slug
                     }
                 }
                 else -> Unit
             }
         }
-        val url = browseUrl(page, order, status, type, includedGenres, query.trim())
+        val trimmed = query.trim()
+        return try {
+            val nonce = fetchSearchNonce()
+            var result = advancedSearch(page, trimmed, order, status, type, includedGenres, excludedGenres, nonce)
+            if (page == 1 && result.mangas.isEmpty() && trimmed.isNotBlank()) {
+                // advanced_search matches the title phrase exactly,
+                // punctuation included. A library title from another
+                // source may spell it with a straight apostrophe where
+                // Kiryuu uses curly (or the reverse), or differ in a
+                // trailing word. Retry those spellings, then shorter
+                // phrases, before reporting no alternative.
+                for (variant in queryVariants(trimmed)) {
+                    result = advancedSearch(
+                        page, variant, order, status, type, includedGenres, excludedGenres, nonce,
+                    )
+                    if (result.mangas.isNotEmpty()) break
+                }
+            }
+            result
+        } catch (e: Exception) {
+            // Search endpoint unreachable/changed: fall back to the old
+            // archive listing instead of failing the whole search.
+            val archiveOrder = if (order == "updated") "date" else order
+            val url = browseUrl(page, archiveOrder, status, type, includedGenres, trimmed)
+            fetchMangaPage(url, page, emptyIsError = false)
+        }
+    }
+
+    /**
+     * Apostrophe-swapped spelling first, then the phrase shortened one
+     * trailing word at a time (min 3 words, max 6 retries) — a shortened
+     * phrase is still a substring of the real title, so it matches.
+     */
+    private fun queryVariants(query: String): List<String> {
+        val variants = linkedSetOf<String>()
+        val swapped = query.replace('\'', '’').replace('`', '’')
+        if (swapped != query) variants += swapped
+        val straight = query.replace('’', '\'').replace('‘', '\'')
+        if (straight != query) variants += straight
+        val words = query.split(Regex("\\s+")).filter { it.isNotBlank() }
+        var keep = words.size - 1
+        while (keep >= 3 && variants.size < 8) {
+            variants += words.take(keep).joinToString(" ")
+            keep--
+        }
+        return variants.toList()
+    }
+
+    private suspend fun fetchSearchNonce(): String {
+        val url = "$baseUrl/wp-admin/admin-ajax.php?type=search_form&action=get_nonce"
+        val html = try {
+            client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+        } catch (e: Exception) {
+            throw IOException("Nonce pencarian gagal / search nonce failed: ${e.message} — $url", e)
+        }
+        return NONCE_REGEX.find(html)?.groupValues?.get(1)
+            ?: throw IOException("Nonce pencarian tidak ditemukan / search nonce missing — $url")
+    }
+
+    private suspend fun advancedSearch(
+        page: Int,
+        query: String,
+        order: String,
+        status: String,
+        type: String,
+        includedGenres: List<String>,
+        excludedGenres: List<String>,
+        nonce: String,
+    ): MangasPage {
+        fun jsonArray(values: List<String>): String =
+            values.joinToString(",", "[", "]") { "\"$it\"" }
+        val body = FormBody.Builder()
+            .add("nonce", nonce)
+            .add("page", page.toString())
+            .add("genre", jsonArray(includedGenres))
+            .add("genre_exclude", jsonArray(excludedGenres))
+            .add("author", "[]")
+            .add("artist", "[]")
+            .add("project", "0")
+            .add("type", jsonArray(listOfNotNull(type.ifBlank { null })))
+            .add("status", jsonArray(listOfNotNull(status.ifBlank { null })))
+            .add("order", "desc")
+            .add("orderby", order)
+            .add("query", query)
+            .build()
+        val url = "$baseUrl/wp-admin/admin-ajax.php?action=advanced_search"
+        val html = try {
+            client.newCall(POST(url, headers, body)).awaitSuccess().use { it.body.string() }
+        } catch (e: Exception) {
+            throw IOException("Pencarian gagal / search failed: ${e.message} — $url", e)
+        }
+        if (html.trim() == "-1" || html.trim() == "0") {
+            throw IOException("Nonce pencarian ditolak / search nonce rejected — $url")
+        }
+        if (html.contains("Just a moment", ignoreCase = true) ||
+            html.contains("cf-challenge", ignoreCase = true)
+        ) {
+            throw IOException("Cloudflare challenge — buka situs di browser dulu: $baseUrl/")
+        }
+        val items = parseList(Jsoup.parse(html, baseUrl))
         // Zero results is a legitimate search outcome, not an error.
-        return fetchMangaPage(url, page, emptyIsError = false)
+        return MangasPage(items, items.size >= ADVANCED_SEARCH_PAGE_SIZE)
     }
 
     private fun browseUrl(
@@ -409,6 +525,8 @@ class Kiryuu : HttpSource() {
 
     private companion object {
         const val DAY_MS = 86_400_000L
+        const val ADVANCED_SEARCH_PAGE_SIZE = 24
+        val NONCE_REGEX = Regex("""name=['"]search_nonce['"]\s+value=['"]([a-f0-9]+)['"]""")
         val DETAIL_REGEX = Regex("""https://v8\.kiryuu\.to/manga/[^/]+/?""")
         val CHAPTER_REGEX = Regex("""/manga/[^/]+/chapter-[^/]+/?$""")
         val CHAPTER_NAME_REGEX = Regex(
