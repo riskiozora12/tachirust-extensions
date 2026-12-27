@@ -121,7 +121,7 @@ abstract class MangaDexSource(override val lang: String) : HttpSource(), Configu
             .addQueryParameter("includes[]", "artist")
             .addQueryParameter("contentRating[]", "safe")
             .addQueryParameter("contentRating[]", "suggestive")
-            .addQueryParameter("order[$orderKey]", "desc")
+            .addQueryParameter("order[$orderKey]", if (orderKey == "title") "asc" else "desc")
         if (!query.isNullOrBlank()) builder.addQueryParameter("title", query)
         extra.forEach { (k, v) -> builder.addQueryParameter(k, v) }
         return builder.build().toString()
@@ -164,6 +164,7 @@ abstract class MangaDexSource(override val lang: String) : HttpSource(), Configu
             }
         }
         if (extra.any { it.first == "includedTags[]" }) extra += ("includedTagsMode" to "AND")
+        if (extra.any { it.first == "excludedTags[]" }) extra += ("excludedTagsMode" to "OR")
         return fetchMangaPage(mangaListUrl(page, sort, query, extra))
     }
 
@@ -226,8 +227,14 @@ abstract class MangaDexSource(override val lang: String) : HttpSource(), Configu
         val base = json.getString("baseUrl")
         val chapterJson = json.getJSONObject("chapter")
         val hash = chapterJson.getString("hash")
+        // Preference value "data-saver" is the URL path segment, but the
+        // at-home JSON key is camelCase "dataSaver".
         val quality = preferences.getString("imageQuality", "data") ?: "data"
-        val files = chapterJson.getJSONArray(quality)
+        val jsonKey = if (quality == "data-saver") "dataSaver" else "data"
+        val files = chapterJson.optJSONArray(jsonKey) ?: JSONArray()
+        if (files.length() == 0) throw IOException(
+            "Chapter eksternal / External chapter: tidak ada halaman di MangaDex, baca di situs penerbitnya."
+        )
         return (0 until files.length()).map { i ->
             Page(i, "", "$base/$quality/$hash/${files.getString(i)}")
         }
@@ -239,9 +246,12 @@ abstract class MangaDexSource(override val lang: String) : HttpSource(), Configu
 
     private fun localized(obj: JSONObject?): String? {
         if (obj == null) return null
-        return obj.optString(lang).takeIf { it.isNotBlank() }
-            ?: obj.optString("en").takeIf { it.isNotBlank() }
-            ?: obj.keys().asSequence().firstOrNull()?.let { obj.optString(it) }?.takeIf { it.isNotBlank() }
+        // Deterministic fallback only: never an arbitrary first JSON key
+        // (that showed German descriptions / Korean titles in EN source).
+        for (key in listOf(lang, "en", "ja-ro", "ko-ro", "zh-ro")) {
+            obj.optString(key).takeIf { it.isNotBlank() }?.let { return it }
+        }
+        return null
     }
 
     private fun parseManga(data: JSONObject): SManga {
@@ -271,8 +281,26 @@ abstract class MangaDexSource(override val lang: String) : HttpSource(), Configu
             thumbnail_url = cover
             author = authors.distinct().joinToString().takeIf { it.isNotBlank() }
             artist = artists.distinct().joinToString().takeIf { it.isNotBlank() }
-            description = localized(attrs.optJSONObject("description"))
-            genre = genres.joinToString().takeIf { it.isNotBlank() }
+            val altTitles = (attrs.optJSONArray("altTitles") ?: JSONArray()).let { arr ->
+                (0 until arr.length()).mapNotNull { localized(arr.optJSONObject(it)) }.distinct()
+            }
+            description = listOfNotNull(
+                localized(attrs.optJSONObject("description")),
+                altTitles.takeIf { it.isNotEmpty() }
+                    ?.joinToString(prefix = "Alt titles: "),
+            ).joinToString("\n\n").takeIf { it.isNotBlank() }
+            // lib 1.6 has only a genre string: fold demographic, origin,
+            // year and content rating in so website metadata is not lost.
+            val extra = listOfNotNull(
+                attrs.optString("publicationDemographic").takeIf { it.isNotBlank() && it != "null" }
+                    ?.replaceFirstChar { it.uppercase() },
+                attrs.optString("originalLanguage").takeIf { it.isNotBlank() }
+                    ?.let { "Origin: $it" },
+                attrs.optInt("year", 0).takeIf { it > 0 }?.toString(),
+                attrs.optString("contentRating").takeIf { it == "suggestive" }
+                    ?.replaceFirstChar { it.uppercase() },
+            )
+            genre = (genres + extra).joinToString().takeIf { it.isNotBlank() }
             status = when (attrs.optString("status")) {
                 "ongoing" -> SManga.ONGOING
                 "completed" -> SManga.COMPLETED
@@ -300,7 +328,10 @@ abstract class MangaDexSource(override val lang: String) : HttpSource(), Configu
         }
         return SChapter.create().apply {
             url = data.getString("id")
+            val external = !attrs.optString("externalUrl").isNullOrBlank() &&
+                attrs.optString("externalUrl") != "null"
             name = buildString {
+                if (external) append("[External] ")
                 if (volume != null) append("Vol. $volume ")
                 if (chapter != null) append("Ch. $chapter")
                 if (title != null) {
