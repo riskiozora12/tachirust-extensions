@@ -178,7 +178,7 @@ class Mangalay : HttpSource() {
             ).map { post ->
                 SChapter.create().apply {
                     url = post.url
-                    name = if (post.part > 0) {
+                    this.name = if (post.part > 0) {
                         "Chapter ${formatNumber(post.number)} (Bagian ${post.part})"
                     } else {
                         "Chapter ${formatNumber(post.number)}"
