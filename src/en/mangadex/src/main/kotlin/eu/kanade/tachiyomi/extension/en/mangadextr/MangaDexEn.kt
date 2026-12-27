@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.extension.en.mangadex
+package eu.kanade.tachiyomi.extension.en.mangadextr
 
 import eu.kanade.tachiyomi.multisrc.mangadex.MangaDexSource
 

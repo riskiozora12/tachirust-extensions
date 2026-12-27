@@ -26,10 +26,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
-import android.app.Application
-import java.time.Instant
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -38,7 +37,7 @@ import java.util.concurrent.ConcurrentHashMap
  * Content ratings are limited to safe + suggestive.
  */
 abstract class MangaDexSource(override val lang: String) : HttpSource(), ConfigurableSource {
-    override val name = "MangaDex"
+    override val name = "MangaDex (TachiRust)"
     override val baseUrl = "https://mangadex.org"
     override val supportsLatest = true
     override val versionId = 1
@@ -83,9 +82,7 @@ abstract class MangaDexSource(override val lang: String) : HttpSource(), Configu
 
     override fun getFilterList(): FilterList = mangaDexFilters()
 
-    private val preferences: SharedPreferences by lazy {
-        Injekt.get<Application>().getSharedPreferences("mangadex-$lang", 0)
-    }
+    private val preferences: SharedPreferences by lazy { getSourcePreferences() }
 
     override fun setupPreferenceScreen(screen: PreferenceScreen) {
         ListPreference(screen.context).apply {
@@ -300,7 +297,10 @@ abstract class MangaDexSource(override val lang: String) : HttpSource(), Configu
             chapter_number = chapter?.toFloatOrNull() ?: -1f
             scanlator = groups.distinct().joinToString().takeIf { it.isNotBlank() }
             date_upload = runCatching {
-                Instant.parse(attrs.optString("publishAt")).toEpochMilli()
+                // SimpleDateFormat, not java.time: minSdk 21 has no java.time.
+                SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US)
+                    .apply { timeZone = TimeZone.getTimeZone("UTC") }
+                    .parse(attrs.optString("publishAt"))?.time ?: 0L
             }.getOrDefault(0L)
         }
     }
