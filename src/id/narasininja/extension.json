@@ -1,0 +1,17 @@
+{
+  "name": "NarasiNinja (TachiRust)",
+  "slug": "narasininja",
+  "pkg": "eu.kanade.tachiyomi.extension.id.narasininjatr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "NarasiNinja",
+      "lang": "id",
+      "baseUrl": "https://narasininja.net",
+      "versionId": 2
+    }
+  ]
+}

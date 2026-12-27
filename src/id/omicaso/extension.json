@@ -1,0 +1,17 @@
+{
+  "name": "Omicaso (TachiRust)",
+  "slug": "omicaso",
+  "pkg": "eu.kanade.tachiyomi.extension.id.omicasotr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Omicaso",
+      "lang": "id",
+      "baseUrl": "https://omicaso.org",
+      "versionId": 2
+    }
+  ]
+}
