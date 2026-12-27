@@ -96,10 +96,10 @@ class Omicaso : HttpSource() {
                 ?: link.text().trim().lines().firstOrNull()?.trim()?.ifBlank { null }
                 ?: return@mapNotNull null
             if (query.isNotBlank() && !title.contains(query, true)) return@mapNotNull null
-            SManga.create().apply {
-                url = path
-                this.title = title
-                thumbnail_url = img?.let { imgUrl(it.absUrl("src").ifBlank { it.attr("src") }) }
+            SManga.create().also { item ->
+                item.url = path
+                item.title = title
+                item.thumbnail_url = img?.let { imgUrl(it.absUrl("src").ifBlank { it.attr("src") }) }
             }
         }
         if (mangas.isEmpty() && page == 1) {
@@ -118,18 +118,18 @@ class Omicaso : HttpSource() {
         val url = baseUrl + manga.url
         val doc = fetchDocument(url)
         val details = if (fetchDetails) {
-            SManga.create().apply {
-                this.url = manga.url
-                title = doc.selectFirst("h1")?.text()?.trim()?.ifBlank { null } ?: manga.title
-                thumbnail_url = doc.selectFirst("meta[property=og:image]")?.attr("content")
+            SManga.create().also { item ->
+                item.url = manga.url
+                item.title = doc.selectFirst("h1")?.text()?.trim()?.ifBlank { null } ?: manga.title
+                item.thumbnail_url = doc.selectFirst("meta[property=og:image]")?.attr("content")
                     ?.let { imgUrl(it) } ?: manga.thumbnail_url
-                description = doc.selectFirst("meta[property=og:description]")?.attr("content")
+                item.description = doc.selectFirst("meta[property=og:description]")?.attr("content")
                     ?.trim()?.ifBlank { null }
-                genre = doc.select("a[href*='genre='], a[href*=/genre/]")
+                item.genre = doc.select("a[href*='genre='], a[href*=/genre/]")
                     .map { it.text().trim() }
                     .filter { it.isNotBlank() }.distinct().joinToString().ifBlank { null }
-                status = SManga.UNKNOWN
-                initialized = true
+                item.status = SManga.UNKNOWN
+                item.initialized = true
             }
         } else {
             manga
@@ -143,14 +143,14 @@ class Omicaso : HttpSource() {
                 val number = NUMBER_REGEX.find(name)?.groupValues?.get(1)
                     ?: NUMBER_REGEX.find(href)?.groupValues?.get(1)
                     ?: return@mapNotNull null
-                SChapter.create().apply {
-                    this.url = pathOf(href)
-                    this.name = if (name.contains("chapter", true) || name.contains("ch.", true)) {
+                SChapter.create().also { item ->
+                    item.url = pathOf(href)
+                    item.name = if (name.contains("chapter", true) || name.contains("ch.", true)) {
                         name
                     } else {
                         "Chapter $number"
                     }
-                    chapter_number = number.toFloatOrNull() ?: -1f
+                    item.chapter_number = number.toFloatOrNull() ?: -1f
                 }
             }.distinctBy { it.url }
                 .sortedByDescending { it.chapter_number }

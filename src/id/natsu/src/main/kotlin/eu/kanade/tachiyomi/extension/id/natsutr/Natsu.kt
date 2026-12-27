@@ -128,10 +128,10 @@ class Natsu : HttpSource() {
             val title = img?.attr("alt")?.trim()?.ifBlank { null }
                 ?: link.text().trim().lines().firstOrNull()?.trim()?.ifBlank { null }
                 ?: return@mapNotNull null
-            SManga.create().apply {
-                url = path
-                this.title = title
-                thumbnail_url = img?.let {
+            SManga.create().also { item ->
+                item.url = path
+                item.title = title
+                item.thumbnail_url = img?.let {
                     imgUrl(it.absUrl("src").ifBlank { it.attr("src") })
                 }
             }
@@ -152,17 +152,17 @@ class Natsu : HttpSource() {
         val url = baseUrl + manga.url
         val doc = fetchDocument(url)
         val details = if (fetchDetails) {
-            SManga.create().apply {
-                this.url = manga.url
-                title = doc.selectFirst("h1")?.text()?.trim()?.ifBlank { null } ?: manga.title
-                thumbnail_url = doc.selectFirst("meta[property=og:image]")?.attr("content")
+            SManga.create().also { item ->
+                item.url = manga.url
+                item.title = doc.selectFirst("h1")?.text()?.trim()?.ifBlank { null } ?: manga.title
+                item.thumbnail_url = doc.selectFirst("meta[property=og:image]")?.attr("content")
                     ?.let { imgUrl(it) } ?: manga.thumbnail_url
-                description = doc.selectFirst("meta[property=og:description]")?.attr("content")
+                item.description = doc.selectFirst("meta[property=og:description]")?.attr("content")
                     ?.trim()?.ifBlank { null }
-                genre = doc.select("a[href*=/genre/]").map { it.text().trim() }
+                item.genre = doc.select("a[href*=/genre/]").map { it.text().trim() }
                     .filter { it.isNotBlank() }.distinct().joinToString().ifBlank { null }
-                status = SManga.UNKNOWN
-                initialized = true
+                item.status = SManga.UNKNOWN
+                item.initialized = true
             }
         } else {
             manga
@@ -171,11 +171,11 @@ class Natsu : HttpSource() {
             doc.select("a[href*=/chapter-]").mapNotNull { link ->
                 val href = link.absUrl("href").ifBlank { link.attr("href") }
                 val number = CHAPTER_REGEX.find(href)?.groupValues?.get(1) ?: return@mapNotNull null
-                SChapter.create().apply {
-                    this.url = pathOf(href)
-                    name = "Chapter $number"
-                    chapter_number = number.toFloatOrNull() ?: -1f
-                    date_upload = parseRelativeDate(link.parent()?.text())
+                SChapter.create().also { item ->
+                    item.url = pathOf(href)
+                    item.name = "Chapter $number"
+                    item.chapter_number = number.toFloatOrNull() ?: -1f
+                    item.date_upload = parseRelativeDate(link.parent()?.text())
                 }
             }.distinctBy { it.url }
         } else {

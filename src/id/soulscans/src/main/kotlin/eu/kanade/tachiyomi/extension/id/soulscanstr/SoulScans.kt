@@ -114,14 +114,14 @@ class SoulScans : HttpSource() {
         val slug = item.optString("slug")
         val title = item.optString("title")
         if (slug.isBlank() || title.isBlank()) return null
-        return SManga.create().apply {
-            url = "/comic/$slug"
-            this.title = title
-            thumbnail_url = imageUrl(item.optString("poster_image_url"))
-            author = item.optString("author_name").ifBlank { null }
-            genre = listOf(item.optString("primary_genre"), item.optString("comic_subtype"))
+        return SManga.create().also { item ->
+            item.url = "/comic/$slug"
+            item.title = title
+            item.thumbnail_url = imageUrl(item.optString("poster_image_url"))
+            item.author = item.optString("author_name").ifBlank { null }
+            item.genre = listOf(item.optString("primary_genre"), item.optString("comic_subtype"))
                 .filter { it.isNotBlank() }.joinToString().ifBlank { null }
-            status = parseStatus(item.optString("comic_status").ifBlank { item.optString("series_status") })
+            item.status = parseStatus(item.optString("comic_status").ifBlank { item.optString("series_status") })
         }
     }
 
@@ -160,23 +160,23 @@ class SoulScans : HttpSource() {
             val genreNames = (0 until genres.length()).mapNotNull { i ->
                 genres.optJSONObject(i)?.optString("name")?.ifBlank { null }
             }
-            SManga.create().apply {
-                url = manga.url
-                title = json.optString("title").ifBlank { manga.title }
-                thumbnail_url = imageUrl(json.optString("poster_image_url")) ?: manga.thumbnail_url
-                author = json.optString("author_name").ifBlank { null }
-                artist = json.optString("artist_name").ifBlank { null }
-                description = listOfNotNull(
+            SManga.create().also { item ->
+                item.url = manga.url
+                item.title = json.optString("title").ifBlank { manga.title }
+                item.thumbnail_url = imageUrl(json.optString("poster_image_url")) ?: manga.thumbnail_url
+                item.author = json.optString("author_name").ifBlank { null }
+                item.artist = json.optString("artist_name").ifBlank { null }
+                item.description = listOfNotNull(
                     json.optString("synopsis").ifBlank { null },
                     json.optString("alternative_titles").takeIf { it.isNotBlank() && it != "null" }
                         ?.let { "Judul alternatif: $it" },
                 ).joinToString("\n\n").ifBlank { null }
-                genre = (genreNames + listOfNotNull(json.optString("comic_subtype").ifBlank { null }))
+                item.genre = (genreNames + listOfNotNull(json.optString("comic_subtype").ifBlank { null }))
                     .joinToString().ifBlank { null }
-                status = parseStatus(
+                item.status = parseStatus(
                     json.optString("comic_status").ifBlank { json.optString("series_status") },
                 )
-                initialized = true
+                item.initialized = true
             }
         } else {
             manga
@@ -188,14 +188,14 @@ class SoulScans : HttpSource() {
                 val unitSlug = unit.optString("slug")
                 if (unitSlug.isBlank()) return@mapNotNull null
                 val number = unit.optString("number").toFloatOrNull()
-                SChapter.create().apply {
-                    url = "/comic/$slug/chapter/$unitSlug"
+                SChapter.create().also { item ->
+                    item.url = "/comic/$slug/chapter/$unitSlug"
                     val label = unit.optString("title").ifBlank {
                         "Chapter ${number?.let { trimNumber(it) } ?: unitSlug}"
                     }
-                    name = if (unit.optBoolean("is_locked")) "$label 🔒" else label
-                    chapter_number = number ?: -1f
-                    date_upload = parseIsoDate(unit.optString("created_at"))
+                    item.name = if (unit.optBoolean("is_locked")) "$label 🔒" else label
+                    item.chapter_number = number ?: -1f
+                    item.date_upload = parseIsoDate(unit.optString("created_at"))
                 }
             }.distinctBy { it.url }
         } else {

@@ -115,14 +115,14 @@ class StoryAboutUs : HttpSource() {
             val title = a.selectFirst("h2, h3, h4")?.text()?.trim()
                 ?: a.text().trim().lines().firstOrNull()?.trim()
             if (title.isNullOrBlank() || bySlug.containsKey(slug)) return@forEach
-            bySlug[slug] = SManga.create().apply {
-                url = "/novel/reader.html?novel=$slug&chapter=1"
-                this.title = title
-                thumbnail_url = a.selectFirst("img")?.absUrl("src")?.ifBlank { null }
-                genre = Regex("#([A-Za-z0-9_]+)").findAll(cardText)
+            bySlug[slug] = SManga.create().also { item ->
+                item.url = "/novel/reader.html?novel=$slug&chapter=1"
+                item.title = title
+                item.thumbnail_url = a.selectFirst("img")?.absUrl("src")?.ifBlank { null }
+                item.genre = Regex("#([A-Za-z0-9_]+)").findAll(cardText)
                     .map { it.groupValues[1] }.distinct().joinToString()
                     .ifBlank { null }
-                status = parseStatus(cardText)
+                item.status = parseStatus(cardText)
             }
         }
         if (bySlug.isNotEmpty()) return bySlug.values.toList()
@@ -133,9 +133,9 @@ class StoryAboutUs : HttpSource() {
             val slug = Regex("novel=([a-z0-9-]+)").find(href)?.groupValues?.get(1)
                 ?: return@mapNotNull null
             if (title.isBlank()) return@mapNotNull null
-            SManga.create().apply {
-                url = "/novel/reader.html?novel=$slug&chapter=1"
-                this.title = title
+            SManga.create().also { item ->
+                item.url = "/novel/reader.html?novel=$slug&chapter=1"
+                item.title = title
             }
         }.distinctBy { it.url }
     }
@@ -159,18 +159,18 @@ class StoryAboutUs : HttpSource() {
             ?: throw IOException("URL novel tidak dikenal — ${manga.url}")
         val doc = fetchDocument("$baseUrl/novel/reader.html?novel=$slug&chapter=1")
         val details = if (fetchDetails) {
-            SManga.create().apply {
-                url = manga.url
-                title = manga.title
-                thumbnail_url = doc.selectFirst("meta[property=og:image]")
+            SManga.create().also { item ->
+                item.url = manga.url
+                item.title = manga.title
+                item.thumbnail_url = doc.selectFirst("meta[property=og:image]")
                     ?.attr("content")?.ifBlank { null } ?: manga.thumbnail_url
-                description = doc.selectFirst("meta[name=description]")
+                item.description = doc.selectFirst("meta[name=description]")
                     ?.attr("content")?.ifBlank { null }
                     ?: doc.select("p").map { it.text().trim() }
                         .filter { it.length > 80 }.maxByOrNull { it.length }
-                genre = manga.genre
-                status = manga.status
-                initialized = true
+                item.genre = manga.genre
+                item.status = manga.status
+                item.initialized = true
             }
         } else {
             manga
@@ -184,10 +184,10 @@ class StoryAboutUs : HttpSource() {
                 }.distinct().sortedDescending()
             val effective = numbers.ifEmpty { listOf(1) }
             effective.map { number ->
-                SChapter.create().apply {
-                    url = "/novel/reader.html?novel=$slug&chapter=$number"
-                    name = "Bab $number"
-                    chapter_number = number.toFloat()
+                SChapter.create().also { item ->
+                    item.url = "/novel/reader.html?novel=$slug&chapter=$number"
+                    item.name = "Bab $number"
+                    item.chapter_number = number.toFloat()
                 }
             }
         } else {

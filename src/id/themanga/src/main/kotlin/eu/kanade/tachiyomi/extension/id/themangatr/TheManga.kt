@@ -162,11 +162,11 @@ class TheManga : HttpSource() {
                     ?: a.selectFirst("img")?.attr("alt")?.trim()
                     ?: a.attr("title").trim()
                 if (title.isNullOrBlank()) return@mapNotNull null
-                SManga.create().apply {
-                    url = href
-                    this.title = title.removePrefix("Baca ")
+                SManga.create().also { item ->
+                    item.url = href
+                    item.title = title.removePrefix("Baca ")
                         .removeSuffix(" Bahasa Indonesia").trim()
-                    thumbnail_url = a.selectFirst("img")?.let { img ->
+                    item.thumbnail_url = a.selectFirst("img")?.let { img ->
                         img.absUrl("src").ifBlank { img.absUrl("data-src") }
                     }?.ifBlank { null }
                 }
@@ -186,20 +186,20 @@ class TheManga : HttpSource() {
             if (heading.isBlank() && doc.selectFirst("meta[property=og:title]") == null) {
                 throw IOException("Detail tidak ditemukan / series not found — ${manga.url}")
             }
-            SManga.create().apply {
-                url = manga.url
-                title = heading.ifBlank { manga.title }
-                thumbnail_url = doc.selectFirst("meta[property=og:image]")
+            SManga.create().also { item ->
+                item.url = manga.url
+                item.title = heading.ifBlank { manga.title }
+                item.thumbnail_url = doc.selectFirst("meta[property=og:image]")
                     ?.attr("content")?.ifBlank { null } ?: manga.thumbnail_url
-                description = doc.selectFirst("meta[name=description]")
+                item.description = doc.selectFirst("meta[name=description]")
                     ?.attr("content")?.ifBlank { null }
                     ?: doc.select("p").map { it.text().trim() }
                         .filter { it.length > 80 }.maxByOrNull { it.length }
-                genre = doc.select("a[href*=/genre/]")
+                item.genre = doc.select("a[href*=/genre/]")
                     .map { it.text().trim() }.filter { it.isNotBlank() }
                     .distinct().joinToString().ifBlank { null }
-                status = parseStatus(doc.body().text())
-                initialized = true
+                item.status = parseStatus(doc.body().text())
+                item.initialized = true
             }
         } else {
             manga
@@ -213,11 +213,11 @@ class TheManga : HttpSource() {
                     ?: Regex("Chapter\\s+([0-9]+(?:\\.[0-9]+)?)")
                         .find(text)?.groupValues?.get(1)?.toFloatOrNull()
                 if (href.isBlank() || number == null) return@mapNotNull null
-                SChapter.create().apply {
-                    url = if (href.startsWith("http")) href else href
-                    name = "Chapter ${trimNumber(number)}"
-                    chapter_number = number
-                    date_upload = parseDate(a.parent()?.text().orEmpty())
+                SChapter.create().also { item ->
+                    item.url = if (href.startsWith("http")) href else href
+                    item.name = "Chapter ${trimNumber(number)}"
+                    item.chapter_number = number
+                    item.date_upload = parseDate(a.parent()?.text().orEmpty())
                 }
             }.distinctBy { it.url }
         } else {

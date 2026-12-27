@@ -117,13 +117,13 @@ class OtaScans : HttpSource() {
             if (title.isBlank()) return@mapNotNull null
             val genres = card.select(".manga-genres a, .genre-item").map { it.text().trim() }
             if (genres.any { it.lowercase(Locale.ROOT) in excluded }) return@mapNotNull null
-            SManga.create().apply {
-                this.url = pathOf(href)
-                this.title = title
-                thumbnail_url = card.selectFirst(".manga__thumb img, img")?.let {
+            SManga.create().also { item ->
+                item.url = pathOf(href)
+                item.title = title
+                item.thumbnail_url = card.selectFirst(".manga__thumb img, img")?.let {
                     imgUrl(it.absUrl("src").ifBlank { it.attr("src") })
                 }
-                genre = genres.filter { it.isNotBlank() }.joinToString().ifBlank { null }
+                item.genre = genres.filter { it.isNotBlank() }.joinToString().ifBlank { null }
             }
         }.distinctBy { it.url }
         if (mangas.isEmpty() && page == 1) {
@@ -143,20 +143,20 @@ class OtaScans : HttpSource() {
         val url = baseUrl + manga.url
         val doc = fetchDocument(url)
         val details = if (fetchDetails) {
-            SManga.create().apply {
-                this.url = manga.url
-                title = doc.selectFirst(".post-title h1, h1")?.text()?.trim()?.ifBlank { null }
+            SManga.create().also { item ->
+                item.url = manga.url
+                item.title = doc.selectFirst(".post-title h1, h1")?.text()?.trim()?.ifBlank { null }
                     ?: manga.title
-                thumbnail_url = doc.selectFirst(".summary_image img, meta[property=og:image]")
+                item.thumbnail_url = doc.selectFirst(".summary_image img, meta[property=og:image]")
                     ?.let { if (it.tagName() == "meta") imgUrl(it.attr("content")) else imgUrl(it.absUrl("src").ifBlank { it.attr("src") }) }
                     ?: manga.thumbnail_url
-                author = doc.selectFirst(".author-content a")?.text()?.trim()?.ifBlank { null }
-                artist = doc.selectFirst(".artist-content a")?.text()?.trim()?.ifBlank { null }
-                description = doc.selectFirst(".summary__content")?.text()?.trim()?.ifBlank { null }
-                genre = doc.select(".genres-content a").map { it.text().trim() }
+                item.author = doc.selectFirst(".author-content a")?.text()?.trim()?.ifBlank { null }
+                item.artist = doc.selectFirst(".artist-content a")?.text()?.trim()?.ifBlank { null }
+                item.description = doc.selectFirst(".summary__content")?.text()?.trim()?.ifBlank { null }
+                item.genre = doc.select(".genres-content a").map { it.text().trim() }
                     .filter { it.isNotBlank() }.distinct().joinToString().ifBlank { null }
-                status = parseStatus(doc.selectFirst(".post-status .summary-content")?.text())
-                initialized = true
+                item.status = parseStatus(doc.selectFirst(".post-status .summary-content")?.text())
+                item.initialized = true
             }
         } else {
             manga
@@ -176,13 +176,13 @@ class OtaScans : HttpSource() {
                 val name = link.text().trim().lines().firstOrNull()?.trim()
                     ?: return@mapNotNull null
                 if (name.isBlank()) return@mapNotNull null
-                SChapter.create().apply {
-                    this.url = pathOf(href)
-                    this.name = name
-                    chapter_number = CHAPTER_REGEX.find(name)?.groupValues?.get(1)?.toFloatOrNull()
+                SChapter.create().also { item ->
+                    item.url = pathOf(href)
+                    item.name = name
+                    item.chapter_number = CHAPTER_REGEX.find(name)?.groupValues?.get(1)?.toFloatOrNull()
                         ?: CHAPTER_REGEX.find(href)?.groupValues?.get(1)?.toFloatOrNull()
                         ?: -1f
-                    date_upload = parseRelativeDate(row.selectFirst(".chapter-release-date")?.text())
+                    item.date_upload = parseRelativeDate(row.selectFirst(".chapter-release-date")?.text())
                 }
             }.distinctBy { it.url }
         } else {

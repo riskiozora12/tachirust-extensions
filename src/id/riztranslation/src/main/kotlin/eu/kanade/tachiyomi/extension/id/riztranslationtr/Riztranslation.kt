@@ -114,15 +114,15 @@ class Riztranslation : HttpSource() {
         val id = book.optInt("id", -1)
         val title = book.optString("judul")
         if (id < 0 || title.isBlank()) return null
-        return SManga.create().apply {
-            url = "/detail/$id"
-            this.title = title
-            thumbnail_url = book.optString("cover").ifBlank { null }
-            author = book.optString("author").ifBlank { null }
-            artist = book.optString("artist").ifBlank { null }
-            genre = (genreNames(book) + listOfNotNull(book.optString("type").ifBlank { null }))
+        return SManga.create().also { item ->
+            item.url = "/detail/$id"
+            item.title = title
+            item.thumbnail_url = book.optString("cover").ifBlank { null }
+            item.author = book.optString("author").ifBlank { null }
+            item.artist = book.optString("artist").ifBlank { null }
+            item.genre = (genreNames(book) + listOfNotNull(book.optString("type").ifBlank { null }))
                 .joinToString().ifBlank { null }
-            status = parseStatus(book.optString("status"))
+            item.status = parseStatus(book.optString("status"))
         }
     }
 
@@ -144,12 +144,12 @@ class Riztranslation : HttpSource() {
             ?: throw IOException("Detail tidak ditemukan / not found — ${manga.url}")
         val details = if (fetchDetails) {
             (parseBook(book) ?: manga).apply {
-                description = listOfNotNull(
+                item.description = listOfNotNull(
                     book.optString("synopsis").ifBlank { null },
                     book.optString("alt_judul").ifBlank { null }
                         ?.let { "Judul alternatif: $it" },
                 ).joinToString("\n\n").ifBlank { null }
-                initialized = true
+                item.initialized = true
             }
         } else {
             manga
@@ -161,13 +161,13 @@ class Riztranslation : HttpSource() {
                 val chapterId = ch.optInt("id", -1)
                 if (chapterId < 0) return@mapNotNull null
                 val number = ch.optDouble("chapter", -1.0)
-                SChapter.create().apply {
-                    url = "/view/$id/$chapterId"
-                    name = ch.optString("nama").ifBlank {
+                SChapter.create().also { item ->
+                    item.url = "/view/$id/$chapterId"
+                    item.name = ch.optString("nama").ifBlank {
                         "Chapter ${trimNumber(number)}"
                     }
-                    chapter_number = number.toFloat()
-                    date_upload = parseIsoDate(ch.optString("created_at"))
+                    item.chapter_number = number.toFloat()
+                    item.date_upload = parseIsoDate(ch.optString("created_at"))
                 }
             }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
         } else {

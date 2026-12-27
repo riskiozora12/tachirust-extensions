@@ -77,17 +77,17 @@ class PixHentai : HttpSource() {
             val href = link.absUrl("href")
             val title = link.text().trim()
             if (href.isBlank() || title.isBlank()) return@mapNotNull null
-            SManga.create().apply {
-                this.url = pathOf(href)
-                this.title = title
-                thumbnail_url = article.selectFirst(".thumbnail img, img")?.let { img ->
+            SManga.create().also { item ->
+                item.url = pathOf(href)
+                item.title = title
+                item.thumbnail_url = article.selectFirst(".thumbnail img, img")?.let { img ->
                     img.absUrl("data-src").ifBlank { img.absUrl("src") }.ifBlank { null }
                 }
-                genre = article.classNames()
+                item.genre = article.classNames()
                     .filter { it.startsWith("category-") }
                     .joinToString { it.removePrefix("category-").replace('-', ' ') }
                     .ifBlank { null }
-                status = SManga.COMPLETED
+                item.status = SManga.COMPLETED
             }
         }.distinctBy { it.url }
         if (mangas.isEmpty()) throw IOException("Tidak ada hasil / no results — $url")
@@ -103,27 +103,27 @@ class PixHentai : HttpSource() {
     ): SMangaUpdate {
         val doc = fetchDocument(baseUrl + manga.url)
         val details = if (fetchDetails) {
-            SManga.create().apply {
-                url = manga.url
-                title = doc.selectFirst("h1.entry-title, h1")?.text()?.trim()?.ifBlank { null } ?: manga.title
-                thumbnail_url = doc.selectFirst("meta[property=og:image]")?.attr("content")?.ifBlank { null }
+            SManga.create().also { item ->
+                item.url = manga.url
+                item.title = doc.selectFirst("h1.entry-title, h1")?.text()?.trim()?.ifBlank { null } ?: manga.title
+                item.thumbnail_url = doc.selectFirst("meta[property=og:image]")?.attr("content")?.ifBlank { null }
                     ?: manga.thumbnail_url
-                description = doc.select(".entry-content p").joinToString("\n\n") { it.text().trim() }
+                item.description = doc.select(".entry-content p").joinToString("\n\n") { it.text().trim() }
                     .ifBlank { null }
-                genre = doc.select("a[href*=/genre/]").map { it.text().trim() }
+                item.genre = doc.select("a[href*=/genre/]").map { it.text().trim() }
                     .filter { it.isNotBlank() }.distinct().joinToString().ifBlank { null }
-                status = SManga.COMPLETED
-                initialized = true
+                item.status = SManga.COMPLETED
+                item.initialized = true
             }
         } else {
             manga
         }
         val chapterList = if (fetchChapters) {
             listOf(
-                SChapter.create().apply {
-                    url = manga.url
-                    name = "Chapter 1"
-                    chapter_number = 1f
+                SChapter.create().also { item ->
+                    item.url = manga.url
+                    item.name = "Chapter 1"
+                    item.chapter_number = 1f
                 },
             )
         } else {

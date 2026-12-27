@@ -107,10 +107,10 @@ class Softkomik : HttpSource() {
                 link.selectFirst("h1, h2, h3, h4")?.text() ?: "",
             ).firstOrNull { it.isNotBlank() }?.trim() ?: return@forEach
             if (path !in byUrl) {
-                byUrl[path] = SManga.create().apply {
-                    url = path
-                    this.title = title
-                    thumbnail_url = img?.let { unwrapNextImage(it.absUrl("src")) }
+                byUrl[path] = SManga.create().also { item ->
+                    item.url = path
+                    item.title = title
+                    item.thumbnail_url = img?.let { unwrapNextImage(it.absUrl("src")) }
                 }
             }
         }
@@ -134,26 +134,26 @@ class Softkomik : HttpSource() {
     ): SMangaUpdate {
         val doc = fetchDocument(baseUrl + manga.url)
         val details = if (fetchDetails) {
-            SManga.create().apply {
-                url = manga.url
-                title = doc.selectFirst("h1")?.text()?.trim()?.ifBlank { null } ?: manga.title
-                thumbnail_url = doc.selectFirst("meta[property=og:image]")?.attr("content")
+            SManga.create().also { item ->
+                item.url = manga.url
+                item.title = doc.selectFirst("h1")?.text()?.trim()?.ifBlank { null } ?: manga.title
+                item.thumbnail_url = doc.selectFirst("meta[property=og:image]")?.attr("content")
                     ?.ifBlank { null } ?: manga.thumbnail_url
-                description = doc.select("p").map { it.text().trim() }
+                item.description = doc.select("p").map { it.text().trim() }
                     .filter { it.length > 40 }.maxByOrNull { it.length }
-                genre = doc.select("a[href*=/komik/genre/]").map { it.text().trim() }
+                item.genre = doc.select("a[href*=/komik/genre/]").map { it.text().trim() }
                     .filter { it.isNotBlank() }.distinct().joinToString().ifBlank { null }
                 val text = doc.body().text()
-                author = Regex("Author\\s+([^\\n]+)").find(text)?.groupValues?.get(1)
+                item.author = Regex("Author\\s+([^\\n]+)").find(text)?.groupValues?.get(1)
                     ?.trim()?.ifBlank { null }
-                status = when {
+                item.status = when {
                     text.contains("ongoing", true) -> SManga.ONGOING
                     text.contains("completed", true) || text.contains("tamat", true) ->
                         SManga.COMPLETED
                     text.contains("hiatus", true) -> SManga.ON_HIATUS
                     else -> SManga.UNKNOWN
                 }
-                initialized = true
+                item.initialized = true
             }
         } else {
             manga
@@ -164,10 +164,10 @@ class Softkomik : HttpSource() {
                 if (!path.startsWith(manga.url.trimEnd('/') + "/")) return@mapNotNull null
                 val match = CHAPTER_REGEX.find(path) ?: return@mapNotNull null
                 val numberText = match.groupValues[1]
-                SChapter.create().apply {
-                    url = path
-                    name = "Chapter $numberText"
-                    chapter_number = numberText.toFloatOrNull() ?: -1f
+                SChapter.create().also { item ->
+                    item.url = path
+                    item.name = "Chapter $numberText"
+                    item.chapter_number = numberText.toFloatOrNull() ?: -1f
                 }
             }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
         } else {

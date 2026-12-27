@@ -140,15 +140,15 @@ class SekteDoujin : HttpSource() {
         val slug = item.optString("slug")
         val title = item.optString("title")
         if (slug.isBlank() || title.isBlank()) return null
-        return SManga.create().apply {
-            url = "/manga/$slug"
-            this.title = title
-            thumbnail_url = absolute(item.optString("cover_image"))
-            author = item.optString("author").ifBlank { null }
-            genre = listOf(item.optString("genres"), item.optString("type"))
+        return SManga.create().also { item ->
+            item.url = "/manga/$slug"
+            item.title = title
+            item.thumbnail_url = absolute(item.optString("cover_image"))
+            item.author = item.optString("author").ifBlank { null }
+            item.genre = listOf(item.optString("genres"), item.optString("type"))
                 .filter { it.isNotBlank() }.joinToString()
                 .ifBlank { null }
-            status = parseStatus(item.optString("status"))
+            item.status = parseStatus(item.optString("status"))
         }
     }
 
@@ -183,24 +183,24 @@ class SekteDoujin : HttpSource() {
         val series = json.optJSONObject("series")
             ?: throw IOException("Detail tidak ditemukan / series not found — ${manga.url}")
         val details = if (fetchDetails) {
-            SManga.create().apply {
-                url = manga.url
-                title = series.optString("title").ifBlank { manga.title }
-                thumbnail_url = absolute(series.optString("cover_image")) ?: manga.thumbnail_url
-                author = series.optString("author").ifBlank { null }
-                artist = series.optString("artist").ifBlank { null }
-                description = listOfNotNull(
+            SManga.create().also { item ->
+                item.url = manga.url
+                item.title = series.optString("title").ifBlank { manga.title }
+                item.thumbnail_url = absolute(series.optString("cover_image")) ?: manga.thumbnail_url
+                item.author = series.optString("author").ifBlank { null }
+                item.artist = series.optString("artist").ifBlank { null }
+                item.description = listOfNotNull(
                     series.optString("synopsis").ifBlank { null },
                     series.optString("alt_title").ifBlank { null }
                         ?.let { "Judul alternatif: $it" },
                 ).joinToString("\n\n").ifBlank { null }
-                genre = listOf(
+                item.genre = listOf(
                     series.optString("genres"),
                     series.optString("type"),
                     series.optString("released"),
                 ).filter { it.isNotBlank() }.joinToString().ifBlank { null }
-                status = parseStatus(series.optString("status"))
-                initialized = true
+                item.status = parseStatus(series.optString("status"))
+                item.initialized = true
             }
         } else {
             manga
@@ -211,11 +211,11 @@ class SekteDoujin : HttpSource() {
                 val ch = array.optJSONObject(i) ?: return@mapNotNull null
                 val number = ch.optString("chapter_number")
                 if (number.isBlank()) return@mapNotNull null
-                SChapter.create().apply {
-                    url = "/read/$slug/chapter-$number"
-                    name = ch.optString("title").ifBlank { "Chapter $number" }
-                    chapter_number = number.toFloatOrNull() ?: -1f
-                    date_upload = parseIsoDate(ch.optString("published_at"))
+                SChapter.create().also { item ->
+                    item.url = "/read/$slug/chapter-$number"
+                    item.name = ch.optString("title").ifBlank { "Chapter $number" }
+                    item.chapter_number = number.toFloatOrNull() ?: -1f
+                    item.date_upload = parseIsoDate(ch.optString("published_at"))
                 }
             }.distinctBy { it.url }
         } else {

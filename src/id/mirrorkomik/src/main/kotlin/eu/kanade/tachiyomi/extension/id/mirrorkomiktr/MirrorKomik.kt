@@ -66,10 +66,10 @@ class MirrorKomik : HttpSource() {
                 ?: card.selectFirst("img")?.attr("alt")?.trim()
                 ?: return@mapNotNull null
             if (title.isBlank() || !SERIES_REGEX.containsMatchIn(href)) return@mapNotNull null
-            SManga.create().apply {
-                url = pathOf(href)
-                this.title = title
-                thumbnail_url = card.selectFirst("img")?.let { imgOf(it) }
+            SManga.create().also { item ->
+                item.url = pathOf(href)
+                item.title = title
+                item.thumbnail_url = card.selectFirst("img")?.let { imgOf(it) }
             }
         }.distinctBy { it.url }
         if (mangas.isEmpty()) return parseBsx(doc, page)
@@ -110,11 +110,11 @@ class MirrorKomik : HttpSource() {
             if (title.isBlank()) return@mapNotNull null
             val genres = card.select("a[href*=/genre/]").map { it.text().trim() }
             if (genres.any { it.lowercase(Locale.ROOT) in excluded }) return@mapNotNull null
-            SManga.create().apply {
-                url = pathOf(href)
-                this.title = title
-                thumbnail_url = card.selectFirst("img")?.let { imgOf(it) }
-                genre = genres.filter { it.isNotBlank() }.joinToString().ifBlank { null }
+            SManga.create().also { item ->
+                item.url = pathOf(href)
+                item.title = title
+                item.thumbnail_url = card.selectFirst("img")?.let { imgOf(it) }
+                item.genre = genres.filter { it.isNotBlank() }.joinToString().ifBlank { null }
             }
         }.distinctBy { it.url }
         if (mangas.isEmpty() && page == 1) {
@@ -133,20 +133,20 @@ class MirrorKomik : HttpSource() {
         val url = baseUrl + manga.url
         val doc = fetchDocument(url)
         val details = if (fetchDetails) {
-            SManga.create().apply {
-                this.url = manga.url
-                title = doc.selectFirst("h1.entry-title, h1")?.text()?.trim()
+            SManga.create().also { item ->
+                item.url = manga.url
+                item.title = doc.selectFirst("h1.entry-title, h1")?.text()?.trim()
                     ?.removeSuffix(" Bahasa Indonesia")?.ifBlank { null } ?: manga.title
-                thumbnail_url = doc.selectFirst(".thumb img, meta[property=og:image]")
+                item.thumbnail_url = doc.selectFirst(".thumb img, meta[property=og:image]")
                     ?.let { if (it.tagName() == "meta") imgUrl(it.attr("content")) else imgOf(it) }
                     ?: manga.thumbnail_url
-                description = doc.selectFirst(".entry-content")?.text()?.trim()?.ifBlank { null }
-                genre = doc.select(".mgen a, a[href*=/genre/]").map { it.text().trim() }
+                item.description = doc.selectFirst(".entry-content")?.text()?.trim()?.ifBlank { null }
+                item.genre = doc.select(".mgen a, a[href*=/genre/]").map { it.text().trim() }
                     .filter { it.isNotBlank() }.distinct().joinToString().ifBlank { null }
-                author = infoValue(doc, "Author", "Penulis")
-                artist = infoValue(doc, "Artist", "Ilustrator")
-                status = parseStatus(infoValue(doc, "Status"))
-                initialized = true
+                item.author = infoValue(doc, "Author", "Penulis")
+                item.artist = infoValue(doc, "Artist", "Ilustrator")
+                item.status = parseStatus(infoValue(doc, "Status"))
+                item.initialized = true
             }
         } else {
             manga
@@ -159,14 +159,14 @@ class MirrorKomik : HttpSource() {
                     ?: link.text().trim().lines().firstOrNull()?.trim()
                     ?: return@mapNotNull null
                 if (name.isBlank()) return@mapNotNull null
-                SChapter.create().apply {
-                    this.url = pathOf(href)
-                    this.name = name
-                    chapter_number = row.attr("data-num").toFloatOrNull()
+                SChapter.create().also { item ->
+                    item.url = pathOf(href)
+                    item.name = name
+                    item.chapter_number = row.attr("data-num").toFloatOrNull()
                         ?: CHAPTER_REGEX.find(name)?.groupValues?.get(1)?.toFloatOrNull()
                         ?: href.trimEnd('/').substringAfterLast('-').toFloatOrNull()
                         ?: -1f
-                    date_upload = parseRelativeDate(row.selectFirst(".chapterdate")?.text())
+                    item.date_upload = parseRelativeDate(row.selectFirst(".chapterdate")?.text())
                 }
             }.distinctBy { it.url }
         } else {

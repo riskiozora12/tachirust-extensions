@@ -123,11 +123,11 @@ class MyNimeku : HttpSource() {
                 ".mynimeku-mix-feed__genre, .mynimeku-search-feed__genre",
             ).map { it.text().trim() }
             if (genres.any { it.lowercase(Locale.ROOT) in excluded }) return@mapNotNull null
-            SManga.create().apply {
-                this.url = pathOf(href)
-                this.title = title
-                thumbnail_url = card.selectFirst("img")?.let { imgOf(it) }
-                genre = genres.filter { it.isNotBlank() }.joinToString().ifBlank { null }
+            SManga.create().also { item ->
+                item.url = pathOf(href)
+                item.title = title
+                item.thumbnail_url = card.selectFirst("img")?.let { imgOf(it) }
+                item.genre = genres.filter { it.isNotBlank() }.joinToString().ifBlank { null }
             }
         }.distinctBy { it.url }
         if (mangas.isEmpty() && page == 1) {
@@ -148,24 +148,24 @@ class MyNimeku : HttpSource() {
         val doc = fetchDocument(url)
         val details = if (fetchDetails) {
             val bodyClasses = doc.body()?.classNames().orEmpty()
-            SManga.create().apply {
-                this.url = manga.url
-                title = doc.selectFirst(".komik-series-hero h1, .komik-series-title, h1.entry-title")
+            SManga.create().also { item ->
+                item.url = manga.url
+                item.title = doc.selectFirst(".komik-series-hero h1, .komik-series-title, h1.entry-title")
                     ?.text()?.trim()?.ifBlank { null } ?: manga.title
-                thumbnail_url = doc.selectFirst(".komik-series-hero__cover img, meta[property=og:image]")
+                item.thumbnail_url = doc.selectFirst(".komik-series-hero__cover img, meta[property=og:image]")
                     ?.let { if (it.tagName() == "meta") imgUrl(it.attr("content")) else imgOf(it) }
                     ?: manga.thumbnail_url
-                description = doc.selectFirst(
+                item.description = doc.selectFirst(
                     ".komik-series-synopsis, .komik-series-description, .entry-content",
                 )?.text()?.trim()?.ifBlank { null }
-                genre = bodyClasses.filter { it.startsWith("genre-") }
+                item.genre = bodyClasses.filter { it.startsWith("genre-") }
                     .map { it.removePrefix("genre-").replace("-", " ") }
                     .joinToString().ifBlank { null }
-                status = when {
+                item.status = when {
                     bodyClasses.any { it.contains("completed", true) } -> SManga.COMPLETED
                     else -> SManga.UNKNOWN
                 }
-                initialized = true
+                item.initialized = true
             }
         } else {
             manga
@@ -177,11 +177,11 @@ class MyNimeku : HttpSource() {
                 val number = row.selectFirst(".komik-series-chapter-item__num")?.text()?.trim()
                     ?: CHAPTER_REGEX.find(href)?.groupValues?.get(1)
                     ?: return@mapNotNull null
-                SChapter.create().apply {
-                    this.url = pathOf(href)
-                    name = "Chapter $number"
-                    chapter_number = number.toFloatOrNull() ?: -1f
-                    date_upload = parseRelativeDate(
+                SChapter.create().also { item ->
+                    item.url = pathOf(href)
+                    item.name = "Chapter $number"
+                    item.chapter_number = number.toFloatOrNull() ?: -1f
+                    item.date_upload = parseRelativeDate(
                         row.selectFirst(".komik-series-chapter-item__date")?.text(),
                     )
                 }

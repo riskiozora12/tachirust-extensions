@@ -99,11 +99,11 @@ class ManhwaLandMom : HttpSource() {
             if (title.isBlank()) return@mapNotNull null
             val genres = card.select(".bm-badge").map { it.text().trim() }
             if (genres.any { it.lowercase(Locale.ROOT) in excluded }) return@mapNotNull null
-            SManga.create().apply {
-                url = pathOf(href)
-                this.title = title
-                thumbnail_url = card.selectFirst("img")?.let { imgUrl(it.absUrl("src").ifBlank { it.attr("src") }) }
-                genre = genres.filter { it.isNotBlank() }.joinToString().ifBlank { null }
+            SManga.create().also { item ->
+                item.url = pathOf(href)
+                item.title = title
+                item.thumbnail_url = card.selectFirst("img")?.let { imgUrl(it.absUrl("src").ifBlank { it.attr("src") }) }
+                item.genre = genres.filter { it.isNotBlank() }.joinToString().ifBlank { null }
             }
         }.distinctBy { it.url }
         if (mangas.isEmpty() && page == 1) {
@@ -124,20 +124,20 @@ class ManhwaLandMom : HttpSource() {
         val url = baseUrl + manga.url
         val doc = fetchDocument(url)
         val details = if (fetchDetails) {
-            SManga.create().apply {
-                this.url = manga.url
-                title = doc.selectFirst("h1.bm-series__title, h1")?.text()?.trim()
+            SManga.create().also { item ->
+                item.url = manga.url
+                item.title = doc.selectFirst("h1.bm-series__title, h1")?.text()?.trim()
                     ?.ifBlank { null } ?: manga.title
-                thumbnail_url = doc.selectFirst("meta[property=og:image]")?.attr("content")
+                item.thumbnail_url = doc.selectFirst("meta[property=og:image]")?.attr("content")
                     ?.let { imgUrl(it) } ?: manga.thumbnail_url
-                author = doc.select(".bm-meta dt").firstOrNull {
+                item.author = doc.select(".bm-meta dt").firstOrNull {
                     it.text().contains("Penulis", true) || it.text().contains("Author", true)
                 }?.nextElementSibling()?.text()?.trim()?.ifBlank { null }
-                description = doc.selectFirst(".bm-synopsis__body")?.text()?.trim()?.ifBlank { null }
-                genre = doc.select("a[href*=/genres/]").map { it.text().trim() }
+                item.description = doc.selectFirst(".bm-synopsis__body")?.text()?.trim()?.ifBlank { null }
+                item.genre = doc.select("a[href*=/genres/]").map { it.text().trim() }
                     .filter { it.isNotBlank() }.distinct().joinToString().ifBlank { null }
-                status = SManga.UNKNOWN
-                initialized = true
+                item.status = SManga.UNKNOWN
+                item.initialized = true
             }
         } else {
             manga
@@ -149,11 +149,11 @@ class ManhwaLandMom : HttpSource() {
                     ?: link.text().trim().lines().firstOrNull()?.trim()
                     ?: return@mapNotNull null
                 if (name.isBlank()) return@mapNotNull null
-                SChapter.create().apply {
-                    this.url = pathOf(href)
-                    this.name = name
-                    chapter_number = CHAPTER_REGEX.find(name)?.groupValues?.get(1)?.toFloatOrNull() ?: -1f
-                    date_upload = parseRelativeDate(link.selectFirst(".bm-chitem__time")?.text())
+                SChapter.create().also { item ->
+                    item.url = pathOf(href)
+                    item.name = name
+                    item.chapter_number = CHAPTER_REGEX.find(name)?.groupValues?.get(1)?.toFloatOrNull() ?: -1f
+                    item.date_upload = parseRelativeDate(link.selectFirst(".bm-chitem__time")?.text())
                 }
             }.distinctBy { it.url }
         } else {

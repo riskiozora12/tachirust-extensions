@@ -106,16 +106,16 @@ class Shinigami : HttpSource() {
         val id = item.optString("manga_id")
         val title = item.optString("title")
         if (id.isBlank() || title.isBlank()) return null
-        return SManga.create().apply {
-            url = "/series/$id"
-            this.title = title
-            thumbnail_url = item.optString("cover_portrait_url")
+        return SManga.create().also { item ->
+            item.url = "/series/$id"
+            item.title = title
+            item.thumbnail_url = item.optString("cover_portrait_url")
                 .ifBlank { item.optString("cover_image_url") }.ifBlank { null }
-            author = taxonomyNames(item, "Author").joinToString().ifBlank { null }
-            artist = taxonomyNames(item, "Artist").joinToString().ifBlank { null }
-            genre = (taxonomyNames(item, "Genre") + taxonomyNames(item, "Format"))
+            item.author = taxonomyNames(item, "Author").joinToString().ifBlank { null }
+            item.artist = taxonomyNames(item, "Artist").joinToString().ifBlank { null }
+            item.genre = (taxonomyNames(item, "Genre") + taxonomyNames(item, "Format"))
                 .joinToString().ifBlank { null }
-            status = when (item.optInt("status", -1)) {
+            item.status = when (item.optInt("status", -1)) {
                 1 -> SManga.ONGOING
                 2 -> SManga.COMPLETED
                 3 -> SManga.ON_HIATUS
@@ -135,12 +135,12 @@ class Shinigami : HttpSource() {
             val data = apiGet("$apiUrl/manga/detail/$id").optJSONObject("data")
                 ?: throw IOException("Detail tidak ditemukan / not found — ${manga.url}")
             (parseManga(data) ?: manga).apply {
-                description = listOfNotNull(
+                item.description = listOfNotNull(
                     data.optString("description").ifBlank { null },
                     data.optString("alternative_title").ifBlank { null }
                         ?.let { "Judul alternatif: $it" },
                 ).joinToString("\n\n").ifBlank { null }
-                initialized = true
+                item.initialized = true
             }
         } else {
             manga
@@ -160,11 +160,11 @@ class Shinigami : HttpSource() {
                     val chapterId = ch.optString("chapter_id")
                     if (chapterId.isBlank()) continue
                     val number = ch.optString("chapter_number")
-                    all += SChapter.create().apply {
-                        url = "/chapter/$chapterId"
-                        name = ch.optString("chapter_title").ifBlank { "Chapter $number" }
-                        chapter_number = number.toFloatOrNull() ?: -1f
-                        date_upload = parseIsoDate(ch.optString("release_date"))
+                    all += SChapter.create().also { item ->
+                        item.url = "/chapter/$chapterId"
+                        item.name = ch.optString("chapter_title").ifBlank { "Chapter $number" }
+                        item.chapter_number = number.toFloatOrNull() ?: -1f
+                        item.date_upload = parseIsoDate(ch.optString("release_date"))
                     }
                 }
                 val meta = json.optJSONObject("meta")

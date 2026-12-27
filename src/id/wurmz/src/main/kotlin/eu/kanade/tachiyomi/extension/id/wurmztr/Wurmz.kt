@@ -167,11 +167,11 @@ class Wurmz : HttpSource() {
             val title = card.selectFirst("h2.comic-title")?.text()?.trim()
                 ?: link.attr("aria-label").trim()
             if (href.isBlank() || title.isBlank()) return@mapNotNull null
-            SManga.create().apply {
-                url = href
-                this.title = title
-                thumbnail_url = card.selectFirst("img")?.absUrl("src")?.ifBlank { null }
-                genre = card.selectFirst("span.type-badge")?.text()?.trim()?.ifBlank { null }
+            SManga.create().also { item ->
+                item.url = href
+                item.title = title
+                item.thumbnail_url = card.selectFirst("img")?.absUrl("src")?.ifBlank { null }
+                item.genre = card.selectFirst("span.type-badge")?.text()?.trim()?.ifBlank { null }
             }
         }.distinctBy { it.url }
 
@@ -191,19 +191,19 @@ class Wurmz : HttpSource() {
             val authorLine = doc.select("p").firstOrNull { it.text().startsWith("Oleh") }?.text()
             val synopsis = doc.select("h3").firstOrNull { it.text().trim() == "Sinopsis" }
                 ?.nextElementSibling()?.text()?.trim()
-            SManga.create().apply {
-                url = manga.url
-                title = heading.removeSuffix(" Bahasa Indonesia").trim()
+            SManga.create().also { item ->
+                item.url = manga.url
+                item.title = heading.removeSuffix(" Bahasa Indonesia").trim()
                     .ifBlank { manga.title }
-                thumbnail_url = doc.selectFirst("img[src*=/covers/]")?.absUrl("src")
+                item.thumbnail_url = doc.selectFirst("img[src*=/covers/]")?.absUrl("src")
                     ?.ifBlank { null } ?: manga.thumbnail_url
-                author = authorLine?.removePrefix("Oleh")?.substringBefore("·")
+                item.author = authorLine?.removePrefix("Oleh")?.substringBefore("·")
                     ?.trim()?.ifBlank { null }
-                description = synopsis?.ifBlank { null }
-                genre = doc.select("a.chip[href^=/genre/]").joinToString { it.text().trim() }
+                item.description = synopsis?.ifBlank { null }
+                item.genre = doc.select("a.chip[href^=/genre/]").joinToString { it.text().trim() }
                     .ifBlank { null }
-                status = parseStatus(doc.body().text())
-                initialized = true
+                item.status = parseStatus(doc.body().text())
+                item.initialized = true
             }
         } else {
             manga
@@ -213,12 +213,12 @@ class Wurmz : HttpSource() {
                 val href = a.attr("href")
                 val number = href.trimEnd('/').substringAfterLast('/').toFloatOrNull()
                 if (href.isBlank()) return@mapNotNull null
-                SChapter.create().apply {
-                    url = href
-                    name = a.attr("title").ifBlank {
+                SChapter.create().also { item ->
+                    item.url = href
+                    item.name = a.attr("title").ifBlank {
                         "Chapter ${number?.let { trimNumber(it) } ?: a.text().trim()}"
                     }
-                    chapter_number = number ?: -1f
+                    item.chapter_number = number ?: -1f
                 }
             }.distinctBy { it.url }
         } else {

@@ -88,10 +88,10 @@ class Siikomik : HttpSource() {
                 link.selectFirst("h1, h2, h3, h4")?.text() ?: "",
             ).firstOrNull { it.isNotBlank() }?.trim() ?: return@forEach
             if (path !in byUrl) {
-                byUrl[path] = SManga.create().apply {
-                    url = path
-                    this.title = title
-                    thumbnail_url = img?.absUrl("src")?.ifBlank { null }
+                byUrl[path] = SManga.create().also { item ->
+                    item.url = path
+                    item.title = title
+                    item.thumbnail_url = img?.absUrl("src")?.ifBlank { null }
                 }
             }
         }
@@ -106,23 +106,23 @@ class Siikomik : HttpSource() {
     ): SMangaUpdate {
         val doc = fetchDocument(baseUrl + manga.url)
         val details = if (fetchDetails) {
-            SManga.create().apply {
-                url = manga.url
-                title = doc.selectFirst("h1")?.text()?.trim()?.ifBlank { null } ?: manga.title
-                thumbnail_url = doc.selectFirst("meta[property=og:image]")?.attr("content")
+            SManga.create().also { item ->
+                item.url = manga.url
+                item.title = doc.selectFirst("h1")?.text()?.trim()?.ifBlank { null } ?: manga.title
+                item.thumbnail_url = doc.selectFirst("meta[property=og:image]")?.attr("content")
                     ?.ifBlank { null } ?: manga.thumbnail_url
-                description = doc.select("p").map { it.text().trim() }
+                item.description = doc.select("p").map { it.text().trim() }
                     .filter { it.length > 40 }.maxByOrNull { it.length }
-                genre = doc.select("a[href*=genre=]").map { it.text().trim() }
+                item.genre = doc.select("a[href*=genre=]").map { it.text().trim() }
                     .filter { it.isNotBlank() }.distinct().joinToString().ifBlank { null }
                 val text = doc.body().text()
-                status = when {
+                item.status = when {
                     text.contains("OnGoing", true) || text.contains("Ongoing", true) -> SManga.ONGOING
                     text.contains("Completed", true) -> SManga.COMPLETED
                     text.contains("Hiatus", true) -> SManga.ON_HIATUS
                     else -> SManga.UNKNOWN
                 }
-                initialized = true
+                item.initialized = true
             }
         } else {
             manga
@@ -132,10 +132,10 @@ class Siikomik : HttpSource() {
                 val path = pathOf(link.absUrl("href"))
                 if (!path.startsWith(manga.url.trimEnd('/') + "/")) return@mapNotNull null
                 val match = CHAPTER_REGEX.find(path) ?: return@mapNotNull null
-                SChapter.create().apply {
-                    url = path
-                    name = "Chapter ${match.groupValues[1]}"
-                    chapter_number = match.groupValues[1].toFloatOrNull() ?: -1f
+                SChapter.create().also { item ->
+                    item.url = path
+                    item.name = "Chapter ${match.groupValues[1]}"
+                    item.chapter_number = match.groupValues[1].toFloatOrNull() ?: -1f
                 }
             }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
         } else {

@@ -69,10 +69,10 @@ class Pramramadhan : HttpSource() {
                 val slug = item.optString("slug")
                 val title = item.optString("title").ifBlank { item.optString("judul") }
                 if (slug.isBlank() || title.isBlank()) return@mapNotNull null
-                SManga.create().apply {
-                    url = "/series/$slug"
-                    this.title = title
-                    thumbnail_url = absolute(
+                SManga.create().also { item ->
+                    item.url = "/series/$slug"
+                    item.title = title
+                    item.thumbnail_url = absolute(
                         item.optString("cover").ifBlank { item.optString("thumbnail") },
                     )
                 }
@@ -105,10 +105,10 @@ class Pramramadhan : HttpSource() {
                 ?: link.parent()?.selectFirst("img")?.absUrl("src")?.ifBlank { null }
             val existing = byUrl[path]
             if (existing == null) {
-                byUrl[path] = SManga.create().apply {
-                    url = path
-                    this.title = title
-                    thumbnail_url = cover
+                byUrl[path] = SManga.create().also { item ->
+                    item.url = path
+                    item.title = title
+                    item.thumbnail_url = cover
                 }
             } else if (existing.thumbnail_url.isNullOrBlank() && cover != null) {
                 existing.thumbnail_url = cover
@@ -125,17 +125,17 @@ class Pramramadhan : HttpSource() {
     ): SMangaUpdate {
         val doc = fetchDocument(baseUrl + manga.url)
         val details = if (fetchDetails) {
-            SManga.create().apply {
-                url = manga.url
-                title = doc.selectFirst("h1")?.text()?.trim()?.ifBlank { null } ?: manga.title
-                thumbnail_url = doc.selectFirst("meta[property=og:image]")?.attr("content")
+            SManga.create().also { item ->
+                item.url = manga.url
+                item.title = doc.selectFirst("h1")?.text()?.trim()?.ifBlank { null } ?: manga.title
+                item.thumbnail_url = doc.selectFirst("meta[property=og:image]")?.attr("content")
                     ?.ifBlank { null } ?: manga.thumbnail_url
-                description = doc.select("p").map { it.text().trim() }
+                item.description = doc.select("p").map { it.text().trim() }
                     .filter { it.length > 40 }.maxByOrNull { it.length }
-                genre = doc.select("a[href*=genre], a[href*=tag]").map { it.text().trim() }
+                item.genre = doc.select("a[href*=genre], a[href*=tag]").map { it.text().trim() }
                     .filter { it.isNotBlank() }.distinct().joinToString().ifBlank { null }
-                status = SManga.UNKNOWN
-                initialized = true
+                item.status = SManga.UNKNOWN
+                item.initialized = true
             }
         } else {
             manga
@@ -146,10 +146,10 @@ class Pramramadhan : HttpSource() {
                 val match = CHAPTER_REGEX.find(path) ?: return@mapNotNull null
                 if (!path.startsWith(manga.url.trimEnd('/') + "/")) return@mapNotNull null
                 val number = match.groupValues[1].toFloatOrNull() ?: -1f
-                SChapter.create().apply {
-                    url = path
-                    name = link.text().trim().ifBlank { "Chapter ${match.groupValues[1]}" }
-                    chapter_number = number
+                SChapter.create().also { item ->
+                    item.url = path
+                    item.name = link.text().trim().ifBlank { "Chapter ${match.groupValues[1]}" }
+                    item.chapter_number = number
                 }
             }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
         } else {
