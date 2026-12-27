@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import eu.kanade.tachiyomi.source.online.HttpSource
 import okhttp3.Headers
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import org.json.JSONArray
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -29,10 +30,14 @@ import java.util.Locale
  *  - Detail: /manga/<slug> (also /manhwa/, /manhua/), h1.entry-title,
  *    .entry-content synopsis, .mgen a genres, #chapterlist li with
  *    /chapter/<slug>-<id>-<n> links (37 chapters proven)
- *  - Reader: /chapter/... redirected to /login from the build VM
- *    (login-walled there); the parser reads the standard
- *    #readerarea/ts_reader images and errors honestly on the login wall,
- *    to be verified on the user's phone.
+ *  - Reader: page images are NOT in the chapter HTML (#readerarea
+ *    only holds an SVG loader; reading it gave the user
+ *    UnknownFormatException with 2/2 pages, 27 Dec 2026). The site
+ *    JS (thischs) fetches GET /chapter/listchap,<token> with the
+ *    token from #thisch's data-token and gets a JSON array of page
+ *    image URLs with ad entries mixed in. Live-proven 27 Dec 2026
+ *    (Genius Blinker ch.1/5/108): numbered page files, ads are
+ *    bookmark-dulu / pasang-iklan / random png without page numbers.
  * Icon: site favicon (MK logo). versionId = 2.
  */
 class MirrorKomik : HttpSource() {
@@ -180,19 +185,71 @@ class MirrorKomik : HttpSource() {
     override suspend fun getPageList(chapter: SChapter): List<Page> {
         val url = getChapterUrl(chapter)
         val doc = fetchDocument(url)
-        if (doc.selectFirst("form[action*=login], input[type=password]") != null &&
-            doc.select("#readerarea img, .reader-area img").isEmpty()
-        ) {
+        val token = doc.selectFirst("#thisch")?.attr("data-token")?.trim().orEmpty()
+        if (token.isNotBlank()) {
+            val images = fetchListChapImages(token, url)
+            if (images.isNotEmpty()) {
+                return images.mapIndexed { index, imageUrl -> Page(index, url, imageUrl) }
+            }
+        }
+        if (doc.selectFirst("form[action*=login], input[type=password]") != null) {
             throw IOException("Reader butuh login di situs / reader is login-walled — $url")
         }
+        // Fallback only: #readerarea normally holds just the SVG
+        // loader, which the image decoder cannot read
+        // (UnknownFormatException), so loaders/ads are filtered out
+        // and an empty result errors honestly instead.
         val images = doc.select("#readerarea img, .reader-area img, .entry-content img")
             .mapNotNull { imgOf(it) }
-            .filter { !it.contains("logo", true) }
+            .filter { !it.contains("logo", true) && !isAdOrLoader(it) }
             .distinct()
         if (images.isEmpty()) {
-            throw IOException("Tidak ada halaman gambar / no page images (#readerarea) — $url")
+            throw IOException("Tidak ada halaman gambar / no page images (listchap) — $url")
         }
         return images.mapIndexed { index, imageUrl -> Page(index, url, imageUrl) }
+    }
+
+    private suspend fun fetchListChapImages(token: String, chapterUrl: String): List<String> {
+        val apiUrl = "$baseUrl/chapter/listchap,$token"
+        val requestHeaders = headers.newBuilder()
+            .set("Referer", chapterUrl)
+            .set("X-Requested-With", "XMLHttpRequest")
+            .set("Accept", "application/json, text/javascript, */*; q=0.01")
+            .build()
+        val body = try {
+            client.newCall(GET(apiUrl, requestHeaders)).awaitSuccess().use { it.body.string() }
+        } catch (e: Exception) {
+            throw IOException("HTTP gagal / request failed: ${e.message} — listchap", e)
+        }
+        val array = try {
+            JSONArray(body)
+        } catch (e: Exception) {
+            throw IOException("Respons listchap bukan JSON / listchap is not JSON — $chapterUrl", e)
+        }
+        val urls = (0 until array.length())
+            .mapNotNull { array.optString(it).trim().ifBlank { null } }
+            .mapNotNull { imgUrl(it) }
+            .filter { !isAdOrLoader(it) }
+            .distinct()
+        // Ads without known markers are random-name files ending in
+        // -<5-6 digits>.png/webp with no page number before the dash;
+        // real pages are 001.jpg / 001-123456.webp / 1.jpg (a random
+        // name may end in a digit, e.g. ...l4007.jpg, so page files
+        // must not be required to match a strict number pattern).
+        val withoutAds = urls.filterNot {
+            AD_FILE_REGEX.containsMatchIn(it.substringBefore('?').substringAfterLast('/'))
+        }
+        return if (withoutAds.isNotEmpty() && withoutAds.size * 2 >= urls.size) {
+            withoutAds
+        } else {
+            urls
+        }
+    }
+
+    private fun isAdOrLoader(url: String): Boolean {
+        val lower = url.lowercase(Locale.ROOT)
+        return lower.substringBefore('?').endsWith(".svg") ||
+            AD_MARKERS.any { lower.contains(it) }
     }
 
     override fun getMangaUrl(manga: SManga): String = baseUrl + manga.url
@@ -257,6 +314,12 @@ class MirrorKomik : HttpSource() {
     companion object {
         private val SERIES_REGEX = Regex("/(manga|manhwa|manhua)/[^/]+/?$", RegexOption.IGNORE_CASE)
         private val CHAPTER_REGEX = Regex("(\\d+(?:\\.\\d+)?)")
+        private val AD_FILE_REGEX = Regex(
+            "(?i)(?<![0-9]{3})-[0-9]{5,}\\.(?:jpg|jpeg|png|webp)$",
+        )
+        private val AD_MARKERS = listOf(
+            "pasang-iklan", "bookmark-dulu", "readerarea.svg", "loader.svg",
+        )
         private val GENRES = listOf(
             "Action", "Adventure", "Comedy", "Drama", "Ecchi", "Fantasy", "Harem",
             "Historical", "Horror", "Isekai", "Josei", "Magic", "Martial Arts",
