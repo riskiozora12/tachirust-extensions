@@ -129,7 +129,6 @@ class Omicaso : HttpSource() {
                     .map { it.text().trim() }
                     .filter { it.isNotBlank() }.distinct().joinToString().ifBlank { null }
                 created.status = SManga.UNKNOWN
-                created.initialized = true
             }
         } else {
             manga
