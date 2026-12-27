@@ -1,0 +1,17 @@
+{
+  "name": "CGBUM (TachiRust)",
+  "slug": "cgbum",
+  "pkg": "eu.kanade.tachiyomi.extension.id.cgbumtr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "CGBUM",
+      "lang": "id",
+      "baseUrl": "https://cgbum.com",
+      "versionId": 2
+    }
+  ]
+}

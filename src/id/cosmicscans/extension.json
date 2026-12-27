@@ -1,0 +1,17 @@
+{
+  "name": "CosmicScans (TachiRust)",
+  "slug": "cosmicscans",
+  "pkg": "eu.kanade.tachiyomi.extension.id.cosmicscanstr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "CosmicScans",
+      "lang": "id",
+      "baseUrl": "https://04.cosmicscans.to",
+      "versionId": 2
+    }
+  ]
+}

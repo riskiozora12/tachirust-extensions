@@ -1,0 +1,17 @@
+{
+  "name": "Comicaso (TachiRust)",
+  "slug": "comicaso",
+  "pkg": "eu.kanade.tachiyomi.extension.id.comicasotr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Comicaso",
+      "lang": "id",
+      "baseUrl": "https://comicaso.co",
+      "versionId": 2
+    }
+  ]
+}

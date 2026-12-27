@@ -1,0 +1,17 @@
+{
+  "name": "Bacami (TachiRust)",
+  "slug": "bacami",
+  "pkg": "eu.kanade.tachiyomi.extension.id.bacamitr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Bacami",
+      "lang": "id",
+      "baseUrl": "https://v1.bacami.site",
+      "versionId": 2
+    }
+  ]
+}
