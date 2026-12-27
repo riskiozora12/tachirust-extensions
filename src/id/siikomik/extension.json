@@ -1,0 +1,17 @@
+{
+  "name": "Siikomik (TachiRust)",
+  "slug": "siikomik",
+  "pkg": "eu.kanade.tachiyomi.extension.id.siikomiktr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Siikomik",
+      "lang": "id",
+      "baseUrl": "https://siikomik.com",
+      "versionId": 2
+    }
+  ]
+}

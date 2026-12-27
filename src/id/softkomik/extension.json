@@ -1,0 +1,17 @@
+{
+  "name": "Softkomik (TachiRust)",
+  "slug": "softkomik",
+  "pkg": "eu.kanade.tachiyomi.extension.id.softkomiktr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Softkomik",
+      "lang": "id",
+      "baseUrl": "https://softkomik.app",
+      "versionId": 2
+    }
+  ]
+}

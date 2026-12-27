@@ -1,0 +1,17 @@
+{
+  "name": "Soul Scans (TachiRust)",
+  "slug": "soulscans",
+  "pkg": "eu.kanade.tachiyomi.extension.id.soulscanstr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Soul Scans",
+      "lang": "id",
+      "baseUrl": "https://s2.soulscans.fit",
+      "versionId": 2
+    }
+  ]
+}
