@@ -124,6 +124,7 @@ class Doujindesu : HttpSource() {
                         Filter.TriState.STATE_EXCLUDE -> excluded += genre.slug
                     }
                 }
+                else -> Unit
             }
         }
         return browse(page, sort, query, included, status, type, excluded)
