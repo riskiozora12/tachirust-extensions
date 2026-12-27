@@ -1,0 +1,11 @@
+name: Broken source / Sumber rusak
+description: A source stopped working
+body:
+  - type: input
+    id: source
+    attributes: { label: Source name and language }
+    validations: { required: true }
+  - type: textarea
+    id: problem
+    attributes: { label: What happens, app version, extension version }
+    validations: { required: true }

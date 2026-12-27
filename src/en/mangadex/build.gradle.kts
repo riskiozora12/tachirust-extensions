@@ -1,0 +1,58 @@
+import groovy.json.JsonSlurper
+import java.io.FileInputStream
+import java.util.Properties
+
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+
+val meta = JsonSlurper().parse(file("extension.json")) as Map<*, *>
+val keystoreProps = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) FileInputStream(f).use { load(it) }
+}
+
+android {
+    namespace = meta["pkg"] as String
+    compileSdk = 35
+    defaultConfig {
+        applicationId = meta["pkg"] as String
+        minSdk = 21
+        targetSdk = 35
+        versionCode = (meta["versionCode"] as Number).toInt()
+        versionName = "${meta["libVersion"]}.${meta["versionCode"]}"
+    }
+    signingConfigs {
+        create("release") {
+            val store = System.getenv("SIGNING_KEYSTORE_PATH") ?: keystoreProps.getProperty("storeFile")
+            if (!store.isNullOrBlank()) {
+                storeFile = file(store)
+                storePassword = System.getenv("SIGNING_STORE_PASSWORD") ?: keystoreProps.getProperty("storePassword")
+                keyAlias = System.getenv("SIGNING_KEY_ALIAS") ?: keystoreProps.getProperty("keyAlias")
+                keyPassword = System.getenv("SIGNING_KEY_PASSWORD") ?: keystoreProps.getProperty("keyPassword")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
+                .takeIf { it.storeFile != null } ?: signingConfigs.getByName("debug")
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = "17" }
+    packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+}
+
+dependencies {
+    implementation(project(":lib-multisrc:mangadex"))
+    compileOnly("com.github.mihonapp:tachiyomix:1.6")
+    compileOnly("com.squareup.okhttp3:okhttp:5.1.0")
+    compileOnly("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    compileOnly("org.jsoup:jsoup:1.18.3")
+}

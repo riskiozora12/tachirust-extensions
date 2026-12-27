@@ -1,0 +1,14 @@
+name: Source request / Permintaan sumber
+description: Request an English or Indonesian source
+body:
+  - type: dropdown
+    id: lang
+    attributes: { label: Language, options: [English, Indonesia] }
+    validations: { required: true }
+  - type: input
+    id: site
+    attributes: { label: Site name and URL }
+    validations: { required: true }
+  - type: textarea
+    id: notes
+    attributes: { label: Notes }
