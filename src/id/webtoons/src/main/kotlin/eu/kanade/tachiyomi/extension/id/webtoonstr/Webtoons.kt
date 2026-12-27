@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.extension.id.webtoontr
+package eu.kanade.tachiyomi.extension.id.webtoonstr
 
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess

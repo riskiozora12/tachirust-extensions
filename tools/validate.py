@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Validate every extension module. English and Indonesian only."""
-import hashlib, os, struct, sys
+import glob, hashlib, os, re, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from tools.common import ALLOWED_LANGS, PKG_RE, SLUG_RE, find_extensions, source_id
 
@@ -60,6 +60,22 @@ def validate(root=None):
             for needle in ("tachiyomi.extension", "tachiyomi.extension.class", "tachiyomix.extensionLib"):
                 if needle not in text:
                     errors.append(f"{manifest}: missing {needle}")
+            # Regression 27 Dec 2026: Webtoons pkg was ...id.webtoonstr but
+            # the class package was ...id.webtoontr (missing s), so the host
+            # resolved ".Webtoons" against the pkg and died ClassNotFound.
+            # The manifest class must exist in this module's Kotlin sources.
+            cm = re.search(r'tachiyomi\.extension\.class" android:value="([^"]+)"', text)
+            if cm:
+                cls = cm.group(1)
+                fqcn = (str(m.get("pkg", "")) + cls) if cls.startswith(".") else cls
+                declared = set()
+                for kt in glob.glob(os.path.join(m["_dir"], "src/main/kotlin/**/*.kt"), recursive=True):
+                    body = open(kt, encoding="utf-8").read()
+                    pm = re.search(r"^package\s+([\w.]+)", body, re.M)
+                    for name in re.findall(r"^(?:class|object)\s+(\w+)", body, re.M):
+                        declared.add(f"{pm.group(1)}.{name}" if pm else name)
+                if fqcn not in declared:
+                    errors.append(f"{manifest}: extension class {fqcn} not declared in module (ClassNotFound on device)")
         for s in m.get("sources") or []:
             if s.get("lang") not in ALLOWED_LANGS:
                 errors.append(f"{where}: source lang must be en or id")

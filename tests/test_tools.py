@@ -118,5 +118,15 @@ class ToolsTest(unittest.TestCase):
         slugs = {m["slug"] for m in find_extensions()}
         self.assertIn("westmanga", slugs)
 
+    def test_webtoons_class_package_matches_pkg(self):
+        # Regression 27 Dec 2026: pkg ...id.webtoonstr but class package
+        # ...id.webtoontr (missing s) -> ClassNotFoundException on device.
+        # validate() now checks every manifest class exists in-module.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        kt = open(os.path.join(root, "src/id/webtoons/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/webtoonstr/Webtoons.kt")).read()
+        self.assertIn("package eu.kanade.tachiyomi.extension.id.webtoonstr", kt)
+        self.assertEqual(validate(), [])
+
 if __name__ == "__main__":
     unittest.main()
