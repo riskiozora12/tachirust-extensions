@@ -336,22 +336,39 @@ abstract class ZeistMangaSource(
 
     override suspend fun getPageList(chapter: SChapter): List<Page> {
         val url = getChapterUrl(chapter)
-        val doc = getDocument(url)
+        val html = getString(url)
+        val doc = Jsoup.parse(html, url)
         val selectors = listOf(".post-body img", ".separator img", "article img", "#Blog1 img")
         for (selector in selectors) {
-            val images = doc.select(selector).mapNotNull { img ->
-                listOf("data-src", "data-original", "src")
-                    .firstNotNullOfOrNull { attr -> img.attr(attr).takeIf { it.isNotBlank() } }
-                    ?.let { if (it.startsWith("http")) it else img.absUrl("src").ifBlank { it } }
-            }.filter {
-                !it.startsWith("data:") && "gravatar" !in it && "logo" !in it.lowercase()
-            }.distinct()
+            val images = extractImages(doc.select(selector))
+            if (images.isNotEmpty()) {
+                return images.mapIndexed { i, imageUrl -> Page(i, url, imageUrl) }
+            }
+        }
+        // ReYume (27 Dec 2026): page images live inside a hidden
+        // <textarea id="zeist-raw-data"> as raw HTML text, so Jsoup never
+        // sees them as elements and every selector above misses. Parse the
+        // textarea contents as a fragment and read the images from there.
+        val rawBlocks = Regex(
+            """(?is)<textarea[^>]*>(.*?)</textarea>""",
+        ).findAll(html).map { it.groupValues[1] }.filter { "<img" in it }
+        for (block in rawBlocks) {
+            val images = extractImages(Jsoup.parseBodyFragment(block, url).select("img"))
             if (images.isNotEmpty()) {
                 return images.mapIndexed { i, imageUrl -> Page(i, url, imageUrl) }
             }
         }
         throw IOException("$name: tidak ada gambar halaman di $url")
     }
+
+    private fun extractImages(imgs: Iterable<org.jsoup.nodes.Element>): List<String> =
+        imgs.mapNotNull { img ->
+            listOf("data-src", "data-original", "src")
+                .firstNotNullOfOrNull { attr -> img.attr(attr).takeIf { it.isNotBlank() } }
+                ?.let { if (it.startsWith("http")) it else img.absUrl("src").ifBlank { it } }
+        }.filter {
+            !it.startsWith("data:") && "gravatar" !in it && "logo" !in it.lowercase()
+        }.distinct()
 
     override fun getMangaUrl(manga: SManga): String =
         if (manga.url.startsWith("http")) manga.url else baseUrl.trimEnd('/') + manga.url

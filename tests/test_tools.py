@@ -113,7 +113,10 @@ class ToolsTest(unittest.TestCase):
         west = open(os.path.join(root, "src/id/westmanga/src/main/kotlin/"
             "eu/kanade/tachiyomi/extension/id/westmangatr/WestManga.kt")).read()
         for needle in ("/api/visit-token", "X-WM-Visit", "/api/contents",
-                       "/api/comic/", "/api/v/", '"genre[]"'):
+                       "/api/comic/", "/api/v/", '"genre[]"',
+                       # Regression 27 Dec 2026: default Tachiyomi UA
+                       # got Cloudflare HTTP 403 on the phone.
+                       "Chrome/131.0.0.0 Mobile Safari", "Sec-Fetch-Mode"):
             self.assertIn(needle, west)
         slugs = {m["slug"] for m in find_extensions()}
         self.assertIn("westmanga", slugs)
@@ -127,6 +130,16 @@ class ToolsTest(unittest.TestCase):
             "eu/kanade/tachiyomi/extension/id/webtoonstr/Webtoons.kt")).read()
         self.assertIn("package eu.kanade.tachiyomi.extension.id.webtoonstr", kt)
         self.assertEqual(validate(), [])
+
+    def test_zeist_textarea_reader_20261227(self):
+        # Regression 27 Dec 2026: ReYume chapter images sit inside a
+        # hidden <textarea id="zeist-raw-data"> as raw HTML, so element
+        # selectors found nothing ("tidak ada gambar halaman").
+        root = os.path.join(os.path.dirname(__file__), "..")
+        zeist = open(os.path.join(root, "lib-multisrc/zeistmanga/src/main/kotlin/"
+            "eu/kanade/tachiyomi/multisrc/zeistmanga/ZeistMangaSource.kt")).read()
+        self.assertIn("zeist-raw-data", zeist)
+        self.assertIn("parseBodyFragment", zeist)
 
 if __name__ == "__main__":
     unittest.main()
