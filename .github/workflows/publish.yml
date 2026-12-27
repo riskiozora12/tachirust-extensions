@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["src/**", "lib-multisrc/**", "tools/**", ".github/workflows/publish.yml"]
+    paths: ["src/**", "lib-multisrc/**", "tools/**", "*.gradle.kts", "gradle.properties", "gradle/**", ".github/workflows/publish.yml"]
 permissions:
   contents: write
 concurrency:

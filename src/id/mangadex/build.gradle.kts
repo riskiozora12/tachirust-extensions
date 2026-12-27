@@ -1,3 +1,4 @@
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import groovy.json.JsonSlurper
 import java.io.FileInputStream
 import java.util.Properties
@@ -58,4 +59,8 @@ dependencies {
     compileOnly("org.jsoup:jsoup:1.24.1")
     compileOnly("androidx.preference:preference-ktx:1.2.1")
     compileOnly("com.github.mihonapp:injekt:91edab2317")
+}
+
+tasks.withType<KotlinCompile>().configureEach {
+    compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
 }
