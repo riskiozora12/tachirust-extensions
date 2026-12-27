@@ -26,7 +26,13 @@ import java.util.Locale
  *  - Search: GET /search/?search=... ; Genre: GET /tax/genre/{slug}/
  *    (the site genre list has 500+ junk tags; a curated subset is used)
  *  - Type lists: GET /type/manga|manhwa|manhua/ , /comic-list/
- *  - Cards: a[href^=/{manga,manhwa,manhua,comic}/] with h3 title + img
+ *  - Cards: a[href^=/{manga,manhwa,manhua,comic}/]; latest cards carry
+ *    an h3 title inside the anchor, popular/genre cards split image and
+ *    title anchors (title in h2, cover img alt = series name) — the
+ *    parser must accept both or Jelajahi (popular) comes back empty
+ *    (user screenshot 27 Dec 2026 night).
+ *  - Popular pagination is cumulative SSR: ?page=N returns the first
+ *    18*N cards, so page N is sliced out of the cumulative list.
  *  - Detail: GET /{type}/{slug}/ — h1, a[href^=/tax/genre/] genre chips,
  *    "Author" info row, chapter anchors a[href$=/chapter-{n}/] labelled
  *    "Chapter {n}" + relative date ("1 mgg lalu")
@@ -65,8 +71,26 @@ class YuKomik : HttpSource() {
         GenreGroup(GENRES),
     )
 
-    override suspend fun getPopularManga(page: Int): MangasPage =
-        listPage(if (page > 1) "$baseUrl/popular/?page=$page" else "$baseUrl/popular/", page)
+    override suspend fun getPopularManga(page: Int): MangasPage {
+        val url = if (page > 1) "$baseUrl/popular/?page=$page" else "$baseUrl/popular/"
+        val all = parseCards(fetchDocument(url))
+        if (page == 1 && all.isEmpty()) {
+            throw IOException("Tidak ada hasil / no results — $url")
+        }
+        // Cumulative SSR: ?page=2 holds cards 1..36, ?page=3 holds
+        // 1..54 (verified 27 Dec 2026). Slice this page's 18 out so
+        // the app does not show the earlier pages again. If the site
+        // ever switches to plain 18-per-page, all.size stays <= 18
+        // and the list is returned untouched.
+        val mangas = if (all.size > POPULAR_PAGE_SIZE) {
+            all.drop((page - 1) * POPULAR_PAGE_SIZE).take(POPULAR_PAGE_SIZE)
+        } else {
+            all
+        }
+        val hasNext = mangas.isNotEmpty() &&
+            (all.size >= page * POPULAR_PAGE_SIZE)
+        return MangasPage(mangas, hasNext)
+    }
 
     override suspend fun getLatestUpdates(page: Int): MangasPage =
         listPage("$baseUrl/?page=$page", page)
@@ -98,7 +122,10 @@ class YuKomik : HttpSource() {
             type.isNotBlank() -> "$baseUrl/type/$type/" + if (page > 1) "?page=$page" else ""
             else -> "$baseUrl/?page=$page"
         }
-        val result = listPage(url, page)
+        // Type/genre/search lists use the same h2 cards and the same
+        // cumulative ?page=N SSR as popular; only the home fallback
+        // (latest) is a plain list.
+        val result = listPage(url, page, cumulative = url != "$baseUrl/?page=$page")
         if (excluded.isEmpty()) return result
         return MangasPage(
             result.mangas.filter { manga ->
@@ -109,14 +136,23 @@ class YuKomik : HttpSource() {
         )
     }
 
-    private suspend fun listPage(url: String, page: Int): MangasPage {
+    private suspend fun listPage(
+        url: String,
+        page: Int,
+        cumulative: Boolean = false,
+    ): MangasPage {
         val doc = fetchDocument(url)
-        val mangas = parseCards(doc)
-        if (page == 1 && mangas.isEmpty()) {
+        val all = parseCards(doc)
+        if (page == 1 && all.isEmpty()) {
             throw IOException("Tidak ada hasil / no results — $url")
         }
+        val mangas = if (cumulative && all.size > POPULAR_PAGE_SIZE) {
+            all.drop((page - 1) * POPULAR_PAGE_SIZE).take(POPULAR_PAGE_SIZE)
+        } else {
+            all
+        }
         val hasNext = doc.select("a[href*='page=${page + 1}']").isNotEmpty() ||
-            mangas.size >= 18
+            all.size >= page * POPULAR_PAGE_SIZE
         return MangasPage(mangas, hasNext && mangas.isNotEmpty())
     }
 
@@ -127,7 +163,19 @@ class YuKomik : HttpSource() {
             val href = a.attr("href")
             // Series links only: /{type}/{slug}/ (no chapter segment).
             if (href.trim('/').split('/').size != 2) return@mapNotNull null
-            val title = a.selectFirst("h3")?.text()?.trim().orEmpty()
+            // Latest cards: h3 inside the anchor. Popular/genre cards:
+            // image anchor (img alt = series name, badge text is the
+            // type) + separate title anchor inside an h2. Accept all
+            // three, never the badge text.
+            val title = a.selectFirst("h3, h2")?.text()?.trim().orEmpty()
+                .ifBlank { a.selectFirst("img")?.attr("alt")?.trim().orEmpty() }
+                .ifBlank {
+                    if (a.parent()?.tagName() in listOf("h2", "h3")) {
+                        a.text().trim()
+                    } else {
+                        ""
+                    }
+                }
             if (title.isBlank()) return@mapNotNull null
             SManga.create().also { created ->
                 created.url = href
@@ -138,7 +186,12 @@ class YuKomik : HttpSource() {
                 created.genre = href.trim('/').substringBefore('/')
                     .replaceFirstChar { it.uppercase() }
             }
-        }.distinctBy { it.url }
+        }
+            // Image + title anchors duplicate each series; keep the
+            // copy that carries the cover.
+            .groupBy { it.url }
+            .values
+            .map { copies -> copies.firstOrNull { it.thumbnail_url != null } ?: copies.first() }
 
     override suspend fun getMangaUpdate(
         manga: SManga,
@@ -250,6 +303,8 @@ class YuKomik : HttpSource() {
     }
 
     companion object {
+        private const val POPULAR_PAGE_SIZE = 18
+
         // Curated subset of /tax/genre/ (500+ tags on site), 27 Dec 2026.
         private val GENRES = listOf(
             "Action" to "action", "Adult" to "adult", "Adventure" to "adventure",
