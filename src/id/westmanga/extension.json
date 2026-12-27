@@ -1,0 +1,17 @@
+{
+  "name": "West Manga (TachiRust)",
+  "slug": "westmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.id.westmangatr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "West Manga",
+      "lang": "id",
+      "baseUrl": "https://v1.westmanga.my",
+      "versionId": 2
+    }
+  ]
+}

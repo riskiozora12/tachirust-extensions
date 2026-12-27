@@ -106,5 +106,17 @@ class ToolsTest(unittest.TestCase):
         slugs = {m["slug"] for m in find_extensions()}
         self.assertTrue({"astralscans", "kumapoi"} <= slugs)
 
+    def test_westmanga_source_20261227(self):
+        # 27 Dec 2026: West Manga JSON API needs the X-WM-Visit token
+        # from /api/visit-token; endpoints decoded from the site bundle.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        west = open(os.path.join(root, "src/id/westmanga/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/westmangatr/WestManga.kt")).read()
+        for needle in ("/api/visit-token", "X-WM-Visit", "/api/contents",
+                       "/api/comic/", "/api/v/", '"genre[]"'):
+            self.assertIn(needle, west)
+        slugs = {m["slug"] for m in find_extensions()}
+        self.assertIn("westmanga", slugs)
+
 if __name__ == "__main__":
     unittest.main()

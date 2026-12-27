@@ -77,6 +77,7 @@ https://raw.githubusercontent.com/riskiozora12/tachirust-extensions/repo/index.m
 | ManhwaDesu | Indonesia | NSFW | https://manhwadesu.email |
 | ManhwaLand.baby | Indonesia | NSFW | https://www.manhwaland.baby |
 | VoraToon | Indonesia | SAFE | https://voratoon.co |
+| West Manga | Indonesia | MIXED | https://v1.westmanga.my |
 
 Every source is its own extension APK with its own site-logo icon (wajib icon semua sumber).
 The old bundled Indonesia Aman/Campuran/Dewasa packages were replaced by these per-source
