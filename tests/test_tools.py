@@ -380,5 +380,36 @@ class ToolsTest(unittest.TestCase):
 
 
 
+
+    def test_kumopoi_api_reader_pow_20261227(self):
+        # Regression 27 Dec 2026 night (user screenshot): KumoPoi list
+        # showed "Tidak ada komik ditemukan". beta.kumopoi.com is a
+        # Next.js app: /comics HTML has no comic cards (JS-rendered),
+        # so the guessed SSR parser always found 0. Real routes proven
+        # live via residential IP: api.kumopoi.com/api/v1/comics
+        # (sort/page/limit/search/type/status/genre slugs), detail
+        # /comics/{slug}, chapters /comics/{slug}/chapters?limit=1300,
+        # reader = GET /api/reader/challenge + SHA-256 PoW nonce +
+        # POST /api/reader/manifest, images /api/reader/media?token=
+        # which 403 without Sec-Fetch image/no-cors/same-origin while
+        # challenge/manifest 403 without empty/cors/same-origin.
+        # Dummy honeypot pages must be rejected.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "src/id/kumopoi/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/kumopoitr/KumoPoi.kt")).read()
+        self.assertIn("api.kumopoi.com/api/v1", src)
+        self.assertIn('"$apiUrl/comics"', src)
+        self.assertIn("/chapters?limit=1300", src)
+        self.assertIn("/api/reader/challenge", src)
+        self.assertIn("/api/reader/manifest", src)
+        self.assertIn("/api/reader/media?token=", src)
+        self.assertIn("solvePow", src)
+        self.assertIn('startsWith("dummy")', src)
+        self.assertIn('.set("Sec-Fetch-Dest", "image")', src)
+        self.assertIn('.set("Sec-Fetch-Dest", "empty")', src)
+        self.assertNotIn("DETAIL_REGEX", src)
+        meta = [m for m in find_extensions() if m["slug"] == "kumopoi"][0]
+        self.assertGreaterEqual(meta["versionCode"], 5)
+
 if __name__ == "__main__":
     unittest.main()
