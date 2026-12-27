@@ -1,0 +1,17 @@
+{
+  "name": "ManhwaLand.baby (TachiRust)",
+  "slug": "manhwalandbaby",
+  "pkg": "eu.kanade.tachiyomi.extension.id.manhwalandbabytr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "ManhwaLand.baby",
+      "lang": "id",
+      "baseUrl": "https://www.manhwaland.baby",
+      "versionId": 2
+    }
+  ]
+}

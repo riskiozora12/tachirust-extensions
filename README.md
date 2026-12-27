@@ -68,6 +68,16 @@ https://raw.githubusercontent.com/riskiozora12/tachirust-extensions/repo/index.m
 | Shiro Doujin | Indonesia | NSFW | https://shirodoujin.com |
 | ShiyuraSub | Indonesia | SAFE | https://shiyurasub.blogspot.com |
 
+| Doujinku | Indonesia | NSFW | https://doujinku.org |
+| Kombatch | Indonesia | NSFW | https://kombatch.cc |
+| Komik Dewasa Art | Indonesia | NSFW | https://komikdewasa.art |
+| Kuro Manga | Indonesia | SAFE | https://kuromanga.id |
+| Luvyaa | Indonesia | MIXED | https://v6.luvyaa.co |
+| Manga Can | Indonesia | MIXED | https://mangacanblog.com |
+| ManhwaDesu | Indonesia | NSFW | https://manhwadesu.email |
+| ManhwaLand.baby | Indonesia | NSFW | https://www.manhwaland.baby |
+| VoraToon | Indonesia | SAFE | https://voratoon.co |
+
 Every source is its own extension APK with its own site-logo icon (wajib icon semua sumber).
 The old bundled Indonesia Aman/Campuran/Dewasa packages were replaced by these per-source
 extensions on 27 Dec 2026 — uninstall the three old packages, then install the sources you want;

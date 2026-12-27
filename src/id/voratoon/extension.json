@@ -1,0 +1,17 @@
+{
+  "name": "VoraToon (TachiRust)",
+  "slug": "voratoon",
+  "pkg": "eu.kanade.tachiyomi.extension.id.voratoontr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "VoraToon",
+      "lang": "id",
+      "baseUrl": "https://voratoon.co",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Kombatch (TachiRust)",
+  "slug": "kombatch",
+  "pkg": "eu.kanade.tachiyomi.extension.id.kombatchtr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Kombatch",
+      "lang": "id",
+      "baseUrl": "https://kombatch.cc",
+      "versionId": 2
+    }
+  ]
+}

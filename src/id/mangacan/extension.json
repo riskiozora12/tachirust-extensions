@@ -1,0 +1,17 @@
+{
+  "name": "Manga Can (TachiRust)",
+  "slug": "mangacan",
+  "pkg": "eu.kanade.tachiyomi.extension.id.mangacantr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manga Can",
+      "lang": "id",
+      "baseUrl": "https://mangacanblog.com",
+      "versionId": 2
+    }
+  ]
+}

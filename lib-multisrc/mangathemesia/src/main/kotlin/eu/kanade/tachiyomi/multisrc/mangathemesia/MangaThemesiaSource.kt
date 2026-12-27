@@ -74,7 +74,7 @@ abstract class MangaThemesiaSource(
     // HTTP
     // ------------------------------------------------------------------
 
-    private suspend fun fetchDocument(url: String): Document {
+    protected suspend fun fetchDocument(url: String): Document {
         val response = try {
             client.newCall(GET(url, headers)).awaitSuccess()
         } catch (e: Exception) {
@@ -154,7 +154,8 @@ abstract class MangaThemesiaSource(
         type: String = "",
         genreValues: List<String> = emptyList(),
     ): String {
-        val builder = "$baseUrl/$archivePath/".toHttpUrl().newBuilder()
+        val archiveUrl = if (archivePath.isBlank()) "$baseUrl/" else "$baseUrl/$archivePath/"
+        val builder = archiveUrl.toHttpUrl().newBuilder()
         genreValues.forEach { builder.addQueryParameter("genre[]", it) }
         builder.addQueryParameter("status", status)
         builder.addQueryParameter("type", type)
@@ -163,7 +164,7 @@ abstract class MangaThemesiaSource(
         return builder.build().toString()
     }
 
-    private suspend fun fetchMangaPage(
+    protected suspend fun fetchMangaPage(
         url: String,
         page: Int,
         emptyIsError: Boolean,
@@ -174,7 +175,8 @@ abstract class MangaThemesiaSource(
         // Some variants use .bs / .listupd .bsx is covered above; .utao is
         // the "latest update" card on a few child themes.
         if (items.isEmpty()) {
-            items = doc.select(".listupd .bs, .utao").mapNotNull { parseListItem(it, excludedSlugs) }
+            items = doc.select(".listupd .bs, .utao, .listupd article.md-card, article.md-card")
+                .mapNotNull { parseListItem(it, excludedSlugs) }
         }
         items = items.distinctBy { it.url }
         if (items.isEmpty() && emptyIsError && page == 1) {
@@ -251,7 +253,7 @@ abstract class MangaThemesiaSource(
         if (included.isEmpty()) return emptyList()
         val formValues = genreValueCache ?: run {
             val fetched = runCatching {
-                val doc = fetchDocument("$baseUrl/$archivePath/")
+                val doc = fetchDocument(if (archivePath.isBlank()) "$baseUrl/" else "$baseUrl/$archivePath/")
                 val map = mutableMapOf<String, String>()
                 doc.select("form.filters input[name='genre[]'], form input[name='genre[]']")
                     .forEach { input ->
@@ -318,12 +320,12 @@ abstract class MangaThemesiaSource(
             labels.firstNotNullOfOrNull { info[it] }?.takeIf { it != "-" && it.isNotBlank() }
 
         val genres = doc.select(
-            ".mgen a, .seriestugenre a, .infox a[href*=/genres/], " +
+            ".mgen a, .seriestugenre a, .md-sh-genres a, .infox a[href*=/genres/], " +
                 ".bigcontent a[href*=/genres/], .series-info a[href*=/genres/]",
         ).map { it.text().trim() }.filter { it.isNotBlank() }.distinct()
 
         val description: String? = doc.selectFirst(
-            ".entry-content, .desc, [itemprop=description], .sinopsis",
+            ".entry-content, .desc, [itemprop=description], .sinopsis, .md-syn",
         )?.let { el ->
             el.select("p").joinToString("\n\n") { it.text().trim() }
                 .ifBlank { el.text().trim() }
@@ -334,7 +336,7 @@ abstract class MangaThemesiaSource(
             url = manga.url
             this.title = title
             thumbnail_url = doc.select(
-                ".thumb img, .bigcontent .thumb img, img.wp-post-image, .series-thumb img",
+                ".thumb img, .bigcontent .thumb img, img.wp-post-image, .series-thumb img, .md-sh-cover img",
             ).firstNotNullOfOrNull { imgUrl(it) } ?: manga.thumbnail_url
             author = infoOf("penulis", "author", "pengarang")
             artist = infoOf("ilustrator", "artist", "illustrator")
@@ -347,7 +349,10 @@ abstract class MangaThemesiaSource(
                 infoOf("tipe", "type"),
                 infoOf("terbitan", "released", "tahun"),
             )).distinct().joinToString().takeIf { it.isNotBlank() }
-            status = parseStatus(infoOf("status"))
+            status = parseStatus(
+                infoOf("status")
+                    ?: doc.selectFirst(".md-pill-st, .kh-status .status-text")?.text(),
+            )
             initialized = true
         }
     }
@@ -376,7 +381,9 @@ abstract class MangaThemesiaSource(
                 ?: link.text().trim().lines().firstOrNull()?.trim()
                 ?: return@mapNotNull null
             if (name.isBlank()) return@mapNotNull null
-            val dateText = row.selectFirst(".chapterdate")?.text()?.trim()
+            val dateText = row.selectFirst(".chapterdate")?.let {
+                it.text().trim().ifBlank { it.attr("datetime").trim() }
+            }
             SChapter.create().apply {
                 url = pathOf(href)
                 this.name = name
@@ -467,7 +474,7 @@ abstract class MangaThemesiaSource(
     }
 
     private fun readerAreaImages(doc: Document): List<String> =
-        doc.select("#readerarea img, .readerarea img, #reader img")
+        doc.select("#readerarea img, .readerarea img, #reader img, div.images img, img.ts-main-image")
             .mapNotNull { imgUrl(it) }
             .distinct()
 

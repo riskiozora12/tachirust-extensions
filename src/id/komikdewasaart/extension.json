@@ -1,0 +1,17 @@
+{
+  "name": "Komik Dewasa Art (TachiRust)",
+  "slug": "komikdewasaart",
+  "pkg": "eu.kanade.tachiyomi.extension.id.komikdewasaarttr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Komik Dewasa Art",
+      "lang": "id",
+      "baseUrl": "https://komikdewasa.art",
+      "versionId": 2
+    }
+  ]
+}

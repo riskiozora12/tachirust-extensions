@@ -1,0 +1,17 @@
+{
+  "name": "ManhwaDesu (TachiRust)",
+  "slug": "manhwadesu",
+  "pkg": "eu.kanade.tachiyomi.extension.id.manhwadesutr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "ManhwaDesu",
+      "lang": "id",
+      "baseUrl": "https://manhwadesu.email",
+      "versionId": 2
+    }
+  ]
+}
