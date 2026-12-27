@@ -359,6 +359,24 @@ class ToolsTest(unittest.TestCase):
         meta = [m for m in find_extensions() if m["slug"] == "mirrorkomik"][0]
         self.assertGreaterEqual(meta["versionCode"], 6)
 
+    def test_mirrorkomik_popular_not_empty_search_20261228(self):
+        # Regression 28 Dec 2026 00:22 WITA (user screenshot):
+        # Populer showed HTTP error 500 on /cari?s= . Reproduced
+        # live: empty search is HTTP 500 on the site itself, while
+        # the homepage is 200 with "Popular Today"
+        # (.bixbox.hothome .bsx, 5 cards) and "Serial Populer
+        # Mingguan" (#wpop-items .serieslist.pop li, 18 ranked).
+        # Popular must parse those homepage sections, never the
+        # empty-search route.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "src/id/mirrorkomik/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/mirrorkomiktr/MirrorKomik.kt")).read()
+        self.assertNotIn('fetchDocument("$baseUrl/cari?s=")', src)
+        self.assertIn(".bixbox.hothome .bsx", src)
+        self.assertIn("#wpop-items .serieslist.pop li", src)
+        meta = [m for m in find_extensions() if m["slug"] == "mirrorkomik"][0]
+        self.assertGreaterEqual(meta["versionCode"], 8)
+
     def test_komikindoid_placeholder_alt_title_20261227(self):
         # Regression 27 Dec 2026 night (user screenshots 23:37 +
         # 23:59 WITA): titles showed "Belum ada Gambar", then after

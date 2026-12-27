@@ -25,6 +25,12 @@ import java.util.Locale
 /**
  * MirrorKomik: Indonesian MIXED CodeIgniter source cloning MangaThemesia
  * markup. Live-tested 27 Dec 2026:
+ *  - Popular: homepage sections "Popular Today"
+ *    (.bixbox.hothome .bsx, 5 cards) + "Serial Populer Mingguan"
+ *    (#wpop-items .serieslist.pop li, 18 ranked). The old popular
+ *    route GET /cari?s= (empty search) answers HTTP 500 on the site
+ *    itself (user screenshot 28 Dec 2026 00:22 WITA, reproduced
+ *    live), so it must never be used for browsing.
  *  - Latest: GET /list-update?page_komik_info=N (a.komik-card cards)
  *  - Search: GET /cari?s=<query> (.bsx cards); genre: GET /genre/<Name>
  *    (.bsx cards, genre names capitalised in the URL)
@@ -60,8 +66,42 @@ class MirrorKomik : HttpSource() {
 
     override fun getFilterList(): FilterList = FilterList(GenreGroup(GENRES))
 
-    override suspend fun getPopularManga(page: Int): MangasPage =
-        parseBsx(fetchDocument("$baseUrl/cari?s="), page)
+    override suspend fun getPopularManga(page: Int): MangasPage {
+        // Homepage popular sections only; /cari?s= (empty search)
+        // is HTTP 500 on the site itself. Live-proven 28 Dec 2026:
+        // homepage 200 with 5 Popular Today .bsx cards and 18
+        // ranked #wpop-items rows, covers in img data-src.
+        if (page > 1) return MangasPage(emptyList(), false)
+        val doc = fetchDocument("$baseUrl/")
+        val hot = parseBsxCards(doc.select(".bixbox.hothome .bsx"))
+        val weekly = doc.select("#wpop-items .serieslist.pop li").mapNotNull { row ->
+            val link = row.selectFirst("h2 a.series[href], a.series[href]")
+                ?: return@mapNotNull null
+            val href = link.absUrl("href").ifBlank { link.attr("href") }
+            if (!SERIES_REGEX.containsMatchIn(href)) return@mapNotNull null
+            val title = link.text().trim()
+                .ifBlank { row.selectFirst("img")?.attr("alt")?.trim().orEmpty() }
+            if (title.isBlank()) return@mapNotNull null
+            val genres = row.select("a[href*=/genre/]").map { it.text().trim() }
+            SManga.create().also { created ->
+                created.url = pathOf(href)
+                created.title = title
+                created.thumbnail_url = row.selectFirst(".imgseries img, img")
+                    ?.let { imgOf(it) }
+                created.genre = genres.filter { it.isNotBlank() }
+                    .distinct().joinToString().ifBlank { null }
+            }
+        }
+        val mangas = (hot + weekly)
+            .distinctBy { it.url.lowercase(Locale.ROOT) }
+        if (mangas.isEmpty()) {
+            throw IOException(
+                "Tidak ada komik populer ditemukan / no popular manga parsed " +
+                    "(.bixbox.hothome, #wpop-items) — $baseUrl/",
+            )
+        }
+        return MangasPage(mangas, false)
+    }
 
     override suspend fun getLatestUpdates(page: Int): MangasPage {
         val doc = fetchDocument("$baseUrl/list-update?page_komik_info=$page")
@@ -105,7 +145,18 @@ class MirrorKomik : HttpSource() {
     }
 
     private fun parseBsx(doc: Document, page: Int, excluded: Set<String> = emptySet()): MangasPage {
-        val mangas = doc.select(".bsx").mapNotNull { card ->
+        val mangas = parseBsxCards(doc.select(".bsx"), excluded)
+        if (mangas.isEmpty() && page == 1) {
+            throw IOException("Tidak ada komik ditemukan / no manga parsed (.bsx) — $baseUrl")
+        }
+        return MangasPage(mangas, false)
+    }
+
+    private fun parseBsxCards(
+        cards: List<Element>,
+        excluded: Set<String> = emptySet(),
+    ): List<SManga> =
+        cards.mapNotNull { card ->
             val link = card.selectFirst("a[href]") ?: return@mapNotNull null
             val href = link.absUrl("href").ifBlank { link.attr("href") }
             if (!SERIES_REGEX.containsMatchIn(href)) return@mapNotNull null
@@ -123,11 +174,6 @@ class MirrorKomik : HttpSource() {
                 created.genre = genres.filter { it.isNotBlank() }.joinToString().ifBlank { null }
             }
         }.distinctBy { it.url }
-        if (mangas.isEmpty() && page == 1) {
-            throw IOException("Tidak ada komik ditemukan / no manga parsed (.bsx) — $baseUrl")
-        }
-        return MangasPage(mangas, false)
-    }
 
     override suspend fun getMangaUpdate(
         manga: SManga,
@@ -312,10 +358,19 @@ class MirrorKomik : HttpSource() {
     }
 
     private suspend fun fetchDocument(url: String): Document {
+        // This host frequently answers transient 500/503/508
+        // (resource limit; homepage/list/genre all seen flapping
+        // 28 Dec 2026 while the same URL works seconds later).
+        // One retry after a pause instead of an instant error.
         val body = try {
             client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
         } catch (e: Exception) {
-            throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
+            delay(3_000)
+            try {
+                client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+            } catch (e2: Exception) {
+                throw IOException("HTTP gagal / request failed: ${e2.message} — $url", e2)
+            }
         }
         return Jsoup.parse(body, url)
     }
