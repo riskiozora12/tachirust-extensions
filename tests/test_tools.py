@@ -439,6 +439,45 @@ class ToolsTest(unittest.TestCase):
         self.assertGreaterEqual(meta["versionCode"], 5)
 
 
+    def test_holotoon_age_consent_20261227(self):
+        # Regression 27 Dec 2026 night (user screenshot): Holotoon detail
+        # showed "0 bab / no chapters parsed". Detail /comic/<slug> is
+        # behind an age gate (302 -> /age-gate) until POST
+        # /api/age-consent sets the holo_age_ok cookie; the extension
+        # parsed the gate page. fetchDocument must post consent itself
+        # and retry once.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "src/id/holotoon/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/holotoontr/Holotoon.kt")).read()
+        self.assertIn("/api/age-consent", src)
+        self.assertIn("postAgeConsent", src)
+        self.assertIn("ageConsentDone", src)
+        meta = [m for m in find_extensions() if m["slug"] == "holotoon"][0]
+        self.assertGreaterEqual(meta["versionCode"], 5)
+
+    def test_hatsu_hero_lihat_detail_title_cover_20261227(self):
+        # Regression 27 Dec 2026 night (user screenshot): Hatsu
+        # Terbaru/Jelajahi cards mostly showed title "Lihat Detail"
+        # with blank covers. The homepage hero carousel (12 slides)
+        # links each detail page only from a "Lihat Detail" button
+        # anchor with no img inside; the real title is in the
+        # anchor title attribute ("Lihat detail <title>") and the
+        # slide <h1>, the cover is the slide background img. Cards
+        # carry the title in .ctitle / img alt. Live simulation on
+        # the real homepage HTML: 45 titles, 0 "Lihat Detail",
+        # 0 missing covers after the fix.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "src/id/hatsu/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/hatsutr/Hatsu.kt")).read()
+        self.assertIn('selectFirst(".ctitle")', src)
+        self.assertIn("Lihat detail", src)
+        self.assertIn('hasClass("slide")', src)
+        self.assertIn('selectFirst("h1")', src)
+        self.assertIn('!it.equals("Lihat Detail", true)', src)
+        self.assertIn('!it.equals("No Cover", true)', src)
+        meta = [m for m in find_extensions() if m["slug"] == "hatsu"][0]
+        self.assertGreaterEqual(meta["versionCode"], 5)
+
 
 if __name__ == "__main__":
     unittest.main()

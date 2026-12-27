@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.extension.id.holotoontr
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
 
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.network.POST
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
@@ -12,6 +13,7 @@ import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import eu.kanade.tachiyomi.source.online.HttpSource
+import okhttp3.FormBody
 import okhttp3.Headers
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.json.JSONObject
@@ -24,7 +26,7 @@ import java.net.URLEncoder
 import java.util.Locale
 
 /**
- * Holotoon (https://holodek.run): Astro SSR (holodek.run, given URL): /comic listing, /browse?sort=popular|latest&page=N&q=&genre= (genre values from site select; browse/search/detail 200), detail /comic/<slug> chapters /read/<slug>/chapter-N. Reader page returned Cloudflare 403 from build VM twice while detail/browse were 200 -> page-image host unproven from VM, user tests on phone; parser takes imgsvr images. Adult/hentai genres -> MIXED.
+ * Holotoon (https://holodek.run): Astro SSR (holodek.run, given URL): /comic listing, /browse?sort=popular|latest&page=N&q=&genre= (genre values from site select; browse/search 200), detail /comic/<slug> chapters /read/<slug>/chapter-N. Detail is behind an age gate: GET /comic/<slug> 302 -> /age-gate until POST /api/age-consent (form redirect=<path>) sets the holo_age_ok cookie, so fetchDocument posts consent itself and retries once (user screenshot 27 Dec 2026: detail showed 0 chapters because the gate page was parsed). Reader page returned Cloudflare 403 from build VM while detail/browse were 200 -> page-image host unproven from VM, user tests on phone; parser takes imgsvr images. Adult/hentai genres -> MIXED.
  * versionId = 2 so the source ID differs from any Keiyoushi source of
  * the same name/lang. Own extension + site logo icon.
  */
@@ -43,25 +45,55 @@ class Holotoon : HttpSource() {
 
     // ------------------------------------------------------------- HTTP
 
-    private suspend fun fetchDocument(url: String): Document {
+    private suspend fun fetchDocument(url: String, ageConsentDone: Boolean = false): Document {
         val response = try {
             client.newCall(GET(url, headers)).awaitSuccess()
         } catch (e: Exception) {
             throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
         }
-        response.use {
+        val html = response.use {
             if (!it.isSuccessful) throw IOException("HTTP ${it.code} — $url")
-            val html = it.body.string()
-            if (html.isBlank()) throw IOException("Respons kosong / empty response — $url")
-            if (html.contains("Just a moment", true) || html.contains("cf-challenge", true) ||
-                html.contains("Attention Required", true)
-            ) {
+            it.body.string()
+        }
+        if (html.isBlank()) throw IOException("Respons kosong / empty response — $url")
+        if (html.contains("Just a moment", true) || html.contains("cf-challenge", true) ||
+            html.contains("Attention Required", true)
+        ) {
+            throw IOException(
+                "Cloudflare challenge — buka situs di browser dulu / " +
+                    "open the site in a browser first: $url",
+            )
+        }
+        if ("/api/age-consent" in html) {
+            // Age gate: detail redirects here until consent is posted.
+            // Post it (sets holo_age_ok in the host cookie jar), then
+            // retry the original URL once.
+            if (ageConsentDone) {
                 throw IOException(
-                    "Cloudflare challenge — buka situs di browser dulu / " +
-                        "open the site in a browser first: $url",
+                    "Age gate Holotoon tidak lolos / age gate still blocking — $url",
                 )
             }
-            return Jsoup.parse(html, url)
+            postAgeConsent(url)
+            return fetchDocument(url, ageConsentDone = true)
+        }
+        return Jsoup.parse(html, url)
+    }
+
+    private suspend fun postAgeConsent(redirectUrl: String) {
+        val body = FormBody.Builder()
+            .add("redirect", pathOf(redirectUrl))
+            .build()
+        val consentHeaders = headersBuilder()
+            .set("Referer", "$baseUrl/age-gate")
+            .build()
+        try {
+            client.newCall(POST("$baseUrl/api/age-consent", consentHeaders, body))
+                .awaitSuccess().close()
+        } catch (e: Exception) {
+            throw IOException(
+                "Age gate Holotoon gagal / age consent failed: ${e.message} — $redirectUrl",
+                e,
+            )
         }
     }
 
