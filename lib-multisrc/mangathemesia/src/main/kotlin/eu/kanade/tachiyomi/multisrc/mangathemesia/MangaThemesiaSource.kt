@@ -51,6 +51,9 @@ abstract class MangaThemesiaSource(
     override val name: String,
     baseUrl: String,
     override val lang: String = "id",
+    // Archive slug differs per site: /manga/ on most, /komik/ on
+    // Komikmu/KomikRemaja/Mangasusu (proven live 27 Dec 2026).
+    private val archivePath: String = "manga",
 ) : HttpSource() {
     override val baseUrl: String = baseUrl.trimEnd('/')
     override val supportsLatest = true
@@ -149,7 +152,7 @@ abstract class MangaThemesiaSource(
         type: String = "",
         genreValues: List<String> = emptyList(),
     ): String {
-        val builder = "$baseUrl/manga/".toHttpUrl().newBuilder()
+        val builder = "$baseUrl/$archivePath/".toHttpUrl().newBuilder()
         genreValues.forEach { builder.addQueryParameter("genre[]", it) }
         builder.addQueryParameter("status", status)
         builder.addQueryParameter("type", type)
@@ -246,7 +249,7 @@ abstract class MangaThemesiaSource(
         if (included.isEmpty()) return emptyList()
         val formValues = genreValueCache ?: run {
             val fetched = runCatching {
-                val doc = fetchDocument("$baseUrl/manga/")
+                val doc = fetchDocument("$baseUrl/$archivePath/")
                 val map = mutableMapOf<String, String>()
                 doc.select("form.filters input[name='genre[]'], form input[name='genre[]']")
                     .forEach { input ->

@@ -39,7 +39,7 @@ https://raw.githubusercontent.com/riskiozora12/tachirust-extensions/repo/index.m
 | MangaDex | Indonesia | API publik resmi, safe + suggestive saja |
 | Indonesia Aman (7 sumber) | Indonesia | Komik Station, Manhwa List, Ngomik, ReYume, LepoyTL, NgamenKomik, ShiyuraSub — SAFE |
 | Indonesia Campuran (4 sumber) | Indonesia | Rosyscans, Aarlas, IniOtaku, Maid - Manga — MIXED |
-| Indonesia Dewasa 18+ (11 sumber) | Indonesia | Dojing.net, Kanzenin, Komik Dewasak, Komikindo, Komiktap, Mihentai, Sasangeyou, Lightsaber Scanlation, CrotPedia, Mangapoi, Shiro Doujin — NSFW |
+| Indonesia Dewasa 18+ (15 sumber) | Indonesia | Dojing.net, Kanzenin, Komik Dewasak, Komikindo, Komiktap, Mihentai, Sasangeyou, Lightsaber Scanlation, CrotPedia, Mangapoi, Shiro Doujin, Komikmu, Noromax, Mangasusu, KomikRemaja — NSFW |
 
 Extensions are system-installed APKs, never embedded in the app. Updates go through the
 system installer. Extension adalah APK terpasang di sistem, tidak dibenamkan di aplikasi.
