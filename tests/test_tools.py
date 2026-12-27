@@ -157,6 +157,36 @@ class ToolsTest(unittest.TestCase):
         # search_term may only remain in the fallback browseUrl.
         self.assertEqual(kiryuu.count('"search_term"'), 1)
 
+    def test_manhwadesu_generic_reader_20261227(self):
+        # Regression 27 Dec 2026: ManhwaDesu detail/chapters parsed on
+        # the phone but reader was empty (md-* theme, no matched
+        # #readerarea/ts_reader images). Shared parser must keep the
+        # generic fallback scan + relative ts_reader URL resolving.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "lib-multisrc/mangathemesia/src/main/kotlin/"
+            "eu/kanade/tachiyomi/multisrc/mangathemesia/MangaThemesiaSource.kt")).read()
+        for needle in ("genericReaderImages", ".md-reader img",
+                       "resolveImageUrl", "isPageImage", "IMAGE_URL_REGEX"):
+            self.assertIn(needle, src)
+        meta = [m for m in find_extensions() if m["slug"] == "manhwadesu"][0]
+        self.assertGreaterEqual(meta["versionCode"], 2)
+
+    def test_manhwalist_empty_chapter_list_20261227(self):
+        # Regression 27 Dec 2026: Manhwa List series posted before its
+        # first chapter has an empty #chapterlist ul; throwing there
+        # failed the whole detail update (status/genre unknown + toast).
+        # Server-rendered lists opt in via emptyChapterListIsValid.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "lib-multisrc/mangathemesia/src/main/kotlin/"
+            "eu/kanade/tachiyomi/multisrc/mangathemesia/MangaThemesiaSource.kt")).read()
+        self.assertIn("emptyChapterListIsValid", src)
+        self.assertIn("hasChapterContainer", src)
+        ml = open(os.path.join(root, "src/id/manhwalist/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/manhwalisttr/ManhwaList.kt")).read()
+        self.assertIn("emptyChapterListIsValid = true", ml)
+        meta = [m for m in find_extensions() if m["slug"] == "manhwalist"][0]
+        self.assertGreaterEqual(meta["versionCode"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()
