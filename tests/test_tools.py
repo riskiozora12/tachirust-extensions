@@ -613,7 +613,6 @@ class ToolsTest(unittest.TestCase):
         self.assertGreaterEqual(meta["versionCode"], 5)
 
 
-
     def test_cosmicscans_api_not_gated_html_20261227(self):
         # Regression 27 Dec 2026 night (user screenshot): CosmicScans
         # Terbaru showed HTTP 403 on /manga/?order=update. The site
@@ -637,6 +636,30 @@ class ToolsTest(unittest.TestCase):
         self.assertIn("cosmic-img-axis", src)
         meta = [m for m in find_extensions() if m["slug"] == "cosmicscans"][0]
         self.assertGreaterEqual(meta["versionCode"], 5)
+
+
+
+    def test_ainzscans_cover_host_rewrite_20261227(self):
+        # Regression 27 Dec 2026 night (user screenshot): every
+        # Ainz Scans cover was empty in Terbaru/Jelajahi. The API
+        # returns poster_image_url on api.ainzscans01.com /
+        # adminv2.ainzscans01.com (some http://); those hosts cut
+        # the connection for image loads (live-probed: remote end
+        # closed, all UA/Referer variants). The site itself serves
+        # the same /api/uploads/... path from v1.ainzscans.uk
+        # (detail og:image), answering 200 image/jpeg|webp, so
+        # covers must be rewritten to baseUrl. Older wp-content
+        # covers (2/60 sampled) keep their original URL.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "src/id/ainzscans/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/ainzscanstr/AinzScans.kt")).read()
+        self.assertIn("private fun coverUrl", src)
+        self.assertIn('url.indexOf("/api/uploads/")', src)
+        self.assertIn("baseUrl + url.substring(idx)", src)
+        self.assertIn("thumbnail_url = coverUrl(", src)
+        meta = [m for m in find_extensions() if m["slug"] == "ainzscans"][0]
+        self.assertGreaterEqual(meta["versionCode"], 5)
+
 
 if __name__ == "__main__":
     unittest.main()

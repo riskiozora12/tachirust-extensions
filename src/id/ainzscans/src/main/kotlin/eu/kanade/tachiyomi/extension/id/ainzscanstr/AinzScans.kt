@@ -96,7 +96,10 @@ class AinzScans : HttpSource() {
             SManga.create().apply {
                 this.url = "/comic/$slug"
                 title = item.optString("title").ifBlank { slug }
-                thumbnail_url = item.optString("poster_image_url").ifBlank { null }
+                thumbnail_url = coverUrl(
+                    item.optString("poster_image_url")
+                        .ifBlank { item.optString("banner_image_url") },
+                )
             }
         }
         if (mangas.isEmpty() && page == 1 && query.isBlank()) {
@@ -118,7 +121,10 @@ class AinzScans : HttpSource() {
             SManga.create().apply {
                 url = manga.url
                 title = json.optString("title").ifBlank { manga.title }
-                thumbnail_url = json.optString("poster_image_url").ifBlank { manga.thumbnail_url }
+                thumbnail_url = coverUrl(
+                    json.optString("poster_image_url")
+                        .ifBlank { json.optString("banner_image_url") },
+                ) ?: manga.thumbnail_url
                 author = json.optString("author_name").ifBlank { null }
                 artist = json.optString("artist_name").ifBlank { null }
                 description = json.optString("synopsis").ifBlank { null }
@@ -171,6 +177,23 @@ class AinzScans : HttpSource() {
 
     override fun getMangaUrl(manga: SManga): String = baseUrl + manga.url
     override fun getChapterUrl(chapter: SChapter): String = baseUrl + chapter.url
+
+    /**
+     * Cover host rewrite (27 Dec 2026, user screenshot: every cover
+     * empty in Terbaru/Jelajahi). The API returns poster URLs on
+     * api.ainzscans01.com / adminv2.ainzscans01.com (some http://),
+     * and those hosts cut the connection for image loads. The site
+     * itself serves the same /api/uploads/... path from its own
+     * domain (detail page og:image / img src), which answers
+     * 200 image/jpeg|webp — so rewrite any /api/uploads/ cover to
+     * baseUrl. Older wp-content covers keep their original URL.
+     */
+    private fun coverUrl(raw: String): String? {
+        val url = raw.trim()
+        if (url.isBlank() || url == "null") return null
+        val idx = url.indexOf("/api/uploads/")
+        return if (idx >= 0) baseUrl + url.substring(idx) else url
+    }
 
     private suspend fun apiGet(url: String): JSONObject {
         val body = try {
