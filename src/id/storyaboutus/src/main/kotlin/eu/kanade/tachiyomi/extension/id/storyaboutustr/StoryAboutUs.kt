@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.storyaboutustr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -38,6 +40,8 @@ import java.util.Locale
  * replace icon.png/mipmaps with the real logo when reachable.
  */
 class StoryAboutUs : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Story About Us"
     override val baseUrl = "https://www.storyabout-us.com"
     override val lang = "id"

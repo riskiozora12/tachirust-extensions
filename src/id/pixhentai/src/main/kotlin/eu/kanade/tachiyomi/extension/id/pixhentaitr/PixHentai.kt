@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.pixhentaitr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -25,6 +27,8 @@ import java.io.IOException
  * Own extension + site logo icon (Pixhentai-logo.png 169x44, padded).
  */
 class PixHentai : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Pix Hentai"
     override val baseUrl = "https://pixhentai.com"
     override val lang = "id"

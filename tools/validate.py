@@ -52,6 +52,20 @@ def validate(root=None):
                     errors.append(f"{where}: missing mipmap-{dpi}/ic_launcher.png")
         if not os.path.isfile(os.path.join(m["_dir"], "build.gradle.kts")):
             errors.append(f"{where}: missing build.gradle.kts")
+        else:
+            # Host lock (27 Dec 2026): every extension must bundle the
+            # hostlock lib and reach HostLock.verify() either directly
+            # (HttpSource subclass) or via a multisrc base class.
+            gradle = open(os.path.join(m["_dir"], "build.gradle.kts"), encoding="utf-8").read()
+            if ':lib-multisrc:hostlock' not in gradle:
+                errors.append(f"{where}: missing hostlock dependency (host lock)")
+            own_kt = ""
+            for kt in glob.glob(os.path.join(m["_dir"], "src/main/kotlin/**/*.kt"), recursive=True):
+                own_kt += open(kt, encoding="utf-8").read()
+            if "HostLock.verify()" not in own_kt and ":lib-multisrc:" not in gradle.replace(
+                ':lib-multisrc:hostlock', ""
+            ):
+                errors.append(f"{where}: no HostLock.verify() and no multisrc base (host lock)")
         manifest = os.path.join(m["_dir"], "src/main/AndroidManifest.xml")
         if not os.path.isfile(manifest):
             errors.append(f"{where}: missing AndroidManifest.xml")

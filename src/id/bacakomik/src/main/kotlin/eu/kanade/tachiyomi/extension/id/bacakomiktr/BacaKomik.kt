@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.bacakomiktr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -20,6 +22,8 @@ import java.util.Locale
 
 /** BacaKomik (bacakomik.cx), live-tested 27 Dec 2026. Covers/pages are lazy-loaded: data-lazy-src only. */
 class BacaKomik : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "BacaKomik"
     override val baseUrl = "https://bacakomik.cx"
     override val lang = "id"

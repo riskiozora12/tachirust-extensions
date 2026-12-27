@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.natsutr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.POST
 import eu.kanade.tachiyomi.network.awaitSuccess
@@ -33,6 +35,8 @@ import java.util.Locale
  * Icon: site Icon-Natsu-300x300.png. versionId = 2.
  */
 class Natsu : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Natsu"
     override val baseUrl = "https://natsu.one"
     override val lang = "id"

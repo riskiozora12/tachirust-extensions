@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.doujindesutr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.FilterList
@@ -27,6 +29,8 @@ import java.io.IOException
  * needs the website/WebView. Own extension + site favicon icon.
  */
 class Doujindesu : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Doujindesu"
     override val baseUrl = "https://doujin.desu.xxx"
     override val lang = "id"

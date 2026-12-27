@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.multisrc.mangadex
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.preference.ListPreference
@@ -40,6 +42,8 @@ import java.util.concurrent.ConcurrentHashMap
  * Content ratings are limited to safe + suggestive.
  */
 abstract class MangaDexSource(override val lang: String) : HttpSource(), ConfigurableSource {
+    init { HostLock.verify() }
+
     override val name = "MangaDex (TachiRust)"
     override val baseUrl = "https://mangadex.org"
     override val supportsLatest = true

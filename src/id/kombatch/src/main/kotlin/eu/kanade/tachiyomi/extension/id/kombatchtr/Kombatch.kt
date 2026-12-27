@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.kombatchtr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -31,6 +33,8 @@ import java.util.TimeZone
  * Own extension + site logo icon.
  */
 class Kombatch : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Kombatch"
     override val baseUrl = "https://kumapoi.cc"
     override val lang = "id"

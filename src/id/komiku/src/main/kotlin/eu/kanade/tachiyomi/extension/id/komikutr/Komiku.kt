@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.komikutr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -21,6 +23,8 @@ import java.util.TimeZone
 
 /** Komiku (komiku.to) public JSON API, live-tested 27 Dec 2026. No login/key. */
 class Komiku : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Komiku"
     override val baseUrl = "https://komiku.to"
     override val lang = "id"

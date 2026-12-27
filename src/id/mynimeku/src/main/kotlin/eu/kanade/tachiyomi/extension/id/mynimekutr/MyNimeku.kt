@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.mynimekutr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -33,6 +35,8 @@ import java.util.Locale
  * Icon: site icon-mynimeku.png. versionId = 2.
  */
 class MyNimeku : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "MyNimeku"
     override val baseUrl = "https://www.mynimeku.com"
     override val lang = "id"

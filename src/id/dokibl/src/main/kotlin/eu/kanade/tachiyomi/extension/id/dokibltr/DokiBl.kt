@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.dokibltr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -28,6 +30,8 @@ import java.util.Locale
  * Own extension + site icon.
  */
 class DokiBl : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "DokiBL"
     override val baseUrl = "https://dokibl.com"
     override val lang = "id"

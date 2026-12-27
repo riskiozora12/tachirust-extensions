@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.soulscanstr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -40,6 +42,8 @@ import java.util.TimeZone
  * (imgk.soulscans.fit/api/uploads/site-branding/favicon-*.png).
  */
 class SoulScans : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Soul Scans"
     override val baseUrl = "https://s2.soulscans.fit"
     override val lang = "id"

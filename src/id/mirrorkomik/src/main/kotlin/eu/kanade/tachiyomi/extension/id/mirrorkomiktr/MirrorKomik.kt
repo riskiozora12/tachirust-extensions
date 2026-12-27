@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.mirrorkomiktr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -34,6 +36,8 @@ import java.util.Locale
  * Icon: site favicon (MK logo). versionId = 2.
  */
 class MirrorKomik : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "MirrorKomik"
     override val baseUrl = "https://mirrorkomik.info"
     override val lang = "id"

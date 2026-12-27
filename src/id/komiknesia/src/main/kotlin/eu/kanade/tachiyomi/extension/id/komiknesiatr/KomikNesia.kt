@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.komiknesiatr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -26,6 +28,8 @@ import java.util.Locale
  * (apple-touch-icon komiknesia.cc (v2.komiknesiaku.com 525 saat tes)).
  */
 class KomikNesia : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "KomikNesia"
     override val baseUrl = "https://komiknesia.cc"
     override val lang = "id"

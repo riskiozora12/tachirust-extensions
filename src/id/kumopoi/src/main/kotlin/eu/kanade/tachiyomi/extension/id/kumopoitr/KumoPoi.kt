@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.kumopoitr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -26,6 +28,8 @@ import java.util.Locale
  * (favicon 16px kumopoi.org via Yandex (beta CF-block dari VM)).
  */
 class KumoPoi : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "KumoPoi"
     override val baseUrl = "https://beta.kumopoi.com"
     override val lang = "id"

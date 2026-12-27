@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.omicasotr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -31,6 +33,8 @@ import java.util.Locale
  * versionId = 2.
  */
 class Omicaso : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Omicaso"
     override val baseUrl = "https://omicaso.org"
     override val lang = "id"

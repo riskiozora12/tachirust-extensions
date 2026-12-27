@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.komiknextgonlinetr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -30,6 +32,8 @@ import java.util.TimeZone
  * Own extension + site logo icon (cropped-1-05-192x192.png).
  */
 class KomikNextGOnline : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Komik Next G Online"
     override val baseUrl = "https://komiknextgonline.com"
     override val lang = "id"

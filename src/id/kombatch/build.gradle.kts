@@ -52,6 +52,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":lib-multisrc:hostlock"))
     compileOnly(kotlin("stdlib"))
     compileOnly("com.github.keiyoushi:extensions-lib:42255ee5fa")
     compileOnly("com.squareup.okhttp3:okhttp:5.5.1")

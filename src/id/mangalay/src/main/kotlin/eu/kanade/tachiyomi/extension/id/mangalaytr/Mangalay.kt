@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.mangalaytr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.FilterList
@@ -32,6 +34,8 @@ import java.util.TimeZone
  * versionId = 2.
  */
 class Mangalay : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Mangalay"
     override val baseUrl = "https://mangalay.blogspot.com"
     override val lang = "id"

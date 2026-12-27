@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.ikirutr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -27,6 +29,8 @@ import java.util.Locale
  * the same name/lang. Own extension + site logo icon.
  */
 class Ikiru : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Ikiru"
     override val baseUrl = "https://v1.ikiru.ws"
     override val lang = "id"

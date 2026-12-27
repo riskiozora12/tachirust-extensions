@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.ainzscanstr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -29,6 +31,8 @@ import java.util.TimeZone
  * Own extension + site favicon icon (1254px original).
  */
 class AinzScans : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Ainz Scans"
     override val baseUrl = "https://v1.ainzscans.uk"
     override val lang = "id"

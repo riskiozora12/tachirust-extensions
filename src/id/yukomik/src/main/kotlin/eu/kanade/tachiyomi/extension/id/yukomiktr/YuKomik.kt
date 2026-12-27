@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.yukomiktr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -34,6 +36,8 @@ import java.util.Locale
  * (v1.yukomik.com/android-icon-192x192.png from manifest.json).
  */
 class YuKomik : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "YuKomik"
     override val baseUrl = "https://v1.yukomik.com"
     override val lang = "id"

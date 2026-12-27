@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.pramramadhantr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.FilterList
@@ -28,6 +30,8 @@ import java.io.IOException
  * (/images/logo.png 1024x1024 from the snapshot).
  */
 class Pramramadhan : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Pramramadhan"
     override val baseUrl = "https://01.pramramadhan.my.id"
     override val lang = "id"

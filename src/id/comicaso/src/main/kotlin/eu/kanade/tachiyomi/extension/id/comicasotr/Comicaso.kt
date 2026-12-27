@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.comicasotr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -29,6 +31,8 @@ import java.util.Locale
  * tells the user to verify in WebView first. Own extension + site icon.
  */
 class Comicaso : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Comicaso"
     override val baseUrl = "https://comicaso.co"
     override val lang = "id"

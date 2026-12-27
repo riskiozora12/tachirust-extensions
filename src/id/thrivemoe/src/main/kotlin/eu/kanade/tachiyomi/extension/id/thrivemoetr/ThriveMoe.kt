@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.thrivemoetr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -41,6 +43,8 @@ import java.util.TimeZone
  * (thrive.moe/android-chrome-512x512.png from site.webmanifest).
  */
 class ThriveMoe : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Thrive.moe"
     override val baseUrl = "https://thrive.moe"
     override val lang = "id"

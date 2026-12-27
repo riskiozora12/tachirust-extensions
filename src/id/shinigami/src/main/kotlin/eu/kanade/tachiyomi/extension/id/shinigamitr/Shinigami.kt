@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.shinigamitr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -34,6 +36,8 @@ import java.util.TimeZone
  * (shinigami.to/favicon.ico 32x32).
  */
 class Shinigami : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Shinigami"
     override val baseUrl = "https://s2.shinigami.mx"
     override val lang = "id"

@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.webtoonstr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -26,6 +28,8 @@ import java.util.Locale
  * Episodes via m.webtoons.com JSON API (all at once, pageSize=99999).
  */
 class Webtoons : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Webtoons.com"
     override val baseUrl = "https://www.webtoons.com"
     override val lang = "id"

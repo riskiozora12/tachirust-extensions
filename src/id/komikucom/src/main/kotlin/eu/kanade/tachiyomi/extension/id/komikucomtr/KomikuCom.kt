@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.komikucomtr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -30,6 +32,8 @@ import java.io.IOException
  * versionId = 2. Own extension + site logo icon (/icons/komiku-icon-192.png).
  */
 class KomikuCom : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Komiku.com"
     override val baseUrl = "https://01.komiku.asia"
     override val lang = "id"

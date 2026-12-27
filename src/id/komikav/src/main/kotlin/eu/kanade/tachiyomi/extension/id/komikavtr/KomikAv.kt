@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.komikavtr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -27,6 +29,8 @@ import java.util.Locale
  * the same name/lang. Own extension + site logo icon.
  */
 class KomikAv : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Komik AV"
     override val baseUrl = "https://komikav.net"
     override val lang = "id"

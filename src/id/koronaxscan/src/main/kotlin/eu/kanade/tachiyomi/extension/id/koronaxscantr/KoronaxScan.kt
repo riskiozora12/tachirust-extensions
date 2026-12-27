@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.koronaxscantr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -26,6 +28,8 @@ import java.util.Locale
  * (favicon .ico 256px via DuckDuckGo icons (situs geo-block ID/MY, 403 dari VM)).
  */
 class KoronaxScan : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "KoronaxScan"
     override val baseUrl = "https://project.koronaxscan.my.id"
     override val lang = "id"

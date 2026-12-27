@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.sektekomiktr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -35,6 +37,8 @@ import java.util.TimeZone
  * Cloudflare-blocked).
  */
 class SekteKomik : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Sekte Komik"
     override val baseUrl = "https://01.sektekomik.id"
     override val lang = "id"

@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.voratoontr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -34,6 +36,8 @@ import java.util.TimeZone
  * Own extension + site logo icon.
  */
 class VoraToon : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "VoraToon"
     override val baseUrl = "https://voratoon.co"
     override val lang = "id"

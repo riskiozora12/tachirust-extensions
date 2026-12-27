@@ -14,6 +14,7 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "tachirust-extensions"
+include(":lib-multisrc:hostlock")
 include(":lib-multisrc:mangadex")
 include(":lib-multisrc:mangathemesia")
 include(":lib-multisrc:zeistmanga")

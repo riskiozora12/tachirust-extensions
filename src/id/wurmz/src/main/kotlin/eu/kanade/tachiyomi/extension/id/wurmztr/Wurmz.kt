@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.wurmztr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -35,6 +37,8 @@ import java.util.Locale
  * versionId = 2. Own extension + site icon (wurmz.net/icon-512.png).
  */
 class Wurmz : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Wurmz"
     override val baseUrl = "https://wurmz.net"
     override val lang = "id"

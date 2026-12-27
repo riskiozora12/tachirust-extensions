@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.komikdextr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -30,6 +32,8 @@ import java.util.TimeZone
  * versionId = 2. Own extension + site logo icon (/logo-512.png).
  */
 class KomikDex : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "KomikDex"
     override val baseUrl = "https://komikdex.net"
     override val lang = "id"

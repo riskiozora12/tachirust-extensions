@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.riztranslationtr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -32,6 +34,8 @@ import java.util.TimeZone
  * Own extension + site icon (imgur favicon 1274x1263).
  */
 class Riztranslation : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Riztranslation"
     override val baseUrl = "https://riztranslation.pages.dev"
     override val lang = "id"

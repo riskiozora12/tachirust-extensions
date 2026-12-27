@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.softkomiktr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import android.util.Base64
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
@@ -37,6 +39,8 @@ import javax.crypto.spec.SecretKeySpec
  * chapter (28 images). Own extension + site icon (/icon-192.png).
  */
 class Softkomik : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Softkomik"
     override val baseUrl = "https://softkomik.app"
     override val lang = "id"

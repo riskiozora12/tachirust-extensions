@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.multisrc.zeistmanga
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -45,6 +47,8 @@ abstract class ZeistMangaSource(
     override val baseUrl: String,
     override val lang: String = "id",
 ) : HttpSource() {
+    init { HostLock.verify() }
+
     override val supportsLatest = true
     override val versionId = 2
 

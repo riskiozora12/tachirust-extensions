@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.sektedoujintr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -30,6 +32,8 @@ import java.util.TimeZone
  * Own extension + site favicon icon (512x512).
  */
 class SekteDoujin : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Sekte Doujin"
     override val baseUrl = "https://sektedoujin.cc"
     override val lang = "id"

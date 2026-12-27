@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.areakomiktr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -26,6 +28,8 @@ import java.util.Locale
  * Own extension + site logo icon.
  */
 class AreaKomik : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Area Komik"
     override val baseUrl = "https://areakomik.com"
     override val lang = "id"

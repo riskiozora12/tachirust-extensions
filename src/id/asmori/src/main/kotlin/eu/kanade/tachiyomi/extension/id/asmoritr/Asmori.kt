@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.asmoritr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -27,6 +29,8 @@ import java.util.Locale
  * Own extension + site logo icon.
  */
 class Asmori : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Asmori"
     override val baseUrl = "https://asmori.my.id"
     override val lang = "id"

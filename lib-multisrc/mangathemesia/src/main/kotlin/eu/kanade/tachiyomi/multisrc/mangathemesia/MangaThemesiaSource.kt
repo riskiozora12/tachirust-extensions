@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.multisrc.mangathemesia
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import android.util.Base64
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.POST
@@ -65,6 +67,8 @@ abstract class MangaThemesiaSource(
     // AJAX-loaded lists (Astral Scans) so a broken AJAX stays an error.
     private val emptyChapterListIsValid: Boolean = false,
 ) : HttpSource() {
+    init { HostLock.verify() }
+
     override val baseUrl: String = baseUrl.trimEnd('/')
     override val supportsLatest = true
     override val versionId = 2

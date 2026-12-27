@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.bacakomikpicstr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.FilterList
@@ -29,6 +31,8 @@ import java.util.Locale
  * Own extension + site logo icon.
  */
 class BacaKomikPics : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "BacaKomik.pics"
     override val baseUrl = "https://bacakomik.pics"
     override val lang = "id"

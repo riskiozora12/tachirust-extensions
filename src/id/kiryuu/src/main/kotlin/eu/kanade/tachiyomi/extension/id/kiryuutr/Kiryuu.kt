@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.kiryuutr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.POST
 import eu.kanade.tachiyomi.network.awaitSuccess
@@ -63,6 +65,8 @@ import java.util.Locale
  * genre=["action"] and genre_exclude=["action"] filter server-side).
  */
 class Kiryuu : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Kiryuu"
     override val baseUrl = "https://v8.kiryuu.to"
     override val lang = "id"

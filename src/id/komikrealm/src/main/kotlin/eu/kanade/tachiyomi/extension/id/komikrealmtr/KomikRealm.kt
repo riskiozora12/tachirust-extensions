@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.komikrealmtr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -26,6 +28,8 @@ import java.util.Locale
  * (site /favicon.svg dirender).
  */
 class KomikRealm : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "KomikRealm"
     override val baseUrl = "https://komikrealm.org"
     override val lang = "id"

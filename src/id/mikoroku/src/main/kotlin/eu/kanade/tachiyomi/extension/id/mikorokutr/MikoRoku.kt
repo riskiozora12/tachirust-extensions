@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.mikorokutr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -37,6 +39,8 @@ import java.util.TimeZone
  * Icon: site /assets/icons/mikoroku.png. versionId = 2.
  */
 class MikoRoku : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "MikoRoku"
     override val baseUrl = "https://mikoroku.com"
     override val lang = "id"

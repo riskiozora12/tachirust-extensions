@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.westmangatr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -42,6 +44,8 @@ import java.util.Locale
  * Own extension + site logo icon.
  */
 class WestManga : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "West Manga"
     override val baseUrl = "https://v1.westmanga.my"
     override val lang = "id"

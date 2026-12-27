@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.manhwaindotr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -26,6 +28,8 @@ import java.util.Locale
  * Photon proxy the site itself uses (proven 200, original dimensions).
  */
 class ManhwaIndo : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Manhwa Indo"
     override val baseUrl = "https://www.manhwaindo.my"
     override val lang = "id"

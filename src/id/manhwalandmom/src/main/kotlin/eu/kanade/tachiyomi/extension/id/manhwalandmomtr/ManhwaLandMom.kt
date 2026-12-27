@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.manhwalandmomtr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -34,6 +36,8 @@ import java.util.Locale
  * default). versionId = 2.
  */
 class ManhwaLandMom : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "ManhwaLand.mom"
     override val baseUrl = "https://link.manhwaland.land"
     override val lang = "id"

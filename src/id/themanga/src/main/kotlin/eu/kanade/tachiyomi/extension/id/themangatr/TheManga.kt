@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.themangatr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -39,6 +41,8 @@ import java.util.Locale
  * for themanga.site, origin blocked by Cloudflare from the VM).
  */
 class TheManga : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "TheManga"
     override val baseUrl = "https://www.themanga.site"
     override val lang = "id"

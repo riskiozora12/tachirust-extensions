@@ -211,6 +211,26 @@ class ToolsTest(unittest.TestCase):
         meta = [m for m in find_extensions() if m["slug"] == "manhwalist"][0]
         self.assertGreaterEqual(meta["versionCode"], 2)
 
+    def test_host_lock_all_extensions_20261227(self):
+        # Owner order 27 Dec 2026: extensions only run in our own app
+        # (package + signing certificate). Every module bundles hostlock
+        # and every HttpSource subclass verifies in init.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        lock = open(os.path.join(root, "lib-multisrc/hostlock/src/main/kotlin/"
+            "eu/kanade/tachiyomi/multisrc/hostlock/HostLock.kt")).read()
+        self.assertIn("eu.kanade.tachiyomi.sy.rust", lock)
+        self.assertIn("GET_SIGNING_CERTIFICATES", lock)
+        import glob as _glob
+        for gradle in _glob.glob(os.path.join(root, "src/*/*/build.gradle.kts")):
+            self.assertIn(":lib-multisrc:hostlock", open(gradle).read(), gradle)
+        for kt in _glob.glob(os.path.join(root, "src/**/*.kt"), recursive=True) + \
+                _glob.glob(os.path.join(root, "lib-multisrc/*/src/**/*.kt"), recursive=True):
+            if "hostlock" in kt:
+                continue
+            body = open(kt).read()
+            if ": HttpSource" in body:
+                self.assertIn("HostLock.verify()", body, kt)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.roseveiltr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -34,6 +36,8 @@ import java.util.TimeZone
  * Own extension + site favicon icon (28x28, upscaled).
  */
 class Roseveil : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Roseveil"
     override val baseUrl = "https://roseveil.my.id"
     override val lang = "id"

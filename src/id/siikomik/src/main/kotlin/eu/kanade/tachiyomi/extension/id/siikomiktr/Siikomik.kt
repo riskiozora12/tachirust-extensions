@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.siikomiktr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -28,6 +30,8 @@ import java.io.IOException
  * (/logo.png 192x192).
  */
 class Siikomik : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Siikomik"
     override val baseUrl = "https://siikomik.com"
     override val lang = "id"

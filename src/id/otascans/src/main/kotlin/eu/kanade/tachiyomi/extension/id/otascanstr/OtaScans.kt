@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.otascanstr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import android.util.Base64
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.POST
@@ -43,6 +45,8 @@ import javax.crypto.spec.SecretKeySpec
  * Icon: site cropped icon (chibi). versionId = 2.
  */
 class OtaScans : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "Ota Scans"
     override val baseUrl = "https://yurilab.top"
     override val lang = "id"

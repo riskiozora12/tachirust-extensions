@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.lumoskomiktr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -26,6 +28,8 @@ import java.util.Locale
  * (logo lumoskomik.com/assets/lumos-logo.webp (imgsvr site-icon 403)).
  */
 class LumosKomik : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "LumosKomik"
     override val baseUrl = "https://01.lumosgg.top"
     override val lang = "id"

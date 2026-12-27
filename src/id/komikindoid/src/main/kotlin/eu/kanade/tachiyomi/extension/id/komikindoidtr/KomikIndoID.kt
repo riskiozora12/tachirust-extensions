@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.komikindoidtr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
@@ -26,6 +28,8 @@ import java.util.Locale
  * (site fav.png (komikindo.sh 301 -> komikindo.lat)).
  */
 class KomikIndoID : HttpSource() {
+    init { HostLock.verify() }
+
     override val name = "KomikIndoID"
     override val baseUrl = "https://komikindo.lat"
     override val lang = "id"
