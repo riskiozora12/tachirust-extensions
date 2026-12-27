@@ -591,5 +591,28 @@ class ToolsTest(unittest.TestCase):
         self.assertGreaterEqual(meta["versionCode"], 5)
 
 
+    def test_bacami_custom_theme_20261227(self):
+        # Regression 27 Dec 2026 night (user screenshot): Bacami
+        # Populer showed "Tidak ada judul ditemukan (selector .bsx)"
+        # on /komik/?order=popular. The site is a custom theme, not
+        # MangaThemesia: /komik/ is the detail prefix (archive 301s
+        # to /komik-baru/), browse is /custom-search/orderby/
+        # popular|latest|title|views/ with article.genre-card,
+        # search /search/{q}/, detail /komik/{slug}/ with
+        # .chapter-item a.ch-link, reader imageUrls in the
+        # configReader script. Live-verified via phone proxy.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "src/id/bacami/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/bacamitr/Bacami.kt")).read()
+        self.assertNotIn("MangaThemesiaSource", src)
+        self.assertIn("/custom-search/", src)
+        self.assertIn('doc.select("article.genre-card")', src)
+        self.assertIn("imageUrls", src)
+        self.assertIn('doc.select(".chapter-item a.ch-link")', src)
+        meta = [m for m in find_extensions() if m["slug"] == "bacami"][0]
+        self.assertGreaterEqual(meta["versionCode"], 5)
+
+
+
 if __name__ == "__main__":
     unittest.main()
