@@ -13,6 +13,7 @@ android {
     }
 }
 dependencies {
+    compileOnly(kotlin("stdlib"))
     compileOnly("com.github.keiyoushi:extensions-lib:42255ee5fa")
     compileOnly("com.squareup.okhttp3:okhttp:5.5.1")
     compileOnly("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")

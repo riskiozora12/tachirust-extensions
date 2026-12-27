@@ -24,6 +24,29 @@ class ToolsTest(unittest.TestCase):
         self.assertIn('.set("User-Agent"', src)
         self.assertNotIn('.add("User-Agent"', src)
 
+    def test_stdlib_not_bundled_or_obfuscated(self):
+        # Regression 27 Dec 2026: kotlin-stdlib was bundled as an
+        # implementation dependency, so R8 renamed
+        # kotlin.coroutines.Continuation to a single letter. The suspend
+        # overrides then no longer matched the host signatures
+        # (getPopularManga(I Lm;) vs (I Lkotlin/coroutines/Continuation;)),
+        # the host default ran instead, and Populer showed
+        # "UnsupportedOperationException: null". Stdlib must stay
+        # compileOnly (host provides it) and kotlin/kotlinx names kept.
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        props = open(os.path.join(root, "gradle.properties")).read()
+        self.assertIn("kotlin.stdlib.default.dependency=false", props)
+        for rel in ("lib-multisrc/mangadex/build.gradle.kts",
+                    "src/en/mangadex/build.gradle.kts",
+                    "src/id/mangadex/build.gradle.kts"):
+            gradle = open(os.path.join(root, rel)).read()
+            self.assertIn('compileOnly(kotlin("stdlib"))', gradle, rel)
+        for lang in ("en", "id"):
+            rules = open(os.path.join(
+                root, f"src/{lang}/mangadex/proguard-rules.pro")).read()
+            self.assertIn("-keep class kotlin.**", rules)
+            self.assertIn("-keep class kotlinx.**", rules)
+
     def test_only_en_and_id(self):
         self.assertEqual({m["lang"] for m in find_extensions()}, {"en", "id"})
 

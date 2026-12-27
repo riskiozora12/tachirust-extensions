@@ -52,6 +52,7 @@ android {
 }
 
 dependencies {
+    compileOnly(kotlin("stdlib"))
     implementation(project(":lib-multisrc:mangadex"))
     compileOnly("com.github.keiyoushi:extensions-lib:42255ee5fa")
     compileOnly("com.squareup.okhttp3:okhttp:5.5.1")
