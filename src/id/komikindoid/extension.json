@@ -3,14 +3,14 @@
   "slug": "komikindoid",
   "pkg": "eu.kanade.tachiyomi.extension.id.komikindoidtr",
   "lang": "id",
-  "versionCode": 4,
+  "versionCode": 5,
   "libVersion": "1.6",
   "contentWarning": "MIXED",
   "sources": [
     {
       "name": "KomikIndoID",
       "lang": "id",
-      "baseUrl": "https://komikindo.lat",
+      "baseUrl": "https://komikindo.to",
       "versionId": 2
     }
   ]

@@ -22,16 +22,20 @@ import java.net.URLEncoder
 import java.util.Locale
 
 /**
- * KomikIndoID: komikindo.sh 301 -> komikindo.lat; daftar /komik-terbaru/, genre /genres/{slug}/, detail /komik/{slug}/, chapter /{slug}-chapter-{n}/ (200 semua saat tes).
- * Custom HttpSource (SSR HTML), live-tested via curl Chrome UA 27 Dec 2026
- * where reachable. versionId = 2. Own extension + site logo icon
- * (site fav.png (komikindo.sh 301 -> komikindo.lat)).
+ * KomikIndoID: komikindo.sh -> komikindo.lat -> komikindo.to (27 Dec 2026);
+ * daftar /komik-terbaru/, genre /komik/?genre={Nama}&urut=terbaru,
+ * cari /komik/?s=, detail /komik/{slug}/.
+ * Cards are a.bookcard with the title in an inner h3 and a placeholder
+ * cover img (alt "Belum ada Gambar", src /ki/belum-ada-gambar.svg) —
+ * never use that alt as the title (user screenshot 27 Dec 2026 night).
+ * Custom HttpSource (SSR HTML), live-tested via curl Chrome UA 27 Dec 2026.
+ * versionId = 2. Own extension + site logo icon.
  */
 class KomikIndoID : HttpSource() {
     init { HostLock.verify() }
 
     override val name = "KomikIndoID"
-    override val baseUrl = "https://komikindo.lat"
+    override val baseUrl = "https://komikindo.to"
     override val lang = "id"
     override val supportsLatest = true
     override val versionId = 2
@@ -66,8 +70,10 @@ class KomikIndoID : HttpSource() {
     }
 
     private fun listUrl(page: Int, query: String, genre: String): String = when {
-        genre.isNotBlank() -> "$baseUrl/genres/$genre/" + if (page > 1) "page/$page/" else ""
-        query.isNotBlank() -> if (page > 1) "$baseUrl/page/$page/?s=" + enc(query) else "$baseUrl/?s=" + enc(query)
+        genre.isNotBlank() -> "$baseUrl/komik/?genre=" + enc(genre) +
+            "&urut=terbaru" + if (page > 1) "&page=$page" else ""
+        query.isNotBlank() -> "$baseUrl/komik/?s=" + enc(query) +
+            if (page > 1) "&page=$page" else ""
         else -> "$baseUrl/komik-terbaru/" + if (page > 1) "page/$page/" else ""
     }
 
@@ -96,10 +102,15 @@ class KomikIndoID : HttpSource() {
             if (!seen.add(path)) continue
             val img = a.selectFirst("img") ?: a.parents().take(3)
                 .firstNotNullOfOrNull { it.selectFirst("img") }
+            // Title lives in the card's h3; img alt is the placeholder
+            // text "Belum ada Gambar" on this site, never a title.
             val title = cleanTitle(
-                img?.attr("alt")?.ifBlank { null }
+                a.selectFirst("h3, h2")?.text()?.ifBlank { null }
                     ?: a.attr("title").ifBlank { null }
-                    ?: a.text(),
+                    ?: img?.attr("alt")?.takeUnless {
+                        it.isBlank() || it.contains("Belum ada Gambar", true)
+                    }
+                    ?: "",
             )
             if (title.isBlank()) continue
             result += SManga.create().apply {
@@ -134,7 +145,10 @@ class KomikIndoID : HttpSource() {
                     .firstOrNull { it.isNotBlank() && !it.equals(name, true) }
                     ?.let { cleanTitle(it) } ?: manga.title
                 thumbnail_url = doc.selectFirst("meta[property=og:image]")?.attr("content")
-                    ?.ifBlank { null }
+                    ?.takeUnless {
+                        it.isBlank() || it.contains("belum-ada-gambar", true) ||
+                            it.contains("/ki/hero", true)
+                    }
                     ?: doc.select("img").firstOrNull {
                         val s = imageUrl(it) ?: ""
                         s.isNotBlank() && !PAGE_EXCLUDE.containsMatchIn(s)
@@ -234,7 +248,9 @@ class KomikIndoID : HttpSource() {
         )
         return candidates.firstOrNull {
             it.isNotBlank() && !it.startsWith("data:") &&
-                !it.contains("logo", true) && !it.contains("avatar", true)
+                !it.contains("logo", true) && !it.contains("avatar", true) &&
+                !it.contains("belum-ada-gambar", true) &&
+                !it.substringBefore("?").endsWith(".svg", true)
         }
     }
 
@@ -255,8 +271,9 @@ class KomikIndoID : HttpSource() {
         private val DETAIL_REGEX = Regex("^/komik/[^/]+/$")
         private val CHAPTER_REGEX = Regex("^/[^/]+-chapter-[^/]+/$")
         private val RESERVED_REGEX = Regex("(?i)daftar-genre")
-        private val PAGE_EXCLUDE = Regex("(?i)logo|mark\\.svg|\\.gif|avatar|dmca")
+        private val PAGE_EXCLUDE = Regex("(?i)logo|mark\\.svg|belum-ada-gambar|\\.svg|\\.gif|avatar|dmca")
         private val GENRE_NAMES = arrayOf("Semua", "Action", "Adventure", "Comedy", "Drama", "Fantasy", "Historical", "Horror", "Isekai", "Mystery", "Psychological", "Romance", "Sci-Fi", "Shounen", "Slice of Life", "Thriller", "Tragedy", "Wuxia", "Yuri")
-        private val GENRE_VALUES = arrayOf("", "action", "adventure", "comedy", "drama", "fantasy", "historical", "horror", "isekai", "mystery", "psychological", "romance", "sci-fi", "shounen", "slice-of-life", "thriller", "tragedy", "wuxia", "yuri")
+        // Site genre pills use display names: /komik/?genre=Action
+        private val GENRE_VALUES = arrayOf("", "Action", "Adventure", "Comedy", "Drama", "Fantasy", "Historical", "Horror", "Isekai", "Mystery", "Psychological", "Romance", "Sci-Fi", "Shounen", "Slice of Life", "Thriller", "Tragedy", "Wuxia", "Yuri")
     }
 }
