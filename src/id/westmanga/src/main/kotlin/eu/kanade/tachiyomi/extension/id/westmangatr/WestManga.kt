@@ -48,10 +48,26 @@ class WestManga : HttpSource() {
     override val supportsLatest = true
     override val versionId = 2
 
+    // Browser-like headers are required: with the host's default
+    // Tachiyomi UA the API answers Cloudflare 403 on the phone
+    // (proven 27 Dec 2026 screenshot, Terbaru HTTP 403), while the
+    // same calls with a Chrome Android UA + Sec-Fetch pass Cloudflare
+    // and only the IP-bound visit token is checked. The token is
+    // bound to the client IP, so it must be fetched and used from
+    // the same connection/IP (true on the phone).
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
+        .set(
+            "User-Agent",
+            "Mozilla/5.0 (Linux; Android 11; Redmi 10 2022) " +
+                "AppleWebKit/537.36 (KHTML, like Gecko) " +
+                "Chrome/131.0.0.0 Mobile Safari/537.36",
+        )
         .set("Referer", "$baseUrl/")
-        .set("Accept", "application/json")
+        .set("Accept", "*/*")
         .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
+        .set("Sec-Fetch-Dest", "empty")
+        .set("Sec-Fetch-Mode", "cors")
+        .set("Sec-Fetch-Site", "same-origin")
 
     // ------------------------------------------------------------------
     // Filters: genre tri-state with the site's own numeric genre ids
