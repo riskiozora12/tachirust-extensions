@@ -129,13 +129,13 @@ class YuKomik : HttpSource() {
             if (href.trim('/').split('/').size != 2) return@mapNotNull null
             val title = a.selectFirst("h3")?.text()?.trim().orEmpty()
             if (title.isBlank()) return@mapNotNull null
-            SManga.create().also { item ->
-                item.url = href
-                item.title = title
-                item.thumbnail_url = a.selectFirst("img")?.let { img ->
+            SManga.create().also { created ->
+                created.url = href
+                created.title = title
+                created.thumbnail_url = a.selectFirst("img")?.let { img ->
                     img.absUrl("src").ifBlank { img.absUrl("data-src") }
                 }?.ifBlank { null }
-                item.genre = href.trim('/').substringBefore('/')
+                created.genre = href.trim('/').substringBefore('/')
                     .replaceFirstChar { it.uppercase() }
             }
         }.distinctBy { it.url }
@@ -154,26 +154,26 @@ class YuKomik : HttpSource() {
                 throw IOException("Detail tidak ditemukan / series not found — ${manga.url}")
             }
             val bodyText = doc.body().text()
-            SManga.create().also { item ->
-                item.url = manga.url
-                item.title = heading
-                item.thumbnail_url = doc.selectFirst("meta[property=og:image]")
+            SManga.create().also { created ->
+                created.url = manga.url
+                created.title = heading
+                created.thumbnail_url = doc.selectFirst("meta[property=og:image]")
                     ?.attr("content")?.ifBlank { null }
                     ?: doc.select("img").firstOrNull {
                         it.absUrl("src").contains("imgkomik")
                     }?.absUrl("src")?.ifBlank { null }
                     ?: manga.thumbnail_url
-                item.author = Regex("Author\\s+(.+?)\\s+(?:Total Chapters|Chapters|Views)")
+                created.author = Regex("Author\\s+(.+?)\\s+(?:Total Chapters|Chapters|Views)")
                     .find(bodyText)?.groupValues?.get(1)?.trim()?.ifBlank { null }
-                item.description = doc.select("p").map { it.text().trim() }
+                created.description = doc.select("p").map { it.text().trim() }
                     .filter { it.length > 80 }
                     .maxByOrNull { it.length }
-                item.genre = doc.select("a[href^=/tax/genre/]")
+                created.genre = doc.select("a[href^=/tax/genre/]")
                     .map { it.text().trim() }
                     .filter { it.isNotBlank() && it != "18+" }
                     .distinct().joinToString().ifBlank { null }
-                item.status = parseStatus(bodyText)
-                item.initialized = true
+                created.status = parseStatus(bodyText)
+                created.initialized = true
             }
         } else {
             manga
@@ -184,11 +184,11 @@ class YuKomik : HttpSource() {
                 val number = Regex("chapter-([0-9]+(?:\\.[0-9]+)?)")
                     .find(href)?.groupValues?.get(1)?.toFloatOrNull()
                 if (href.isBlank() || number == null) return@mapNotNull null
-                SChapter.create().also { item ->
-                    item.url = href
-                    item.name = "Chapter ${trimNumber(number)}"
-                    item.chapter_number = number
-                    item.date_upload = parseRelativeDate(a.text())
+                SChapter.create().also { created ->
+                    created.url = href
+                    created.name = "Chapter ${trimNumber(number)}"
+                    created.chapter_number = number
+                    created.date_upload = parseRelativeDate(a.text())
                 }
             }.distinctBy { it.url }
         } else {

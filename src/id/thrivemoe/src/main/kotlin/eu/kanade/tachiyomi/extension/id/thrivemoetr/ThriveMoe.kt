@@ -101,10 +101,10 @@ class ThriveMoe : HttpSource() {
                     if (title.isBlank()) {
                         null
                     } else {
-                        SManga.create().also { item ->
-                            item.url = a.attr("href")
-                            item.title = title
-                            item.thumbnail_url = a.selectFirst("img")?.absUrl("src")
+                        SManga.create().also { created ->
+                            created.url = a.attr("href")
+                            created.title = title
+                            created.thumbnail_url = a.selectFirst("img")?.absUrl("src")
                         }
                     }
                 }.distinctBy { it.url }
@@ -135,13 +135,13 @@ class ThriveMoe : HttpSource() {
             val id = item.optString("id").ifBlank { item.optString("manga_id") }
             val title = item.optString("title")
             if (id.isBlank() || title.isBlank()) return@mapNotNull null
-            SManga.create().also { item ->
-                item.url = "/title/$id"
-                item.title = title
-                item.thumbnail_url = item.optString("cover").ifBlank { null }
+            SManga.create().also { created ->
+                created.url = "/title/$id"
+                created.title = title
+                created.thumbnail_url = item.optString("cover").ifBlank { null }
                 val tags = item.optJSONArray("tags")
                 if (tags != null) {
-                    item.genre = (0 until tags.length()).mapNotNull { j ->
+                    created.genre = (0 until tags.length()).mapNotNull { j ->
                         tags.optString(j).ifBlank { null }
                     }.joinToString().ifBlank { null }
                 }
@@ -161,24 +161,24 @@ class ThriveMoe : HttpSource() {
             throw IOException("Detail tidak ditemukan / series not found — ${manga.url}")
         }
         val details = if (fetchDetails) {
-            SManga.create().also { item ->
-                item.url = manga.url
-                item.title = props.optString("title").ifBlank { manga.title }
-                item.thumbnail_url = props.optString("image").ifBlank { null } ?: manga.thumbnail_url
-                item.author = joinArray(props.optJSONArray("author"))
-                item.artist = joinArray(props.optJSONArray("artist"))
-                item.description = listOfNotNull(
+            SManga.create().also { created ->
+                created.url = manga.url
+                created.title = props.optString("title").ifBlank { manga.title }
+                created.thumbnail_url = props.optString("image").ifBlank { null } ?: manga.thumbnail_url
+                created.author = joinArray(props.optJSONArray("author"))
+                created.artist = joinArray(props.optJSONArray("artist"))
+                created.description = listOfNotNull(
                     props.optString("desc_ID").ifBlank { null },
                     props.optString("alt_title").ifBlank { null }
                         ?.let { "Judul alternatif: $it" },
                 ).joinToString("\n\n").ifBlank { null }
-                item.genre = listOfNotNull(
+                created.genre = listOfNotNull(
                     joinArray(props.optJSONArray("tags")),
                     props.optString("demographic").ifBlank { null }
                         ?.replaceFirstChar { it.uppercase() },
                 ).joinToString().ifBlank { null }
-                item.status = parseStatus(props.optString("status"))
-                item.initialized = true
+                created.status = parseStatus(props.optString("status"))
+                created.initialized = true
             }
         } else {
             manga
@@ -190,14 +190,14 @@ class ThriveMoe : HttpSource() {
                 val chapterId = ch.optString("chapter_id")
                 if (chapterId.isBlank()) return@mapNotNull null
                 val number = ch.optString("chapter_number")
-                SChapter.create().also { item ->
-                    item.url = "/read/$chapterId"
-                    item.name = listOf(
+                SChapter.create().also { created ->
+                    created.url = "/read/$chapterId"
+                    created.name = listOf(
                         "Chapter ${number.ifBlank { "?" }}",
                         ch.optString("chapter_title"),
                     ).filter { it.isNotBlank() }.joinToString(" - ")
-                    item.chapter_number = number.toFloatOrNull() ?: -1f
-                    item.date_upload = parseIsoDate(ch.optString("created_at"))
+                    created.chapter_number = number.toFloatOrNull() ?: -1f
+                    created.date_upload = parseIsoDate(ch.optString("created_at"))
                 }
             }.distinctBy { it.url }
         } else {

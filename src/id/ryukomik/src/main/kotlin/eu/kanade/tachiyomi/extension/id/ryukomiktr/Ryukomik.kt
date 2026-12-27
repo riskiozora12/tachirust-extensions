@@ -75,10 +75,10 @@ class Ryukomik : HttpSource() {
             val title = item.optString("title")
             val slug = item.optString("detail_link").trimEnd('/').substringAfterLast('/')
             if (title.isBlank() || slug.isBlank()) return@mapNotNull null
-            SManga.create().also { item ->
-                item.url = "/komik/kiryuu/$slug"
-                item.title = title
-                item.thumbnail_url = item.optString("image").ifBlank { null }
+            SManga.create().also { created ->
+                created.url = "/komik/kiryuu/$slug"
+                created.title = title
+                created.thumbnail_url = item.optString("image").ifBlank { null }
             }
         }.distinctBy { it.url }
         if (mangas.isEmpty()) throw IOException("Tidak ada hasil / no results — $query")
@@ -105,10 +105,10 @@ class Ryukomik : HttpSource() {
                 link.selectFirst("h1, h2, h3, h4")?.text() ?: "",
             ).firstOrNull { it.isNotBlank() }?.trim() ?: return@forEach
             if (path !in byUrl) {
-                byUrl[path] = SManga.create().also { item ->
-                    item.url = path
-                    item.title = title
-                    item.thumbnail_url = img?.absUrl("src")?.ifBlank { null }
+                byUrl[path] = SManga.create().also { created ->
+                    created.url = path
+                    created.title = title
+                    created.thumbnail_url = img?.absUrl("src")?.ifBlank { null }
                 }
             }
         }
@@ -123,17 +123,17 @@ class Ryukomik : HttpSource() {
     ): SMangaUpdate {
         val doc = fetchDocument(baseUrl + manga.url)
         val details = if (fetchDetails) {
-            SManga.create().also { item ->
-                item.url = manga.url
-                item.title = doc.selectFirst("h1")?.text()?.trim()?.ifBlank { null } ?: manga.title
-                item.thumbnail_url = doc.selectFirst("meta[property=og:image]")?.attr("content")
+            SManga.create().also { created ->
+                created.url = manga.url
+                created.title = doc.selectFirst("h1")?.text()?.trim()?.ifBlank { null } ?: manga.title
+                created.thumbnail_url = doc.selectFirst("meta[property=og:image]")?.attr("content")
                     ?.ifBlank { null } ?: manga.thumbnail_url
-                item.description = doc.select("p").map { it.text().trim() }
+                created.description = doc.select("p").map { it.text().trim() }
                     .filter { it.length > 40 }.maxByOrNull { it.length }
-                item.genre = doc.select("a[href*=/genre/]").map { it.text().trim() }
+                created.genre = doc.select("a[href*=/genre/]").map { it.text().trim() }
                     .filter { it.isNotBlank() }.distinct().joinToString().ifBlank { null }
-                item.status = SManga.UNKNOWN
-                item.initialized = true
+                created.status = SManga.UNKNOWN
+                created.initialized = true
             }
         } else {
             manga
@@ -143,10 +143,10 @@ class Ryukomik : HttpSource() {
                 val path = pathOf(link.absUrl("href"))
                 val match = CHAPTER_REGEX.find(path) ?: return@mapNotNull null
                 val number = match.groupValues[1].toFloatOrNull() ?: -1f
-                SChapter.create().also { item ->
-                    item.url = path
-                    item.name = "Chapter ${match.groupValues[1]}"
-                    item.chapter_number = number
+                SChapter.create().also { created ->
+                    created.url = path
+                    created.name = "Chapter ${match.groupValues[1]}"
+                    created.chapter_number = number
                 }
             }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
         } else {

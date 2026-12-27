@@ -100,20 +100,20 @@ class Roseveil : HttpSource() {
         val slug = item.optString("slug")
         val title = item.optString("title")
         if (slug.isBlank() || title.isBlank()) return null
-        return SManga.create().also { item ->
-            item.url = "/comic/$slug"
-            item.title = title
-            item.thumbnail_url = absolute(
+        return SManga.create().also { created ->
+            created.url = "/comic/$slug"
+            created.title = title
+            created.thumbnail_url = absolute(
                 item.optString("poster_image_url").ifBlank { item.optString("banner_image_url") },
             )
-            item.author = item.optString("author_name").ifBlank { null }
-            item.artist = item.optString("artist_name").ifBlank { null }
-            item.genre = listOf(
+            created.author = item.optString("author_name").ifBlank { null }
+            created.artist = item.optString("artist_name").ifBlank { null }
+            created.genre = listOf(
                 item.optString("primary_genre"),
                 item.optString("comic_subtype"),
                 item.optString("release_year"),
             ).filter { it.isNotBlank() && it != "0" }.joinToString().ifBlank { null }
-            item.status = parseStatus(
+            created.status = parseStatus(
                 item.optString("comic_status").ifBlank { item.optString("series_status") },
             )
         }
@@ -140,14 +140,14 @@ class Roseveil : HttpSource() {
         }
         val details = if (fetchDetails) {
             (parseManga(series) ?: manga).apply {
-                item.description = series.optString("synopsis").ifBlank { null }
+                created.description = series.optString("synopsis").ifBlank { null }
                 val genres = series.optJSONArray("genres")
                 if (genres != null) {
-                    item.genre = (0 until genres.length()).mapNotNull {
+                    created.genre = (0 until genres.length()).mapNotNull {
                         genres.optJSONObject(it)?.optString("name")?.ifBlank { null }
                     }.joinToString().ifBlank { genre }
                 }
-                item.initialized = true
+                created.initialized = true
             }
         } else {
             manga
@@ -160,11 +160,11 @@ class Roseveil : HttpSource() {
                 val chapterSlug = unit.optString("slug")
                 if (chapterSlug.isBlank()) return@mapNotNull null
                 val number = unit.optString("number")
-                SChapter.create().also { item ->
-                    item.url = "/comic/$slug/chapter/$chapterSlug"
-                    item.name = unit.optString("title").ifBlank { "Chapter $number" }
-                    item.chapter_number = number.toFloatOrNull() ?: -1f
-                    item.date_upload = parseIsoDate(unit.optString("created_at"))
+                SChapter.create().also { created ->
+                    created.url = "/comic/$slug/chapter/$chapterSlug"
+                    created.name = unit.optString("title").ifBlank { "Chapter $number" }
+                    created.chapter_number = number.toFloatOrNull() ?: -1f
+                    created.date_upload = parseIsoDate(unit.optString("created_at"))
                 }
             }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
         } else {

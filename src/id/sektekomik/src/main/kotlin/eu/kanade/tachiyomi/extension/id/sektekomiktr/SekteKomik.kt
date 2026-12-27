@@ -112,14 +112,14 @@ class SekteKomik : HttpSource() {
         val slug = item.optString("slug")
         val title = item.optString("title")
         if (slug.isBlank() || title.isBlank()) return null
-        return SManga.create().also { item ->
-            item.url = "/manga/$slug"
-            item.title = title
-            item.thumbnail_url = absolute(item.optString("cover_image"))
-            item.author = item.optString("author").ifBlank { null }
-            item.genre = listOf(item.optString("genres"), item.optString("type"))
+        return SManga.create().also { created ->
+            created.url = "/manga/$slug"
+            created.title = title
+            created.thumbnail_url = absolute(item.optString("cover_image"))
+            created.author = item.optString("author").ifBlank { null }
+            created.genre = listOf(item.optString("genres"), item.optString("type"))
                 .filter { it.isNotBlank() }.joinToString().ifBlank { null }
-            item.status = parseStatus(item.optString("status"))
+            created.status = parseStatus(item.optString("status"))
         }
     }
 
@@ -135,10 +135,10 @@ class SekteKomik : HttpSource() {
                 link.selectFirst("h1, h2, h3, h4, h5")?.text() ?: "",
             ).firstOrNull { it.isNotBlank() }?.trim() ?: return@forEach
             if (path !in byUrl) {
-                byUrl[path] = SManga.create().also { item ->
-                    item.url = path
-                    item.title = title
-                    item.thumbnail_url = img?.let {
+                byUrl[path] = SManga.create().also { created ->
+                    created.url = path
+                    created.title = title
+                    created.thumbnail_url = img?.let {
                         it.absUrl("data-src").ifBlank { it.absUrl("src") }
                     }?.ifBlank { null }
                 }
@@ -160,9 +160,9 @@ class SekteKomik : HttpSource() {
         if (apiSeries != null) {
             val details = if (fetchDetails) {
                 (parseApiManga(apiSeries) ?: manga).apply {
-                    item.description = apiSeries.optString("synopsis").ifBlank { null }
-                    item.artist = apiSeries.optString("artist").ifBlank { null }
-                    item.initialized = true
+                    created.description = apiSeries.optString("synopsis").ifBlank { null }
+                    created.artist = apiSeries.optString("artist").ifBlank { null }
+                    created.initialized = true
                 }
             } else {
                 manga
@@ -174,11 +174,11 @@ class SekteKomik : HttpSource() {
                     val ch = array.optJSONObject(i) ?: return@mapNotNull null
                     val number = ch.optString("chapter_number")
                     if (number.isBlank()) return@mapNotNull null
-                    SChapter.create().also { item ->
-                        item.url = "/manga/$slug/chapter-$number"
-                        item.name = ch.optString("title").ifBlank { "Chapter $number" }
-                        item.chapter_number = number.toFloatOrNull() ?: -1f
-                        item.date_upload = parseIsoDate(ch.optString("published_at"))
+                    SChapter.create().also { created ->
+                        created.url = "/manga/$slug/chapter-$number"
+                        created.name = ch.optString("title").ifBlank { "Chapter $number" }
+                        created.chapter_number = number.toFloatOrNull() ?: -1f
+                        created.date_upload = parseIsoDate(ch.optString("published_at"))
                     }
                 }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
             } else {
@@ -192,17 +192,17 @@ class SekteKomik : HttpSource() {
 
         val doc = fetchDocument(baseUrl + manga.url)
         val details = if (fetchDetails) {
-            SManga.create().also { item ->
-                item.url = manga.url
-                item.title = doc.selectFirst("h1")?.text()?.trim()?.ifBlank { null } ?: manga.title
-                item.thumbnail_url = doc.selectFirst("meta[property=og:image]")?.attr("content")
+            SManga.create().also { created ->
+                created.url = manga.url
+                created.title = doc.selectFirst("h1")?.text()?.trim()?.ifBlank { null } ?: manga.title
+                created.thumbnail_url = doc.selectFirst("meta[property=og:image]")?.attr("content")
                     ?.ifBlank { null } ?: manga.thumbnail_url
-                item.description = doc.select("p").map { it.text().trim() }
+                created.description = doc.select("p").map { it.text().trim() }
                     .filter { it.length > 40 }.maxByOrNull { it.length }
-                item.genre = doc.select("a[href*=categorie=], a[href*=genre]").map { it.text().trim() }
+                created.genre = doc.select("a[href*=categorie=], a[href*=genre]").map { it.text().trim() }
                     .filter { it.isNotBlank() }.distinct().joinToString().ifBlank { null }
-                item.status = SManga.UNKNOWN
-                item.initialized = true
+                created.status = SManga.UNKNOWN
+                created.initialized = true
             }
         } else {
             manga
@@ -212,10 +212,10 @@ class SekteKomik : HttpSource() {
                 val path = pathOf(link.absUrl("href"))
                 if (!path.contains(slug)) return@mapNotNull null
                 val match = CHAPTER_REGEX.find(path) ?: return@mapNotNull null
-                SChapter.create().also { item ->
-                    item.url = path
-                    item.name = link.text().trim().ifBlank { "Chapter ${match.groupValues[1]}" }
-                    item.chapter_number = match.groupValues[1].toFloatOrNull() ?: -1f
+                SChapter.create().also { created ->
+                    created.url = path
+                    created.name = link.text().trim().ifBlank { "Chapter ${match.groupValues[1]}" }
+                    created.chapter_number = match.groupValues[1].toFloatOrNull() ?: -1f
                 }
             }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
         } else {
