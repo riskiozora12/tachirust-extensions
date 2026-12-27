@@ -88,7 +88,7 @@ class Mangalay : HttpSource() {
         val mangas = slice.map { (name, posts) ->
             SManga.create().apply {
                 url = "/series/${slug(name)}"
-                title = name
+                title = seriesName
                 thumbnail_url = posts.firstNotNullOfOrNull { it.thumbnail }
                 status = SManga.COMPLETED
             }
@@ -182,7 +182,7 @@ class Mangalay : HttpSource() {
             ).map { post ->
                 SChapter.create().apply {
                     url = post.url
-                    this.name = if (post.part > 0) {
+                    name = if (post.part > 0) {
                         "Chapter ${formatNumber(post.number)} (Bagian ${post.part})"
                     } else {
                         "Chapter ${formatNumber(post.number)}"
