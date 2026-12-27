@@ -37,3 +37,5 @@ for m in find_extensions():
             print(s["lang"], s["name"], "FAIL", type(e).__name__, url)
 print(f"total={len(seen)} fail={bad} warn={warn}")
 sys.exit(1 if bad else 0)
+
+# 22 Indonesian sources added 27 Dec 2026 (Aman/Campuran/Dewasa packs).
