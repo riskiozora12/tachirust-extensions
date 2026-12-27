@@ -410,6 +410,35 @@ class ToolsTest(unittest.TestCase):
         self.assertNotIn("DETAIL_REGEX", src)
         meta = [m for m in find_extensions() if m["slug"] == "kumopoi"][0]
         self.assertGreaterEqual(meta["versionCode"], 5)
+    def test_komikzoid_colorlibanime_not_mangathemesia_20261227(self):
+        # Regression 27 Dec 2026 night (user screenshot): Komikzoid
+        # Terbaru showed "no titles parsed (selector .bsx)" on
+        # /manga/?order=update. The site is a custom Colorlib-Anime
+        # theme, not MangaThemesia: list /manga?page&sort&search with
+        # .product__item cards (a.img-link, h5, .set-bg[data-setbg]),
+        # detail .anime__details__content, chapters
+        # .anime__details__episodes a, reader .read-img > img.
+        # Cloudflare blocks the VM on every route, so the phone test
+        # is the live proof; this test pins the structure.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "src/id/komikzoid/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/komikzoidtr/Komikzoid.kt")).read()
+        self.assertIn(".product__item", src)
+        self.assertIn("a.img-link", src)
+        self.assertIn("data-setbg", src)
+        self.assertIn(".anime__details__content", src)
+        self.assertIn(".anime__details__episodes a", src)
+        self.assertIn(".read-img > img", src)
+        self.assertIn('addQueryParameter("sort"', src)
+        self.assertIn('addQueryParameter("search"', src)
+        self.assertNotIn("MangaThemesiaSource", src)
+        gradle = open(os.path.join(
+            root, "src/id/komikzoid/build.gradle.kts")).read()
+        self.assertNotIn("lib-multisrc:mangathemesia", gradle)
+        meta = [m for m in find_extensions() if m["slug"] == "komikzoid"][0]
+        self.assertGreaterEqual(meta["versionCode"], 5)
+
+
 
 if __name__ == "__main__":
     unittest.main()

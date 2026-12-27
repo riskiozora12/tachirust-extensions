@@ -1,11 +1,356 @@
 package eu.kanade.tachiyomi.extension.id.komikzoidtr
 
-import eu.kanade.tachiyomi.multisrc.mangathemesia.MangaThemesiaSource
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+
+import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.network.awaitSuccess
+import eu.kanade.tachiyomi.source.model.Filter
+import eu.kanade.tachiyomi.source.model.FilterList
+import eu.kanade.tachiyomi.source.model.MangasPage
+import eu.kanade.tachiyomi.source.model.Page
+import eu.kanade.tachiyomi.source.model.SChapter
+import eu.kanade.tachiyomi.source.model.SManga
+import eu.kanade.tachiyomi.source.model.SMangaUpdate
+import eu.kanade.tachiyomi.source.online.HttpSource
+import okhttp3.Headers
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import org.jsoup.Jsoup
+import org.jsoup.nodes.Document
+import org.jsoup.nodes.Element
+import java.io.IOException
+import java.net.URI
+import java.util.Locale
 
 /**
- * Komikzoid: CF "Just a moment" 403 dari VM saat tes 27 Dec 2026; tema
- * MangaThemesia dipasang berdasarkan riwayat situs (request ekstensi
- * Keiyoushi menyebut situs pembandingnya yang bukan MangaThemesia).
- * Belum terbukti live dari VM. Own extension + site logo icon (favicon 16px via Yandex (situs CF 403 dari VM)).
+ * Komikzoid (https://01.komikzoid.id): custom "Colorlib Anime" style
+ * site, NOT MangaThemesia. The first build guessed MangaThemesia and
+ * the phone showed "no titles parsed (selector .bsx)" on
+ * /manga/?order=update (user screenshot 27 Dec 2026 night) because
+ * this theme has no .bsx cards at all.
+ *
+ * Real structure (theme identified from the Keiyoushi catalog entry,
+ * which registers this site under its colorlibanime theme; selectors
+ * below are that theme's documented card/detail/reader markup):
+ *  - List:   GET /manga?page=N&sort=<default|updated|published|view>
+ *            &search=<query>; cards .product__item with a.img-link,
+ *            h5 title, cover in .set-bg[data-setbg]; next page when
+ *            .fa-angle-right is present.
+ *  - Detail: .anime__details__content (h3 title, h3 + span author,
+ *            p synopsis, .set-bg cover, li status), chapters
+ *            .anime__details__episodes a, newest-chapter timestamp in
+ *            a script as lastUpdated ... Date(<epoch ms>).
+ *  - Reader: .container .read-img > img.
+ *
+ * Cloudflare challenges every route from the VM (curl, curl_cffi,
+ * Camoucat and Alveria, direct and via the user's phone proxy, all
+ * "Just a moment" 27 Dec 2026), so this is not VM-proven live; the
+ * user's phone reaches the real pages (its error was the empty
+ * .bsx parse, not a challenge), so the phone test decides.
+ * versionId = 2 so the source ID differs from Keiyoushi's.
+ * Own extension + site logo icon (favicon 16px upscale).
  */
-class Komikzoid : MangaThemesiaSource("Komikzoid", "https://01.komikzoid.id")
+class Komikzoid : HttpSource() {
+    init { HostLock.verify() }
+
+    override val name = "Komikzoid"
+    override val baseUrl = "https://01.komikzoid.id"
+    override val lang = "id"
+    override val supportsLatest = true
+    override val versionId = 2
+
+    override fun headersBuilder(): Headers.Builder = super.headersBuilder()
+        .set("Referer", "$baseUrl/")
+        .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
+
+    // ------------------------------------------------------------- HTTP
+
+    private suspend fun fetchDocument(url: String): Document {
+        val response = try {
+            client.newCall(GET(url, headers)).awaitSuccess()
+        } catch (e: Exception) {
+            throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
+        }
+        response.use {
+            if (!it.isSuccessful) throw IOException("HTTP ${it.code} — $url")
+            val html = it.body.string()
+            if (html.isBlank()) throw IOException("Respons kosong / empty response — $url")
+            if (html.contains("Just a moment", true) ||
+                html.contains("cf-challenge", true) ||
+                html.contains("Attention Required", true)
+            ) {
+                throw IOException(
+                    "Cloudflare challenge — buka situs di browser dulu / " +
+                        "open the site in a browser first: $url",
+                )
+            }
+            return Jsoup.parse(html, url)
+        }
+    }
+
+    // ------------------------------------------------------------- lists
+
+    override suspend fun getPopularManga(page: Int): MangasPage =
+        listing(page, query = "", sort = "view", emptyIsError = true)
+
+    override suspend fun getLatestUpdates(page: Int): MangasPage =
+        listing(page, query = "", sort = "updated", emptyIsError = true)
+
+    override suspend fun getSearchManga(
+        page: Int,
+        query: String,
+        filters: FilterList,
+    ): MangasPage {
+        var sort = "view"
+        filters.forEach { filter ->
+            if (filter is OrderFilter) sort = filter.value
+        }
+        // Zero search results is legitimate, not an error.
+        return listing(page, query.trim(), sort, emptyIsError = false)
+    }
+
+    private suspend fun listing(
+        page: Int,
+        query: String,
+        sort: String,
+        emptyIsError: Boolean,
+    ): MangasPage {
+        val url = "$baseUrl/manga".toHttpUrl().newBuilder()
+            .addQueryParameter("page", page.toString())
+            .addQueryParameter("sort", sort)
+            .addQueryParameter("search", query)
+            .build().toString()
+        val doc = fetchDocument(url)
+        val items = parseList(doc)
+        if (items.isEmpty() && emptyIsError && page == 1) {
+            throw IOException(
+                "Tidak ada judul ditemukan / no titles parsed " +
+                    "(selector .product__item) — $url",
+            )
+        }
+        val hasNext = doc.selectFirst(
+            ".fa-angle-right, .pagination a.next, a.next.page-numbers",
+        ) != null
+        return MangasPage(items, hasNext)
+    }
+
+    private fun parseList(doc: Document): List<SManga> {
+        // Theme card first; the nested variant scopes to the content
+        // column so sidebar "top" widgets do not leak into the list.
+        var cards = doc.select(
+            ".product__page__content > [style]:has(.col-6) .product__item",
+        )
+        if (cards.isEmpty()) cards = doc.select(".product__item")
+        val items = cards.mapNotNull { card ->
+            val link = card.selectFirst("a.img-link[href]")
+                ?: card.selectFirst("a[href*=/manga/]")
+                ?: return@mapNotNull null
+            val href = link.absUrl("href").ifBlank { link.attr("href") }
+            val title = card.selectFirst("h5")?.text()?.trim()
+                ?.ifBlank { null }
+                ?: link.attr("title").trim().ifBlank { null }
+                ?: return@mapNotNull null
+            if (href.isBlank()) return@mapNotNull null
+            SManga.create().apply {
+                url = pathOf(href)
+                this.title = title
+                thumbnail_url = coverOf(card)
+            }
+        }
+        return items.distinctBy { it.url }
+    }
+
+    /** Cover lives in a .set-bg div's data-setbg, not an <img>. */
+    private fun coverOf(element: Element): String? {
+        val setBg = element.selectFirst(".set-bg")?.let {
+            it.attr("abs:data-setbg").ifBlank { it.attr("data-setbg") }
+        }?.substringBefore("?")?.trim()
+        if (!setBg.isNullOrBlank()) return setBg
+        return element.select("img").firstNotNullOfOrNull { img ->
+            listOf(
+                img.attr("abs:data-src"),
+                img.attr("abs:data-lazy-src"),
+                img.attr("abs:src"),
+            ).firstOrNull { it.isNotBlank() && !it.startsWith("data:") }
+        }
+    }
+
+    // ------------------------------------------------------------- detail
+
+    override suspend fun getMangaUpdate(
+        manga: SManga,
+        chapters: List<SChapter>,
+        fetchDetails: Boolean,
+        fetchChapters: Boolean,
+    ): SMangaUpdate {
+        val url = getMangaUrl(manga)
+        if (!fetchDetails && !fetchChapters) return SMangaUpdate(manga, chapters)
+        // One page carries both details and the chapter list.
+        val doc = fetchDocument(url)
+        val details = if (fetchDetails) parseDetails(doc, manga) else manga
+        val chapterList = if (fetchChapters) parseChapters(doc, url) else chapters
+        return SMangaUpdate(details, chapterList)
+    }
+
+    private fun parseDetails(doc: Document, manga: SManga): SManga {
+        val element = doc.selectFirst(".anime__details__content")
+            ?: throw IOException(
+                "Detail tidak ditemukan / details not parsed " +
+                    "(.anime__details__content) — ${doc.location()}",
+            )
+        val title = element.selectFirst("h3")?.text()?.trim()
+        if (title.isNullOrBlank()) {
+            throw IOException("Judul tidak ditemukan / title not parsed — ${doc.location()}")
+        }
+        // Info rows are <li><span>Label:</span> value</li> in this theme.
+        val info = mutableMapOf<String, String>()
+        element.select("li").forEach { row ->
+            val label = row.selectFirst("span")?.text()?.trim()
+                ?.trimEnd(':')?.lowercase(Locale.ROOT)
+                ?: return@forEach
+            val value = row.ownText().trim().trimStart(':').trim()
+                .ifBlank { row.select("a").joinToString { it.text().trim() } }
+            if (label.isNotBlank() && value.isNotBlank()) info.putIfAbsent(label, value)
+        }
+        fun infoOf(vararg labels: String): String? =
+            labels.firstNotNullOfOrNull { info[it] }?.takeIf { it != "-" && it.isNotBlank() }
+
+        val statusText = infoOf("status")
+            ?: element.selectFirst("li:contains(status)")?.text()
+                ?.substringAfter("status", "")?.trimStart(' ', ':')
+        val genres = element.select("li:contains(Genre) a, .anime__details__widget a[href*=/genre/]")
+            .map { it.text().trim() }
+            .filter { it.isNotBlank() }
+            .distinct()
+            .ifEmpty {
+                infoOf("genre", "genres")?.split(",")
+                    ?.map { it.trim() }?.filter { it.isNotBlank() }.orEmpty()
+            }
+
+        return SManga.create().apply {
+            url = manga.url
+            this.title = title
+            thumbnail_url = coverOf(element) ?: manga.thumbnail_url
+            author = element.selectFirst("h3 + span")?.text()?.trim()
+                ?.ifBlank { null } ?: infoOf("author", "penulis", "pengarang")
+            artist = infoOf("artist", "ilustrator", "illustrator")
+            description = element.select("p").joinToString("\n\n") { it.text().trim() }
+                .ifBlank { null }
+            genre = (genres + listOfNotNull(infoOf("type", "tipe")))
+                .distinct().joinToString().ifBlank { null }
+            status = when {
+                statusText == null -> SManga.UNKNOWN
+                statusText.contains("ongoing", true) ||
+                    statusText.contains("berjalan", true) -> SManga.ONGOING
+                statusText.contains("complete", true) ||
+                    statusText.contains("tamat", true) ||
+                    statusText.contains("selesai", true) -> SManga.COMPLETED
+                statusText.contains("hiatus", true) -> SManga.ON_HIATUS
+                statusText.contains("cancel", true) ||
+                    statusText.contains("dropped", true) -> SManga.CANCELLED
+                else -> SManga.UNKNOWN
+            }
+            initialized = true
+        }
+    }
+
+    private fun parseChapters(doc: Document, mangaUrl: String): List<SChapter> {
+        // Newest chapter's upload time is embedded as
+        // lastUpdated ... Date(<epoch ms>) in an inline script.
+        val latestTime = doc.select("script:containsData(lastUpdated)")
+            .firstNotNullOfOrNull { script ->
+                DATE_REGEX.find(script.data())?.groupValues?.get(1)?.toLongOrNull()
+            } ?: 0L
+        val chapters = doc.select(".anime__details__episodes a").mapNotNull { link ->
+            val href = link.absUrl("href").ifBlank { link.attr("href") }
+            val name = link.text().trim()
+            if (href.isBlank() || name.isBlank()) return@mapNotNull null
+            SChapter.create().apply {
+                url = pathOf(href)
+                this.name = name
+                chapter_number = CHAPTER_NUMBER_REGEX.find(name)
+                    ?.groupValues?.get(1)?.toFloatOrNull() ?: -1f
+                date_upload = 0L
+            }
+        }.distinctBy { it.url }
+        if (chapters.isEmpty()) {
+            throw IOException(
+                "Tidak ada chapter ditemukan / no chapters parsed " +
+                    "(.anime__details__episodes) — $mangaUrl",
+            )
+        }
+        // List is newest first in this theme; only the newest chapter
+        // carries the embedded timestamp.
+        if (latestTime > 0L) chapters.first().date_upload = latestTime
+        return chapters
+    }
+
+    // ------------------------------------------------------------- reader
+
+    override suspend fun getPageList(chapter: SChapter): List<Page> {
+        val url = getChapterUrl(chapter)
+        val doc = fetchDocument(url)
+        var images = doc.select(".container .read-img > img")
+            .mapNotNull { pageImageUrl(it) }
+        if (images.isEmpty()) {
+            images = doc.select(".read-img img, .read-content img")
+                .mapNotNull { pageImageUrl(it) }
+        }
+        images = images.distinct()
+        if (images.isEmpty()) {
+            throw IOException(
+                "Tidak ada halaman gambar / no page images (.read-img) — $url",
+            )
+        }
+        return images.mapIndexed { index, imageUrl -> Page(index, url, imageUrl) }
+    }
+
+    private fun pageImageUrl(img: Element): String? =
+        listOf(
+            img.attr("abs:data-src"),
+            img.attr("abs:data-lazy-src"),
+            img.attr("abs:data-original"),
+            img.attr("abs:src"),
+        ).firstOrNull { it.isNotBlank() && !it.startsWith("data:") }
+
+    // ------------------------------------------------------------- filters
+
+    override fun getFilterList(): FilterList = FilterList(OrderFilter())
+
+    private class OrderFilter :
+        Filter.Select<String>(
+            "Urutkan / Order By",
+            arrayOf("Populer / Views", "Terbaru / Updated", "Baru / New", "A-Z"),
+        ) {
+        val value: String
+            get() = when (state) {
+                1 -> "updated"
+                2 -> "published"
+                3 -> "default"
+                else -> "view"
+            }
+    }
+
+    // ------------------------------------------------------------- helpers
+
+    override fun getMangaUrl(manga: SManga): String =
+        if (manga.url.startsWith("http")) manga.url else baseUrl + manga.url
+
+    override fun getChapterUrl(chapter: SChapter): String =
+        if (chapter.url.startsWith("http")) chapter.url else baseUrl + chapter.url
+
+    private fun pathOf(href: String): String = runCatching {
+        val uri = URI(href)
+        buildString {
+            append(uri.rawPath.ifBlank { "/" })
+            uri.rawQuery?.let { append("?").append(it) }
+        }
+    }.getOrDefault(href.removePrefix(baseUrl))
+
+    private companion object {
+        val DATE_REGEX = Regex("""Date\((\d+)\)""")
+        val CHAPTER_NUMBER_REGEX = Regex(
+            """(?:chapter|ch\.?|episode|ep\.?)\s*([\d]+(?:\.\d+)?)""",
+            RegexOption.IGNORE_CASE,
+        )
+    }
+}
