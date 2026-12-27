@@ -1,0 +1,17 @@
+{
+  "contentWarning": "MIXED",
+  "lang": "id",
+  "libVersion": "1.6",
+  "name": "Kiryuu (TachiRust)",
+  "pkg": "eu.kanade.tachiyomi.extension.id.kiryuutr",
+  "slug": "kiryuu",
+  "sources": [
+    {
+      "baseUrl": "https://v8.kiryuu.to",
+      "lang": "id",
+      "name": "Kiryuu",
+      "versionId": 2
+    }
+  ],
+  "versionCode": 1
+}

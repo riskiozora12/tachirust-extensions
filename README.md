@@ -46,6 +46,7 @@ https://raw.githubusercontent.com/riskiozora12/tachirust-extensions/repo/index.m
 | Komikindo | Indonesia | NSFW | https://komikindo.blog |
 | Komikmu | Indonesia | NSFW | https://komikmu.top |
 | KomikRemaja | Indonesia | NSFW | https://komikremaja.art |
+| Kiryuu | Indonesia | MIXED | https://v8.kiryuu.to |
 | Komik Station | Indonesia | SAFE | https://komikstation.org |
 | Komiktap | Indonesia | NSFW | https://komiktap.info |
 | LepoyTL | Indonesia | SAFE | https://www.lepoytl.my.id |

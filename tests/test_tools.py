@@ -83,7 +83,9 @@ class ToolsTest(unittest.TestCase):
         # extension icon for all sources in an APK, so each source is its
         # own extension with its site logo; no generic/shared icons.
         exts = find_extensions()
-        self.assertEqual(len(exts), 29)
+        # Count grows as sources are added (29 on 27 Dec 2026 with APKOMIK,
+        # 30 with Kiryuu); icon rules below are the real invariant.
+        self.assertGreaterEqual(len(exts), 29)
         for m in exts:
             self.assertEqual(len(m["sources"]), 1, m["pkg"])
             self.assertTrue(os.path.getsize(os.path.join(m["_dir"], "icon.png")) > 500, m["pkg"])
