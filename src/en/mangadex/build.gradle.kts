@@ -36,7 +36,9 @@ android {
     }
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName("release")
                 .takeIf { it.storeFile != null } ?: signingConfigs.getByName("debug")
         }
@@ -55,4 +57,6 @@ dependencies {
     compileOnly("com.squareup.okhttp3:okhttp:5.1.0")
     compileOnly("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     compileOnly("org.jsoup:jsoup:1.18.3")
+    compileOnly("androidx.preference:preference-ktx:1.2.1")
+    compileOnly("com.github.mihonapp:injekt:91edab2317")
 }

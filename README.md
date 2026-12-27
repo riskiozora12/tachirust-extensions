@@ -17,6 +17,20 @@ Legacy clients can use:
 https://raw.githubusercontent.com/riskiozora12/tachirust-extensions/repo/index.min.json
 ```
 
+## Why this store / Keunggulan
+
+- **Light / Ringan**: no bundled libraries (host-provided API only), R8 minify +
+  resource shrinking, one shared codebase for English and Indonesian.
+- **Genre detection / Deteksi genre**: full genre + theme tri-state filters
+  (include/exclude), format filters (long strip/webtoon, full color, web comic,
+  4-koma, oneshot, ...), origin filter for every form — manga, manhwa, manhua,
+  English comic, Indonesian comic — plus status, demographic and sorting.
+- **Fast updates / Cepat terupdate**: latest feed cached only 30 seconds, details
+  and chapter lists fetched in parallel, long chapter lists paged concurrently,
+  browsing cached briefly so the API is not hammered, optional data-saver images.
+- **English + Indonesian only**: enforced by validation, so every source here is
+  maintained for these two languages instead of rotting in a huge catalog.
+
 ## Sources / Sumber
 
 | Source | Language | Type |

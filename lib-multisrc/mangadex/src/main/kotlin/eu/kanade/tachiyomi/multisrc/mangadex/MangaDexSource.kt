@@ -2,6 +2,11 @@ package eu.kanade.tachiyomi.multisrc.mangadex
 
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
+import android.content.SharedPreferences
+import androidx.preference.ListPreference
+import androidx.preference.PreferenceScreen
+import eu.kanade.tachiyomi.source.ConfigurableSource
+import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -13,14 +18,20 @@ import okhttp3.Headers
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.json.JSONArray
 import org.json.JSONObject
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import uy.kohesive.injekt.Injekt
+import uy.kohesive.injekt.api.get
+import android.app.Application
 import java.time.Instant
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * MangaDex source using the official public API (https://api.mangadex.org).
  * Only English and Indonesian translations are exposed by this repository.
  * Content ratings are limited to safe + suggestive.
  */
-abstract class MangaDexSource(override val lang: String) : HttpSource() {
+abstract class MangaDexSource(override val lang: String) : HttpSource(), ConfigurableSource {
     override val name = "MangaDex"
     override val baseUrl = "https://mangadex.org"
     override val supportsLatest = true
@@ -31,12 +42,39 @@ abstract class MangaDexSource(override val lang: String) : HttpSource() {
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .add("User-Agent", "TachiRust-Extensions/1.0 (https://github.com/riskiozora12/tachirust-extensions)")
 
-    private suspend fun apiGet(url: String): JSONObject {
+    // Small in-memory cache: latest stays near-realtime (30s), browsing is
+    // cached longer so scrolling/searching does not hammer the API.
+    private data class Cached(val at: Long, val body: String)
+    private val cache = ConcurrentHashMap<String, Cached>()
+
+    private suspend fun apiGet(url: String, ttlMs: Long = 120_000): JSONObject {
+        val now = System.currentTimeMillis()
+        cache[url]?.takeIf { now - it.at < ttlMs }?.let { return JSONObject(it.body) }
         val response = client.newCall(GET(url, headers)).awaitSuccess()
-        return JSONObject(response.body.string())
+        val body = response.body.string()
+        if (cache.size > 64) cache.clear()
+        cache[url] = Cached(now, body)
+        return JSONObject(body)
     }
 
-    private fun mangaListUrl(page: Int, orderKey: String, query: String? = null): String {
+    override fun getFilterList(): FilterList = mangaDexFilters()
+
+    private val preferences: SharedPreferences by lazy {
+        Injekt.get<Application>().getSharedPreferences("mangadex-$lang", 0)
+    }
+
+    override fun setupPreferenceScreen(screen: PreferenceScreen) {
+        ListPreference(screen.context).apply {
+            key = "imageQuality"
+            title = "Image quality / Kualitas gambar"
+            entries = arrayOf("Original", "Data saver (smaller, faster)")
+            entryValues = arrayOf("data", "data-saver")
+            setDefaultValue("data")
+            summary = "%s"
+        }.also(screen::addPreference)
+    }
+
+    private fun mangaListUrl(page: Int, orderKey: String, query: String? = null, extra: List<Pair<String, String>> = emptyList()): String {
         val builder = "$apiUrl/manga".toHttpUrl().newBuilder()
             .addQueryParameter("limit", PAGE_SIZE.toString())
             .addQueryParameter("offset", ((page - 1) * PAGE_SIZE).toString())
@@ -49,11 +87,12 @@ abstract class MangaDexSource(override val lang: String) : HttpSource() {
             .addQueryParameter("contentRating[]", "suggestive")
             .addQueryParameter("order[$orderKey]", "desc")
         if (!query.isNullOrBlank()) builder.addQueryParameter("title", query)
+        extra.forEach { (k, v) -> builder.addQueryParameter(k, v) }
         return builder.build().toString()
     }
 
-    private suspend fun fetchMangaPage(url: String): MangasPage {
-        val json = apiGet(url)
+    private suspend fun fetchMangaPage(url: String, ttlMs: Long = 120_000): MangasPage {
+        val json = apiGet(url, ttlMs)
         val data = json.optJSONArray("data") ?: JSONArray()
         val mangas = (0 until data.length()).map { parseManga(data.getJSONObject(it)) }
         val total = json.optInt("total", mangas.size)
@@ -65,10 +104,35 @@ abstract class MangaDexSource(override val lang: String) : HttpSource() {
         fetchMangaPage(mangaListUrl(page, "followedCount"))
 
     override suspend fun getLatestUpdates(page: Int): MangasPage =
-        fetchMangaPage(mangaListUrl(page, "latestUploadedChapter"))
+        fetchMangaPage(mangaListUrl(page, "latestUploadedChapter"), ttlMs = 30_000)
 
-    override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage =
-        fetchMangaPage(mangaListUrl(page, "relevance", query))
+    override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
+        var sort = if (query.isBlank()) "followedCount" else "relevance"
+        val extra = mutableListOf<Pair<String, String>>()
+        filters.forEach { filter ->
+            when (filter) {
+                is SortFilter -> sort = listOf(
+                    "relevance", "latestUploadedChapter", "followedCount",
+                    "rating", "createdAt", "title",
+                )[filter.state]
+                is StatusFilter -> listOf(null, "ongoing", "completed", "hiatus", "cancelled")
+                    [filter.state]?.let { extra += "status[]" to it }
+                is OriginFilter -> listOf(null, "ja", "ko", "zh", "en", "id")
+                    [filter.state]?.let { extra += "originalLanguage[]" to it }
+                is DemographicFilter -> listOf(null, "shounen", "shoujo", "seinen", "josei")
+                    [filter.state]?.let { extra += "publicationDemographic[]" to it }
+                is TagGroup -> filter.state.forEach { tag ->
+                    when (tag.state) {
+                        Filter.TriState.STATE_INCLUDE -> extra += "includedTags[]" to tag.tag.id
+                        Filter.TriState.STATE_EXCLUDE -> extra += "excludedTags[]" to tag.tag.id
+                    }
+                }
+                else -> Unit
+            }
+        }
+        if (extra.any { it.first == "includedTags[]" }) extra += "includedTagsMode" to "AND"
+        return fetchMangaPage(mangaListUrl(page, sort, query, extra))
+    }
 
     override suspend fun getMangaUpdate(
         manga: SManga,
@@ -76,24 +140,24 @@ abstract class MangaDexSource(override val lang: String) : HttpSource() {
         fetchDetails: Boolean,
         fetchChapters: Boolean,
     ): SMangaUpdate {
-        val updatedManga = if (fetchDetails) {
-            val url = "$apiUrl/manga/${manga.url}".toHttpUrl().newBuilder()
-                .addQueryParameter("includes[]", "cover_art")
-                .addQueryParameter("includes[]", "author")
-                .addQueryParameter("includes[]", "artist")
-                .build().toString()
-            parseManga(apiGet(url).getJSONObject("data"))
-        } else {
-            manga
-        }
-        val updatedChapters = if (fetchChapters) fetchChapters(manga.url) else chapters
-        return SMangaUpdate(updatedManga, updatedChapters)
+        // Suspend lambdas let the host fetch details and chapters in parallel.
+        return SMangaUpdate(
+            manga = {
+                if (!fetchDetails) manga else {
+                    val url = "$apiUrl/manga/${manga.url}".toHttpUrl().newBuilder()
+                        .addQueryParameter("includes[]", "cover_art")
+                        .addQueryParameter("includes[]", "author")
+                        .addQueryParameter("includes[]", "artist")
+                        .build().toString()
+                    parseManga(apiGet(url, ttlMs = 60_000).getJSONObject("data"))
+                }
+            },
+            chapters = { if (fetchChapters) fetchChapters(manga.url) else chapters },
+        )
     }
 
     private suspend fun fetchChapters(mangaId: String): List<SChapter> {
-        val result = mutableListOf<SChapter>()
-        var offset = 0
-        while (true) {
+        suspend fun feed(offset: Int): JSONObject {
             val url = "$apiUrl/manga/$mangaId/feed".toHttpUrl().newBuilder()
                 .addQueryParameter("limit", "500")
                 .addQueryParameter("offset", offset.toString())
@@ -104,15 +168,21 @@ abstract class MangaDexSource(override val lang: String) : HttpSource() {
                 .addQueryParameter("order[volume]", "desc")
                 .addQueryParameter("order[chapter]", "desc")
                 .build().toString()
-            val json = apiGet(url)
-            val data = json.optJSONArray("data") ?: JSONArray()
-            for (i in 0 until data.length()) {
-                result += parseChapter(data.getJSONObject(i))
-            }
-            offset += data.length()
-            if (data.length() == 0 || offset >= json.optInt("total", offset)) break
+            return apiGet(url, ttlMs = 60_000)
         }
-        return result
+        fun parse(json: JSONObject): List<SChapter> {
+            val data = json.optJSONArray("data") ?: JSONArray()
+            return (0 until data.length()).map { parseChapter(data.getJSONObject(it)) }
+        }
+        val first = feed(0)
+        val total = first.optInt("total", 0)
+        if (total <= 500) return parse(first)
+        // Remaining pages in parallel: long series update in one round-trip time.
+        val rest = coroutineScope {
+            (500 until total step 500).map { offset -> async { parse(feed(offset)) } }
+                .map { it.await() }
+        }
+        return parse(first) + rest.flatten()
     }
 
     override suspend fun getPageList(chapter: SChapter): List<Page> {
@@ -120,9 +190,10 @@ abstract class MangaDexSource(override val lang: String) : HttpSource() {
         val base = json.getString("baseUrl")
         val chapterJson = json.getJSONObject("chapter")
         val hash = chapterJson.getString("hash")
-        val files = chapterJson.getJSONArray("data")
+        val quality = preferences.getString("imageQuality", "data") ?: "data"
+        val files = chapterJson.getJSONArray(quality)
         return (0 until files.length()).map { i ->
-            Page(i, "", "$base/data/$hash/${files.getString(i)}")
+            Page(i, "", "$base/$quality/$hash/${files.getString(i)}")
         }
     }
 
