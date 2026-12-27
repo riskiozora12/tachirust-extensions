@@ -1,0 +1,17 @@
+{
+  "name": "MikoRoku (TachiRust)",
+  "slug": "mikoroku",
+  "pkg": "eu.kanade.tachiyomi.extension.id.mikorokutr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "MikoRoku",
+      "lang": "id",
+      "baseUrl": "https://mikoroku.com",
+      "versionId": 2
+    }
+  ]
+}

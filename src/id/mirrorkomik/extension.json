@@ -1,0 +1,17 @@
+{
+  "name": "MirrorKomik (TachiRust)",
+  "slug": "mirrorkomik",
+  "pkg": "eu.kanade.tachiyomi.extension.id.mirrorkomiktr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MirrorKomik",
+      "lang": "id",
+      "baseUrl": "https://mirrorkomik.info",
+      "versionId": 2
+    }
+  ]
+}

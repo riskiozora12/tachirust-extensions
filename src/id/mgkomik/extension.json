@@ -1,0 +1,17 @@
+{
+  "name": "MG Komik (TachiRust)",
+  "slug": "mgkomik",
+  "pkg": "eu.kanade.tachiyomi.extension.id.mgkomiktr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MG Komik",
+      "lang": "id",
+      "baseUrl": "https://one.mgkomik.to",
+      "versionId": 2
+    }
+  ]
+}

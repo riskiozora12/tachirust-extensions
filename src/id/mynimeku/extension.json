@@ -1,0 +1,17 @@
+{
+  "name": "MyNimeku (TachiRust)",
+  "slug": "mynimeku",
+  "pkg": "eu.kanade.tachiyomi.extension.id.mynimekutr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MyNimeku",
+      "lang": "id",
+      "baseUrl": "https://www.mynimeku.com",
+      "versionId": 2
+    }
+  ]
+}

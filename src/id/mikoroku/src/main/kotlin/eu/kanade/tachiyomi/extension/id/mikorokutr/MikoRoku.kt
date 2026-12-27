@@ -1,0 +1,303 @@
+package eu.kanade.tachiyomi.extension.id.mikorokutr
+
+import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.network.awaitSuccess
+import eu.kanade.tachiyomi.source.model.Filter
+import eu.kanade.tachiyomi.source.model.FilterList
+import eu.kanade.tachiyomi.source.model.MangasPage
+import eu.kanade.tachiyomi.source.model.Page
+import eu.kanade.tachiyomi.source.model.SChapter
+import eu.kanade.tachiyomi.source.model.SManga
+import eu.kanade.tachiyomi.source.model.SMangaUpdate
+import eu.kanade.tachiyomi.source.online.HttpSource
+import okhttp3.Headers
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import org.json.JSONArray
+import org.json.JSONObject
+import org.jsoup.Jsoup
+import java.io.IOException
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
+
+/**
+ * MikoRoku: Indonesian NSFW (borderline-H) Next.js source.
+ * Live-tested 27 Dec 2026:
+ *  - Catalog: GET /api/catalog/metadata -> {mangaCount:113, manga:[{
+ *    slug,title,cover/img,desc,author,artist,genres,status,rating,
+ *    chapterCount,latestUpdate,type}]} (novel types filtered out)
+ *  - Detail route /series/<slug> 500s server-side; details come from
+ *    the same catalog entry.
+ *  - Chapters: Blogger feed of the chapter host (the site's own
+ *    "blogger" chapter source): GET https://www.mikodrive.my.id/feeds/
+ *    posts/default?alt=json&max-results=50&start-index=N&q=<title>,
+ *    entries "<Title> Chapter <n>" with page images in content
+ *    (Kanojo no Tomodachi ch.141 proven, blogger.googleusercontent).
+ *  - Reader: fetch the chapter post, .post-body/.separator images.
+ * Icon: site /assets/icons/mikoroku.png. versionId = 2.
+ */
+class MikoRoku : HttpSource() {
+    override val name = "MikoRoku"
+    override val baseUrl = "https://mikoroku.com"
+    override val lang = "id"
+    override val supportsLatest = true
+    override val versionId = 2
+
+    override fun headersBuilder(): Headers.Builder = super.headersBuilder()
+        .set("Referer", "$baseUrl/")
+        .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
+
+    private class GenreFilter(name: String) : Filter.TriState(name)
+    private class GenreGroup(genres: List<String>) :
+        Filter.Group<GenreFilter>("Genre", genres.map { GenreFilter(it) })
+
+    override fun getFilterList(): FilterList = FilterList(GenreGroup(GENRES))
+
+    override suspend fun getPopularManga(page: Int): MangasPage {
+        val items = catalog().sortedWith(
+            compareByDescending<JSONObject> { it.optDouble("rating", 0.0) }
+                .thenByDescending { it.optInt("chapterCount") },
+        )
+        return pageOf(items, page)
+    }
+
+    override suspend fun getLatestUpdates(page: Int): MangasPage {
+        val items = catalog().sortedByDescending {
+            maxOf(it.optLong("latestUpdate"), it.optLong("updatedAt"))
+        }
+        return pageOf(items, page)
+    }
+
+    override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
+        val included = mutableSetOf<String>()
+        val excluded = mutableSetOf<String>()
+        filters.forEach { filter ->
+            if (filter is GenreGroup) {
+                filter.state.forEach { genre ->
+                    when (genre.state) {
+                        Filter.TriState.STATE_INCLUDE -> included += genre.name.lowercase(Locale.ROOT)
+                        Filter.TriState.STATE_EXCLUDE -> excluded += genre.name.lowercase(Locale.ROOT)
+                    }
+                }
+            }
+        }
+        val items = catalog().filter { item ->
+            val title = item.optString("title")
+            val alt = item.optString("altTitle")
+            val genres = stringList(item.optJSONArray("genres"))
+                .map { it.lowercase(Locale.ROOT) }.toSet()
+            (query.isBlank() || title.contains(query, true) || alt.contains(query, true)) &&
+                included.all { it in genres } &&
+                excluded.none { it in genres }
+        }
+        return pageOf(items, page)
+    }
+
+    private fun pageOf(items: List<JSONObject>, page: Int): MangasPage {
+        val pageSize = 30
+        val from = (page - 1) * pageSize
+        if (from >= items.size) return MangasPage(emptyList(), false)
+        val slice = items.subList(from, minOf(from + pageSize, items.size))
+        return MangasPage(slice.mapNotNull { parseManga(it) }, from + pageSize < items.size)
+    }
+
+    private suspend fun catalog(): List<JSONObject> {
+        val json = apiGet("$baseUrl/api/catalog/metadata")
+        val array = json.optJSONArray("manga") ?: JSONArray()
+        return (0 until array.length()).mapNotNull { i ->
+            val item = array.optJSONObject(i) ?: return@mapNotNull null
+            val type = item.optString("type")
+            if (type.contains("novel", true) || item.optBoolean("isDraft")) {
+                null
+            } else {
+                item
+            }
+        }
+    }
+
+    private fun parseManga(item: JSONObject): SManga? {
+        val slug = item.optString("slug").ifBlank { item.optString("id") }
+        val title = item.optString("title")
+        if (slug.isBlank() || title.isBlank()) return null
+        return SManga.create().apply {
+            url = "/series/$slug"
+            this.title = title
+            thumbnail_url = item.optString("cover").ifBlank { item.optString("img") }
+                .ifBlank { null }
+            author = item.optString("author").ifBlank { null }
+            artist = item.optString("artist").ifBlank { null }
+            genre = stringList(item.optJSONArray("genres")).joinToString().ifBlank { null }
+            status = parseStatus(item.optString("status"))
+        }
+    }
+
+    override suspend fun getMangaUpdate(
+        manga: SManga,
+        chapters: List<SChapter>,
+        fetchDetails: Boolean,
+        fetchChapters: Boolean,
+    ): SMangaUpdate {
+        if (!fetchDetails && !fetchChapters) return SMangaUpdate(manga, chapters)
+        val slug = manga.url.trimEnd('/').substringAfterLast('/')
+        val item = catalog().firstOrNull {
+            it.optString("slug") == slug || it.optString("id") == slug
+        }
+        val title = item?.optString("title")?.ifBlank { null } ?: manga.title
+        val details = if (fetchDetails) {
+            if (item != null) {
+                parseManga(item)?.apply {
+                    description = listOfNotNull(
+                        item.optString("desc").ifBlank { null },
+                        item.optString("altTitle").ifBlank { null }
+                            ?.let { "Judul alternatif: $it" },
+                    ).joinToString("\n\n").ifBlank { null }
+                    initialized = true
+                } ?: manga
+            } else {
+                manga
+            }
+        } else {
+            manga
+        }
+        val chapterList = if (fetchChapters) fetchChapters(title, slug) else chapters
+        if (fetchChapters && chapterList.isEmpty()) {
+            throw IOException("Tidak ada chapter ditemukan / no chapters in Blogger feed — ${manga.url}")
+        }
+        return SMangaUpdate(details, chapterList)
+    }
+
+    private suspend fun fetchChapters(title: String, slug: String): List<SChapter> {
+        val normalizedTitle = normalize(title)
+        val normalizedSlug = normalize(slug)
+        val chapters = mutableListOf<SChapter>()
+        var startIndex = 1
+        while (startIndex <= 501) {
+            val url = "$CHAPTER_HOST/feeds/posts/default".toHttpUrl().newBuilder()
+                .addQueryParameter("alt", "json")
+                .addQueryParameter("max-results", "50")
+                .addQueryParameter("start-index", startIndex.toString())
+                .addQueryParameter("q", title)
+                .build().toString()
+            val feed = apiGet(url).optJSONObject("feed") ?: break
+            val entries = feed.optJSONArray("entry") ?: break
+            if (entries.length() == 0) break
+            for (i in 0 until entries.length()) {
+                val entry = entries.optJSONObject(i) ?: continue
+                val entryTitle = entry.optJSONObject("title")?.optString("\$t")?.trim().orEmpty()
+                val normalized = normalize(entryTitle)
+                if (normalizedTitle.length >= 8 && !normalized.contains(normalizedTitle) &&
+                    normalizedSlug.length >= 8 && !normalized.contains(normalizedSlug)
+                ) {
+                    continue
+                }
+                val number = CHAPTER_REGEX.find(entryTitle)?.groupValues?.get(1)
+                    ?.replace(',', '.') ?: continue
+                val links = entry.optJSONArray("link") ?: continue
+                var href = ""
+                for (j in 0 until links.length()) {
+                    val link = links.optJSONObject(j) ?: continue
+                    if (link.optString("rel") == "alternate") href = link.optString("href")
+                }
+                if (href.isBlank()) continue
+                chapters += SChapter.create().apply {
+                    url = href
+                    name = "Chapter $number"
+                    chapter_number = number.toFloatOrNull() ?: -1f
+                    date_upload = parseIsoDate(
+                        entry.optJSONObject("published")?.optString("\$t").orEmpty(),
+                    )
+                }
+            }
+            if (entries.length() < 50) break
+            startIndex += 50
+        }
+        return chapters.distinctBy { it.chapter_number }
+            .sortedByDescending { it.chapter_number }
+    }
+
+    override suspend fun getPageList(chapter: SChapter): List<Page> {
+        val url = getChapterUrl(chapter)
+        val html = fetchText(url)
+        val doc = Jsoup.parse(html, url)
+        val images = doc.select(".post-body img, .entry-content img, .separator img")
+            .mapNotNull { img ->
+                listOf("src", "data-src")
+                    .firstNotNullOfOrNull { attr -> img.absUrl(attr).ifBlank { img.attr(attr) }.ifBlank { null } }
+            }
+            .filter { it.contains("googleusercontent") || it.contains("blogger") }
+            .distinct()
+        if (images.isEmpty()) {
+            throw IOException("Tidak ada halaman gambar / no page images — $url")
+        }
+        return images.mapIndexed { index, imageUrl -> Page(index, url, imageUrl) }
+    }
+
+    override fun getMangaUrl(manga: SManga): String = baseUrl + manga.url
+    override fun getChapterUrl(chapter: SChapter): String =
+        if (chapter.url.startsWith("http")) chapter.url else baseUrl + chapter.url
+
+    private fun parseStatus(text: String): Int = when {
+        text.contains("ongoing", true) -> SManga.ONGOING
+        text.contains("completed", true) || text.contains("complete", true) -> SManga.COMPLETED
+        text.contains("hiatus", true) -> SManga.ON_HIATUS
+        else -> SManga.UNKNOWN
+    }
+
+    private fun stringList(array: JSONArray?): List<String> {
+        if (array == null) return emptyList()
+        return (0 until array.length()).mapNotNull {
+            array.optString(it).trim().ifBlank { null }
+        }
+    }
+
+    private fun normalize(text: String): String =
+        text.lowercase(Locale.ROOT).replace(Regex("[^a-z0-9]"), "")
+
+    private suspend fun fetchText(url: String): String = try {
+        client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+    } catch (e: Exception) {
+        throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
+    }
+
+    private suspend fun apiGet(url: String): JSONObject {
+        val body = fetchText(url)
+        return try {
+            JSONObject(body)
+        } catch (e: Exception) {
+            throw IOException("Respons bukan JSON / non-JSON response — $url", e)
+        }
+    }
+
+    private fun parseIsoDate(text: String): Long {
+        if (text.isBlank()) return 0L
+        val formats = listOf(
+            "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+            "yyyy-MM-dd'T'HH:mm:ssXXX",
+            "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+            "yyyy-MM-dd'T'HH:mm:ss'Z'",
+        )
+        for (pattern in formats) {
+            val parsed = runCatching {
+                SimpleDateFormat(pattern, Locale.ROOT).apply {
+                    timeZone = TimeZone.getTimeZone("UTC")
+                }.parse(text)?.time
+            }.getOrNull()
+            if (parsed != null) return parsed
+        }
+        return 0L
+    }
+
+    companion object {
+        private const val CHAPTER_HOST = "https://www.mikodrive.my.id"
+        private val CHAPTER_REGEX = Regex(
+            "(?:chapter|chapters|ch\\.?|chap\\.?|ep\\.?|episode)\\s*[:\\-]?\\s*(\\d+(?:[.,]\\d+)?)",
+            RegexOption.IGNORE_CASE,
+        )
+        private val GENRES = listOf(
+            "Action", "Adventure", "Comedy", "Drama", "Ecchi", "Erotica",
+            "Fantasy", "Harem", "Historical", "Horror", "Incest", "Isekai",
+            "Josei", "Magic", "Mature", "Reincarnation", "Romance",
+            "School", "School Life", "Seinen", "Slice of Life", "Supernatural",
+        )
+    }
+}
