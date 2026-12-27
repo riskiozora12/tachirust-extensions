@@ -205,7 +205,7 @@ class MikoRoku : HttpSource() {
                 if (href.isBlank()) continue
                 chapters += SChapter.create().apply {
                     url = href
-                    name = "Chapter $number"
+                    this.name = "Chapter $number"
                     chapter_number = number.toFloatOrNull() ?: -1f
                     date_upload = parseIsoDate(
                         entry.optJSONObject("published")?.optString("\$t").orEmpty(),
