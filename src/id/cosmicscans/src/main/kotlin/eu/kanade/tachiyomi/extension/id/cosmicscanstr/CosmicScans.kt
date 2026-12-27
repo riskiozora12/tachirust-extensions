@@ -325,6 +325,9 @@ class CosmicScans : HttpSource() {
         }
     }
 
+    override fun getMangaUrl(manga: SManga): String = baseUrl + manga.url
+    override fun getChapterUrl(chapter: SChapter): String = baseUrl + chapter.url
+
     private fun imageInterceptor(chain: Interceptor.Chain): Response {
         val request = chain.request()
         val fragment = request.url.fragment
