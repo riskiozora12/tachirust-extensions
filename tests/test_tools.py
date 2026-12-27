@@ -63,5 +63,20 @@ class ToolsTest(unittest.TestCase):
             self.assertEqual({e["lang"] for e in legacy}, {"en", "id"})
             self.assertTrue(os.path.isfile(os.path.join(out, "repo.json")))
 
+    def test_audit_fixes_165(self):
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "lib-multisrc/mangadex/src/main/kotlin/"
+            "eu/kanade/tachiyomi/multisrc/mangadex/MangaDexSource.kt")).read()
+        self.assertIn('"dataSaver"', src)          # at-home JSON key
+        self.assertIn("[External] ", src)          # external chapters marked
+        self.assertIn("excludedTagsMode", src)
+        self.assertNotIn("obj.keys()", src)        # no arbitrary fallback
+        filters = open(os.path.join(root, "lib-multisrc/mangadex/src/main/kotlin/"
+            "eu/kanade/tachiyomi/multisrc/mangadex/Filters.kt")).read()
+        self.assertIn('"Gore"', filters)
+        self.assertIn('"Sexual Violence"', filters)
+        health = open(os.path.join(root, "tools/health_check.py")).read()
+        self.assertNotIn('method="HEAD"', health)
+
 if __name__ == "__main__":
     unittest.main()
