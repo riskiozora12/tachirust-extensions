@@ -349,9 +349,14 @@ abstract class ZeistMangaSource(
         // <textarea id="zeist-raw-data"> as raw HTML text, so Jsoup never
         // sees them as elements and every selector above misses. Parse the
         // textarea contents as a fragment and read the images from there.
-        val rawBlocks = Regex(
-            """(?is)<textarea[^>]*>(.*?)</textarea>""",
-        ).findAll(html).map { it.groupValues[1] }.filter { "<img" in it }
+        // Read textareas from the DOM, never by regex over the raw HTML:
+        // the reader script's comment contains a literal "<textarea>"
+        // before the real element, so a regex captures from that fake tag
+        // and the real images end up nested inside an inner textarea as
+        // plain text (v1.6.2 still failed on-device because of this).
+        val rawBlocks = doc.select("textarea")
+            .map { area -> area.textNodes().joinToString("") { it.wholeText } }
+            .filter { "<img" in it }
         for (block in rawBlocks) {
             val images = extractImages(Jsoup.parseBodyFragment(block, url).select("img"))
             if (images.isNotEmpty()) {

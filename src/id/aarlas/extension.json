@@ -3,7 +3,7 @@
   "slug": "aarlas",
   "pkg": "eu.kanade.tachiyomi.extension.id.aarlastr",
   "lang": "id",
-  "versionCode": 2,
+  "versionCode": 3,
   "libVersion": "1.6",
   "contentWarning": "MIXED",
   "sources": [

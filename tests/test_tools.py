@@ -140,6 +140,12 @@ class ToolsTest(unittest.TestCase):
             "eu/kanade/tachiyomi/multisrc/zeistmanga/ZeistMangaSource.kt")).read()
         self.assertIn("zeist-raw-data", zeist)
         self.assertIn("parseBodyFragment", zeist)
+        # v1.6.2 still failed on-device: the reader script's comment
+        # contains a literal "<textarea>" before the real element, so a
+        # regex over raw HTML captured from that fake tag and the real
+        # images stayed nested as text. Textareas must come from the DOM.
+        self.assertIn('doc.select("textarea")', zeist)
+        self.assertNotIn("<textarea[^>]*>", zeist)
 
     def test_kiryuu_search_advanced_20261227(self):
         # Regression 27 Dec 2026: archive ?search_term= matches any word
