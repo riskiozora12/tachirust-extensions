@@ -1,0 +1,17 @@
+{
+  "name": "Komik Next G Online (TachiRust)",
+  "slug": "komiknextgonline",
+  "pkg": "eu.kanade.tachiyomi.extension.id.komiknextgonlinetr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Komik Next G Online",
+      "lang": "id",
+      "baseUrl": "https://komiknextgonline.com",
+      "versionId": 2
+    }
+  ]
+}
