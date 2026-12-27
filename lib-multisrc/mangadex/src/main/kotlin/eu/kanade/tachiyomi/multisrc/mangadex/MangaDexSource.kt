@@ -1,7 +1,5 @@
 package eu.kanade.tachiyomi.multisrc.mangadex
 
-import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.awaitSuccess
 import android.content.SharedPreferences
 import androidx.preference.ListPreference
 import androidx.preference.PreferenceScreen
@@ -14,7 +12,15 @@ import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import eu.kanade.tachiyomi.source.online.HttpSource
+import kotlinx.coroutines.suspendCancellableCoroutine
+import okhttp3.Call
+import okhttp3.Callback
 import okhttp3.Headers
+import okhttp3.Request
+import okhttp3.Response
+import java.io.IOException
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.json.JSONArray
 import org.json.JSONObject
@@ -50,11 +56,29 @@ abstract class MangaDexSource(override val lang: String) : HttpSource(), Configu
     private suspend fun apiGet(url: String, ttlMs: Long = 120_000): JSONObject {
         val now = System.currentTimeMillis()
         cache[url]?.takeIf { now - it.at < ttlMs }?.let { return JSONObject(it.body) }
-        val response = client.newCall(GET(url, headers)).awaitSuccess()
-        val body = response.body.string()
+        val request = Request.Builder().url(url).headers(headers).build()
+        val body = client.newCall(request).awaitBody()
         if (cache.size > 64) cache.clear()
         cache[url] = Cached(now, body)
         return JSONObject(body)
+    }
+
+    private suspend fun Call.awaitBody(): String = suspendCancellableCoroutine { cont ->
+        enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) {
+                if (cont.isActive) cont.resumeWithException(e)
+            }
+            override fun onResponse(call: Call, response: Response) {
+                response.use {
+                    if (!it.isSuccessful) {
+                        if (cont.isActive) cont.resumeWithException(IOException("HTTP ${it.code}"))
+                    } else if (cont.isActive) {
+                        cont.resume(it.body.string())
+                    }
+                }
+            }
+        })
+        cont.invokeOnCancellation { cancel() }
     }
 
     override fun getFilterList(): FilterList = mangaDexFilters()
