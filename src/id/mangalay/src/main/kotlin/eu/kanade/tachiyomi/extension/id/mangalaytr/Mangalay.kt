@@ -88,7 +88,7 @@ class Mangalay : HttpSource() {
         val mangas = slice.map { (name, posts) ->
             SManga.create().apply {
                 url = "/series/${slug(name)}"
-                title = seriesName
+                title = name
                 thumbnail_url = posts.firstNotNullOfOrNull { it.thumbnail }
                 status = SManga.COMPLETED
             }
