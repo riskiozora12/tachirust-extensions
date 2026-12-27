@@ -139,12 +139,9 @@ abstract class MangaDexSource(override val lang: String) : HttpSource(), Configu
                     "relevance", "latestUploadedChapter", "followedCount",
                     "rating", "createdAt", "title",
                 )[filter.state]
-                is StatusFilter -> listOf(null, "ongoing", "completed", "hiatus", "cancelled")
-                    [filter.state]?.let { extra += ("status[]" to it) }
-                is OriginFilter -> listOf(null, "ja", "ko", "zh", "en", "id")
-                    [filter.state]?.let { extra += ("originalLanguage[]" to it) }
-                is DemographicFilter -> listOf(null, "shounen", "shoujo", "seinen", "josei")
-                    [filter.state]?.let { extra += ("publicationDemographic[]" to it) }
+                is StatusFilter -> listOf(null, "ongoing", "completed", "hiatus", "cancelled")[filter.state]?.let { extra += ("status[]" to it) }
+                is OriginFilter -> listOf(null, "ja", "ko", "zh", "en", "id")[filter.state]?.let { extra += ("originalLanguage[]" to it) }
+                is DemographicFilter -> listOf(null, "shounen", "shoujo", "seinen", "josei")[filter.state]?.let { extra += ("publicationDemographic[]" to it) }
                 is TagGroup -> filter.state.forEach { tag ->
                     when (tag.state) {
                         Filter.TriState.STATE_INCLUDE -> extra += ("includedTags[]" to tag.tag.id)
