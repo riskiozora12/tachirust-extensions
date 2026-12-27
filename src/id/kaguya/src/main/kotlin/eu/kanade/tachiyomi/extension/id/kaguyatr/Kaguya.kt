@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.extension.id.kaguyatr
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
 
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.network.POST
 import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
@@ -14,19 +15,48 @@ import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import eu.kanade.tachiyomi.source.online.HttpSource
 import okhttp3.Headers
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONArray
 import org.json.JSONObject
-import org.jsoup.Jsoup
-import org.jsoup.nodes.Document
-import org.jsoup.nodes.Element
 import java.io.IOException
-import java.net.URI
 import java.net.URLEncoder
+import java.security.MessageDigest
+import java.text.SimpleDateFormat
 import java.util.Locale
+import java.util.TimeZone
 
 /**
- * Kaguya (https://02.kaguya.re): Cloudflare 403 from build VM for 01.kaguya.re (redirects to 02.kaguya.re), kaguya.re, dash.kaguya.re and favicon (27 Dec 2026); baseUrl = redirect target 02.kaguya.re. Search-index crawl (11 days old) shows custom premium site (Populer/Latest/Projects, not MangaThemesia markup evidence), so generic custom parser accepting /manga|comic|series|komik/<slug> + chapter links; UNTESTED from VM, user tests on phone. Directory notes easy adult access -> MIXED.
- * versionId = 2 so the source ID differs from any Keiyoushi source of
- * the same name/lang. Own extension + site logo icon.
+ * Kaguya (02.kaguya.re): situs Next.js seplatform KumoPoi. Parser HTML
+ * tebakan lama rusak di HP user 27 Dec 2026: tombol "Baca Sekarang"
+ * (URL sama dengan chapter pertama) menang dedup sehingga jadi chapter
+ * palsu di urutan terbawah, nama chapter kotor ("Chapter 6 114
+ * 1 minggu" = nomor + views + tanggal relatif), dan reader cuma
+ * memungut 5 gambar settings/iklan dari payload karena halaman asli
+ * dimuat client-side. Jalur asli situs (bundle JS + dites live lewat
+ * IP residential 27 Dec 2026; dari VM kena WAF Cloudflare 403, di HP
+ * user lolos):
+ *  - Daftar: GET tsuki.kaguya.re/api/v1/comics?sort&page&limit=24
+ *    [&search&type&status&genre=slug,slug&excludeGenre=slug]
+ *  - Detail: GET /api/v1/comics/{slug}; chapter:
+ *    GET /api/v1/comics/{slug}/chapters?limit=1300
+ *    -> {data:{chapters:[{id,number,title,isLocked,publishedAt}]}}.
+ *    Nama bersih "Chapter {number}" (title situs bila ada), tanpa
+ *    tombol Baca Sekarang.
+ *  - Reader: GET /api/reader/challenge -> proof-of-work SHA-256
+ *    "{salt}:{nonce base36}" berawalan "0" x difficulty, lalu POST
+ *    /api/reader/manifest {chapterId,challenge,powNonce} ->
+ *    {data:{locked,pages:[{id,order,mode,token}]}} (Saikai no Yuusha
+ *    ch 1.1 = 18 halaman asli, bukan iklan). Gambar di
+ *    /api/reader/media?token=..&mode=..; manifest memasang cookie
+ *    sesi media yang disimpan cookie jar host dan dipakai image
+ *    loader. Syarat header terbukti live: Referer wajib berawalan
+ *    {baseUrl}/comic/ (Referer root = 403 di challenge DAN media),
+ *    challenge/manifest wajib Sec-Fetch empty/cors/same-origin,
+ *    media wajib Sec-Fetch image/no-cors/same-origin. Halaman dummy
+ *    honeypot ditolak.
+ *  - Cover relatif di storage.kaguyacdn.my.id, butuh Referer Kaguya.
+ * versionId = 2. Own extension + site logo icon. MIXED (genre Adult).
  */
 class Kaguya : HttpSource() {
     init { HostLock.verify() }
@@ -37,194 +67,198 @@ class Kaguya : HttpSource() {
     override val supportsLatest = true
     override val versionId = 2
 
+    private val apiUrl = "https://tsuki.kaguya.re/api/v1"
+    private val imageUrl = "https://storage.kaguyacdn.my.id"
+
+    // Header bawaan dipakai juga image loader host untuk cover +
+    // halaman reader: media menolak (403) tanpa trio Sec-Fetch image
+    // dan tanpa Referer berawalan /comic/. Challenge/manifest
+    // menimpanya dengan empty/cors (Referer tetap /comic/).
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
-        .set("Referer", "$baseUrl/")
-        .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
-
-    // ------------------------------------------------------------- HTTP
-
-    private suspend fun fetchDocument(url: String): Document {
-        val response = try {
-            client.newCall(GET(url, headers)).awaitSuccess()
-        } catch (e: Exception) {
-            throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
-        }
-        response.use {
-            if (!it.isSuccessful) throw IOException("HTTP ${it.code} — $url")
-            val html = it.body.string()
-            if (html.isBlank()) throw IOException("Respons kosong / empty response — $url")
-            if (html.contains("Just a moment", true) || html.contains("cf-challenge", true) ||
-                html.contains("Attention Required", true)
-            ) {
-                throw IOException(
-                    "Cloudflare challenge — buka situs di browser dulu / " +
-                        "open the site in a browser first: $url",
-                )
-            }
-            return Jsoup.parse(html, url)
-        }
-    }
-
-    private suspend fun fetchJson(url: String): JSONObject {
-        val response = try {
-            client.newCall(GET(url, headers)).awaitSuccess()
-        } catch (e: Exception) {
-            throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
-        }
-        response.use {
-            if (!it.isSuccessful) throw IOException("HTTP ${it.code} — $url")
-            return try {
-                JSONObject(it.body.string())
-            } catch (e: Exception) {
-                throw IOException("Respons bukan JSON / non-JSON response — $url", e)
-            }
-        }
-    }
-
-    // ------------------------------------------------------------- lists
-
-    override suspend fun getPopularManga(page: Int): MangasPage = listing(page, POPULAR_URL, "", "")
-
-    override suspend fun getLatestUpdates(page: Int): MangasPage = listing(page, LATEST_URL, "", "")
-
-    override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        var genre = ""
-        filters.forEach { filter ->
-            if (filter is GenreGroup) {
-                filter.state.firstOrNull { it.state == Filter.TriState.STATE_INCLUDE }
-                    ?.let { genre = it.slug }
-            }
-        }
-        val template = when {
-            genre.isNotBlank() && GENRE_URL.isNotBlank() -> GENRE_URL
-            query.isNotBlank() -> SEARCH_URL
-            else -> POPULAR_URL
-        }
-        return listing(page, template, query.trim(), genre)
-    }
-
-    private suspend fun listing(page: Int, template: String, query: String, genre: String): MangasPage {
-        if (template.startsWith("API:")) return apiListing(page, template, query, genre)
-        if (template == "CLIENT_HOME") {
-            // Search page is client-rendered; filter the SSR homepage.
-            if (page > 1) return MangasPage(emptyList(), false)
-            val items = parseList(fetchDocument(POPULAR_URL))
-                .filter { it.title.contains(query, ignoreCase = true) }
-            return MangasPage(items, false)
-        }
-        val url = buildUrl(template, page, query, genre)
-        val doc = fetchDocument(url)
-        var items = parseList(doc)
-        if (query.isNotBlank() && template == GENRE_URL) {
-            items = items.filter { it.title.contains(query, ignoreCase = true) }
-        }
-        if (items.isEmpty() && page == 1 && query.isBlank()) {
-            throw IOException("Tidak ada judul ditemukan / no titles parsed — $url")
-        }
-        val hasNext = PAGED && items.isNotEmpty() && (
-            doc.select("a[href]").any { a ->
-                val href = a.attr("href")
-                href.contains("page=${page + 1}") || href.contains("/page/${page + 1}")
-            } || items.size >= 20
-            )
-        return MangasPage(items, hasNext)
-    }
-
-    private fun buildUrl(template: String, page: Int, query: String, genre: String): String =
-        template.replace("{page}", page.toString())
-            .replace("{genre}", genre)
-            .replace("{query}", URLEncoder.encode(query, "UTF-8").replace("+", "%20"))
-
-    /** DreamTeams-style JSON API listing; unused templates never reach here. */
-    private suspend fun apiListing(page: Int, template: String, query: String, genre: String): MangasPage {
-        val sort = if (template == "API:latest") "latest" else "popular"
-        val builder = "https://api.dreamteams.ink/api/search".toHttpUrl().newBuilder()
-            .addQueryParameter("type", "COMIC")
-            .addQueryParameter("sort", sort)
-            .addQueryParameter("limit", "30")
-            .addQueryParameter("page", page.toString())
-        if (query.isNotBlank()) builder.addQueryParameter("q", query)
-        if (genre.isNotBlank()) builder.addQueryParameter("genre", genre)
-        val json = fetchJson(builder.build().toString())
-        val data = json.optJSONArray("data") ?: json.optJSONArray("items")
-        val items = mutableListOf<SManga>()
-        if (data != null) {
-            for (i in 0 until data.length()) {
-                val obj = data.optJSONObject(i) ?: continue
-                val slug = obj.optString("slug").trim()
-                val title = obj.optString("title").trim()
-                if (slug.isBlank() || title.isBlank()) continue
-                items += SManga.create().apply {
-                    url = "/comic/$slug"
-                    this.title = title
-                    thumbnail_url = obj.optString("poster_image_url").trim()
-                        .takeIf { it.startsWith("http") }
-                    initialized = false
-                }
-            }
-        }
-        val total = json.optInt("total", items.size)
-        return MangasPage(items, page * 30 < total)
-    }
-
-    private fun parseList(doc: Document): List<SManga> {
-        val byUrl = linkedMapOf<String, MutableList<Element>>()
-        doc.select("a[href]").forEach { a ->
-            val href = a.absUrl("href").ifBlank { a.attr("href").trim() }
-            if (DETAIL_REGEX.containsMatchIn(href)) {
-                byUrl.getOrPut(pathOf(href)) { mutableListOf() }.add(a)
-            }
-        }
-        return byUrl.mapNotNull { (path, anchors) ->
-            val alt = anchors.firstNotNullOfOrNull { a ->
-                a.select("img").firstNotNullOfOrNull { img ->
-                    img.attr("alt").trim().removePrefix("Cover ").takeIf { it.length > 2 }
-                }
-            }
-            val text = anchors.map { it.text().trim() }
-                .flatMap { it.lines() }
-                .map { it.trim() }
-                .filter {
-                    it.length > 2 && !it.startsWith("Chapter", true) &&
-                        !it.equals("Start Reading", true) && it.toFloatOrNull() == null
-                }
-                .maxByOrNull { it.length }
-            val title = alt ?: text ?: return@mapNotNull null
-            val cover = anchors.firstNotNullOfOrNull { a ->
-                a.select("img").firstNotNullOfOrNull { imgUrl(it) }
-            }
-            SManga.create().apply {
-                url = path
-                this.title = title
-                thumbnail_url = cover
-                initialized = false
-            }
-        }
-    }
-
-    private fun imgUrl(img: Element): String? {
-        val candidates = listOf(
-            img.attr("abs:data-src"),
-            img.attr("abs:data-lazy-src"),
-            img.attr("abs:src"),
-            img.attr("data-srcset").substringBefore(" ").trim(),
-            img.attr("srcset").substringBefore(" ").trim(),
+        .set(
+            "User-Agent",
+            "Mozilla/5.0 (Linux; Android 13; SM-A135F) AppleWebKit/537.36 " +
+                "(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
         )
-        return candidates.firstOrNull { c ->
-            c.isNotBlank() && !c.startsWith("data:") &&
-                !c.endsWith(".svg", true) && "logo" !in c.lowercase(Locale.ROOT)
-        }?.let { if (it.startsWith("//")) "https:$it" else it }
+        .set("Referer", "$baseUrl/comic/")
+        .set("Origin", baseUrl)
+        .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
+        .set("Sec-Fetch-Dest", "image")
+        .set("Sec-Fetch-Mode", "no-cors")
+        .set("Sec-Fetch-Site", "same-origin")
+
+    private fun apiHeaders(): Headers = headers.newBuilder()
+        .set("Accept", "application/json")
+        .set("Sec-Fetch-Dest", "empty")
+        .set("Sec-Fetch-Mode", "cors")
+        .set("Sec-Fetch-Site", "same-origin")
+        .build()
+
+    // ------------------------------------------------------------------
+    // Filters: urutan/tipe/status + genre tri-state server-side
+    // (140 genre teratas dari /api/v1/genres situs, 1116 total).
+    // ------------------------------------------------------------------
+
+    private class SortFilter : Filter.Select<String>(
+        "Urutkan",
+        arrayOf(
+            "Terbaru", "Terpopuler", "Bookmark Terbanyak", "Chapter Terbanyak",
+            "Tahun Rilis", "A - Z", "Z - A", "Terlama",
+        ),
+    ) {
+        val value: String
+            get() = arrayOf(
+                "latest", "popular", "bookmarks", "chapters",
+                "year", "az", "za", "oldest",
+            )[state]
     }
 
-    private fun pathOf(href: String): String = runCatching {
-        val uri = URI(href.trim())
-        buildString {
-            append(uri.rawPath.ifBlank { "/" })
-            uri.rawQuery?.let { append("?").append(it) }
-        }
-    }.getOrDefault(href.trim().removePrefix(baseUrl))
+    private class TypeFilter : Filter.Select<String>(
+        "Tipe",
+        arrayOf("Semua", "Manhwa (Korea)", "Manga (Jepang)", "Manhua (China)"),
+    ) {
+        val value: String get() = arrayOf("", "MANHWA", "MANGA", "MANHUA")[state]
+    }
 
-    // ------------------------------------------------------------- detail
+    private class StatusFilter : Filter.Select<String>(
+        "Status",
+        arrayOf("Semua", "Ongoing", "End Season", "Tamat", "Dropped"),
+    ) {
+        val value: String
+            get() = arrayOf("", "ONGOING", "END_SEASON", "END", "DROP")[state]
+    }
+
+    private class GenreFilter(val slug: String, name: String) : Filter.TriState(name)
+    private class GenreGroup : Filter.Group<GenreFilter>(
+        "Genre",
+        GENRES.map { (genreName, slug) -> GenreFilter(slug, genreName) },
+    )
+
+    override fun getFilterList(): FilterList = FilterList(
+        SortFilter(),
+        TypeFilter(),
+        StatusFilter(),
+        Filter.Separator(),
+        GenreGroup(),
+    )
+
+    // ------------------------------------------------------------------
+    // Lists
+    // ------------------------------------------------------------------
+
+    override suspend fun getPopularManga(page: Int): MangasPage =
+        browse(page, sort = "popular")
+
+    override suspend fun getLatestUpdates(page: Int): MangasPage =
+        browse(page, sort = "latest")
+
+    override suspend fun getSearchManga(
+        page: Int,
+        query: String,
+        filters: FilterList,
+    ): MangasPage {
+        var sort = "latest"
+        var type = ""
+        var status = ""
+        val included = mutableListOf<String>()
+        val excluded = mutableListOf<String>()
+        filters.forEach { filter ->
+            when (filter) {
+                is SortFilter -> sort = filter.value
+                is TypeFilter -> type = filter.value
+                is StatusFilter -> status = filter.value
+                is GenreGroup -> filter.state.forEach { genre ->
+                    when (genre.state) {
+                        Filter.TriState.STATE_INCLUDE -> included += genre.slug
+                        Filter.TriState.STATE_EXCLUDE -> excluded += genre.slug
+                    }
+                }
+                else -> Unit
+            }
+        }
+        return browse(page, query, sort, type, status, included, excluded)
+    }
+
+    private suspend fun browse(
+        page: Int,
+        query: String = "",
+        sort: String = "latest",
+        type: String = "",
+        status: String = "",
+        includedGenres: List<String> = emptyList(),
+        excludedGenres: List<String> = emptyList(),
+    ): MangasPage {
+        val builder = "$apiUrl/comics".toHttpUrl().newBuilder()
+            .addQueryParameter("sort", sort)
+            .addQueryParameter("page", page.toString())
+            .addQueryParameter("limit", "24")
+        if (query.isNotBlank()) builder.addQueryParameter("search", query)
+        if (type.isNotBlank()) builder.addQueryParameter("type", type)
+        if (status.isNotBlank()) builder.addQueryParameter("status", status)
+        if (includedGenres.isNotEmpty()) {
+            builder.addQueryParameter("genre", includedGenres.joinToString(","))
+        }
+        if (excludedGenres.isNotEmpty()) {
+            builder.addQueryParameter("excludeGenre", excludedGenres.joinToString(","))
+        }
+        val data = apiGet(builder.build().toString()).optJSONObject("data")
+            ?: throw IOException("Respons daftar tidak dikenal — $name")
+        val items = data.optJSONArray("data") ?: JSONArray()
+        val mangas = (0 until items.length()).mapNotNull { i ->
+            items.optJSONObject(i)?.let { parseManga(it) }
+        }
+        if (mangas.isEmpty() && page == 1 && query.isBlank() &&
+            includedGenres.isEmpty() && type.isBlank() && status.isBlank()
+        ) {
+            throw IOException("Tidak ada komik ditemukan / no manga found — $name")
+        }
+        val totalPages = data.optJSONObject("meta")?.optInt("totalPages", page) ?: page
+        return MangasPage(mangas, page < totalPages)
+    }
+
+    private fun parseManga(item: JSONObject): SManga? {
+        val slug = item.optString("slug")
+        val title = item.optString("title").trim()
+        if (slug.isBlank() || title.isBlank()) return null
+        return SManga.create().apply {
+            url = "/comic/$slug"
+            this.title = title
+            thumbnail_url = coverUrl(
+                item.optString("coverMedium").ifBlank { item.optString("cover") },
+            )
+            genre = (listOf(item.optString("type")) + genreNames(item))
+                .filter { it.isNotBlank() }.joinToString().ifBlank { null }
+            status = parseStatus(item.optString("status"))
+        }
+    }
+
+    private fun genreNames(item: JSONObject): List<String> {
+        val array = item.optJSONArray("genres") ?: return emptyList()
+        return (0 until array.length()).mapNotNull { i ->
+            array.optJSONObject(i)?.optString("name")?.ifBlank { null }
+        }
+    }
+
+    private fun parseStatus(text: String): Int = when (text.uppercase(Locale.ROOT)) {
+        "ONGOING" -> SManga.ONGOING
+        "END", "COMPLETED" -> SManga.COMPLETED
+        "END_SEASON" -> SManga.ON_HIATUS
+        "DROP", "DROPPED", "CANCELLED" -> SManga.CANCELLED
+        else -> SManga.UNKNOWN
+    }
+
+    private fun coverUrl(path: String): String? = when {
+        path.isBlank() || path == "null" -> null
+        path.startsWith("http") -> path
+        else -> imageUrl + "/" + path.trimStart('/')
+            .split("/").joinToString("/") { segment ->
+                URLEncoder.encode(segment, "UTF-8").replace("+", "%20")
+            }
+    }
+
+    // ------------------------------------------------------------------
+    // Detail + chapters (nama bersih dari API, tanpa Baca Sekarang)
+    // ------------------------------------------------------------------
 
     override suspend fun getMangaUpdate(
         manga: SManga,
@@ -232,177 +266,222 @@ class Kaguya : HttpSource() {
         fetchDetails: Boolean,
         fetchChapters: Boolean,
     ): SMangaUpdate {
-        val url = getMangaUrl(manga)
         if (!fetchDetails && !fetchChapters) return SMangaUpdate(manga, chapters)
-        val doc = fetchDocument(url)
-        val details = if (fetchDetails) parseDetails(doc, manga) else manga
-        val chapterList = if (fetchChapters) parseChapters(doc, manga, url) else chapters
+        val slug = manga.url.trimEnd('/').substringAfterLast('/')
+        val details = if (fetchDetails) {
+            val data = apiGet("$apiUrl/comics/$slug").optJSONObject("data")
+                ?: throw IOException("Detail tidak ditemukan / series not found — ${manga.url}")
+            SManga.create().apply {
+                url = manga.url
+                title = data.optString("title").trim().ifBlank { manga.title }
+                thumbnail_url = coverUrl(
+                    data.optString("coverMedium").ifBlank { data.optString("cover") },
+                ) ?: manga.thumbnail_url
+                author = data.optString("author").ifBlank { null }
+                artist = data.optString("artist").ifBlank { null }
+                val altTitles = data.optJSONArray("altTitles")?.let { array ->
+                    (0 until array.length()).mapNotNull { i ->
+                        array.optString(i).ifBlank { null }
+                    }
+                }.orEmpty()
+                description = listOfNotNull(
+                    data.optString("description").ifBlank { null },
+                    altTitles.takeIf { it.isNotEmpty() }
+                        ?.let { "Judul alternatif: " + it.joinToString(", ") },
+                ).joinToString("\n\n").ifBlank { null }
+                genre = (listOf(
+                    data.optString("type"),
+                    if (data.optInt("year") > 0) data.optInt("year").toString() else "",
+                ) + genreNames(data))
+                    .filter { it.isNotBlank() }.joinToString().ifBlank { null }
+                status = parseStatus(data.optString("status"))
+                initialized = true
+            }
+        } else {
+            manga
+        }
+        val chapterList = if (fetchChapters) {
+            val data = apiGet("$apiUrl/comics/$slug/chapters?limit=1300")
+                .optJSONObject("data")
+            val array = data?.optJSONArray("chapters") ?: JSONArray()
+            (0 until array.length()).mapNotNull { i ->
+                val chapter = array.optJSONObject(i) ?: return@mapNotNull null
+                val id = chapter.optString("id")
+                val number = chapter.optString("number")
+                if (id.isBlank() || number.isBlank()) return@mapNotNull null
+                val label = chapter.optString("title").ifBlank { "Chapter $number" }
+                SChapter.create().apply {
+                    url = "/comic/$slug/chapter/$id"
+                    name = if (chapter.optBoolean("isLocked")) "$label 🔒" else label
+                    chapter_number = number.toFloatOrNull() ?: -1f
+                    date_upload = parseIsoDate(chapter.optString("publishedAt"))
+                }
+            }.distinctBy { it.url }
+                .sortedByDescending { it.chapter_number }
+        } else {
+            chapters
+        }
+        if (fetchChapters && chapterList.isEmpty()) {
+            throw IOException("Tidak ada chapter ditemukan / no chapters — ${manga.url}")
+        }
         return SMangaUpdate(details, chapterList)
     }
 
-    private fun parseDetails(doc: Document, manga: SManga): SManga {
-        val title = doc.selectFirst("h1")?.text()?.trim()?.takeIf { it.isNotBlank() }
-            ?: doc.selectFirst("meta[property=og:title]")?.attr("content")?.trim()
-            ?: manga.title
-        val genres = doc.select("a[href*=/genre/], a[href*=/category/], a[href*=/tag/], a[href*=/tax/]")
-            .map { it.text().trim() }
-            .filter { it.isNotBlank() && it.length < 40 }
-            .distinct()
-        val description = doc.select("p").map { it.text().trim() }
-            .filter { it.length > 60 }
-            .maxByOrNull { it.length }
-            ?: doc.selectFirst("meta[name=description]")?.attr("content")?.trim()
-            ?: doc.selectFirst("meta[property=og:description]")?.attr("content")?.trim()
-        val body = doc.body()?.text()?.lowercase(Locale.ROOT).orEmpty()
-        return SManga.create().apply {
-            url = manga.url
-            this.title = title
-            thumbnail_url = doc.selectFirst("meta[property=og:image]")?.attr("content")
-                ?.trim()?.takeIf { it.startsWith("http") } ?: manga.thumbnail_url
-            author = null
-            this.description = description?.takeIf { it.isNotBlank() }
-            genre = genres.joinToString().takeIf { it.isNotBlank() }
-            status = when {
-                "completed" in body || "tamat" in body -> SManga.COMPLETED
-                "hiatus" in body -> SManga.ON_HIATUS
-                "ongoing" in body || "berjalan" in body -> SManga.ONGOING
-                else -> SManga.UNKNOWN
-            }
-            initialized = true
-        }
-    }
-
-    private fun parseChapters(doc: Document, manga: SManga, mangaUrl: String): List<SChapter> {
-        val seriesSlug = manga.url.trim('/').substringAfterLast('/')
-        val chapters = doc.select("a[href]").mapNotNull { a ->
-            val href = a.absUrl("href").ifBlank { a.attr("href").trim() }
-            if (!CHAPTER_REGEX.containsMatchIn(href)) return@mapNotNull null
-            // Detail pages also link other series' chapters (recommendations).
-            if (seriesSlug.isNotBlank() && seriesSlug !in href) return@mapNotNull null
-            val number = (NUMBER_REGEX.find(href)?.groupValues?.get(1)
-                ?: NUMBER_REGEX.find(a.text())?.groupValues?.get(1))
-                ?.replace(Regex("""^(\d+)-(\d+)$"""), "$1.$2")?.toFloatOrNull() ?: -1f
-            val name = a.text().lines().map { it.trim() }
-                .firstOrNull { it.contains("chapter", true) && it.length < 80 }
-                ?: if (number >= 0) "Chapter ${formatNumber(number)}" else a.text().trim()
-            if (name.isBlank()) return@mapNotNull null
-            SChapter.create().apply {
-                url = pathOf(href)
-                this.name = name
-                chapter_number = number
-                date_upload = parseRelativeDate(a.text())
-            }
-        }.distinctBy { it.url }
-            .sortedByDescending { it.chapter_number }
-        if (chapters.isNotEmpty()) return chapters
-        if (SINGLE_CHAPTER) {
-            return listOf(
-                SChapter.create().apply {
-                    url = manga.url
-                    name = "Chapter 1"
-                    chapter_number = 1f
-                },
-            )
-        }
-        throw IOException("Tidak ada chapter ditemukan / no chapters parsed — $mangaUrl")
-    }
-
-    private fun formatNumber(number: Float): String =
-        if (number % 1f == 0f) number.toInt().toString() else number.toString()
-
-    private fun parseRelativeDate(text: String, now: Long = System.currentTimeMillis()): Long {
-        val clean = text.lowercase(Locale.ROOT)
-        if (clean.contains("just now") || clean.contains("baru saja")) return now
-        val match = RELATIVE_REGEX.find(clean) ?: return 0L
-        val amount = match.groupValues[1].toLongOrNull() ?: return 0L
-        val unitMs = when (match.groupValues[2]) {
-            "second", "seconds", "detik" -> 1_000L
-            "minute", "minutes", "menit" -> 60_000L
-            "hour", "hours", "jam" -> 3_600_000L
-            "day", "days", "hari" -> DAY_MS
-            "week", "weeks", "minggu" -> 7 * DAY_MS
-            "month", "months", "bulan" -> 30 * DAY_MS
-            "year", "years", "tahun" -> 365 * DAY_MS
-            else -> return 0L
-        }
-        return now - amount * unitMs
-    }
-
-    // ------------------------------------------------------------- reader
+    // ------------------------------------------------------------------
+    // Reader: challenge + proof-of-work + manifest (lihat catatan kelas)
+    // ------------------------------------------------------------------
 
     override suspend fun getPageList(chapter: SChapter): List<Page> {
-        val url = getChapterUrl(chapter)
-        val doc = fetchDocument(url)
-        var images = doc.select("img").mapNotNull { imgUrl(it) }
-            .filter { img ->
-                val lower = img.lowercase(Locale.ROOT)
-                !lower.endsWith(".gif") && "banner" !in lower && "avatar" !in lower &&
-                    "gravatar" !in lower && "coming" !in lower && "-cover" !in lower &&
-                    "/ads/" !in lower && "/cover/" !in lower && "histats" !in lower
+        val chapterId = chapter.url.trimEnd('/').substringAfterLast('/')
+        val challengeData = apiGet("$baseUrl/api/reader/challenge")
+            .optJSONObject("data")
+        val challenge = challengeData?.optString("challenge").orEmpty()
+        val salt = challengeData?.optString("salt").orEmpty()
+        val difficulty = challengeData?.optInt("difficulty", 0) ?: 0
+        val nonce = if (salt.isNotBlank() && difficulty > 0) {
+            solvePow(salt, difficulty)
+        } else {
+            "0"
+        }
+        val body = JSONObject()
+            .put("chapterId", chapterId)
+            .put("challenge", challenge)
+            .put("powNonce", nonce)
+            .toString()
+            .toRequestBody("application/json".toMediaType())
+        val manifest = try {
+            val text = client.newCall(
+                POST("$baseUrl/api/reader/manifest", apiHeaders(), body),
+            ).awaitSuccess().use { it.body.string() }
+            JSONObject(text)
+        } catch (e: Exception) {
+            throw IOException(
+                "Manifest reader gagal / reader manifest failed: ${e.message} — ${chapter.url}",
+                e,
+            )
+        }
+        val data = manifest.optJSONObject("data")
+        if (data == null || data.optBoolean("locked")) {
+            throw IOException(
+                "Chapter terkunci / chapter locked (premium atau login) — ${chapter.url}",
+            )
+        }
+        val pages = data.optJSONArray("pages") ?: JSONArray()
+        val urls = (0 until pages.length()).mapNotNull { i ->
+            val page = pages.optJSONObject(i) ?: return@mapNotNull null
+            // Halaman dummy = challenge ditolak server (honeypot).
+            if (page.optString("id").startsWith("dummy")) return@mapNotNull null
+            val token = page.optString("token")
+            if (token.isBlank()) return@mapNotNull null
+            if (token.startsWith("http")) {
+                token
+            } else {
+                val mode = page.optString("mode").ifBlank { "r2" }
+                "$baseUrl/api/reader/media?token=" +
+                    URLEncoder.encode(token, "UTF-8") + "&mode=$mode"
             }
-            .distinct()
-        if (PAGE_HOST.isNotBlank()) {
-            val hosted = images.filter { PAGE_HOST in it }
-            if (hosted.isNotEmpty()) images = hosted
         }
-        if (images.isEmpty()) {
-            // Some readers keep page URLs only in the embedded JSON payload.
-            images = IMAGE_URL_REGEX.findAll(doc.html()).map { it.value }
-                .filter { PAGE_HOST.isBlank() || PAGE_HOST in it }
-                .distinct().toList()
+        if (urls.isEmpty()) {
+            throw IOException("Tidak ada halaman gambar / no page images — ${chapter.url}")
         }
-        if (images.isEmpty()) {
-            throw IOException("Tidak ada halaman gambar / no page images — $url")
+        return urls.mapIndexed { index, imageUrl ->
+            Page(index, getChapterUrl(chapter), imageUrl)
         }
-        return images.mapIndexed { index, imageUrl -> Page(index, url, imageUrl) }
     }
 
-    override fun getMangaUrl(manga: SManga): String =
-        if (manga.url.startsWith("http")) manga.url else baseUrl + manga.url
+    // Sama persis dengan reader web: nonce base36 pertama yang
+    // SHA-256("{salt}:{nonce}") hex-nya berawalan "0" x difficulty.
+    private fun solvePow(salt: String, difficulty: Int): String {
+        val target = "0".repeat(difficulty)
+        val digest = MessageDigest.getInstance("SHA-256")
+        for (i in 0 until 200_000) {
+            val nonce = i.toString(36)
+            val hash = digest.digest("$salt:$nonce".toByteArray(Charsets.UTF_8))
+                .joinToString("") { "%02x".format(it) }
+            if (hash.startsWith(target)) return nonce
+        }
+        return "0"
+    }
 
-    override fun getChapterUrl(chapter: SChapter): String =
-        if (chapter.url.startsWith("http")) chapter.url else baseUrl + chapter.url
+    override fun getMangaUrl(manga: SManga): String = baseUrl + manga.url
+    override fun getChapterUrl(chapter: SChapter): String = baseUrl + chapter.url
 
-    // ------------------------------------------------------------- filters
+    // ------------------------------------------------------------------
+    // HTTP / dates
+    // ------------------------------------------------------------------
 
-    override fun getFilterList(): FilterList = FilterList(GenreGroup(GENRES))
+    private suspend fun apiGet(url: String): JSONObject {
+        val body = try {
+            client.newCall(GET(url, apiHeaders())).awaitSuccess()
+                .use { it.body.string() }
+        } catch (e: Exception) {
+            throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
+        }
+        return try {
+            JSONObject(body)
+        } catch (e: Exception) {
+            throw IOException("Respons bukan JSON / non-JSON response — $url", e)
+        }
+    }
 
-    private class GenreFilter(name: String, val slug: String) : Filter.TriState(name)
-
-    private class GenreGroup(genres: List<Pair<String, String>>) :
-        Filter.Group<GenreFilter>("Genre", genres.map { (name, slug) -> GenreFilter(name, slug) })
-
-    private companion object {
-        const val DAY_MS = 86_400_000L
-        const val POPULAR_URL = "https://02.kaguya.re/"
-        const val LATEST_URL = "https://02.kaguya.re/"
-        const val SEARCH_URL = "https://02.kaguya.re/browse?q={query}"
-        const val GENRE_URL = "https://02.kaguya.re/genre/{genre}"
-        const val PAGE_HOST = ""
-        const val PAGED = false
-        const val SINGLE_CHAPTER = false
-        val DETAIL_REGEX = Regex("""/(?:manga|comic|series|komik|title)/[^/]+/?$""")
-        val CHAPTER_REGEX = Regex("""/(?:manga|comic|series|komik|title|read)/[^/]+/(?:chapter[-/])[^/]+/?$""")
-        val NUMBER_REGEX = Regex("""(?:chapter[-/ ]?|ch\.?\s*)([\d]+(?:[.-][\d]+)?)""", RegexOption.IGNORE_CASE)
-        val RELATIVE_REGEX = Regex(
-            """(\d+)\s*(seconds?|minutes?|hours?|days?|weeks?|months?|years?|detik|menit|jam|hari|minggu|bulan|tahun)\b""",
+    private fun parseIsoDate(text: String): Long {
+        if (text.isBlank()) return 0L
+        val formats = listOf(
+            "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+            "yyyy-MM-dd'T'HH:mm:ss'Z'",
+            "yyyy-MM-dd HH:mm:ss",
+            "yyyy-MM-dd",
         )
-        val IMAGE_URL_REGEX = Regex("""https?://[^\s"'\\]+\.(?:jpg|jpeg|png|webp|avif)(?:\?[^\s"'\\]*)?""")
-        val GENRES: List<Pair<String, String>> = listOf(
-            "Action" to "action",
-            "Adventure" to "adventure",
-            "Comedy" to "comedy",
-            "Drama" to "drama",
-            "Ecchi" to "ecchi",
-            "Fantasy" to "fantasy",
-            "Josei" to "josei",
-            "Romance" to "romance",
-            "School Life" to "school-life",
-            "Seinen" to "seinen",
-            "Shoujo" to "shoujo",
-            "Shounen" to "shounen",
-            "Slice Of Life" to "slice-of-life",
-            "Supernatural" to "supernatural",
+        for (pattern in formats) {
+            val parsed = runCatching {
+                SimpleDateFormat(pattern, Locale.ROOT).apply {
+                    timeZone = TimeZone.getTimeZone("UTC")
+                }.parse(text)?.time
+            }.getOrNull()
+            if (parsed != null) return parsed
+        }
+        return 0L
+    }
+
+    companion object {
+        // 140 genre teratas (jumlah komik) dari GET
+        // tsuki.kaguya.re/api/v1/genres, 27 Dec 2026. Nilai = slug.
+        private val GENRES = listOf(
+            "Fantasy" to "fantasy", "Romance" to "romance", "Drama" to "drama", "Action" to "action",
+            "Comedy" to "comedy", "Shounen" to "shounen", "Adventure" to "adventure", "Seinen" to "seinen",
+            "Harem" to "harem", "Adaptation" to "adaptation", "Big Breast" to "big-breast", "Slice of Life" to "slice-of-life",
+            "School Life" to "school-life", "Full Color" to "full-color", "Adult" to "adult", "Suggestive" to "suggestive",
+            "Blowjob" to "blowjob", "Nakadashi" to "nakadashi", "Supernatural" to "supernatural", "Magic" to "magic",
+            "Isekai" to "isekai", "Sole Male" to "sole-male", "Sole Female" to "sole-female", "Josei" to "josei",
+            "Reincarnation" to "reincarnation", "Ahegao" to "ahegao", "Smut" to "smut", "Martial Arts" to "martial-arts",
+            "Monsters" to "monsters", "Story Arc" to "story-arc", "X-Ray" to "x-ray", "Big Penis" to "big-penis",
+            "Fingering" to "fingering", "Shoujo" to "shoujo", "MILF" to "milf", "Group" to "group",
+            "Mature" to "mature", "Psychological" to "psychological", "Erotica" to "erotica", "Original" to "original",
+            "Mystery" to "mystery", "Stocking" to "stocking", "Demons" to "demons", "Paizuri" to "paizuri",
+            "Monster Girls" to "monster-girls", "Cunnilingus" to "cunnilingus", "Big Ass" to "big-ass", "Multi-work Series" to "multi-work-series",
+            "Cheating" to "cheating", "School Uniform" to "school-uniform", "Male Protagonist" to "male-protagonist", "Historical" to "historical",
+            "Gyaru" to "gyaru", "Tragedy" to "tragedy", "Glasses" to "glasses", "Handjob" to "handjob",
+            "Webtoon/Webcomic" to "webtoonwebcomic", "Anal" to "anal", "Rape" to "rape", "Hairy" to "hairy",
+            "Sexual Violence" to "sexual-violence", "Gore" to "gore", "Masturbation" to "masturbation", "Web Comic" to "web-comic",
+            "Ecchi" to "ecchi", "Femdom" to "femdom", "Netorare" to "netorare", "Shota" to "shota",
+            "Loli" to "loli", "Sci-Fi" to "sci-fi", "Defloration" to "defloration", "Huge Breast" to "huge-breast",
+            "Incest" to "incest", "Condom" to "condom", "Sex toys" to "sex-toys", "Survival" to "survival",
+            "Unusual Pupils" to "unusual-pupils", "Dark Skin" to "dark-skin", "Webtoon" to "webtoon", "Horror" to "horror",
+            "Sweating" to "sweating", "Uncensored" to "uncensored", "Virginity" to "virginity", "Long Strip" to "long-strip",
+            "Collar" to "collar", "Based on a Novel" to "based-on-a-novel", "Blackmail" to "blackmail", "Impregnation" to "impregnation",
+            "Game Elements" to "game-elements", "DILF" to "dilf", "Doujin" to "doujin", "Lingerie" to "lingerie",
+            "Bondage" to "bondage", "Double Penetration" to "double-penetration", "Muscle" to "muscle", "Exhibitionism" to "exhibitionism",
+            "Filming" to "filming", "Oneshot" to "oneshot", "Swimsuit" to "swimsuit", "Twintails" to "twintails",
+            "Video Games" to "video-games", "Military" to "military", "Teacher" to "teacher", "Bikini" to "bikini",
+            "Girls' Love" to "girls-love", "Kemomimi" to "kemomimi", "Mind Break" to "mind-break", "Animals" to "animals",
+            "Award Winning" to "award-winning", "Cooking" to "cooking", "European Ambience" to "european-ambience", "Office Workers" to "office-workers",
+            "Murim" to "murim", "Pantyhose" to "pantyhose", "Cultivation" to "cultivation", "Delinquents" to "delinquents",
+            "Thriller" to "thriller", "Lactation" to "lactation", "Arrogant Character/s" to "arrogant-characters", "Business Suit" to "business-suit",
+            "Nobility/Aristocracy" to "nobilityaristocracy", "Level System" to "level-system", "Mother" to "mother", "Prostitution" to "prostitution",
+            "Sister" to "sister", "Big Breasts" to "big-breasts", "Humiliation" to "humiliation", "Martial Artist/s" to "martial-artists",
+            "Revenge" to "revenge", "Crossdressing" to "crossdressing", "Horns" to "horns", "Strong Male Lead" to "strong-male-lead",
+            "Time Travel" to "time-travel", "Villainess" to "villainess", "Blindfold" to "blindfold", "System" to "system",
+            "Regression" to "regression", "Sports" to "sports", "Betrayal" to "betrayal", "Drunk" to "drunk",
         )
     }
 }
