@@ -265,6 +265,23 @@ class ToolsTest(unittest.TestCase):
         meta = [m for m in find_extensions() if m["slug"] == "yukomik"][0]
         self.assertGreaterEqual(meta["versionCode"], 5)
 
+    def test_ryukomik_no_referer_cover_hotlink_20261227(self):
+        # Regression 27 Dec 2026 night (user screenshot): Ryukomik
+        # covers were partly empty — only the webp cover loaded.
+        # Covers are on v8.kiryuu.to; live probe: jpg/png cover URLs
+        # return 403 / connection closed with Referer ryukomik.com,
+        # 200 with no Referer or kiryuu Referer, webp passes either
+        # way. The site loads covers referrerPolicy="no-referrer".
+        # The host reuses source headers for thumbnails, so the
+        # extension must not set a Referer header at all.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "src/id/ryukomik/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/ryukomiktr/Ryukomik.kt")).read()
+        self.assertNotIn('.set("Referer"', src)
+        self.assertNotIn('.add("Referer"', src)
+        meta = [m for m in find_extensions() if m["slug"] == "ryukomik"][0]
+        self.assertGreaterEqual(meta["versionCode"], 5)
+
 
 if __name__ == "__main__":
     unittest.main()

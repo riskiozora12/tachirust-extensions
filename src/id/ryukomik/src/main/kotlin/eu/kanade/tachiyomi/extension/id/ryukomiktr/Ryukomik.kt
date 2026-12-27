@@ -41,8 +41,15 @@ class Ryukomik : HttpSource() {
     override val supportsLatest = true
     override val versionId = 2
 
+    // No Referer header: covers live on v8.kiryuu.to behind hotlink
+    // protection that 403s / drops requests carrying a ryukomik.com
+    // Referer (jpg/png blocked, webp passed — user screenshot 27 Dec
+    // 2026 night showed exactly that pattern). The site itself loads
+    // covers with referrerPolicy="no-referrer". Site + search API were
+    // verified 200 without Referer, and reader images are on
+    // cdn.kiryuu.io. Do not re-add Referer here; the host reuses these
+    // headers for thumbnail and page image requests.
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
-        .set("Referer", "$baseUrl/")
         .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
 
     private class GenreFilter(name: String, val slug: String) : Filter.TriState(name)
