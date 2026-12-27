@@ -1,0 +1,529 @@
+package eu.kanade.tachiyomi.multisrc.mangathemesia
+
+import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.network.awaitSuccess
+import eu.kanade.tachiyomi.source.model.Filter
+import eu.kanade.tachiyomi.source.model.FilterList
+import eu.kanade.tachiyomi.source.model.MangasPage
+import eu.kanade.tachiyomi.source.model.Page
+import eu.kanade.tachiyomi.source.model.SChapter
+import eu.kanade.tachiyomi.source.model.SManga
+import eu.kanade.tachiyomi.source.model.SMangaUpdate
+import eu.kanade.tachiyomi.source.online.HttpSource
+import okhttp3.Headers
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import org.json.JSONObject
+import org.jsoup.Jsoup
+import org.jsoup.nodes.Document
+import org.jsoup.nodes.Element
+import java.io.IOException
+import java.net.URI
+import java.util.Calendar
+import java.util.Locale
+
+/**
+ * MangaThemesia (WordPress "MangaStream" theme) multisrc, Indonesian focus.
+ *
+ * Verified live on komikstation.org (27 Dec 2026):
+ *  - Popular:  GET /manga/?order=popular&page=N   (30 .bsx items)
+ *  - Latest:   GET /manga/?order=update&page=N
+ *  - Browse:   GET /manga/?genre[]=<site value>&status=&type=&order=
+ *    (genre values are site-specific numeric IDs there, resolved from the
+ *    site's own filter form; see Filters.kt)
+ *  - Search:   GET /?s=<query>&post_type=manga&page=N (the theme's search
+ *    form; Cloudflare challenged this path from the test network, so it is
+ *    form-proven but not response-proven there)
+ *  - Detail:   h1.entry-title, .thumb img, .imptdt (Status/Tipe),
+ *    .fmed (Penulis/Ilustrator/Terbitan), .mgen a (genre),
+ *    .entry-content (sinopsis), #chapterlist li (.chapternum/.chapterdate)
+ *  - Reader:   ts_reader.run({..."sources":[{"images":[...]}]}) and
+ *    #readerarea img (noscript duplicates deduped)
+ *
+ * versionId = 2 so source IDs differ from Keiyoushi's MangaThemesia
+ * extensions (same name/lang with versionId 1 would collide and mix
+ * libraries).
+ *
+ * HTTP failures always surface as an IOException carrying the status/code
+ * and URL; an empty parse on page 1 of popular/latest is an error, never
+ * a silent empty list.
+ */
+abstract class MangaThemesiaSource(
+    override val name: String,
+    baseUrl: String,
+    override val lang: String = "id",
+) : HttpSource() {
+    override val baseUrl: String = baseUrl.trimEnd('/')
+    override val supportsLatest = true
+    override val versionId = 2
+
+    // Referer: several image CDNs used by these sites hotlink-protect and
+    // only serve images when the site itself is the referer. The host
+    // builder already carries a browser User-Agent; keep it.
+    override fun headersBuilder(): Headers.Builder = super.headersBuilder()
+        .set("Referer", "$baseUrl/")
+        .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
+
+    override fun getFilterList(): FilterList = mangaThemesiaFilters()
+
+    // ------------------------------------------------------------------
+    // HTTP
+    // ------------------------------------------------------------------
+
+    private suspend fun fetchDocument(url: String): Document {
+        val response = try {
+            client.newCall(GET(url, headers)).awaitSuccess()
+        } catch (e: Exception) {
+            // awaitSuccess throws with the HTTP code in its message; always
+            // attach the URL so the user sees what actually failed.
+            throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
+        }
+        response.use {
+            if (!it.isSuccessful) throw IOException("HTTP ${it.code} — $url")
+            val html = it.body.string()
+            if (html.isBlank()) throw IOException("Respons kosong / empty response — $url")
+            val doc = Jsoup.parse(html, url)
+            val title = doc.title()
+            if (title.contains("Just a moment", ignoreCase = true) ||
+                html.contains("cf-challenge", ignoreCase = true)
+            ) {
+                throw IOException("Cloudflare challenge — buka situs di browser dulu / open the site in a browser first: $url")
+            }
+            return doc
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Lists: popular / latest / search
+    // ------------------------------------------------------------------
+
+    override suspend fun getPopularManga(page: Int): MangasPage =
+        fetchMangaPage(browseUrl(page, order = "popular"), page, emptyIsError = true)
+
+    override suspend fun getLatestUpdates(page: Int): MangasPage =
+        fetchMangaPage(browseUrl(page, order = "update"), page, emptyIsError = true)
+
+    override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
+        if (query.isNotBlank()) {
+            // WordPress search ignores the browse filters; the theme's own
+            // search form is /?s=<query>&post_type=manga.
+            val url = "$baseUrl/".toHttpUrl().newBuilder()
+                .addQueryParameter("s", query)
+                .addQueryParameter("post_type", "manga")
+                .addQueryParameter("page", page.toString())
+                .build().toString()
+            // Zero results is a legitimate search outcome, not an error.
+            return fetchMangaPage(url, page, emptyIsError = false)
+        }
+        var order = "popular"
+        var status = ""
+        var type = ""
+        val included = mutableListOf<GenreFilter>()
+        val excludedSlugs = mutableSetOf<String>()
+        filters.forEach { filter ->
+            when (filter) {
+                is OrderFilter -> order = filter.value
+                is StatusFilter -> status = filter.value
+                is TypeFilter -> type = filter.value
+                is GenreGroup -> filter.state.forEach { genre ->
+                    when (genre.state) {
+                        Filter.TriState.STATE_INCLUDE -> included += genre
+                        Filter.TriState.STATE_EXCLUDE -> excludedSlugs += genre.slug
+                    }
+                }
+                else -> Unit
+            }
+        }
+        val genreValues = resolveGenreValues(included)
+        return fetchMangaPage(
+            browseUrl(page, order, status, type, genreValues),
+            page,
+            emptyIsError = false,
+            excludedSlugs = excludedSlugs,
+        )
+    }
+
+    private fun browseUrl(
+        page: Int,
+        order: String,
+        status: String = "",
+        type: String = "",
+        genreValues: List<String> = emptyList(),
+    ): String {
+        val builder = "$baseUrl/manga/".toHttpUrl().newBuilder()
+        genreValues.forEach { builder.addQueryParameter("genre[]", it) }
+        builder.addQueryParameter("status", status)
+        builder.addQueryParameter("type", type)
+        builder.addQueryParameter("order", order)
+        builder.addQueryParameter("page", page.toString())
+        return builder.build().toString()
+    }
+
+    private suspend fun fetchMangaPage(
+        url: String,
+        page: Int,
+        emptyIsError: Boolean,
+        excludedSlugs: Set<String> = emptySet(),
+    ): MangasPage {
+        val doc = fetchDocument(url)
+        var items = doc.select(".bsx").mapNotNull { parseListItem(it, excludedSlugs) }
+        // Some variants use .bs / .listupd .bsx is covered above; .utao is
+        // the "latest update" card on a few child themes.
+        if (items.isEmpty()) {
+            items = doc.select(".listupd .bs, .utao").mapNotNull { parseListItem(it, excludedSlugs) }
+        }
+        items = items.distinctBy { it.url }
+        if (items.isEmpty() && emptyIsError && page == 1) {
+            throw IOException("Tidak ada judul ditemukan / no titles parsed (selector .bsx) — $url")
+        }
+        val hasNext = doc.selectFirst(
+            ".pagination a.next, .pagination .next a, a.next.page-numbers, " +
+                ".hpage a.r, .pagination a:contains(Next), .pagination a:contains(Selanjutnya)",
+        ) != null ||
+            // No pagination block at all but a full page of items: assume more.
+            (doc.selectFirst(".pagination, .hpage") == null && items.size >= 20)
+        return MangasPage(items, hasNext)
+    }
+
+    private fun parseListItem(element: Element, excludedSlugs: Set<String>): SManga? {
+        val link = element.selectFirst("a[href]") ?: return null
+        val href = link.absUrl("href").ifBlank { link.attr("href") }
+        if (href.isBlank()) return null
+        if (excludedSlugs.isNotEmpty()) {
+            // Client-side exclusion, only when the card exposes genres.
+            val itemGenres = element.select("a[href*=/genres/]").mapNotNull { a ->
+                a.attr("href").trimEnd('/').substringAfterLast('/').lowercase(Locale.ROOT)
+                    .takeIf { it.isNotBlank() }
+            }.toSet()
+            if (itemGenres.isNotEmpty() && itemGenres.intersect(excludedSlugs).isNotEmpty()) {
+                return null
+            }
+        }
+        val title = link.attr("title").ifBlank {
+            element.selectFirst(".tt, .bigor .tt, h2, h3")?.text()
+        }?.trim().orEmpty()
+        if (title.isBlank()) return null
+        return SManga.create().apply {
+            url = pathOf(href)
+            this.title = title
+            thumbnail_url = element.select("img").firstNotNullOfOrNull { imgUrl(it) }
+        }
+    }
+
+    /** Real image URL from an <img>, skipping lazy placeholders and flag icons. */
+    private fun imgUrl(img: Element): String? {
+        val candidates = listOf(
+            img.attr("abs:data-src"),
+            img.attr("abs:data-lazy-src"),
+            img.attr("abs:data-original"),
+            img.attr("abs:src"),
+            img.attr("srcset").split(",").firstOrNull()?.trim()?.substringBefore(" ")
+                ?.let { if (it.startsWith("http")) it else null },
+        )
+        return candidates.firstOrNull { candidate ->
+            !candidate.isNullOrBlank() &&
+                !candidate.startsWith("data:") &&
+                "/flags/" !in candidate &&
+                "placeholder" !in candidate.lowercase(Locale.ROOT)
+        }
+    }
+
+    private fun pathOf(href: String): String = runCatching {
+        val uri = URI(href)
+        buildString {
+            append(uri.rawPath.ifBlank { "/" })
+            uri.rawQuery?.let { append("?").append(it) }
+        }
+    }.getOrDefault(href.removePrefix(baseUrl))
+
+    // ------------------------------------------------------------------
+    // Genre value resolution (site-specific IDs vs slugs)
+    // ------------------------------------------------------------------
+
+    @Volatile
+    private var genreValueCache: Map<String, String>? = null
+
+    private suspend fun resolveGenreValues(included: List<GenreFilter>): List<String> {
+        if (included.isEmpty()) return emptyList()
+        val formValues = genreValueCache ?: run {
+            val fetched = runCatching {
+                val doc = fetchDocument("$baseUrl/manga/")
+                val map = mutableMapOf<String, String>()
+                doc.select("form.filters input[name='genre[]'], form input[name='genre[]']")
+                    .forEach { input ->
+                        val value = input.attr("value")
+                        if (value.isBlank()) return@forEach
+                        val label = input.id().takeIf { it.isNotBlank() }
+                            ?.let { doc.selectFirst("label[for='$it']")?.text() }
+                            ?: input.parent()?.selectFirst("label")?.text()
+                        label?.let { map[normalizeGenre(it)] = value }
+                    }
+                map
+            }.getOrDefault(emptyMap())
+            genreValueCache = fetched
+            fetched
+        }
+        // Fall back to the slug: correct on slug-valued sites, and on
+        // ID-valued sites a genre missing from the form simply does not
+        // filter instead of breaking the whole browse.
+        return included.map { formValues[normalizeGenre(it.name)] ?: it.slug }
+    }
+
+    private fun normalizeGenre(name: String): String =
+        name.lowercase(Locale.ROOT).replace(Regex("[^a-z0-9]"), "")
+
+    // ------------------------------------------------------------------
+    // Detail + chapters
+    // ------------------------------------------------------------------
+
+    override suspend fun getMangaUpdate(
+        manga: SManga,
+        chapters: List<SChapter>,
+        fetchDetails: Boolean,
+        fetchChapters: Boolean,
+    ): SMangaUpdate {
+        val url = getMangaUrl(manga)
+        if (!fetchDetails && !fetchChapters) return SMangaUpdate(manga, chapters)
+        // One page carries both details and the full chapter list.
+        val doc = fetchDocument(url)
+        val details = if (fetchDetails) parseDetails(doc, manga) else manga
+        val chapterList = if (fetchChapters) parseChapters(doc, url) else chapters
+        return SMangaUpdate(details, chapterList)
+    }
+
+    private fun parseDetails(doc: Document, manga: SManga): SManga {
+        val title = doc.selectFirst("h1.entry-title, .entry-title, h1")?.text()?.trim()
+            ?.removeSuffix(" Bahasa Indonesia")?.trim()
+        if (title.isNullOrBlank()) {
+            throw IOException("Judul tidak ditemukan / title not parsed — ${doc.location()}")
+        }
+        // Label -> value rows used by the theme (.fmed, .imptdt, .spe span).
+        val info = mutableMapOf<String, String>()
+        doc.select(".fmed, .imptdt, .wd-full, .spe span, .infotable tr").forEach { row ->
+            // .fmed/.wd-full: <b>Penulis</b> <span>...</span>
+            // .imptdt: bare text label, value in <i>/<a> ("Status <i>Berjalan</i>")
+            val labelElement = row.selectFirst("b, strong, th")
+            val label = (labelElement?.text() ?: row.ownText()).trim().trimEnd(':')
+                .lowercase(Locale.ROOT)
+            if (label.isBlank() || label.length > 40) return@forEach
+            val value = row.selectFirst("span, i, td:last-child, a")?.text()?.trim()
+                ?: row.text().removePrefix(labelElement?.text().orEmpty()).trim()
+            if (value.isNotBlank()) info.putIfAbsent(label, value)
+        }
+        fun infoOf(vararg labels: String): String? =
+            labels.firstNotNullOfOrNull { info[it] }?.takeIf { it != "-" && it.isNotBlank() }
+
+        val genres = doc.select(
+            ".mgen a, .seriestugenre a, .infox a[href*=/genres/], " +
+                ".bigcontent a[href*=/genres/], .series-info a[href*=/genres/]",
+        ).map { it.text().trim() }.filter { it.isNotBlank() }.distinct()
+
+        val description = doc.selectFirst(
+            ".entry-content, .desc, [itemprop=description], .sinopsis",
+        )?.let { el ->
+            el.select("p").joinToString("\n\n") { it.text().trim() }
+                .ifBlank { el.text().trim() }
+        }?.takeIf { it.isNotBlank() }
+        val altTitles = infoOf("judul alternatif", "alternative", "alt titles", "judul lain")
+
+        return SManga.create().apply {
+            url = manga.url
+            this.title = title
+            thumbnail_url = doc.select(
+                ".thumb img, .bigcontent .thumb img, img.wp-post-image, .series-thumb img",
+            ).firstNotNullOfOrNull { imgUrl(it) } ?: manga.thumbnail_url
+            author = infoOf("penulis", "author", "pengarang")
+            artist = infoOf("ilustrator", "artist", "illustrator")
+            this.description = listOfNotNull(
+                description,
+                altTitles?.let { "Judul alternatif: $it" },
+            ).joinToString("\n\n").takeIf { it.isNotBlank() }
+            // lib 1.6 genre is one string: fold type and year in.
+            genre = (genres + listOfNotNull(
+                infoOf("tipe", "type"),
+                infoOf("terbitan", "released", "tahun"),
+            )).distinct().joinToString().takeIf { it.isNotBlank() }
+            status = parseStatus(infoOf("status"))
+            initialized = true
+        }
+    }
+
+    private fun parseStatus(text: String?): Int = when {
+        text == null -> SManga.UNKNOWN
+        text.contains("ongoing", true) || text.contains("berjalan", true) ||
+            text.contains("on going", true) -> SManga.ONGOING
+        text.contains("completed", true) || text.contains("complete", true) ||
+            text.contains("tamat", true) || text.contains("selesai", true) ||
+            text.contains("end", true) -> SManga.COMPLETED
+        text.contains("hiatus", true) -> SManga.ON_HIATUS
+        text.contains("cancel", true) || text.contains("dropped", true) -> SManga.CANCELLED
+        else -> SManga.UNKNOWN
+    }
+
+    private fun parseChapters(doc: Document, mangaUrl: String): List<SChapter> {
+        val rows = doc.select(
+            "#chapterlist li, .eplister li, .clstyle li, #chapterlist .eph-num",
+        )
+        val chapters = rows.mapNotNull { row ->
+            val link = row.selectFirst(".eph-num a[href], a[href]:not(.dload)") ?: return@mapNotNull null
+            val href = link.absUrl("href").ifBlank { link.attr("href") }
+            if (href.isBlank() || href.contains("klikcdn", ignoreCase = true)) return@mapNotNull null
+            val name = row.selectFirst(".chapternum")?.text()?.trim()
+                ?: link.text().trim().lines().firstOrNull()?.trim()
+                ?: return@mapNotNull null
+            if (name.isBlank()) return@mapNotNull null
+            val dateText = row.selectFirst(".chapterdate")?.text()?.trim()
+            SChapter.create().apply {
+                url = pathOf(href)
+                this.name = name
+                chapter_number = row.attr("data-num").toFloatOrNull()
+                    ?: CHAPTER_NUMBER_REGEX.find(name)?.groupValues?.get(1)?.toFloatOrNull()
+                    ?: -1f
+                date_upload = dateText?.let { parseDate(it) } ?: 0L
+            }
+        }.distinctBy { it.url }
+        if (chapters.isEmpty()) {
+            throw IOException("Tidak ada chapter ditemukan / no chapters parsed (#chapterlist) — $mangaUrl")
+        }
+        return chapters
+    }
+
+    // ------------------------------------------------------------------
+    // Reader pages
+    // ------------------------------------------------------------------
+
+    override suspend fun getPageList(chapter: SChapter): List<Page> {
+        val url = getChapterUrl(chapter)
+        val doc = fetchDocument(url)
+        val images = tsReaderImages(doc) ?: readerAreaImages(doc)
+        if (images.isEmpty()) {
+            // Some sites password-protect the newest chapter(s)
+            // (ts_reader "protected":true, sources empty; proven noromax02.my.id).
+            if (doc.selectFirst(".post-password-form") != null) {
+                throw IOException("Chapter dilindungi password / password-protected chapter — $url")
+            }
+            throw IOException("Tidak ada halaman gambar / no page images (ts_reader/#readerarea) — $url")
+        }
+        return images.mapIndexed { index, imageUrl -> Page(index, url, imageUrl) }
+    }
+
+    /** ts_reader.run({... "sources":[{"images":[...]}]}) embedded JSON. */
+    private fun tsReaderImages(doc: Document): List<String>? {
+        val script = doc.select("script").firstOrNull { it.data().contains("ts_reader.run") }
+            ?: return null
+        val jsonText = TS_READER_REGEX.find(script.data())?.groupValues?.get(1) ?: return null
+        return runCatching {
+            val sources = JSONObject(jsonText).optJSONArray("sources") ?: return null
+            // First source with images (Server 1); later sources are mirrors.
+            for (i in 0 until sources.length()) {
+                val images = sources.optJSONObject(i)?.optJSONArray("images") ?: continue
+                val urls = (0 until images.length())
+                    .map { images.optString(it).trim() }
+                    .filter { it.startsWith("http") }
+                if (urls.isNotEmpty()) return urls.distinct()
+            }
+            null
+        }.getOrNull()
+    }
+
+    private fun readerAreaImages(doc: Document): List<String> =
+        doc.select("#readerarea img, .readerarea img, #reader img")
+            .mapNotNull { imgUrl(it) }
+            .distinct()
+
+    override fun getMangaUrl(manga: SManga): String =
+        if (manga.url.startsWith("http")) manga.url else baseUrl + manga.url
+
+    override fun getChapterUrl(chapter: SChapter): String =
+        if (chapter.url.startsWith("http")) chapter.url else baseUrl + chapter.url
+
+    // ------------------------------------------------------------------
+    // Dates: Indonesian/English, relative and absolute
+    // ------------------------------------------------------------------
+
+    internal fun parseDate(text: String, now: Long = System.currentTimeMillis()): Long {
+        val clean = text.trim().lowercase(Locale.ROOT)
+        if (clean.isBlank()) return 0L
+        if (clean.contains("baru saja") || clean.contains("just now")) return now
+        if (clean.contains("kemarin") || clean.contains("yesterday")) return now - DAY_MS
+
+        RELATIVE_REGEX.find(clean)?.let { match ->
+            val amount = match.groupValues[1].toLongOrNull() ?: return@let
+            val unitMs = when (match.groupValues[2]) {
+                "detik", "second", "seconds", "sec", "secs" -> 1_000L
+                "menit", "minute", "minutes", "min", "mins" -> 60_000L
+                "jam", "hour", "hours", "hr", "hrs" -> 3_600_000L
+                "hari", "day", "days" -> DAY_MS
+                "minggu", "week", "weeks" -> 7 * DAY_MS
+                "bulan", "month", "months" -> 30 * DAY_MS
+                "tahun", "year", "years" -> 365 * DAY_MS
+                else -> return@let
+            }
+            return now - amount * unitMs
+        }
+
+        // "Desember 25, 2026" / "December 25, 2026"
+        MONTH_FIRST_REGEX.find(clean)?.let { match ->
+            val month = MONTHS[match.groupValues[1]] ?: return@let
+            return calendarTime(match.groupValues[3].toInt(), month, match.groupValues[2].toInt())
+        }
+        // "25 Desember 2026" / "25 December 2026"
+        DAY_FIRST_REGEX.find(clean)?.let { match ->
+            val month = MONTHS[match.groupValues[2]] ?: return@let
+            return calendarTime(match.groupValues[3].toInt(), month, match.groupValues[1].toInt())
+        }
+        // ISO "2026-12-25"
+        ISO_REGEX.find(clean)?.let { match ->
+            return calendarTime(
+                match.groupValues[1].toInt(),
+                match.groupValues[2].toInt() - 1,
+                match.groupValues[3].toInt(),
+            )
+        }
+        // Numeric "25/12/2026" or "25-12-2026" (day first, Indonesian style)
+        NUMERIC_REGEX.find(clean)?.let { match ->
+            val first = match.groupValues[1].toInt()
+            val second = match.groupValues[2].toInt()
+            val year = match.groupValues[3].toInt()
+            // Swap only when day-first is impossible (e.g. 12/25/2026).
+            val (day, month) = if (first > 12 || second <= 12) first to second else second to first
+            if (month in 1..12 && day in 1..31) return calendarTime(year, month - 1, day)
+        }
+        return 0L
+    }
+
+    private fun calendarTime(year: Int, monthZeroBased: Int, day: Int): Long =
+        Calendar.getInstance().apply {
+            clear()
+            set(year, monthZeroBased, day)
+        }.timeInMillis
+
+    private companion object {
+        const val DAY_MS = 86_400_000L
+        val CHAPTER_NUMBER_REGEX = Regex("""(?:chapter|ch\.?|episode|ep\.?)\s*([\d]+(?:\.\d+)?)""", RegexOption.IGNORE_CASE)
+        // Non-greedy: the same <script> often contains later "});" code,
+        // and a greedy match swallows it and breaks the JSON (proven on
+        // komikindo.blog / rosyscans.com).
+        val TS_READER_REGEX = Regex("""ts_reader\.run\((\{.*?\})\)\s*;""", RegexOption.DOT_MATCHES_ALL)
+        val RELATIVE_REGEX = Regex(
+            """(\d+)\s*(detik|menit|jam|hari|minggu|bulan|tahun|seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|weeks?|months?|years?)\b""",
+        )
+        val MONTH_FIRST_REGEX = Regex("""([a-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})""")
+        val DAY_FIRST_REGEX = Regex("""(\d{1,2})\s+([a-z]+)\s+(\d{4})""")
+        val ISO_REGEX = Regex("""(\d{4})-(\d{1,2})-(\d{1,2})""")
+        val NUMERIC_REGEX = Regex("""(\d{1,2})[/-](\d{1,2})[/-](\d{4})""")
+        val MONTHS: Map<String, Int> = mapOf(
+            "januari" to 0, "january" to 0, "jan" to 0,
+            "februari" to 1, "february" to 1, "feb" to 1,
+            "maret" to 2, "march" to 2, "mar" to 2,
+            "april" to 3, "apr" to 3,
+            "mei" to 4, "may" to 4,
+            "juni" to 5, "june" to 5, "jun" to 5,
+            "juli" to 6, "july" to 6, "jul" to 6,
+            "agustus" to 7, "august" to 7, "agu" to 7, "ags" to 7, "aug" to 7,
+            "september" to 8, "sep" to 8, "sept" to 8,
+            "oktober" to 9, "october" to 9, "okt" to 9, "oct" to 9,
+            "november" to 10, "nov" to 10,
+            "desember" to 11, "december" to 11, "des" to 11, "dec" to 11,
+        )
+    }
+}

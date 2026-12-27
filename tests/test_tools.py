@@ -56,9 +56,9 @@ class ToolsTest(unittest.TestCase):
             os.makedirs(apk_dir)
             for m in find_extensions():
                 open(os.path.join(apk_dir, apk_name(m)), "wb").write(b"PK fake")
-            self.assertEqual(build(apk_dir, out, "ab" * 32), 2)
+            self.assertEqual(build(apk_dir, out, "ab" * 32), len(find_extensions()))
             store = json.load(open(os.path.join(out, "index.json")))
-            self.assertEqual(len(store["extensionList"]["extensions"]), 2)
+            self.assertEqual(len(store["extensionList"]["extensions"]), len(find_extensions()))
             legacy = json.load(open(os.path.join(out, "index.min.json")))
             self.assertEqual({e["lang"] for e in legacy}, {"en", "id"})
             self.assertTrue(os.path.isfile(os.path.join(out, "repo.json")))

@@ -1,0 +1,77 @@
+{
+  "name": "Indonesia Dewasa 18+ (TachiRust)",
+  "slug": "iddewasa",
+  "pkg": "eu.kanade.tachiyomi.extension.id.iddewasatr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Dojing.net",
+      "lang": "id",
+      "baseUrl": "https://dojing.net",
+      "versionId": 2
+    },
+    {
+      "name": "Kanzenin",
+      "lang": "id",
+      "baseUrl": "https://kanzenin.info",
+      "versionId": 2
+    },
+    {
+      "name": "Komik Dewasak",
+      "lang": "id",
+      "baseUrl": "https://komikdewasa.mom",
+      "versionId": 2
+    },
+    {
+      "name": "Komikindo",
+      "lang": "id",
+      "baseUrl": "https://komikindo.blog",
+      "versionId": 2
+    },
+    {
+      "name": "Komiktap",
+      "lang": "id",
+      "baseUrl": "https://komiktap.info",
+      "versionId": 2
+    },
+    {
+      "name": "Mihentai",
+      "lang": "id",
+      "baseUrl": "https://mihentai.net",
+      "versionId": 2
+    },
+    {
+      "name": "Sasangeyou",
+      "lang": "id",
+      "baseUrl": "https://sasangeyou.net",
+      "versionId": 2
+    },
+    {
+      "name": "Lightsaber Scanlation",
+      "lang": "id",
+      "baseUrl": "https://lsscanlation.blogspot.com",
+      "versionId": 2
+    },
+    {
+      "name": "CrotPedia",
+      "lang": "id",
+      "baseUrl": "https://crotpedia.net",
+      "versionId": 2
+    },
+    {
+      "name": "Mangapoi",
+      "lang": "id",
+      "baseUrl": "https://mangapoi.io",
+      "versionId": 2
+    },
+    {
+      "name": "Shiro Doujin",
+      "lang": "id",
+      "baseUrl": "https://shirodoujin.com",
+      "versionId": 2
+    }
+  ]
+}

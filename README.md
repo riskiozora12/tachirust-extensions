@@ -20,7 +20,7 @@ https://raw.githubusercontent.com/riskiozora12/tachirust-extensions/repo/index.m
 ## Why this store / Keunggulan
 
 - **Light / Ringan**: no bundled libraries (host-provided API only), R8 minify +
-  resource shrinking, one shared codebase for English and Indonesian.
+  resource shrinking, shared theme parsers (MangaThemesia, ZeistManga, ZManga) so one codebase serves many Indonesian sources.
 - **Genre detection / Deteksi genre**: full genre + theme tri-state filters
   (include/exclude), format filters (long strip/webtoon, full color, web comic,
   4-koma, oneshot, ...), origin filter for every form — manga, manhwa, manhua,
@@ -37,6 +37,9 @@ https://raw.githubusercontent.com/riskiozora12/tachirust-extensions/repo/index.m
 |---|---|---|
 | MangaDex | English | Official public API, safe + suggestive only |
 | MangaDex | Indonesia | API publik resmi, safe + suggestive saja |
+| Indonesia Aman (7 sumber) | Indonesia | Komik Station, Manhwa List, Ngomik, ReYume, LepoyTL, NgamenKomik, ShiyuraSub — SAFE |
+| Indonesia Campuran (4 sumber) | Indonesia | Rosyscans, Aarlas, IniOtaku, Maid - Manga — MIXED |
+| Indonesia Dewasa 18+ (11 sumber) | Indonesia | Dojing.net, Kanzenin, Komik Dewasak, Komikindo, Komiktap, Mihentai, Sasangeyou, Lightsaber Scanlation, CrotPedia, Mangapoi, Shiro Doujin — NSFW |
 
 Extensions are system-installed APKs, never embedded in the app. Updates go through the
 system installer. Extension adalah APK terpasang di sistem, tidak dibenamkan di aplikasi.
