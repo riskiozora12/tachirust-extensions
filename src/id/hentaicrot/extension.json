@@ -1,0 +1,17 @@
+{
+  "name": "Hentai Crot (TachiRust)",
+  "slug": "hentaicrot",
+  "pkg": "eu.kanade.tachiyomi.extension.id.hentaicrottr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hentai Crot",
+      "lang": "id",
+      "baseUrl": "https://hentaicrot.com",
+      "versionId": 2
+    }
+  ]
+}

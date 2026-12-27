@@ -1,0 +1,17 @@
+{
+  "name": "Ikiru (TachiRust)",
+  "slug": "ikiru",
+  "pkg": "eu.kanade.tachiyomi.extension.id.ikirutr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Ikiru",
+      "lang": "id",
+      "baseUrl": "https://v1.ikiru.ws",
+      "versionId": 2
+    }
+  ]
+}

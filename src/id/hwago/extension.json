@@ -1,0 +1,17 @@
+{
+  "name": "Hwago (TachiRust)",
+  "slug": "hwago",
+  "pkg": "eu.kanade.tachiyomi.extension.id.hwagotr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Hwago",
+      "lang": "id",
+      "baseUrl": "https://01.hwago.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Holotoon (TachiRust)",
+  "slug": "holotoon",
+  "pkg": "eu.kanade.tachiyomi.extension.id.holotoontr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Holotoon",
+      "lang": "id",
+      "baseUrl": "https://holodek.run",
+      "versionId": 2
+    }
+  ]
+}
