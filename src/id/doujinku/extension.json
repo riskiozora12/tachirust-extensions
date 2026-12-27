@@ -3,7 +3,7 @@
   "slug": "doujinku",
   "pkg": "eu.kanade.tachiyomi.extension.id.doujinkutr",
   "lang": "id",
-  "versionCode": 1,
+  "versionCode": 2,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [

@@ -171,6 +171,24 @@ class ToolsTest(unittest.TestCase):
         meta = [m for m in find_extensions() if m["slug"] == "manhwadesu"][0]
         self.assertGreaterEqual(meta["versionCode"], 2)
 
+    def test_doujinku_ts_reader_variants_20261227(self):
+        # Regression 27 Dec 2026: Doujinku detail/chapters parsed on the
+        # phone but reader was empty ("no page images ts_reader/
+        # #readerarea"). MangaThemesia variants hide ts_reader in a
+        # base64 data: script, omit the trailing semicolon, or key the
+        # array "imageUrls"; #readerarea is JS-filled from that script.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "lib-multisrc/mangathemesia/src/main/kotlin/"
+            "eu/kanade/tachiyomi/multisrc/mangathemesia/MangaThemesiaSource.kt")).read()
+        for needle in ("extractBalancedJson", "IMAGE_LIST_REGEX",
+                       "imageUrls", "data-cfsrc", "Base64.decode",
+                       'src.startsWith("data:")'):
+            self.assertIn(needle, src)
+        # The old regex required a trailing semicolon; it must be gone.
+        self.assertNotIn("TS_READER_REGEX", src)
+        meta = [m for m in find_extensions() if m["slug"] == "doujinku"][0]
+        self.assertGreaterEqual(meta["versionCode"], 2)
+
     def test_manhwalist_empty_chapter_list_20261227(self):
         # Regression 27 Dec 2026: Manhwa List series posted before its
         # first chapter has an empty #chapterlist ul; throwing there

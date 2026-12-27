@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.multisrc.mangathemesia
 
+import android.util.Base64
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.POST
 import eu.kanade.tachiyomi.network.awaitSuccess
@@ -14,6 +15,7 @@ import eu.kanade.tachiyomi.source.online.HttpSource
 import okhttp3.FormBody
 import okhttp3.Headers
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import org.json.JSONArray
 import org.json.JSONObject
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
@@ -228,6 +230,9 @@ abstract class MangaThemesiaSource(
             img.attr("abs:data-src"),
             img.attr("abs:data-lazy-src"),
             img.attr("abs:data-original"),
+            // Cloudflare Rocket Loader: real URL in data-cfsrc, src is a
+            // data: placeholder (proven variant on MangaThemesia sites).
+            img.attr("abs:data-cfsrc"),
             img.attr("abs:src"),
             img.attr("srcset").split(",").firstOrNull()?.trim()?.substringBefore(" ")
                 ?.let { if (it.startsWith("http")) it else null },
@@ -468,31 +473,118 @@ abstract class MangaThemesiaSource(
         return images.mapIndexed { index, imageUrl -> Page(index, url, imageUrl) }
     }
 
-    /** ts_reader.run({... "sources":[{"images":[...]}]}) embedded JSON. */
+    /**
+     * ts_reader.run({... "sources":[{"images":[...]}]}) embedded JSON.
+     *
+     * Variants proven across MangaThemesia sites (Doujinku reader empty
+     * on the phone 27 Dec 2026 while detail/chapters parsed):
+     *  - the whole call hidden in a base64 data: script src
+     *    (<script src="data:text/javascript;base64,dHNfcmVhZGVyLnJ1bih7...">,
+     *    "dHNfcmVhZGVyLnJ1bih7" is 'ts_reader.run({' in base64), so
+     *    script.data() never contains it;
+     *  - no trailing semicolon after ts_reader.run({...}), which the old
+     *    regex required;
+     *  - the image array keyed "imageUrls" instead of "images".
+     * #readerarea is filled by that script, so missing it means no pages.
+     */
     private fun tsReaderImages(doc: Document): List<String>? {
-        val script = doc.select("script").firstOrNull { it.data().contains("ts_reader.run") }
-            ?: return null
-        val jsonText = TS_READER_REGEX.find(script.data())?.groupValues?.get(1) ?: return null
-        return runCatching {
-            val sources = JSONObject(jsonText).optJSONArray("sources") ?: return null
-            // First source with images (Server 1); later sources are mirrors.
-            for (i in 0 until sources.length()) {
-                val images = sources.optJSONObject(i)?.optJSONArray("images") ?: continue
-                val urls = (0 until images.length())
-                    .map { idx ->
-                        // Entries are usually plain URL strings; some
-                        // variants wrap them as {"url": ...} / {"src": ...}.
-                        val obj = images.optJSONObject(idx)
-                        (obj?.optString("url")?.ifBlank { null }
-                            ?: obj?.optString("src")?.ifBlank { null }
-                            ?: images.optString(idx)).trim()
-                    }
-                    .mapNotNull { resolveImageUrl(it) }
-                if (urls.isNotEmpty()) return urls.distinct()
+        val texts = mutableListOf<String>()
+        doc.select("script").forEach { script ->
+            val data = script.data()
+            if (data.contains("ts_reader") || data.contains("\"images\"") ||
+                data.contains("\"imageUrls\"")
+            ) {
+                texts += data
             }
-            null
-        }.getOrNull()
+            val src = script.attr("src")
+            if (src.startsWith("data:") && src.contains("base64,")) {
+                runCatching {
+                    val decoded = Base64.decode(
+                        src.substringAfter("base64,"),
+                        Base64.DEFAULT,
+                    ).toString(Charsets.UTF_8)
+                    if (decoded.contains("ts_reader") || decoded.contains("images")) {
+                        texts += decoded
+                    }
+                }
+            }
+        }
+        for (text in texts) {
+            val runIndex = text.indexOf("ts_reader.run(")
+            if (runIndex >= 0) {
+                val jsonStart = text.indexOf('{', runIndex)
+                if (jsonStart >= 0) {
+                    extractBalancedJson(text, jsonStart)?.let { jsonText ->
+                        parseTsReaderSources(jsonText)?.let { return it }
+                    }
+                }
+            }
+            // Direct "images":[...] / "imageUrls":[...] array, for scripts
+            // that embed the list without the full ts_reader object.
+            IMAGE_LIST_REGEX.findAll(text).forEach { match ->
+                parseImageArray(match.groupValues[1])?.let { return it }
+            }
+        }
+        return null
     }
+
+    /** Balanced-brace JSON object starting at [start], string-aware. */
+    private fun extractBalancedJson(text: String, start: Int): String? {
+        var depth = 0
+        var inString = false
+        var escaped = false
+        for (i in start until text.length) {
+            val c = text[i]
+            if (inString) {
+                when {
+                    escaped -> escaped = false
+                    c == '\\' -> escaped = true
+                    c == '"' -> inString = false
+                }
+                continue
+            }
+            when (c) {
+                '"' -> inString = true
+                '{' -> depth++
+                '}' -> {
+                    depth--
+                    if (depth == 0) return text.substring(start, i + 1)
+                }
+            }
+        }
+        return null
+    }
+
+    private fun parseTsReaderSources(jsonText: String): List<String>? = runCatching {
+        val sources = JSONObject(jsonText).optJSONArray("sources") ?: return null
+        // First source with images (Server 1); later sources are mirrors.
+        for (i in 0 until sources.length()) {
+            val source = sources.optJSONObject(i) ?: continue
+            val images = source.optJSONArray("images")
+                ?: source.optJSONArray("imageUrls")
+                ?: continue
+            val urls = imageArrayUrls(images)
+            if (urls.isNotEmpty()) return urls
+        }
+        null
+    }.getOrNull()
+
+    private fun parseImageArray(arrayText: String): List<String>? = runCatching {
+        imageArrayUrls(JSONArray(arrayText)).takeIf { it.isNotEmpty() }
+    }.getOrNull()
+
+    private fun imageArrayUrls(images: JSONArray): List<String> =
+        (0 until images.length())
+            .map { idx ->
+                // Entries are usually plain URL strings; some
+                // variants wrap them as {"url": ...} / {"src": ...}.
+                val obj = images.optJSONObject(idx)
+                (obj?.optString("url")?.ifBlank { null }
+                    ?: obj?.optString("src")?.ifBlank { null }
+                    ?: images.optString(idx)).trim()
+            }
+            .mapNotNull { resolveImageUrl(it) }
+            .distinct()
 
     private fun readerAreaImages(doc: Document): List<String> =
         doc.select(
@@ -646,10 +738,12 @@ abstract class MangaThemesiaSource(
     private companion object {
         const val DAY_MS = 86_400_000L
         val CHAPTER_NUMBER_REGEX = Regex("""(?:chapter|ch\.?|episode|ep\.?)\s*([\d]+(?:\.\d+)?)""", RegexOption.IGNORE_CASE)
-        // Non-greedy: the same <script> often contains later "});" code,
-        // and a greedy match swallows it and breaks the JSON (proven on
-        // komikindo.blog / rosyscans.com).
-        val TS_READER_REGEX = Regex("""ts_reader\.run\((\{.*?\})\)\s*;""", RegexOption.DOT_MATCHES_ALL)
+        // "images":[...] / "imageUrls":[...] embedded array. Non-greedy
+        // so later script code is not swallowed into the array.
+        val IMAGE_LIST_REGEX = Regex(
+            """["']?(?:images|imageUrls)["']?\s*[:=]\s*(\[.*?])""",
+            RegexOption.DOT_MATCHES_ALL,
+        )
         val IMAGE_URL_REGEX = Regex(
             """https?://[^\s"'<>\\]+?\.(?:jpe?g|png|webp|avif)(?:\?[^\s"'<>\\]*)?""",
             RegexOption.IGNORE_CASE,
