@@ -87,7 +87,7 @@ class Mangalay : HttpSource() {
         val slice = series.subList(from, minOf(from + pageSize, series.size))
         val mangas = slice.map { (name, posts) ->
             SManga.create().apply {
-                url = "/series/${slug(name)}"
+                chapter.url = "/series/${slug(name)}"
                 title = name
                 thumbnail_url = posts.firstNotNullOfOrNull { it.thumbnail }
                 status = SManga.COMPLETED
@@ -148,7 +148,7 @@ class Mangalay : HttpSource() {
             series = series,
             number = number,
             part = part,
-            url = href,
+            chapter.url = href,
             published = parseIsoDate(entry.optJSONObject("published")?.optString("\$t").orEmpty()),
             thumbnail = thumbnail,
         )
@@ -166,7 +166,7 @@ class Mangalay : HttpSource() {
             ?: throw IOException("Seri tidak ditemukan / series not found — ${manga.url}")
         val details = if (fetchDetails) {
             SManga.create().apply {
-                url = manga.url
+                chapter.url = manga.url
                 title = seriesName
                 thumbnail_url = posts.firstNotNullOfOrNull { it.thumbnail } ?: manga.thumbnail_url
                 description = "Arsip Mangalay (blogspot), ${posts.size} post chapter."
@@ -180,19 +180,19 @@ class Mangalay : HttpSource() {
             posts.sortedWith(
                 compareByDescending<Post> { it.number }.thenByDescending { it.part },
             ).map { post ->
-                SChapter.create().apply {
-                    url = post.url
-                    this@apply.name = if (post.part > 0) {
+                SChapter.create().also { chapter ->
+                    chapter.url = post.url
+                    chapter.name = if (post.part > 0) {
                         "Chapter ${formatNumber(post.number)} (Bagian ${post.part})"
                     } else {
                         "Chapter ${formatNumber(post.number)}"
                     }
-                    chapter_number = if (post.part > 0) {
+                    chapter.chapter_number = if (post.part > 0) {
                         post.number + post.part / 10f
                     } else {
                         post.number
                     }
-                    date_upload = post.published
+                    chapter.date_upload = post.published
                 }
             }.distinctBy { it.url }
         } else {

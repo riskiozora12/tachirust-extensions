@@ -124,7 +124,7 @@ class MikoRoku : HttpSource() {
         val title = item.optString("title")
         if (slug.isBlank() || title.isBlank()) return null
         return SManga.create().apply {
-            url = "/series/$slug"
+            chapter.url = "/series/$slug"
             this.title = title
             thumbnail_url = item.optString("cover").ifBlank { item.optString("img") }
                 .ifBlank { null }
@@ -203,11 +203,11 @@ class MikoRoku : HttpSource() {
                     if (link.optString("rel") == "alternate") href = link.optString("href")
                 }
                 if (href.isBlank()) continue
-                chapters += SChapter.create().apply {
-                    url = href
-                    name = "Chapter $number"
-                    chapter_number = number.toFloatOrNull() ?: -1f
-                    date_upload = parseIsoDate(
+                chapters += SChapter.create().also { chapter ->
+                    chapter.url = href
+                    chapter.name = "Chapter $number"
+                    chapter.chapter_number = number.toFloatOrNull() ?: -1f
+                    chapter.date_upload = parseIsoDate(
                         entry.optJSONObject("published")?.optString("\$t").orEmpty(),
                     )
                 }
