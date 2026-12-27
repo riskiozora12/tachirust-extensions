@@ -12,6 +12,9 @@ import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import eu.kanade.tachiyomi.source.online.HttpSource
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import okhttp3.Headers
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.json.JSONObject
@@ -24,7 +27,7 @@ import java.net.URLEncoder
 import java.util.Locale
 
 /**
- * Komik AV (https://komikav.net): Qwik SSR: /popular/, homepage latest, /search/<query>/ (200, proven), /tax/genre/<slug>/ from detail, detail /manga/<slug>/ chapters chapter-N, reader images imgkomik.xyz (200); covers are data-src. No pagination route found (/popular/page/2/ and ?page=2 ignored/404) -> single page. Mixed catalogue -> MIXED.
+ * Komik AV (https://komikav.net): Qwik SSR: /popular/, homepage latest, /search/<query>/ (200, proven), /tax/genre/<slug>/ from detail, detail /manga/<slug>/ chapters chapter-N, reader images imgkomik.xyz (200); covers are data-src. Many cover URLs point at dead/hijacked hosts (cdn*.manhwature.com 404 via i0.wp.com, s3.imgkomik.xyz signed URLs 502, cdn.imgkomik.xyz/komikcast03.com returns an HTML page) while s1/cdn4.imgkomik.xyz covers work — dead covers are replaced from the Shinigami catalogue by exact title match (proven 27 Dec 2026: 19/26 dead covers on latest+popular repaired, rest keep the original URL). No pagination route found (/popular/page/2/ and ?page=2 ignored/404) -> single page. Mixed catalogue -> MIXED.
  * versionId = 2 so the source ID differs from any Keiyoushi source of
  * the same name/lang. Own extension + site logo icon.
  */
@@ -110,7 +113,7 @@ class KomikAv : HttpSource() {
             if (page > 1) return MangasPage(emptyList(), false)
             val items = parseList(fetchDocument(POPULAR_URL))
                 .filter { it.title.contains(query, ignoreCase = true) }
-            return MangasPage(items, false)
+            return MangasPage(repairDeadCovers(items), false)
         }
         val url = buildUrl(template, page, query, genre)
         val doc = fetchDocument(url)
@@ -127,8 +130,76 @@ class KomikAv : HttpSource() {
                 href.contains("page=${page + 1}") || href.contains("/page/${page + 1}")
             } || items.size >= 20
             )
-        return MangasPage(items, hasNext)
+        return MangasPage(repairDeadCovers(items), hasNext)
     }
+
+    /**
+     * Cover hosts proven dead 27 Dec 2026 (user screenshot: Childhood
+     * Friend / To Save Seven / Martial Peak / Keep A Low Profile blank
+     * while s1.imgkomik.xyz covers showed): cdn*.manhwature.com files
+     * are gone (404 direct and via i0.wp.com Photon), s3.imgkomik.xyz
+     * signed cover URLs answer 502, and
+     * cdn.imgkomik.xyz/komikcast03.com serves an HTML page instead of
+     * the image. Replace only those covers, in parallel, from the
+     * Shinigami catalogue on an exact (normalised) title or
+     * alternative-title match; anything unmatched keeps its original
+     * URL and a failed lookup never fails the listing.
+     */
+    private suspend fun repairDeadCovers(items: List<SManga>): List<SManga> {
+        if (items.none { isDeadCover(it.thumbnail_url) }) return items
+        return coroutineScope {
+            items.map { manga ->
+                async {
+                    if (isDeadCover(manga.thumbnail_url)) {
+                        fallbackCover(manga.title)?.let { manga.thumbnail_url = it }
+                    }
+                    manga
+                }
+            }.awaitAll()
+        }
+    }
+
+    private fun isDeadCover(url: String?): Boolean {
+        if (url.isNullOrBlank()) return true
+        val lower = url.lowercase(Locale.ROOT)
+        return "manhwature.com" in lower ||
+            "://s3.imgkomik.xyz/" in lower ||
+            "imgkomik.xyz/komikcast03.com/" in lower
+    }
+
+    private suspend fun fallbackCover(rawTitle: String): String? = runCatching {
+        val title = rawTitle.replace(Regex("""\s*\([^)]*\)\s*$"""), "").trim()
+        if (title.isBlank()) return@runCatching null
+        val url = "https://api.shinigami.io/v1/manga/list".toHttpUrl().newBuilder()
+            .addQueryParameter("q", title)
+            .addQueryParameter("offset", "0")
+            .build().toString()
+        val fallbackHeaders = headersBuilder()
+            .set("Referer", "https://s1.shinigami.mx/")
+            .set("Accept", "application/json")
+            .build()
+        val response = client.newCall(GET(url, fallbackHeaders)).awaitSuccess()
+        response.use {
+            if (!it.isSuccessful) return@use null
+            val data = JSONObject(it.body.string()).optJSONArray("data")
+                ?: return@use null
+            val wanted = normalizeTitle(title)
+            for (i in 0 until data.length()) {
+                val item = data.optJSONObject(i) ?: continue
+                val titles = listOf(item.optString("title")) +
+                    item.optString("alternative_title").split("|")
+                if (titles.any { candidate -> normalizeTitle(candidate) == wanted }) {
+                    return@use item.optString("cover_portrait_url").trim()
+                        .ifBlank { item.optString("cover_image_url").trim() }
+                        .takeIf { cover -> cover.startsWith("http") }
+                }
+            }
+            null
+        }
+    }.getOrNull()
+
+    private fun normalizeTitle(title: String): String =
+        title.lowercase(Locale.ROOT).replace(Regex("[^a-z0-9]"), "")
 
     private fun buildUrl(template: String, page: Int, query: String, genre: String): String =
         template.replace("{page}", page.toString())
@@ -240,7 +311,7 @@ class KomikAv : HttpSource() {
         return SMangaUpdate(details, chapterList)
     }
 
-    private fun parseDetails(doc: Document, manga: SManga): SManga {
+    private suspend fun parseDetails(doc: Document, manga: SManga): SManga {
         val title = doc.selectFirst("h1")?.text()?.trim()?.takeIf { it.isNotBlank() }
             ?: doc.selectFirst("meta[property=og:title]")?.attr("content")?.trim()
             ?: manga.title
@@ -257,8 +328,13 @@ class KomikAv : HttpSource() {
         return SManga.create().apply {
             url = manga.url
             this.title = title
+            // og:image is the same dead cover on many series; keep a
+            // repaired listing cover instead of overwriting it.
             thumbnail_url = doc.selectFirst("meta[property=og:image]")?.attr("content")
-                ?.trim()?.takeIf { it.startsWith("http") } ?: manga.thumbnail_url
+                ?.trim()?.takeIf { it.startsWith("http") && !isDeadCover(it) }
+                ?: manga.thumbnail_url?.takeIf { !isDeadCover(it) }
+                ?: fallbackCover(title)
+                ?: manga.thumbnail_url
             author = null
             this.description = description?.takeIf { it.isNotBlank() }
             genre = genres.joinToString().takeIf { it.isNotBlank() }

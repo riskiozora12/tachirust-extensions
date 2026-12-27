@@ -380,7 +380,6 @@ class ToolsTest(unittest.TestCase):
 
 
 
-
     def test_kumopoi_api_reader_pow_20261227(self):
         # Regression 27 Dec 2026 night (user screenshot): KumoPoi list
         # showed "Tidak ada komik ditemukan". beta.kumopoi.com is a
@@ -410,6 +409,7 @@ class ToolsTest(unittest.TestCase):
         self.assertNotIn("DETAIL_REGEX", src)
         meta = [m for m in find_extensions() if m["slug"] == "kumopoi"][0]
         self.assertGreaterEqual(meta["versionCode"], 5)
+
     def test_komikzoid_colorlibanime_not_mangathemesia_20261227(self):
         # Regression 27 Dec 2026 night (user screenshot): Komikzoid
         # Terbaru showed "no titles parsed (selector .bsx)" on
@@ -476,6 +476,30 @@ class ToolsTest(unittest.TestCase):
         self.assertIn('!it.equals("Lihat Detail", true)', src)
         self.assertIn('!it.equals("No Cover", true)', src)
         meta = [m for m in find_extensions() if m["slug"] == "hatsu"][0]
+        self.assertGreaterEqual(meta["versionCode"], 5)
+
+    def test_komikav_dead_cover_fallback_20261227(self):
+        # Regression 27 Dec 2026 night (user screenshot): Komik AV
+        # covers partly blank (Childhood Friend, To Save Seven,
+        # Martial Peak, Keep A Low Profile) while s1.imgkomik.xyz
+        # covers showed. Live proof: cdn*.manhwature.com cover files
+        # are gone (404 direct and via i0.wp.com), s3.imgkomik.xyz
+        # signed covers answer 502, cdn.imgkomik.xyz/komikcast03.com
+        # serves HTML. Dead covers are replaced from the Shinigami
+        # catalogue on exact normalised title/alternative-title
+        # match (19/26 dead latest+popular covers repaired live).
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "src/id/komikav/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/komikavtr/KomikAv.kt")).read()
+        self.assertIn("repairDeadCovers", src)
+        self.assertIn('"manhwature.com" in lower', src)
+        self.assertIn('"://s3.imgkomik.xyz/" in lower', src)
+        self.assertIn('"imgkomik.xyz/komikcast03.com/" in lower', src)
+        self.assertIn("api.shinigami.io/v1/manga/list", src)
+        self.assertIn("alternative_title", src)
+        self.assertIn("cover_portrait_url", src)
+        self.assertIn("normalizeTitle(candidate) == wanted", src)
+        meta = [m for m in find_extensions() if m["slug"] == "komikav"][0]
         self.assertGreaterEqual(meta["versionCode"], 5)
 
 
