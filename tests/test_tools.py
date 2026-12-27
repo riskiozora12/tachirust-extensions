@@ -282,6 +282,45 @@ class ToolsTest(unittest.TestCase):
         meta = [m for m in find_extensions() if m["slug"] == "ryukomik"][0]
         self.assertGreaterEqual(meta["versionCode"], 5)
 
+    def test_manhwalandmom_reader_area_20261227(self):
+        # Regression 27 Dec 2026 night (user screenshot): ManhwaLand.mom
+        # chapter showed "Tidak ada halaman gambar". Live HTML of
+        # ibu-mertuaku-...-chapter-1 has 25 page imgs inside
+        # div.reader-area > p; the old selectors (.entry-content,
+        # .bm-reader, article, .post-content) matched 0.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "src/id/manhwalandmom/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/manhwalandmomtr/ManhwaLandMom.kt")).read()
+        self.assertIn(".reader-area img", src)
+        self.assertIn("manga-images", src)
+        meta = [m for m in find_extensions() if m["slug"] == "manhwalandmom"][0]
+        self.assertGreaterEqual(meta["versionCode"], 5)
+
+
+    def test_mirrorkomik_listchap_reader_20261227(self):
+        # Regression 27 Dec 2026 night (user screenshot): MirrorKomik
+        # reader showed UnknownFormatException, 2/2 pages. Real pages
+        # are not in the chapter HTML: #readerarea only holds an SVG
+        # loader (plus an ad banner in .entry-content), and the site
+        # JS (thischs) fetches GET /chapter/listchap,<token> where the
+        # token is #thisch's data-token, returning a JSON array of
+        # page image URLs with ad entries mixed in (bookmark-dulu,
+        # pasang-iklan, random png). Live-proven 27 Dec 2026 on
+        # Genius Blinker ch.1/5/108: numbered pages 001..N, ads have
+        # no page-number filename pattern.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "src/id/mirrorkomik/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/mirrorkomiktr/MirrorKomik.kt")).read()
+        self.assertIn("listchap,", src)
+        self.assertIn('selectFirst("#thisch")', src)
+        self.assertIn("data-token", src)
+        self.assertIn("X-Requested-With", src)
+        self.assertIn("pasang-iklan", src)
+        self.assertIn("bookmark-dulu", src)
+        self.assertIn(".svg", src)
+        meta = [m for m in find_extensions() if m["slug"] == "mirrorkomik"][0]
+        self.assertGreaterEqual(meta["versionCode"], 5)
+
 
 if __name__ == "__main__":
     unittest.main()

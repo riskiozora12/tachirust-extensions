@@ -167,14 +167,26 @@ class ManhwaLandMom : HttpSource() {
     override suspend fun getPageList(chapter: SChapter): List<Page> {
         val url = getChapterUrl(chapter)
         val doc = fetchDocument(url)
-        val images = doc.select(".entry-content img, .bm-reader img, article img, .post-content img")
+        // Reader container is div.reader-area (proven 27 Dec 2026 night,
+        // user screenshot "no page images" on Ibu Mertuaku chapter 1:
+        // 25 page imgs imgx-land.gmbr.pro/.../chapter-1/N.jpeg inside
+        // .reader-area > p, while .entry-content/.bm-reader/article/
+        // .post-content matched 0). Fallback: any manga-images page img
+        // on the page, excluding the series thumbnail and ad banners.
+        fun pageImages(selector: String): List<String> = doc.select(selector)
             .mapNotNull { img ->
                 listOf("src", "data-src", "data-lazy-src")
                     .firstNotNullOfOrNull { attr -> img.absUrl(attr).ifBlank { img.attr(attr) }.ifBlank { null } }
                     ?.let { imgUrl(it) }
             }
             .filter { it.contains("gmbr.pro") || it.contains("/uploads/") }
+            .filterNot { it.contains("thumbnail") }
             .distinct()
+        val images = pageImages(
+            ".reader-area img, .entry-content img, .bm-reader img, article img, .post-content img",
+        ).ifEmpty {
+            pageImages("img[src*=/manga-images/], img[data-src*=/manga-images/]")
+        }
         if (images.isEmpty()) {
             throw IOException("Tidak ada halaman gambar / no page images — $url")
         }
