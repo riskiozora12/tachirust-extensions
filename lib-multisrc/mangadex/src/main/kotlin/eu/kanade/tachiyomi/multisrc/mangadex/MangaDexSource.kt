@@ -140,21 +140,21 @@ abstract class MangaDexSource(override val lang: String) : HttpSource(), Configu
                     "rating", "createdAt", "title",
                 )[filter.state]
                 is StatusFilter -> listOf(null, "ongoing", "completed", "hiatus", "cancelled")
-                    [filter.state]?.let { extra += "status[]" to it }
+                    [filter.state]?.let { extra += ("status[]" to it })
                 is OriginFilter -> listOf(null, "ja", "ko", "zh", "en", "id")
-                    [filter.state]?.let { extra += "originalLanguage[]" to it }
+                    [filter.state]?.let { extra += ("originalLanguage[]" to it })
                 is DemographicFilter -> listOf(null, "shounen", "shoujo", "seinen", "josei")
-                    [filter.state]?.let { extra += "publicationDemographic[]" to it }
+                    [filter.state]?.let { extra += ("publicationDemographic[]" to it })
                 is TagGroup -> filter.state.forEach { tag ->
                     when (tag.state) {
-                        Filter.TriState.STATE_INCLUDE -> extra += "includedTags[]" to tag.tag.id
-                        Filter.TriState.STATE_EXCLUDE -> extra += "excludedTags[]" to tag.tag.id
+                        Filter.TriState.STATE_INCLUDE -> extra += ("includedTags[]" to tag.tag.id)
+                        Filter.TriState.STATE_EXCLUDE -> extra += ("excludedTags[]" to tag.tag.id)
                     }
                 }
                 else -> Unit
             }
         }
-        if (extra.any { it.first == "includedTags[]" }) extra += "includedTagsMode" to "AND"
+        if (extra.any { it.first == "includedTags[]" }) extra += ("includedTagsMode" to "AND")
         return fetchMangaPage(mangaListUrl(page, sort, query, extra))
     }
 
