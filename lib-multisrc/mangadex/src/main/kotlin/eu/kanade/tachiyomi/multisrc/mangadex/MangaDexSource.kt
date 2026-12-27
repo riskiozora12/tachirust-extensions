@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.multisrc.mangadex
 
+import android.content.Context
 import android.content.SharedPreferences
 import androidx.preference.ListPreference
 import androidx.preference.PreferenceScreen
@@ -13,6 +14,8 @@ import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import eu.kanade.tachiyomi.source.online.HttpSource
 import kotlinx.coroutines.suspendCancellableCoroutine
+import uy.kohesive.injekt.Injekt
+import uy.kohesive.injekt.api.get
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.Headers
@@ -82,7 +85,9 @@ abstract class MangaDexSource(override val lang: String) : HttpSource(), Configu
 
     override fun getFilterList(): FilterList = mangaDexFilters()
 
-    private val preferences: SharedPreferences by lazy { getSourcePreferences() }
+    private val preferences: SharedPreferences by lazy {
+        Injekt.get<Context>().getSharedPreferences("source_$id", Context.MODE_PRIVATE)
+    }
 
     override fun setupPreferenceScreen(screen: PreferenceScreen) {
         ListPreference(screen.context).apply {
