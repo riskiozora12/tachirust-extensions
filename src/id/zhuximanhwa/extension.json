@@ -1,0 +1,17 @@
+{
+  "name": "Zhuxi Manhwa (TachiRust)",
+  "slug": "zhuximanhwa",
+  "pkg": "eu.kanade.tachiyomi.extension.id.zhuximanhwatr",
+  "lang": "id",
+  "versionCode": 6,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Zhuxi Manhwa",
+      "lang": "id",
+      "baseUrl": "https://zhuximanhwa.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

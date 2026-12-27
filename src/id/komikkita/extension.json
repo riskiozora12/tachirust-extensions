@@ -1,0 +1,17 @@
+{
+  "name": "KomikKita (TachiRust)",
+  "slug": "komikkita",
+  "pkg": "eu.kanade.tachiyomi.extension.id.komikkitatr",
+  "lang": "id",
+  "versionCode": 4,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "KomikKita",
+      "lang": "id",
+      "baseUrl": "https://komikkita.net",
+      "versionId": 2
+    }
+  ]
+}
