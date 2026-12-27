@@ -3,7 +3,7 @@
   "slug": "komiknesia",
   "pkg": "eu.kanade.tachiyomi.extension.id.komiknesiatr",
   "lang": "id",
-  "versionCode": 4,
+  "versionCode": 5,
   "libVersion": "1.6",
   "contentWarning": "MIXED",
   "sources": [

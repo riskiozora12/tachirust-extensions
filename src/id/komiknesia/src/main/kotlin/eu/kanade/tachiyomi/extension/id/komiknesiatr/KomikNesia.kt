@@ -204,7 +204,14 @@ class KomikNesia : HttpSource() {
 
     override suspend fun getPageList(chapter: SChapter): List<Page> {
         val doc = fetchDocument(baseUrl + chapter.url)
-        val urls = doc.select("img").mapNotNull { imageUrl(it) }
+        // Real pages carry alt "... chapter N halaman"; header/footer
+        // logos, the APK promo banner and histats counters are also
+        // <img> on the page and must never become reader pages (the
+        // logo imgs used to leak through as the homepage URL, which
+        // the reader then failed to decode: UnknownFormatException
+        // on page 1 of 67 for a 65-page chapter, 27 Dec 2026).
+        val pageImgs = doc.select("img[alt*=halaman]").ifEmpty { doc.select("img") }
+        val urls = pageImgs.mapNotNull { imageUrl(it) }
             .filter { it.startsWith("http") && !PAGE_EXCLUDE.containsMatchIn(it) }
             .distinct()
         if (urls.isEmpty()) {
@@ -229,7 +236,10 @@ class KomikNesia : HttpSource() {
         val candidates = listOf(
             img.attr("abs:data-src"), img.attr("abs:data-lazy-src"),
             img.attr("abs:src"),
+            // Blank srcset must stay blank: baseUrl + "" would turn
+            // filtered-out imgs (logos) into the homepage URL.
             img.attr("srcset").split(",").firstOrNull()?.trim()?.substringBefore(" ")
+                ?.takeIf { it.isNotBlank() }
                 ?.let { if (it.startsWith("http")) it else baseUrl + it } ?: "",
         )
         return candidates.firstOrNull {
@@ -255,7 +265,7 @@ class KomikNesia : HttpSource() {
         private val DETAIL_REGEX = Regex("^/komik/[^/]+/$")
         private val CHAPTER_REGEX = Regex("^/komik/[^/]+/chapter-[^/]+/$")
         private val RESERVED_REGEX = Regex("(?i)jadwal|manhwa|manhua|manga|tema|genre|page|terbaru|populer|ongoing|tamat")
-        private val PAGE_EXCLUDE = Regex("(?i)logo|avatar|dmca|histats")
+        private val PAGE_EXCLUDE = Regex("(?i)logo|avatar|dmca|histats|promo|/static/|\\.svg(\\?|$)")
         private val GENRE_NAMES = arrayOf("Semua", "Action", "Adventure", "Comedy", "Drama", "Ecchi", "Fantasy", "Harem", "Historical", "Isekai", "Martial Arts", "Mystery", "Romance", "School Life", "Seinen", "Shoujo", "Shounen", "Slice of Life", "Supernatural")
         private val GENRE_VALUES = arrayOf("", "action", "adventure", "comedy", "drama", "ecchi", "fantasy", "harem", "historical", "isekai", "martial-arts", "mystery", "romance", "school-life", "seinen", "shoujo", "shounen", "slice-of-life", "supernatural")
     }
