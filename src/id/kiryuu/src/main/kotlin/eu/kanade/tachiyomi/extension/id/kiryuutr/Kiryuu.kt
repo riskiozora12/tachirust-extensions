@@ -161,7 +161,8 @@ class Kiryuu : HttpSource() {
         doc.select("a[href]").forEach { a ->
             val href = a.absUrl("href").ifBlank { a.attr("href").trim() }
             if (DETAIL_REGEX.matches(href)) {
-                byUrl.getOrPut(pathOf(href)) { mutableListOf() } += a
+                val anchors = byUrl.getOrPut(pathOf(href)) { mutableListOf() }
+                anchors.add(a)
             }
         }
         return byUrl.mapNotNull { (path, anchors) ->
