@@ -53,7 +53,7 @@ android {
 
 dependencies {
     implementation(project(":lib-multisrc:mangadex"))
-    compileOnly("com.github.mihonapp:tachiyomix:1.6")
+    compileOnly("com.github.keiyoushi:extensions-lib:42255ee5fa")
     compileOnly("com.squareup.okhttp3:okhttp:5.1.0")
     compileOnly("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     compileOnly("org.jsoup:jsoup:1.18.3")
