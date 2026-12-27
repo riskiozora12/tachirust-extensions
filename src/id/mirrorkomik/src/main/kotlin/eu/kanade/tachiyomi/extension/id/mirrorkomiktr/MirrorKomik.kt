@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import eu.kanade.tachiyomi.source.online.HttpSource
+import kotlinx.coroutines.delay
 import okhttp3.Headers
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.json.JSONArray
@@ -184,7 +185,16 @@ class MirrorKomik : HttpSource() {
 
     override suspend fun getPageList(chapter: SChapter): List<Page> {
         val url = getChapterUrl(chapter)
-        val doc = fetchDocument(url)
+        // Site frequently answers 503/508 (resource limit, seen
+        // 28 Dec 2026 from VM and phone-proxy egress alike); one
+        // retry after a pause turns many of those into real pages
+        // instead of an error. Never fall back to DOM ads on failure.
+        val doc = try {
+            fetchDocument(url)
+        } catch (e: IOException) {
+            delay(3_000)
+            fetchDocument(url)
+        }
         val token = doc.selectFirst("#thisch")?.attr("data-token")?.trim().orEmpty()
             .ifBlank { doc.selectFirst("[data-token]")?.attr("data-token")?.trim().orEmpty() }
         if (token.isNotBlank()) {
@@ -210,7 +220,9 @@ class MirrorKomik : HttpSource() {
             .mapNotNull { imgOf(it) }
             .filter { !it.contains("logo", true) && !isAdOrLoader(it) }
             .distinct()
-        if (images.isEmpty()) {
+        // A real chapter has many pages; 1-2 survivors here are the
+        // ad banner + loader remnants the user saw, not a chapter.
+        if (images.size < 3) {
             throw IOException("Tidak ada halaman gambar / no page images (listchap) — $url")
         }
         return images.mapIndexed { index, imageUrl -> Page(index, url, imageUrl) }
@@ -226,7 +238,13 @@ class MirrorKomik : HttpSource() {
         val body = try {
             client.newCall(GET(apiUrl, requestHeaders)).awaitSuccess().use { it.body.string() }
         } catch (e: Exception) {
-            throw IOException("HTTP gagal / request failed: ${e.message} — listchap", e)
+            // One retry: 503/508 from this host is usually transient.
+            delay(3_000)
+            try {
+                client.newCall(GET(apiUrl, requestHeaders)).awaitSuccess().use { it.body.string() }
+            } catch (e2: Exception) {
+                throw IOException("HTTP gagal / request failed: ${e2.message} — listchap", e2)
+            }
         }
         val array = try {
             JSONArray(body)
@@ -243,20 +261,35 @@ class MirrorKomik : HttpSource() {
         // real pages are 001.jpg / 001-123456.webp / 1.jpg (a random
         // name may end in a digit, e.g. ...l4007.jpg, so page files
         // must not be required to match a strict number pattern).
-        val withoutAds = urls.filterNot {
-            AD_FILE_REGEX.containsMatchIn(it.substringBefore('?').substringAfterLast('/'))
+        // Real page files carry a number (001.jpg, 1.jpg, hash names
+        // with digits); ad files like bannerpromo.jpg / promo.gif
+        // often have none. Only apply when numbered files dominate,
+        // so an all-hash chapter is never emptied by this filter.
+        val numbered = urls.filter { url ->
+            url.substringBefore('?').substringAfterLast('/').any { it.isDigit() }
         }
-        return if (withoutAds.isNotEmpty() && withoutAds.size * 2 >= urls.size) {
-            withoutAds
+        val base = if (numbered.isNotEmpty() && numbered.size * 2 >= urls.size) {
+            numbered
         } else {
             urls
+        }
+        val withoutAds = base.filterNot {
+            AD_FILE_REGEX.containsMatchIn(it.substringBefore('?').substringAfterLast('/'))
+        }
+        return if (withoutAds.isNotEmpty() && withoutAds.size * 2 >= base.size) {
+            withoutAds
+        } else {
+            base
         }
     }
 
     private fun isAdOrLoader(url: String): Boolean {
         val lower = url.lowercase(Locale.ROOT)
-        return lower.substringBefore('?').endsWith(".svg") ||
-            AD_MARKERS.any { lower.contains(it) }
+        // .svg loader = UnknownFormatException in the reader; .gif
+        // entries in listchap are promo/loader art, never pages.
+        return lower.substringBefore('?').let {
+            it.endsWith(".svg") || it.endsWith(".gif")
+        } || AD_MARKERS.any { lower.contains(it) }
     }
 
     override fun getMangaUrl(manga: SManga): String = baseUrl + manga.url
