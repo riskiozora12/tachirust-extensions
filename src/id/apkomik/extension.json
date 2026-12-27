@@ -1,0 +1,17 @@
+{
+  "name": "APKOMIK (TachiRust)",
+  "slug": "apkomik",
+  "pkg": "eu.kanade.tachiyomi.extension.id.apkomiktr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "APKOMIK",
+      "lang": "id",
+      "baseUrl": "https://01.apkomik.com",
+      "versionId": 2
+    }
+  ]
+}
