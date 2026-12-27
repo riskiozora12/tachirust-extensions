@@ -176,7 +176,7 @@ class SoulScans : HttpSource() {
                 created.status = parseStatus(
                     json.optString("comic_status").ifBlank { json.optString("series_status") },
                 )
-                initialized = true
+                created.initialized = true
             }
         } else {
             manga
