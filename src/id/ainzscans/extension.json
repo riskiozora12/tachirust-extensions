@@ -1,0 +1,17 @@
+{
+  "name": "Ainz Scans (TachiRust)",
+  "slug": "ainzscans",
+  "pkg": "eu.kanade.tachiyomi.extension.id.ainzscanstr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Ainz Scans",
+      "lang": "id",
+      "baseUrl": "https://v1.ainzscans.uk",
+      "versionId": 2
+    }
+  ]
+}

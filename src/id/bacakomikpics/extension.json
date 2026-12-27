@@ -1,0 +1,17 @@
+{
+  "name": "BacaKomik.pics (TachiRust)",
+  "slug": "bacakomikpics",
+  "pkg": "eu.kanade.tachiyomi.extension.id.bacakomikpicstr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "BacaKomik.pics",
+      "lang": "id",
+      "baseUrl": "https://bacakomik.pics",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Area Komik (TachiRust)",
+  "slug": "areakomik",
+  "pkg": "eu.kanade.tachiyomi.extension.id.areakomiktr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Area Komik",
+      "lang": "id",
+      "baseUrl": "https://areakomik.com",
+      "versionId": 2
+    }
+  ]
+}

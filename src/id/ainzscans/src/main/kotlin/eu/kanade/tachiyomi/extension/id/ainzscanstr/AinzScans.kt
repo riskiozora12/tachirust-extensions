@@ -1,0 +1,211 @@
+package eu.kanade.tachiyomi.extension.id.ainzscanstr
+
+import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.network.awaitSuccess
+import eu.kanade.tachiyomi.source.model.Filter
+import eu.kanade.tachiyomi.source.model.FilterList
+import eu.kanade.tachiyomi.source.model.MangasPage
+import eu.kanade.tachiyomi.source.model.Page
+import eu.kanade.tachiyomi.source.model.SChapter
+import eu.kanade.tachiyomi.source.model.SManga
+import eu.kanade.tachiyomi.source.model.SMangaUpdate
+import eu.kanade.tachiyomi.source.online.HttpSource
+import okhttp3.Headers
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.IOException
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
+
+/**
+ * Ainz Scans (v1.ainzscans.uk), live-tested 27 Dec 2026 via public JSON API:
+ *  - GET /api/search?type=COMIC&limit=30&page=N&sort=views|latest&q=&genre=&status=&comic_type=
+ *    -> {data:[{slug,title,poster_image_url,...}],total_pages}
+ *  - GET /api/series/comic/{slug} -> detail + units[] (chapters) + genres[]
+ *  - GET /api/series/comic/{slug}/chapter/{chapterSlug} -> chapter.pages[].image_url
+ * Site routes: /comic/{slug}, /comic/{slug}/chapter/{chapterSlug}.
+ * Own extension + site favicon icon (1254px original).
+ */
+class AinzScans : HttpSource() {
+    override val name = "Ainz Scans"
+    override val baseUrl = "https://v1.ainzscans.uk"
+    override val lang = "id"
+    override val supportsLatest = true
+    override val versionId = 2
+
+    override fun headersBuilder(): Headers.Builder = super.headersBuilder()
+        .set("Referer", "$baseUrl/")
+        .set("Accept", "application/json")
+        .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
+
+    private class GenreFilter : Filter.Select<String>("Genre", GENRES) {
+        val value: String get() = if (state == 0) "" else GENRES[state].lowercase(Locale.ROOT).replace(' ', '-')
+    }
+
+    private class StatusFilter : Filter.Select<String>(
+        "Status", arrayOf("Semua", "Ongoing", "Completed", "Hiatus"),
+    ) {
+        val value: String get() = arrayOf("", "ONGOING", "COMPLETED", "HIATUS")[state]
+    }
+
+    private class TypeFilter : Filter.Select<String>(
+        "Tipe", arrayOf("Semua", "Manga", "Manhwa", "Manhua"),
+    ) {
+        val value: String get() = arrayOf("", "MANGA", "MANHWA", "MANHUA")[state]
+    }
+
+    override fun getFilterList(): FilterList =
+        FilterList(GenreFilter(), StatusFilter(), TypeFilter())
+
+    override suspend fun getPopularManga(page: Int): MangasPage = browse(page, "views", "", FilterList())
+    override suspend fun getLatestUpdates(page: Int): MangasPage = browse(page, "latest", "", FilterList())
+
+    override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage =
+        browse(page, "latest", query, filters)
+
+    private suspend fun browse(page: Int, sort: String, query: String, filters: FilterList): MangasPage {
+        val url = "$baseUrl/api/search".toHttpUrl().newBuilder()
+            .addQueryParameter("type", "COMIC")
+            .addQueryParameter("limit", "30")
+            .addQueryParameter("page", page.toString())
+            .addQueryParameter("sort", sort)
+            .addQueryParameter("order", "desc")
+            .apply {
+                if (query.isNotBlank()) addQueryParameter("q", query)
+                filters.forEach { f ->
+                    when (f) {
+                        is GenreFilter -> if (f.value.isNotBlank()) addQueryParameter("genre", f.value)
+                        is StatusFilter -> if (f.value.isNotBlank()) addQueryParameter("status", f.value)
+                        is TypeFilter -> if (f.value.isNotBlank()) addQueryParameter("comic_type", f.value)
+                        else -> Unit
+                    }
+                }
+            }.build().toString()
+        val json = apiGet(url)
+        val data = json.optJSONArray("data") ?: JSONArray()
+        val mangas = (0 until data.length()).mapNotNull { i ->
+            val item = data.optJSONObject(i) ?: return@mapNotNull null
+            val slug = item.optString("slug")
+            if (slug.isBlank()) return@mapNotNull null
+            SManga.create().apply {
+                this.url = "/comic/$slug"
+                title = item.optString("title").ifBlank { slug }
+                thumbnail_url = item.optString("poster_image_url").ifBlank { null }
+            }
+        }
+        if (mangas.isEmpty() && page == 1 && query.isBlank()) {
+            throw IOException("Daftar kosong / empty list — $url")
+        }
+        return MangasPage(mangas, page < json.optInt("total_pages", page))
+    }
+
+    override suspend fun getMangaUpdate(
+        manga: SManga,
+        chapters: List<SChapter>,
+        fetchDetails: Boolean,
+        fetchChapters: Boolean,
+    ): SMangaUpdate {
+        if (!fetchDetails && !fetchChapters) return SMangaUpdate(manga, chapters)
+        val slug = manga.url.trimEnd('/').substringAfterLast('/')
+        val json = apiGet("$baseUrl/api/series/comic/$slug")
+        val details = if (fetchDetails) {
+            SManga.create().apply {
+                url = manga.url
+                title = json.optString("title").ifBlank { manga.title }
+                thumbnail_url = json.optString("poster_image_url").ifBlank { manga.thumbnail_url }
+                author = json.optString("author_name").ifBlank { null }
+                artist = json.optString("artist_name").ifBlank { null }
+                description = json.optString("synopsis").ifBlank { null }
+                val genres = json.optJSONArray("genres") ?: JSONArray()
+                genre = (0 until genres.length()).mapNotNull {
+                    genres.optJSONObject(it)?.optString("name")?.ifBlank { null }
+                }.joinToString().ifBlank { null }
+                status = parseStatus(
+                    json.optString("comic_status").ifBlank { json.optString("series_status") },
+                )
+                initialized = true
+            }
+        } else {
+            manga
+        }
+        val chapterList = if (fetchChapters) {
+            val units = json.optJSONArray("units") ?: JSONArray()
+            (0 until units.length()).mapNotNull { i ->
+                val unit = units.optJSONObject(i) ?: return@mapNotNull null
+                val chapterSlug = unit.optString("slug")
+                if (chapterSlug.isBlank()) return@mapNotNull null
+                SChapter.create().apply {
+                    url = "/comic/$slug/chapter/$chapterSlug"
+                    name = unit.optString("title").ifBlank { "Chapter ${unit.optString("number")}" }
+                    chapter_number = unit.optString("number").toFloatOrNull() ?: -1f
+                    date_upload = parseIso(unit.optString("created_at"))
+                }
+            }.distinctBy { it.url }
+        } else {
+            chapters
+        }
+        if (fetchChapters && chapterList.isEmpty()) {
+            throw IOException("Tidak ada chapter / no chapters — ${manga.url}")
+        }
+        return SMangaUpdate(details, chapterList)
+    }
+
+    override suspend fun getPageList(chapter: SChapter): List<Page> {
+        // /comic/{slug}/chapter/{chapterSlug}
+        val parts = chapter.url.trim('/').split("/")
+        if (parts.size < 4) throw IOException("URL chapter tidak dikenal — ${chapter.url}")
+        val json = apiGet("$baseUrl/api/series/comic/${parts[1]}/chapter/${parts[3]}")
+        val pages = json.optJSONObject("chapter")?.optJSONArray("pages") ?: JSONArray()
+        val urls = (0 until pages.length()).mapNotNull { i ->
+            pages.optJSONObject(i)?.optString("image_url")?.ifBlank { null }
+        }
+        if (urls.isEmpty()) throw IOException("Tidak ada halaman gambar / no pages — ${chapter.url}")
+        return urls.mapIndexed { index, imageUrl -> Page(index, getChapterUrl(chapter), imageUrl) }
+    }
+
+    override fun getMangaUrl(manga: SManga): String = baseUrl + manga.url
+    override fun getChapterUrl(chapter: SChapter): String = baseUrl + chapter.url
+
+    private suspend fun apiGet(url: String): JSONObject {
+        val body = try {
+            client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+        } catch (e: Exception) {
+            throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
+        }
+        return try {
+            JSONObject(body)
+        } catch (e: Exception) {
+            throw IOException("Respons bukan JSON / not JSON — $url", e)
+        }
+    }
+
+    private fun parseStatus(text: String): Int = when {
+        text.contains("ongoing", true) -> SManga.ONGOING
+        text.contains("complet", true) -> SManga.COMPLETED
+        text.contains("hiatus", true) -> SManga.ON_HIATUS
+        text.contains("cancel", true) -> SManga.CANCELLED
+        else -> SManga.UNKNOWN
+    }
+
+    private fun parseIso(text: String): Long = try {
+        SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US)
+            .apply { timeZone = TimeZone.getTimeZone("UTC") }
+            .parse(text)?.time ?: 0L
+    } catch (e: Exception) {
+        0L
+    }
+
+    companion object {
+        private val GENRES = arrayOf(
+            "Semua", "Action", "Adult", "Adventure", "Comedy", "Drama", "Ecchi",
+            "Fantasy", "Harem", "Historical", "Horror", "Isekai", "Josei",
+            "Magic", "Martial Arts", "Mature", "Mecha", "Murim", "Mystery",
+            "Psychological", "Regression", "Reincarnation", "Romance",
+            "School Life", "Sci-Fi", "Seinen", "Shoujo", "Shounen",
+            "Slice Of Life", "Smut", "Sports", "Supernatural", "Thriller",
+            "Tragedy", "Wuxia", "Yuri",
+        )
+    }
+}

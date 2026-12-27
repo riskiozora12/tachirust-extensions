@@ -1,0 +1,17 @@
+{
+  "name": "Asmori (TachiRust)",
+  "slug": "asmori",
+  "pkg": "eu.kanade.tachiyomi.extension.id.asmoritr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Asmori",
+      "lang": "id",
+      "baseUrl": "https://asmori.my.id",
+      "versionId": 2
+    }
+  ]
+}
