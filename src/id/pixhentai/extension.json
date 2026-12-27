@@ -1,0 +1,17 @@
+{
+  "name": "Pix Hentai (TachiRust)",
+  "slug": "pixhentai",
+  "pkg": "eu.kanade.tachiyomi.extension.id.pixhentaitr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Pix Hentai",
+      "lang": "id",
+      "baseUrl": "https://pixhentai.com",
+      "versionId": 2
+    }
+  ]
+}

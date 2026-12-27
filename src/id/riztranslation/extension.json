@@ -1,0 +1,17 @@
+{
+  "name": "Riztranslation (TachiRust)",
+  "slug": "riztranslation",
+  "pkg": "eu.kanade.tachiyomi.extension.id.riztranslationtr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Riztranslation",
+      "lang": "id",
+      "baseUrl": "https://riztranslation.pages.dev",
+      "versionId": 2
+    }
+  ]
+}

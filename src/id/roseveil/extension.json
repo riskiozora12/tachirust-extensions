@@ -1,0 +1,17 @@
+{
+  "name": "Roseveil (TachiRust)",
+  "slug": "roseveil",
+  "pkg": "eu.kanade.tachiyomi.extension.id.roseveiltr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Roseveil",
+      "lang": "id",
+      "baseUrl": "https://roseveil.my.id",
+      "versionId": 2
+    }
+  ]
+}
