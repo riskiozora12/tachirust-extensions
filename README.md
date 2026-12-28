@@ -334,8 +334,6 @@ its respective owners; takedown requests via GitHub issues.
 | INKR | English | MIXED | https://comics.inkr.com |
 | Inkwell | English | MIXED | https://inkwelt.xyz |
 | Iro Manga | English | SAFE | https://iromanga.com |
-| J-Novel | English | SAFE | https://j-novel.club |
-| Jago Dibuja | English | SAFE | https://jagodibuja.com |
 | K Manga | English | SAFE | https://kmanga.kodansha.com |
 | Kaiji Manga Online | English | SAFE | https://w9.kaijimanga.com |
 | Kaizen Scan | English | NSFW | https://kaizenscan.com |
@@ -524,9 +522,6 @@ its respective owners; takedown requests via GitHub issues.
 | Ninko Comics | English | SAFE | https://ninkocomics.com |
 | Nortverse | English | NSFW | https://nortverse.com |
 | Novatoon | English | SAFE | https://novatoon.com |
-| NovelCool | English | MIXED | https://www.novelcool.com |
-| NovelCrow | English | NSFW | https://novelcrow.com |
-| NovelDex | English | NSFW | https://noveldex.io |
 | Nuvia Toon | English | SAFE | https://nuviatoon.org |
 | Nux Scans | English | SAFE | https://nuxscans-comics.blogspot.com |
 | Nyanu Kafe | English | SAFE | https://nyanukafe.com |
@@ -676,7 +671,6 @@ its respective owners; takedown requests via GitHub issues.
 | Webcomics | English | SAFE | https://webcomicsapp.com |
 | Webdex Scans | English | SAFE | https://webdexscans.com |
 | Webnex | English | MIXED | https://webnex.cc |
-| WebNovel | English | SAFE | https://www.webnovel.com |
 | Webtoon Hentai (unoriginal) | English | NSFW | https://webtoonhentai.org |
 | WebtoonLib | English | MIXED | https://webtoonlib.to |
 | Webtoons.com | English | SAFE | https://www.webtoons.com |
@@ -1045,7 +1039,6 @@ its respective owners; takedown requests via GitHub issues.
 | MyReadingManga | de | NSFW | https://myreadingmanga.info |
 | NamiComi | de | SAFE | https://namicomi.com |
 | Niadd | de | MIXED | https://de.niadd.com |
-| NovelCool | de | MIXED | https://de.novelcool.com |
 | OnePiece-Tube | de | SAFE | https://onepiece.tube |
 | PALScans | de | SAFE | https://palscans.org |
 | PornPics | de | NSFW | https://www.pornpics.com |
@@ -1157,7 +1150,6 @@ its respective owners; takedown requests via GitHub issues.
 | InsanosScan | es | SAFE | https://insanoslibrary.com |
 | Inventario Oculto | es | SAFE | https://inventariooculto.com |
 | JabraScan | es | MIXED | https://jabrascan.net |
-| Jago Dibuja | es | SAFE | https://jagodibuja.com |
 | Jeaz Scans | es | SAFE | https://lectorhub.j5z.xyz |
 | JenTranslation | es | NSFW | https://jentranslation11.blogspot.com |
 | Kaktustoon | es | SAFE | https://kaktustoon.com |
@@ -1226,8 +1218,6 @@ its respective owners; takedown requests via GitHub issues.
 | NexusScanlation | es | NSFW | https://nexusscanlation.com |
 | Niadd | es | MIXED | https://es.niadd.com |
 | Nora no Fansub | es | SAFE | https://www.noranofansub.com |
-| Novelas Chafas | es | MIXED | https://novelasmaschafas.blogspot.com |
-| NovelCool | es | MIXED | https://es.novelcool.com |
 | Olympus Scanlation | es | SAFE | https://olympusxyz.com |
 | Omniscient Scan | es | SAFE | https://omniscan.site |
 | One Piece Fans | es | SAFE | https://one-piece-fans2.com |
@@ -1426,7 +1416,6 @@ its respective owners; takedown requests via GitHub issues.
 | Nebula Scans | fr | SAFE | https://nebula-scans.com |
 | Niadd | fr | MIXED | https://fr.niadd.com |
 | Noble Scans | fr | NSFW | https://noble-scans.com |
-| NovelCool | fr | MIXED | https://fr.novelcool.com |
 | OniSaga | fr | MIXED | https://onisaga.com |
 | Only Yuri Scan Trad | fr | MIXED | https://only-yuri-scan-trad.fr |
 | Ono | fr | MIXED | https://www.ono.live |
@@ -1611,7 +1600,6 @@ its respective owners; takedown requests via GitHub issues.
 | NamiComi | it | SAFE | https://namicomi.com |
 | Niadd | it | MIXED | https://it.niadd.com |
 | NIFTeam | it | SAFE | https://read-nifteam.info |
-| NovelCool | it | MIXED | https://it.novelcool.com |
 | PelaTeam | it | SAFE | https://pelateam.org |
 | Phoenix Scans | it | SAFE | https://www.phoenixscans.com |
 | PornPics | it | NSFW | https://www.pornpics.com |
@@ -2092,7 +2080,6 @@ its respective owners; takedown requests via GitHub issues.
 | AcervoEremita | pt-BR | MIXED | https://acervoeremita.com |
 | Ahri Gallery | pt-BR | NSFW | https://ahri-gallery.com |
 | Akaito Mangás | pt-BR | MIXED | https://akaitomangas.com |
-| AnimeXNovel | pt-BR | SAFE | https://www.animexnovel.com |
 | Animy | pt-BR | MIXED | https://animy.net |
 | Apenas Uma Fã | pt-BR | SAFE | https://apenasuma-fa.blogspot.com |
 | Argos Comics | pt-BR | SAFE | https://aniargos.com |
@@ -2149,7 +2136,6 @@ its respective owners; takedown requests via GitHub issues.
 | HQ de Sexo | pt-BR | NSFW | https://www.hqdesexo.com |
 | HQ Now! | pt-BR | SAFE | https://www.hq-now.com |
 | Hunters Scan | pt-BR | MIXED | https://readhunters.xyz |
-| Inkapk | pt-BR | NSFW | https://inka.noveltraduz.com |
 | Instahentai | pt-BR | NSFW | https://instahentai.com |
 | Kaktustoon | pt-BR | SAFE | https://kaktustoon.com |
 | Kami Sama Explorer | pt-BR | SAFE | https://leitor.kamisama.com.br |
@@ -2205,7 +2191,6 @@ its respective owners; takedown requests via GitHub issues.
 | Niadd | pt-BR | MIXED | https://br.niadd.com |
 | Ninja Scan | pt-BR | SAFE | https://ninjacomics.xyz |
 | Nocturne Summer | pt-BR | MIXED | https://nocfsb.com |
-| NovelCool | pt-BR | MIXED | https://br.novelcool.com |
 | NoxManga | pt-BR | MIXED | https://noxmangas.org |
 | OneReader | pt-BR | MIXED | https://onereader.net |
 | OniSaga | pt-BR | MIXED | https://onisaga.com |
@@ -2310,7 +2295,6 @@ its respective owners; takedown requests via GitHub issues.
 | NamiComi | ru | SAFE | https://namicomi.com |
 | Niadd | ru | MIXED | https://ru.niadd.com |
 | NineGrid | ru | SAFE | https://9grid.cc |
-| NovelCool | ru | MIXED | https://ru.novelcool.com |
 | Nude-Moon | ru | NSFW | https://nude-moon.org |
 | PornPics | ru | NSFW | https://www.pornpics.com |
 | PureManga | ru | MIXED | https://v1.puremanga.me |
@@ -2502,7 +2486,6 @@ its respective owners; takedown requests via GitHub issues.
 | Akuma | tr | NSFW | https://akuma.moe |
 | Amanga Planet | tr | MIXED | https://www.amangaplanet.com.tr |
 | Anikiga | tr | SAFE | https://anikiga.com |
-| ArazNovel | tr | SAFE | https://manga.araznovel.com |
 | Arcura Fansub | tr | MIXED | https://arcurafansub.com |
 | AstreaScans | tr | MIXED | https://astreascans.com |
 | Averis Fansub | tr | NSFW | https://averisfansub.site |
