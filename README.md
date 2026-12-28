@@ -723,9 +723,7 @@ its respective owners; takedown requests via GitHub issues.
 | HentaiRun | all | NSFW | https://hentairun.com |
 | HentaiZap | all | NSFW | https://hentaizap.com |
 | Hitomi | all | NSFW | https://hitomi.la |
-| HNI-Scantrad | all | SAFE | https://hni-scantrad.net |
 | Hotleak | all | NSFW | https://hotleak.vip |
-| I Think I Like You | all | MIXED | https://ithinkilikeyou.net |
 | IMHentai | all | NSFW | https://imhentai.xxx |
 | IndianManga | all | MIXED | https://indianmanga.com |
 | Internet Archive | all | MIXED | https://archive.org |
