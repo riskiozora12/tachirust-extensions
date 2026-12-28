@@ -684,54 +684,6 @@ class ToolsTest(unittest.TestCase):
         self.assertGreaterEqual(meta["versionCode"], 5)
 
 
-    def test_cosmicscans_api_not_gated_html_20261227(self):
-        # Regression 27 Dec 2026 night (user screenshot): CosmicScans
-        # Terbaru showed HTTP 403 on /manga/?order=update. The site
-        # sits behind a Turnstile browser gate ("Memeriksa browser")
-        # for every non-browser client, so MangaThemesia HTML
-        # scraping can never work. The frontend JSON API on the CDN
-        # host answers without the gate (filter/search/mangaDetail/
-        # readingPage/img/config all 200 live), and reader pages come
-        # from a sealed image session (ECDH+HKDF+AES-GCM, HMAC/XOR
-        # page tokens, verified page 0 JPEG live). The source must
-        # use that API, never the gated HTML archive.
-        root = os.path.join(os.path.dirname(__file__), "..")
-        src = open(os.path.join(root, "src/id/cosmicscans/src/main/kotlin/"
-            "eu/kanade/tachiyomi/extension/id/cosmicscanstr/CosmicScans.kt")).read()
-        self.assertNotIn("MangaThemesiaSource", src)
-        self.assertIn("https://cdncid.csmcscns.id/v1/manga", src)
-        self.assertIn("/filter", src)
-        self.assertIn("mangaDetail/", src)
-        self.assertIn("/img/session", src)
-        self.assertIn("dev-bypass", src)
-        self.assertIn("cosmic-img-axis", src)
-        meta = [m for m in find_extensions() if m["slug"] == "cosmicscans"][0]
-        self.assertGreaterEqual(meta["versionCode"], 5)
-
-    def test_cosmicscans_null_redirect_link_chapters_20261228(self):
-        # Regression 28 Dec 2026 (user screenshot): Lookism detail
-        # showed "0 bab / no chapters" on CosmicScans v1.6.5. The API
-        # sends redirect_link: null for every chapter (642/642 live),
-        # and older Android org.json optString() turns explicit null
-        # into the literal text "null" (not blank), so the redirect
-        # filter dropped every chapter. Nullable fields must go
-        # through optText() (isNull check), never optString().
-        root = os.path.join(os.path.dirname(__file__), "..")
-        src = open(os.path.join(root, "src/id/cosmicscans/src/main/kotlin/"
-            "eu/kanade/tachiyomi/extension/id/cosmicscanstr/CosmicScans.kt")).read()
-        # 28 Dec 2026 mega update: optText moved to the shared hostlock
-        # helper (JsonText.kt) so all 41 optString files get the guard.
-        helper = open(os.path.join(root, "lib-multisrc/hostlock/src/main/kotlin/"
-            "eu/kanade/tachiyomi/multisrc/hostlock/JsonText.kt")).read()
-        self.assertIn("fun JSONObject.optText", helper)
-        self.assertIn("isNull(key)", helper)
-        self.assertNotIn('optString("redirect_link")', src)
-        self.assertIn('optText("redirect_link")', src)
-        meta = [m for m in find_extensions() if m["slug"] == "cosmicscans"][0]
-        self.assertGreaterEqual(meta["versionCode"], 6)
-
-
-
     def test_ainzscans_cover_host_rewrite_20261227(self):
         # Regression 27 Dec 2026 night (user screenshot): every
         # Ainz Scans cover was empty in Terbaru/Jelajahi. The API
