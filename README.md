@@ -532,7 +532,6 @@ its respective owners; takedown requests via GitHub issues.
 | Toonkotsu | English | MIXED | https://toonkotsu.com |
 | ToonLook | English | NSFW | https://toonlook.com |
 | ToonSpace | English | NSFW | https://toon.space |
-| Toonsutra | English | SAFE | https://www.toonsutra.com |
 | ToonTop | English | NSFW | https://toontop.io |
 | Top Manhua | English | MIXED | https://mangatop.org |
 | TopManga | English | MIXED | https://topmanga.world |
@@ -763,7 +762,6 @@ its respective owners; takedown requests via GitHub issues.
 | Manga Ball | bn | MIXED | https://mangaball.net |
 | MangaDex | bn | MIXED | https://mangadex.org |
 | MangaDot | bn | MIXED | https://mangadot.to |
-| Toonsutra | bn | SAFE | https://www.toonsutra.com |
 | XCOMIC | bn | MIXED | https://xcomic.me |
 | MangaDot | bs | MIXED | https://mangadot.to |
 | Akuma | ca | NSFW | https://akuma.moe |
@@ -1039,7 +1037,6 @@ its respective owners; takedown requests via GitHub issues.
 | Toomics | es | NSFW | https://global.toomics.com |
 | Toon-es | es | NSFW | https://toon-es.com |
 | ToonSpace | es | NSFW | https://toon.space |
-| Toonsutra | es | SAFE | https://www.toonsutra.com |
 | TopComicPorno | es | NSFW | https://topcomicporno.com |
 | TopComicPorno.net | es | NSFW | https://topcomicporno.net |
 | Traducciones Moonlight | es | MIXED | https://traduccionesmoonlight.com |
@@ -1214,7 +1211,6 @@ its respective owners; takedown requests via GitHub issues.
 | XCOMIC | gl | MIXED | https://xcomic.me |
 | MangaDot | gn | MIXED | https://mangadot.to |
 | MangaDot | gu | MIXED | https://mangadot.to |
-| Toonsutra | gu | SAFE | https://www.toonsutra.com |
 | XCOMIC | gu | MIXED | https://xcomic.me |
 | MangaDot | ha | MIXED | https://mangadot.to |
 | Comico.moe | he | MIXED | https://comico.moe |
@@ -1235,7 +1231,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaDex | hi | MIXED | https://mangadex.org |
 | MangaDot | hi | MIXED | https://mangadot.to |
 | NamiComi | hi | SAFE | https://namicomi.com |
-| Toonsutra | hi | SAFE | https://www.toonsutra.com |
 | XCOMIC | hi | MIXED | https://xcomic.me |
 | MangaDex | hr | MIXED | https://mangadex.org |
 | MangaDot | hr | MIXED | https://mangadot.to |
@@ -1280,7 +1275,6 @@ its respective owners; takedown requests via GitHub issues.
 | SayManhwa | id | MIXED | https://saymanhwa.net |
 | Swarm | id | MIXED | https://swarm.ws |
 | The Library of Ohara | id | SAFE | https://thelibraryofohara.com |
-| Toonsutra | id | SAFE | https://www.toonsutra.com |
 | Webcomics | id | SAFE | https://webcomicsapp.com |
 | XCOMIC | id | MIXED | https://xcomic.me |
 | MangaDot | ig | MIXED | https://mangadot.to |
@@ -1561,7 +1555,6 @@ its respective owners; takedown requests via GitHub issues.
 | XCOMIC | km | MIXED | https://xcomic.me |
 | Manga Ball | kn | MIXED | https://mangaball.net |
 | MangaDot | kn | MIXED | https://mangadot.to |
-| Toonsutra | kn | SAFE | https://www.toonsutra.com |
 | 11toon | ko | MIXED | https://www.11toon.com |
 | 3Hentai | ko | NSFW | https://3hentai.net |
 | Ahri Gallery | ko | NSFW | https://ahri-gallery.com |
@@ -1649,7 +1642,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaDot | mk | MIXED | https://mangadot.to |
 | Manga Ball | ml | MIXED | https://mangaball.net |
 | MangaDot | ml | MIXED | https://mangadot.to |
-| Toonsutra | ml | SAFE | https://www.toonsutra.com |
 | XCOMIC | ml | MIXED | https://xcomic.me |
 | HentaiHand | mn | NSFW | https://hentaihand.com |
 | MangaDex | mn | MIXED | https://mangadex.org |
@@ -1659,7 +1651,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaDot | mo | MIXED | https://mangadot.to |
 | XCOMIC | mo | MIXED | https://xcomic.me |
 | MangaDot | mr | MIXED | https://mangadot.to |
-| Toonsutra | mr | SAFE | https://www.toonsutra.com |
 | XCOMIC | mr | MIXED | https://xcomic.me |
 | Comico.moe | ms | MIXED | https://comico.moe |
 | GlobalComix | ms | MIXED | https://globalcomix.com |
@@ -1736,7 +1727,6 @@ its respective owners; takedown requests via GitHub issues.
 | SayManhwa | pt | MIXED | https://saymanhwa.net |
 | SexKomix2 | pt | NSFW | https://sexkomix2.com |
 | ToonSpace | pt | NSFW | https://toon.space |
-| Toonsutra | pt | SAFE | https://www.toonsutra.com |
 | Webcomics | pt | SAFE | https://webcomicsapp.com |
 | XCOMIC | pt | MIXED | https://xcomic.me |
 | Acervo Hentai | pt-BR | NSFW | https://acervohentai.com |
@@ -2006,11 +1996,9 @@ its respective owners; takedown requests via GitHub issues.
 | Manga Ball | ta | MIXED | https://mangaball.net |
 | MangaDex | ta | MIXED | https://mangadex.org |
 | MangaDot | ta | MIXED | https://mangadot.to |
-| Toonsutra | ta | SAFE | https://www.toonsutra.com |
 | XCOMIC | ta | MIXED | https://xcomic.me |
 | MangaDex | te | MIXED | https://mangadex.org |
 | MangaDot | te | MIXED | https://mangadot.to |
-| Toonsutra | te | SAFE | https://www.toonsutra.com |
 | XCOMIC | te | MIXED | https://xcomic.me |
 | MangaDot | tg | MIXED | https://mangadot.to |
 | 108Read | th | NSFW | https://www.108read.com |
