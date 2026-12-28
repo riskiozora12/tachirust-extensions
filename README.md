@@ -177,7 +177,6 @@ its respective owners; takedown requests via GitHub issues.
 | Comizy | English | MIXED | https://comizy.io |
 | Coolmic | English | MIXED | https://coolmic.me |
 | Cutie Comics | English | NSFW | https://cutiecomics.com |
-| Cyrisia | English | MIXED | https://cyrisia.com |
 | D9 Comics | English | SAFE | https://d9comics.com |
 | Danke fürs Lesen | English | MIXED | https://danke.moe |
 | Decadence Scans | English | MIXED | https://reader.decadencescans.com |
