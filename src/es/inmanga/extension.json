@@ -1,0 +1,17 @@
+{
+  "name": "InManga",
+  "slug": "inmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.es.inmangatr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "InManga",
+      "lang": "es",
+      "baseUrl": "https://inmanga.com",
+      "versionId": 2
+    }
+  ]
+}

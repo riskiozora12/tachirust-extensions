@@ -1,0 +1,17 @@
+{
+  "name": "AnzManga",
+  "slug": "anzmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.es.anzmangatr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "AnzManga",
+      "lang": "es",
+      "baseUrl": "https://www.anzmanga25.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "El Shonen Semanal",
+  "slug": "elshonensemanal",
+  "pkg": "eu.kanade.tachiyomi.extension.es.elshonensemanaltr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "El Shonen Semanal",
+      "lang": "es",
+      "baseUrl": "https://mangas.shonensemanal.cc",
+      "versionId": 2
+    }
+  ]
+}

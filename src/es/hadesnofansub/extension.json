@@ -1,0 +1,17 @@
+{
+  "name": "Hades no Fansub",
+  "slug": "hadesnofansub",
+  "pkg": "eu.kanade.tachiyomi.extension.es.hadesnofansubtr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Hades no Fansub",
+      "lang": "es",
+      "baseUrl": "https://lectorhades.latamtoon.com",
+      "versionId": 2
+    }
+  ]
+}

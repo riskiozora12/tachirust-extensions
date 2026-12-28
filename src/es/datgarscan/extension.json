@@ -1,0 +1,17 @@
+{
+  "name": "Dat-Gar Scan",
+  "slug": "datgarscan",
+  "pkg": "eu.kanade.tachiyomi.extension.es.datgarscantr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Dat-Gar Scan",
+      "lang": "es",
+      "baseUrl": "https://datgarscanlation.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

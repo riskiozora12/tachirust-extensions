@@ -1,0 +1,17 @@
+{
+  "name": "Jago Dibuja",
+  "slug": "jagodibuja",
+  "pkg": "eu.kanade.tachiyomi.extension.es.jagodibujatr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Jago Dibuja",
+      "lang": "es",
+      "baseUrl": "https://jagodibuja.com",
+      "versionId": 2
+    }
+  ]
+}

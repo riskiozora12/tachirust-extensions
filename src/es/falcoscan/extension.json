@@ -1,0 +1,17 @@
+{
+  "name": "Falco Scan",
+  "slug": "falcoscan",
+  "pkg": "eu.kanade.tachiyomi.extension.es.falcoscantr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Falco Scan",
+      "lang": "es",
+      "baseUrl": "https://falcoscan.net",
+      "versionId": 2
+    }
+  ]
+}

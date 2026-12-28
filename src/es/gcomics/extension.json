@@ -1,0 +1,17 @@
+{
+  "name": "Gcomics",
+  "slug": "gcomics",
+  "pkg": "eu.kanade.tachiyomi.extension.es.gcomicstr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Gcomics",
+      "lang": "es",
+      "baseUrl": "https://gcomics.online",
+      "versionId": 2
+    }
+  ]
+}

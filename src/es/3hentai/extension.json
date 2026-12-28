@@ -1,0 +1,17 @@
+{
+  "name": "3Hentai",
+  "slug": "3hentai",
+  "pkg": "eu.kanade.tachiyomi.extension.es.3hentaitr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "3Hentai",
+      "lang": "es",
+      "baseUrl": "https://3hentai.net",
+      "versionId": 2
+    }
+  ]
+}

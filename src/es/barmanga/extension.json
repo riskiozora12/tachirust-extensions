@@ -1,0 +1,17 @@
+{
+  "name": "BarManga",
+  "slug": "barmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.es.barmangatr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "BarManga",
+      "lang": "es",
+      "baseUrl": "https://archiviumbar.com",
+      "versionId": 2
+    }
+  ]
+}

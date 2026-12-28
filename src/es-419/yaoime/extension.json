@@ -1,0 +1,17 @@
+{
+  "name": "Yaoi.me",
+  "slug": "yaoime",
+  "pkg": "eu.kanade.tachiyomi.extension.es.yaoime2tr",
+  "lang": "es-419",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Yaoi.me",
+      "lang": "es-419",
+      "baseUrl": "https://yaoi.me",
+      "versionId": 2
+    }
+  ]
+}

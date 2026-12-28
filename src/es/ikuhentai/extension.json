@@ -1,0 +1,17 @@
+{
+  "name": "Ikuhentai",
+  "slug": "ikuhentai",
+  "pkg": "eu.kanade.tachiyomi.extension.es.ikuhentaitr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Ikuhentai",
+      "lang": "es",
+      "baseUrl": "https://ikuhentai.net",
+      "versionId": 2
+    }
+  ]
+}

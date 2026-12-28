@@ -1,0 +1,17 @@
+{
+  "name": "HManga",
+  "slug": "hmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.es.hmangatr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HManga",
+      "lang": "es",
+      "baseUrl": "https://hmanga.asia",
+      "versionId": 2
+    }
+  ]
+}

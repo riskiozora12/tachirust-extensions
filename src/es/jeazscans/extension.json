@@ -1,0 +1,17 @@
+{
+  "name": "Jeaz Scans",
+  "slug": "jeazscans",
+  "pkg": "eu.kanade.tachiyomi.extension.es.jeazscanstr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Jeaz Scans",
+      "lang": "es",
+      "baseUrl": "https://lectorhub.j5z.xyz",
+      "versionId": 2
+    }
+  ]
+}

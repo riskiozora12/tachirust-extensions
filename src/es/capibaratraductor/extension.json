@@ -1,0 +1,17 @@
+{
+  "name": "CapibaraTraductor",
+  "slug": "capibaratraductor",
+  "pkg": "eu.kanade.tachiyomi.extension.es.capibaratraductortr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "CapibaraTraductor",
+      "lang": "es",
+      "baseUrl": "https://capibaratraductor.com",
+      "versionId": 2
+    }
+  ]
+}

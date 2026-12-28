@@ -1,0 +1,17 @@
+{
+  "name": "Catoons",
+  "slug": "catoons",
+  "pkg": "eu.kanade.tachiyomi.extension.es.catoonstr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Catoons",
+      "lang": "es",
+      "baseUrl": "https://cattoons.org",
+      "versionId": 2
+    }
+  ]
+}

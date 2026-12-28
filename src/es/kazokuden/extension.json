@@ -1,0 +1,17 @@
+{
+  "name": "Kazoku Den",
+  "slug": "kazokuden",
+  "pkg": "eu.kanade.tachiyomi.extension.es.kazokudentr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Kazoku Den",
+      "lang": "es",
+      "baseUrl": "https://www.kazokuden.com",
+      "versionId": 2
+    }
+  ]
+}

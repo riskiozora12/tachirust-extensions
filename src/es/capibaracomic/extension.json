@@ -1,0 +1,17 @@
+{
+  "name": "Capibara Comic",
+  "slug": "capibaracomic",
+  "pkg": "eu.kanade.tachiyomi.extension.es.capibaracomictr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Capibara Comic",
+      "lang": "es",
+      "baseUrl": "https://capibaracomic.com",
+      "versionId": 2
+    }
+  ]
+}

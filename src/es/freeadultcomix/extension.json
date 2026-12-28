@@ -1,0 +1,17 @@
+{
+  "name": "Free Adult Comix",
+  "slug": "freeadultcomix",
+  "pkg": "eu.kanade.tachiyomi.extension.es.freeadultcomixtr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Free Adult Comix",
+      "lang": "es",
+      "baseUrl": "https://freeadultcomix.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "GoComics",
+  "slug": "gocomics",
+  "pkg": "eu.kanade.tachiyomi.extension.es.gocomicstr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "GoComics",
+      "lang": "es",
+      "baseUrl": "https://www.gocomics.com",
+      "versionId": 2
+    }
+  ]
+}

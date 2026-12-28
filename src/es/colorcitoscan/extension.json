@@ -1,0 +1,17 @@
+{
+  "name": "Colorcito Scan",
+  "slug": "colorcitoscan",
+  "pkg": "eu.kanade.tachiyomi.extension.es.colorcitoscantr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Colorcito Scan",
+      "lang": "es",
+      "baseUrl": "https://coloresito.site",
+      "versionId": 2
+    }
+  ]
+}

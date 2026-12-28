@@ -1,0 +1,17 @@
+{
+  "name": "Comics18",
+  "slug": "comics18",
+  "pkg": "eu.kanade.tachiyomi.extension.es.comics18tr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Comics18",
+      "lang": "es",
+      "baseUrl": "https://comics18.org",
+      "versionId": 2
+    }
+  ]
+}

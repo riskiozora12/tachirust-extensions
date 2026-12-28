@@ -1,0 +1,17 @@
+{
+  "name": "DragonTranslation.org",
+  "slug": "dragontranslationorg",
+  "pkg": "eu.kanade.tachiyomi.extension.es.dragontranslationorgtr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "DragonTranslation.org",
+      "lang": "es",
+      "baseUrl": "https://dragontranslation.org",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "DoujinHentai",
+  "slug": "doujinhentai",
+  "pkg": "eu.kanade.tachiyomi.extension.es.doujinhentaitr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "DoujinHentai",
+      "lang": "es",
+      "baseUrl": "https://doujinhentai.net",
+      "versionId": 2
+    }
+  ]
+}

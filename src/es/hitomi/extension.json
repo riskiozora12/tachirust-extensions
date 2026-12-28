@@ -1,0 +1,17 @@
+{
+  "name": "Hitomi",
+  "slug": "hitomi",
+  "pkg": "eu.kanade.tachiyomi.extension.es.hitomitr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hitomi",
+      "lang": "es",
+      "baseUrl": "https://hitomi.la",
+      "versionId": 2
+    }
+  ]
+}

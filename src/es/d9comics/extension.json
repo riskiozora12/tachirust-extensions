@@ -1,0 +1,17 @@
+{
+  "name": "D9 Comics",
+  "slug": "d9comics",
+  "pkg": "eu.kanade.tachiyomi.extension.es.d9comicstr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "D9 Comics",
+      "lang": "es",
+      "baseUrl": "https://d9comics.com",
+      "versionId": 2
+    }
+  ]
+}

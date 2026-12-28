@@ -1,0 +1,17 @@
+{
+  "name": "AchyManga",
+  "slug": "achymanga",
+  "pkg": "eu.kanade.tachiyomi.extension.es.achymangatr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "AchyManga",
+      "lang": "es",
+      "baseUrl": "https://achymanga.online",
+      "versionId": 2
+    }
+  ]
+}

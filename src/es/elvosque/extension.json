@@ -1,0 +1,17 @@
+{
+  "name": "El Vosque",
+  "slug": "elvosque",
+  "pkg": "eu.kanade.tachiyomi.extension.es.elvosquetr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "El Vosque",
+      "lang": "es",
+      "baseUrl": "https://elvosque.es",
+      "versionId": 2
+    }
+  ]
+}

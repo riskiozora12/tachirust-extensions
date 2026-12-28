@@ -1,0 +1,17 @@
+{
+  "name": "Cerberus Series",
+  "slug": "cerberusseries",
+  "pkg": "eu.kanade.tachiyomi.extension.es.cerberusseriestr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Cerberus Series",
+      "lang": "es",
+      "baseUrl": "https://legionscans.com/wp",
+      "versionId": 2
+    }
+  ]
+}

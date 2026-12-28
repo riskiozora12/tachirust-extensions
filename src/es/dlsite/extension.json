@@ -1,0 +1,17 @@
+{
+  "name": "DLsite",
+  "slug": "dlsite",
+  "pkg": "eu.kanade.tachiyomi.extension.es.dlsitetr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "DLsite",
+      "lang": "es",
+      "baseUrl": "https://www.dlsite.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Code Arc Mangas",
+  "slug": "codearcmangas",
+  "pkg": "eu.kanade.tachiyomi.extension.es.codearcmangastr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Code Arc Mangas",
+      "lang": "es",
+      "baseUrl": "https://mangas.codearctraducciones.com",
+      "versionId": 2
+    }
+  ]
+}

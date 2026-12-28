@@ -1,0 +1,17 @@
+{
+  "name": "EnchiladaScan",
+  "slug": "enchiladascan",
+  "pkg": "eu.kanade.tachiyomi.extension.es.enchiladascantr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "EnchiladaScan",
+      "lang": "es",
+      "baseUrl": "https://enchiladascan.github.io/enchiladaweb",
+      "versionId": 2
+    }
+  ]
+}

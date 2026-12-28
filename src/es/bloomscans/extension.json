@@ -1,0 +1,17 @@
+{
+  "name": "Bloom Scans",
+  "slug": "bloomscans",
+  "pkg": "eu.kanade.tachiyomi.extension.es.bloomscanstr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Bloom Scans",
+      "lang": "es",
+      "baseUrl": "https://bloomscans.com",
+      "versionId": 2
+    }
+  ]
+}
