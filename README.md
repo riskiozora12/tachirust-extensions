@@ -353,7 +353,6 @@ its respective owners; takedown requests via GitHub issues.
 | Mangakakalot.fun | English | MIXED | https://mangakakalot.fun |
 | MangaKatana | English | MIXED | https://mangakatana.com |
 | MangaMachina | English | MIXED | https://mangamachina.com |
-| MangaManiacs | English | NSFW | https://mangamaniacs.org |
 | MangaMelon | English | MIXED | https://mangamelon.com |
 | MangaMikan (unoriginal) | English | SAFE | https://mangamikan.com |
 | Mangamo | English | SAFE | https://www.mangamo.com |
