@@ -1103,6 +1103,32 @@ class MegaUpdate20261228Test(unittest.TestCase):
             self.assertIn("lib-multisrc:luscious", gradle)
             self.assertNotIn("lib-multisrc:genericen", gradle)
 
+    def test_webcomics_nuxt_routes_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Terbaru empty,
+        # generic engine tried /series/?page=1 -> HTTP 404. Webcomics
+        # is a Nuxt site: /<lang>/genres/all/all/hottest|newest/<page>
+        # (localized redirects), cards a[href=/<lang>/<genre>/<slug>/
+        # <24hex>] with .home-card-title, chapters page
+        # /<lang>/chapters/<slug>/<id>, reader payload filenames
+        # *_cpImg.webp on imgg.mangaina.com. Dedicated parser in
+        # lib-multisrc/webcomics, verified live via impit_tls.
+        src = self.read(
+            "lib-multisrc/webcomics/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/webcomics/WebcomicsSource.kt")
+        for needle in ("HostLock.verify()", "genres/all/all/hottest",
+                       "genres/all/all/newest", "home-card-title",
+                       "/chapters/", "_cpImg", "imgg.mangaina.com",
+                       "search?q="):
+            self.assertIn(needle, src)
+        wc = [m for m in find_extensions() if m["slug"] == "webcomics"]
+        self.assertEqual(len(wc), 5)
+        for meta in wc:
+            self.assertGreaterEqual(meta["versionCode"], 2)
+            gradle = self.read(
+                f"src/{meta['lang']}/webcomics/build.gradle.kts")
+            self.assertIn("lib-multisrc:webcomics", gradle)
+            self.assertNotIn("lib-multisrc:genericen", gradle)
+
 
 if __name__ == "__main__":
     unittest.main()
