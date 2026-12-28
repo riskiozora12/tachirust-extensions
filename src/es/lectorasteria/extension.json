@@ -1,0 +1,17 @@
+{
+  "name": "Lector Asteria",
+  "slug": "lectorasteria",
+  "pkg": "eu.kanade.tachiyomi.extension.es.lectorasteriatr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Lector Asteria",
+      "lang": "es",
+      "baseUrl": "https://visor.chifa-tong.online",
+      "versionId": 2
+    }
+  ]
+}

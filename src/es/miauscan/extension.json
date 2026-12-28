@@ -1,0 +1,17 @@
+{
+  "name": "Miau Scan",
+  "slug": "miauscan",
+  "pkg": "eu.kanade.tachiyomi.extension.es.miauscantr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Miau Scan",
+      "lang": "es",
+      "baseUrl": "https://leer.lectovela.com",
+      "versionId": 2
+    }
+  ]
+}

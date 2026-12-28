@@ -1,0 +1,17 @@
+{
+  "name": "Manga Mukai",
+  "slug": "mangamukai",
+  "pkg": "eu.kanade.tachiyomi.extension.es.mangamukaitr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manga Mukai",
+      "lang": "es",
+      "baseUrl": "https://mangamukai.com",
+      "versionId": 2
+    }
+  ]
+}

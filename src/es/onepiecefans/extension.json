@@ -1,0 +1,17 @@
+{
+  "name": "One Piece Fans",
+  "slug": "onepiecefans",
+  "pkg": "eu.kanade.tachiyomi.extension.es.onepiecefanstr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "One Piece Fans",
+      "lang": "es",
+      "baseUrl": "https://one-piece-fans2.com",
+      "versionId": 2
+    }
+  ]
+}

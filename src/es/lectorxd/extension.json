@@ -1,0 +1,17 @@
+{
+  "name": "LectorXD",
+  "slug": "lectorxd",
+  "pkg": "eu.kanade.tachiyomi.extension.es.lectorxdtr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "LectorXD",
+      "lang": "es",
+      "baseUrl": "https://lectorxd.com",
+      "versionId": 2
+    }
+  ]
+}

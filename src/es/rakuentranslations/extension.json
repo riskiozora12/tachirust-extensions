@@ -1,0 +1,17 @@
+{
+  "name": "Rakuen Translations",
+  "slug": "rakuentranslations",
+  "pkg": "eu.kanade.tachiyomi.extension.es.rakuentranslationstr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Rakuen Translations",
+      "lang": "es",
+      "baseUrl": "https://rakuentranslations.com",
+      "versionId": 2
+    }
+  ]
+}

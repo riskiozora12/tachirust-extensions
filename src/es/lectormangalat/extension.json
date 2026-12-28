@@ -1,0 +1,17 @@
+{
+  "name": "LectorManga.lat",
+  "slug": "lectormangalat",
+  "pkg": "eu.kanade.tachiyomi.extension.es.lectormangalattr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "LectorManga.lat",
+      "lang": "es",
+      "baseUrl": "https://lector-mangas.lat",
+      "versionId": 2
+    }
+  ]
+}

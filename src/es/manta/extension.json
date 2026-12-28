@@ -1,0 +1,17 @@
+{
+  "name": "Manta",
+  "slug": "manta",
+  "pkg": "eu.kanade.tachiyomi.extension.es.mantatr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manta",
+      "lang": "es",
+      "baseUrl": "https://manta.net/es",
+      "versionId": 2
+    }
+  ]
+}

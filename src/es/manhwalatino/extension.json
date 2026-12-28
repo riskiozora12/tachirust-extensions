@@ -1,0 +1,17 @@
+{
+  "name": "Manhwa-Latino",
+  "slug": "manhwalatino",
+  "pkg": "eu.kanade.tachiyomi.extension.es.manhwalatinotr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manhwa-Latino",
+      "lang": "es",
+      "baseUrl": "https://manhwa-latino.com",
+      "versionId": 2
+    }
+  ]
+}

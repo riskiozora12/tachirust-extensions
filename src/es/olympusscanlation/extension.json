@@ -1,0 +1,17 @@
+{
+  "name": "Olympus Scanlation",
+  "slug": "olympusscanlation",
+  "pkg": "eu.kanade.tachiyomi.extension.es.olympusscanlationtr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Olympus Scanlation",
+      "lang": "es",
+      "baseUrl": "https://olympusxyz.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "MegaBanana",
+  "slug": "megabanana",
+  "pkg": "eu.kanade.tachiyomi.extension.es.megabananatr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MegaBanana",
+      "lang": "es",
+      "baseUrl": "https://megabanana.mx",
+      "versionId": 2
+    }
+  ]
+}

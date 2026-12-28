@@ -1,0 +1,17 @@
+{
+  "name": "SkyMangas",
+  "slug": "skymangas",
+  "pkg": "eu.kanade.tachiyomi.extension.es.skymangastr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "SkyMangas",
+      "lang": "es",
+      "baseUrl": "https://skymangas.com",
+      "versionId": 2
+    }
+  ]
+}

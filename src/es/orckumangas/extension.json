@@ -1,0 +1,17 @@
+{
+  "name": "Orcku Mangas",
+  "slug": "orckumangas",
+  "pkg": "eu.kanade.tachiyomi.extension.es.orckumangastr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Orcku Mangas",
+      "lang": "es",
+      "baseUrl": "https://orckumangas.com",
+      "versionId": 2
+    }
+  ]
+}

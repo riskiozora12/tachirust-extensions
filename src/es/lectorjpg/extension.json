@@ -1,0 +1,17 @@
+{
+  "name": "LectorJPG",
+  "slug": "lectorjpg",
+  "pkg": "eu.kanade.tachiyomi.extension.es.lectorjpgtr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "LectorJPG",
+      "lang": "es",
+      "baseUrl": "https://visorjpg.lat",
+      "versionId": 2
+    }
+  ]
+}

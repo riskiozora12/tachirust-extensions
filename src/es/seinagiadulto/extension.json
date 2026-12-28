@@ -1,0 +1,17 @@
+{
+  "name": "Seinagi Adulto",
+  "slug": "seinagiadulto",
+  "pkg": "eu.kanade.tachiyomi.extension.es.seinagiadultotr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Seinagi Adulto",
+      "lang": "es",
+      "baseUrl": "https://adulto.seinagi.org.es",
+      "versionId": 2
+    }
+  ]
+}

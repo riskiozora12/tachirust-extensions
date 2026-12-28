@@ -1,0 +1,17 @@
+{
+  "name": "MangoLibreria",
+  "slug": "mangolibreria",
+  "pkg": "eu.kanade.tachiyomi.extension.es.mangolibreriatr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangoLibreria",
+      "lang": "es",
+      "baseUrl": "https://lectorfenix.com",
+      "versionId": 2
+    }
+  ]
+}

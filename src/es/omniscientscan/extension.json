@@ -1,0 +1,17 @@
+{
+  "name": "Omniscient Scan",
+  "slug": "omniscientscan",
+  "pkg": "eu.kanade.tachiyomi.extension.es.omniscientscantr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Omniscient Scan",
+      "lang": "es",
+      "baseUrl": "https://omniscan.site",
+      "versionId": 2
+    }
+  ]
+}

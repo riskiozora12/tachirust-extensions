@@ -1,0 +1,17 @@
+{
+  "name": "Loco Rabia Zine",
+  "slug": "locorabiazine",
+  "pkg": "eu.kanade.tachiyomi.extension.es.locorabiazinetr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Loco Rabia Zine",
+      "lang": "es",
+      "baseUrl": "https://locorabia.myportfolio.com",
+      "versionId": 2
+    }
+  ]
+}

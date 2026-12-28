@@ -1,0 +1,17 @@
+{
+  "name": "Platinum Lily Scan",
+  "slug": "platinumlilyscan",
+  "pkg": "eu.kanade.tachiyomi.extension.es.platinumlilyscantr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Platinum Lily Scan",
+      "lang": "es",
+      "baseUrl": "https://platinumlilyscan.com",
+      "versionId": 2
+    }
+  ]
+}

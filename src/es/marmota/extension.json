@@ -1,0 +1,17 @@
+{
+  "name": "Marmota",
+  "slug": "marmota",
+  "pkg": "eu.kanade.tachiyomi.extension.es.marmotatr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Marmota",
+      "lang": "es",
+      "baseUrl": "https://marmota.me",
+      "versionId": 2
+    }
+  ]
+}

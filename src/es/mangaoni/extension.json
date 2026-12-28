@@ -1,0 +1,17 @@
+{
+  "name": "MangaOni",
+  "slug": "mangaoni",
+  "pkg": "eu.kanade.tachiyomi.extension.es.mangaonitr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaOni",
+      "lang": "es",
+      "baseUrl": "https://manga-oni.com",
+      "versionId": 2
+    }
+  ]
+}

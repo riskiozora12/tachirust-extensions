@@ -1,0 +1,17 @@
+{
+  "name": "SpnManga",
+  "slug": "spnmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.es.spnmangatr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "SpnManga",
+      "lang": "es",
+      "baseUrl": "https://www.spnmanga.com",
+      "versionId": 2
+    }
+  ]
+}

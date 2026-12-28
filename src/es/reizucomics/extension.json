@@ -1,0 +1,17 @@
+{
+  "name": "Reizu Comics",
+  "slug": "reizucomics",
+  "pkg": "eu.kanade.tachiyomi.extension.es.reizucomicstr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Reizu Comics",
+      "lang": "es",
+      "baseUrl": "https://reizucomics.com",
+      "versionId": 2
+    }
+  ]
+}

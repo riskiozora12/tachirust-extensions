@@ -1,0 +1,17 @@
+{
+  "name": "Manga Crab",
+  "slug": "mangacrab",
+  "pkg": "eu.kanade.tachiyomi.extension.es.mangacrabtr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Manga Crab",
+      "lang": "es",
+      "baseUrl": "https://es.mangacrab.org",
+      "versionId": 2
+    }
+  ]
+}

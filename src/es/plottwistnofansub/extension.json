@@ -1,0 +1,17 @@
+{
+  "name": "Plot Twist No Fansub",
+  "slug": "plottwistnofansub",
+  "pkg": "eu.kanade.tachiyomi.extension.es.plottwistnofansubtr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Plot Twist No Fansub",
+      "lang": "es",
+      "baseUrl": "https://plotnofansub.com",
+      "versionId": 2
+    }
+  ]
+}

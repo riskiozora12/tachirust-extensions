@@ -1,0 +1,17 @@
+{
+  "name": "Nora no Fansub",
+  "slug": "noranofansub",
+  "pkg": "eu.kanade.tachiyomi.extension.es.noranofansubtr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Nora no Fansub",
+      "lang": "es",
+      "baseUrl": "https://www.noranofansub.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "LeerManhwas",
+  "slug": "leermanhwas",
+  "pkg": "eu.kanade.tachiyomi.extension.es.leermanhwastr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "LeerManhwas",
+      "lang": "es",
+      "baseUrl": "https://leermanhwas.com",
+      "versionId": 2
+    }
+  ]
+}

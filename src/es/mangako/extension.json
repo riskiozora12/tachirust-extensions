@@ -1,0 +1,17 @@
+{
+  "name": "MangaKo",
+  "slug": "mangako",
+  "pkg": "eu.kanade.tachiyomi.extension.es.mangakotr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaKo",
+      "lang": "es",
+      "baseUrl": "https://mangako.xyz",
+      "versionId": 2
+    }
+  ]
+}

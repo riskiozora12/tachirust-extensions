@@ -1,0 +1,17 @@
+{
+  "name": "MangaMachina",
+  "slug": "mangamachina",
+  "pkg": "eu.kanade.tachiyomi.extension.es.mangamachinatr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaMachina",
+      "lang": "es",
+      "baseUrl": "https://mangamachina.com",
+      "versionId": 2
+    }
+  ]
+}

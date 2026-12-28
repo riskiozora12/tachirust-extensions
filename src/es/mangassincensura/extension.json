@@ -1,0 +1,17 @@
+{
+  "name": "Mangas Sin Censura",
+  "slug": "mangassincensura",
+  "pkg": "eu.kanade.tachiyomi.extension.es.mangassincensuratr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Mangas Sin Censura",
+      "lang": "es",
+      "baseUrl": "https://mangasincensura.com",
+      "versionId": 2
+    }
+  ]
+}

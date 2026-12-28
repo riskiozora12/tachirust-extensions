@@ -1,0 +1,17 @@
+{
+  "name": "ONF MANGAS",
+  "slug": "onfmangas",
+  "pkg": "eu.kanade.tachiyomi.extension.es.onfmangastr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "ONF MANGAS",
+      "lang": "es",
+      "baseUrl": "https://onfmangas.com",
+      "versionId": 2
+    }
+  ]
+}
