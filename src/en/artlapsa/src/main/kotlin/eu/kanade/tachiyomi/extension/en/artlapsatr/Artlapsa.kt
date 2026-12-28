@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.extension.en.artlapsatr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.artlapsa.ArtLapsaSource
 
-/** Art Lapsa: English source added 28 Dec 2026 from the Keiyoushi catalog
- * (user order: all English sources). Generic multi-theme engine; own icon. */
-class Artlapsa : GenericEnSource("Art Lapsa", "https://artlapsa.com")
+/** Art Lapsa: dedicated Keyoapp/Livewire parser (reader pages are
+ * immersiveReader JSON, not img tags); own icon, host-locked. */
+class Artlapsa : ArtLapsaSource()
