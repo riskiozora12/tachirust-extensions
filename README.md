@@ -154,7 +154,6 @@ its respective owners; takedown requests via GitHub issues.
 | Asura Scans | English | SAFE | https://asurascans.com |
 | Asuratoons (unoriginal) | English | NSFW | https://www.asuratoons.info |
 | Atsumaru | English | MIXED | https://atsu.moe |
-| Babes Rater | English | NSFW | https://babesrater.com |
 | Baetoon | English | SAFE | https://baetoon.com |
 | Bbato | English | MIXED | https://bato1.co.uk |
 | CapybaraTranslator | English | MIXED | https://capybaratranslator.com |
