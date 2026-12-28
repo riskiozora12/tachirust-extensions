@@ -4902,3 +4902,34 @@ class MegaUpdate20261228Test(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_ezmanga_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 06:14 WITA (user screenshot):
+        # chapter names glued with dates ("Chapter 37 Aug 16 2"),
+        # 29 chapters missing, numberless "Read First", all dates
+        # today. Generic engine scraped the Angular series page.
+        # Dedicated parser on the site API (upstream Keiyoushi
+        # EZmanga/EZManhwa, Apache-2.0): vapi.ezmanga.org/api/v1
+        # /series?sort=latest|popular, /series/search?q=,
+        # /series/<slug>, /series/<slug>/chapters (all pages,
+        # number + becameFreeAt/createdAt), reader images[].
+        # Verified live via impit_tls + phone proxy: screenshot
+        # title 60 chapters, ch.37 clean name dated 2026-08-16,
+        # locked 49-60 marked, reader ch.37 10 pages HTTP 200.
+        src = self.read(
+            "lib-multisrc/ezmanga/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/ezmanga/EzmangaSource.kt")
+        for needle in ("HostLock.verify()",
+                       "vapi.ezmanga.org/api/v1",
+                       "sort=popular", "sort=latest",
+                       "/series/search", "/chapters?page=",
+                       "becameFreeAt", "requiresPurchase",
+                       "chapter_number"):
+            self.assertIn(needle, src)
+        self.assertNotIn("Read First", src)
+        metas = [m for m in find_extensions() if m["slug"] == "ezmanga"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/ezmanga/build.gradle.kts")
+        self.assertIn("lib-multisrc:ezmanga", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
