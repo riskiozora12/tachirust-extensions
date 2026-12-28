@@ -118,6 +118,7 @@ class SekteKomik : HttpSource() {
                 is OrderFilter -> sort = filter.value
                 is GenreFilter -> genre = filter.value
                 is TypeFilter -> type = filter.value
+                else -> Unit
             }
         }
         // Zero search results is legitimate, not an error.
