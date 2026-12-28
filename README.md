@@ -577,7 +577,6 @@ its respective owners; takedown requests via GitHub issues.
 | Buon Dua | all | NSFW | https://buondua.com |
 | Cin.blue | all | NSFW | https://cin.blue |
 | Comick (Unoriginal) | all | MIXED | https://comick.live |
-| Coomer | all | NSFW | https://coomer.st |
 | CosplayRule34 | all | NSFW | https://cosplayrule34.com |
 | CosplayTele | all | NSFW | https://cosplaytele.com |
 | Danbooru | all | NSFW | https://danbooru.donmai.us |
