@@ -40,18 +40,39 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * MangaDex source using the official public API (https://api.mangadex.org).
- * Only English and Indonesian translations are exposed by this repository.
  * Content ratings are limited to safe + suggestive.
+ *
+ * Name/versionId are parameters so each module keeps the source ID it
+ * shipped with: en/id are "MangaDex (TachiRust)"/1 (27 Dec 2026), the
+ * all-languages batch modules are "MangaDex"/2 (28 Dec 2026, originally
+ * on the generic engine, which parsed 0 titles on MangaDex).
  */
-abstract class MangaDexSource(override val lang: String) : HttpSource(), ConfigurableSource {
+abstract class MangaDexSource(
+    override val lang: String,
+    override val name: String = "MangaDex (TachiRust)",
+    override val versionId: Int = 1,
+) : HttpSource(), ConfigurableSource {
     init { HostLock.verify() }
 
-    override val name = "MangaDex (TachiRust)"
     override val baseUrl = "https://mangadex.org"
     override val supportsLatest = true
-    override val versionId = 1
 
     private val apiUrl = "https://api.mangadex.org"
+
+    // MangaDex API language code for this module's language, or null
+    // for "all" (no language filter). Module langs follow the host's
+    // ISO codes; MangaDex uses its own variants for a few of them.
+    // Languages MangaDex does not carry still query with their code:
+    // the API answers an honest empty list, never a parse error.
+    private val apiLang: String? = when (lang) {
+        "all" -> null
+        "es-419" -> "es-la"
+        "pt-BR" -> "pt-br"
+        "zh-Hans" -> "zh"
+        "zh-Hant" -> "zh-hk"
+        "fil" -> "tl"
+        else -> lang.lowercase()
+    }
 
     // set(), not add(): the host builder already carries a browser-like
     // User-Agent. A second UA header makes MangaDex reply 400 ("You must
@@ -120,7 +141,7 @@ abstract class MangaDexSource(override val lang: String) : HttpSource(), Configu
         val builder = "$apiUrl/manga".toHttpUrl().newBuilder()
             .addQueryParameter("limit", PAGE_SIZE.toString())
             .addQueryParameter("offset", ((page - 1) * PAGE_SIZE).toString())
-            .addQueryParameter("availableTranslatedLanguage[]", lang)
+            .apply { apiLang?.let { addQueryParameter("availableTranslatedLanguage[]", it) } }
             .addQueryParameter("hasAvailableChapters", "true")
             .addQueryParameter("includes[]", "cover_art")
             .addQueryParameter("includes[]", "author")
@@ -204,7 +225,7 @@ abstract class MangaDexSource(override val lang: String) : HttpSource(), Configu
             val url = "$apiUrl/manga/$mangaId/feed".toHttpUrl().newBuilder()
                 .addQueryParameter("limit", "500")
                 .addQueryParameter("offset", offset.toString())
-                .addQueryParameter("translatedLanguage[]", lang)
+                .apply { apiLang?.let { addQueryParameter("translatedLanguage[]", it) } }
                 .addQueryParameter("includes[]", "scanlation_group")
                 .addQueryParameter("contentRating[]", "safe")
                 .addQueryParameter("contentRating[]", "suggestive")
@@ -254,7 +275,7 @@ abstract class MangaDexSource(override val lang: String) : HttpSource(), Configu
         if (obj == null) return null
         // Deterministic fallback only: never an arbitrary first JSON key
         // (that showed German descriptions / Korean titles in EN source).
-        for (key in listOf(lang, "en", "ja-ro", "ko-ro", "zh-ro")) {
+        for (key in listOfNotNull(apiLang, lang, "en", "ja-ro", "ko-ro", "zh-ro").distinct()) {
             obj.optText(key).orEmpty().takeIf { it.isNotBlank() }?.let { return it }
         }
         return null
@@ -338,6 +359,13 @@ abstract class MangaDexSource(override val lang: String) : HttpSource(), Configu
                 attrs.optText("externalUrl").orEmpty() != "null"
             name = buildString {
                 if (external) append("[External] ")
+                // "all" module mixes every translation language, so
+                // label each chapter or duplicates look identical.
+                if (apiLang == null) {
+                    attrs.optText("translatedLanguage").orEmpty()
+                        .takeIf { it.isNotBlank() && it != "null" }
+                        ?.let { append("[$it] ") }
+                }
                 if (volume != null) append("Vol. $volume ")
                 if (chapter != null) append("Ch. $chapter")
                 if (title != null) {

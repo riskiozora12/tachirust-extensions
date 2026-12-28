@@ -2795,6 +2795,41 @@ class MegaUpdate20261228Test(unittest.TestCase):
             self.assertNotIn("lib-multisrc:genericen", gradle, meta["lang"])
 
 
+    def test_mangadex_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): MangaDex Populer
+        # "no titles parsed (popular; tried: Madara views, ...,
+        # homepage)". Only en/id used the dedicated api.mangadex.org
+        # parser; the other 60 language modules added in the
+        # all-languages batch (plus id/mangadex2) still used the
+        # generic Madara/MangaThemesia engine, which cannot parse
+        # MangaDex at all. Every MangaDex module must use the API
+        # parser, with MangaDex language-code mapping (es-419 ->
+        # es-la, pt-BR -> pt-br, zh-Hans -> zh, zh-Hant -> zh-hk,
+        # fil -> tl) and no language filter for "all". Name +
+        # versionId stay as shipped (generic modules: "MangaDex"/2,
+        # en/id: "MangaDex (TachiRust)"/1) so source IDs do not move.
+        src = self.read(
+            "lib-multisrc/mangadex/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/mangadex/MangaDexSource.kt")
+        for needle in ("HostLock.verify()", "api.mangadex.org",
+                       '"es-la"', '"pt-br"', '"zh-hk"', '"tl"',
+                       "availableTranslatedLanguage[]",
+                       "translatedLanguage[]", "/at-home/server/"):
+            self.assertIn(needle, src)
+        self.assertNotIn("m_orderby", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] in ("mangadex", "mangadex2")]
+        self.assertGreaterEqual(len(metas), 62)
+        for meta in metas:
+            gradle = self.read(
+                f"src/{meta['lang']}/{meta['slug']}/build.gradle.kts")
+            self.assertIn("lib-multisrc:mangadex", gradle,
+                          f"{meta['lang']}/{meta['slug']}")
+            self.assertNotIn("lib-multisrc:genericen", gradle,
+                             f"{meta['lang']}/{meta['slug']}")
+            self.assertGreaterEqual(meta["versionCode"], 2,
+                                    f"{meta['lang']}/{meta['slug']}")
+
 
 if __name__ == "__main__":
     unittest.main()

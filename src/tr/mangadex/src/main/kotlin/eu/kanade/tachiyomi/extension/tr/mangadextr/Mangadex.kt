@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.tr.mangadextr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.mangadex.MangaDexSource
 
-/** MangaDex (tr): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Mangadex : GenericEnSource("MangaDex", "https://mangadex.org", "tr")
+/** MangaDex (tr): dedicated api.mangadex.org parser since 1.6.2
+ * (28 Dec 2026) -- the generic engine parsed 0 titles on MangaDex.
+ * Name/versionId unchanged so the source ID does not move. */
+class Mangadex : MangaDexSource("tr", "MangaDex", 2)
