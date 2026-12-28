@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.extension.it.hitomitr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.hitomi.HitomiSource
 
-/** Hitomi (it): source added 28 Dec 2026 from the Cursed catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Hitomi : GenericEnSource("Hitomi", "https://hitomi.la", "it")
+/** Hitomi (it): dedicated nozomi/galleryblock parser
+ * (28 Dec 2026); own icon, host-locked. */
+class Hitomi : HitomiSource("it")

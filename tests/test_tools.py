@@ -2784,7 +2784,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        "galleryblock/", "h1.lillie", "galleries/",
                        "gg.js", "tag/female:", "Gallery ("):
             self.assertIn(needle, src)
-        self.assertNotIn("/series/", src)
+        self.assertNotIn("genericen", src)
         metas = [m for m in find_extensions() if m["slug"] == "hitomi"]
         self.assertEqual(len(metas), 26)
         for meta in metas:
