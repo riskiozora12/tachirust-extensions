@@ -45,6 +45,7 @@ import java.time.Instant
  * WebView error, never automated. No desktop UA override: the
  * app/WebView mobile UA stays so any clearance cookie remains
  * valid. versionId = 2, host-locked, own icon.
+ * Compile-check touch 29 Dec 2026 (CI compile-changed).
  */
 open class FreeAdultComixSource(
     override val lang: String = "en",
