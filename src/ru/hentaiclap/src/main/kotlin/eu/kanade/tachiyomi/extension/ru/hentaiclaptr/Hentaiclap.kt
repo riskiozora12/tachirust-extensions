@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.ru.hentaiclaptr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.hentaiclap.HentaiClapSource
 
-/** HentaiClap (ru): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
+/** HentaiClap (ru): dedicated parser lib-multisrc/hentaiclap since
+ * 28 Dec 2026 (generic engine used category as title, detail 0 bab).
+ * Own icon. */
 class Hentaiclap : GenericEnSource("HentaiClap", "https://hentaiclap.com", "ru")
