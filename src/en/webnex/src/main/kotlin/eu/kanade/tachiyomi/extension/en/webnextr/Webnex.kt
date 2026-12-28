@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.en.webnextr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.webnex.WebnexSource
 
-/** Webnex: English source added 28 Dec 2026 from the Keiyoushi catalog
- * (user order: all English sources). Generic multi-theme engine; own icon. */
-class Webnex : GenericEnSource("Webnex", "https://webnex.cc")
+/** Webnex: dedicated parser (28 Dec 2026) -- generic engine probed
+ * /series/?page=1 and got 404 on this Next.js site; see
+ * lib-multisrc/webnex. Own icon, host-locked. */
+class Webnex : WebnexSource()
