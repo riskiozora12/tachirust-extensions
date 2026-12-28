@@ -158,7 +158,6 @@ its respective owners; takedown requests via GitHub issues.
 | Asuratoons (unoriginal) | English | NSFW | https://www.asuratoons.info |
 | Atsumaru | English | MIXED | https://atsu.moe |
 | Babes Rater | English | NSFW | https://babesrater.com |
-| BabeSource | English | NSFW | https://babesource.com |
 | Baetoon | English | SAFE | https://baetoon.com |
 | Bbato | English | MIXED | https://bato1.co.uk |
 | BrainRotComics | English | SAFE | https://brainrotcomics.com |
