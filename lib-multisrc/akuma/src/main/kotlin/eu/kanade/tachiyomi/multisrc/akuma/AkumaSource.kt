@@ -1,0 +1,280 @@
+package eu.kanade.tachiyomi.multisrc.akuma
+
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+
+import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.source.model.FilterList
+import eu.kanade.tachiyomi.source.model.MangasPage
+import eu.kanade.tachiyomi.source.model.Page
+import eu.kanade.tachiyomi.source.model.SChapter
+import eu.kanade.tachiyomi.source.model.SManga
+import eu.kanade.tachiyomi.source.model.SMangaUpdate
+import eu.kanade.tachiyomi.source.online.HttpSource
+import okhttp3.Headers
+import org.jsoup.Jsoup
+import org.jsoup.nodes.Document
+import java.io.IOException
+import java.net.URLEncoder
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
+
+/**
+ * Akuma (https://akuma.moe) dedicated parser, 28 Dec 2026.
+ *
+ * The all-languages batch pointed every Akuma module at the generic
+ * engine, which knows Madara/MangaThemesia/WordPress cards only.
+ * Akuma is a gallery site (E-Hentai style): Terbaru showed a single
+ * coverless entry, then "Hasil tidak ditemukan" (user screenshot
+ * 28 Dec 2026). Markup verified live the same day via Alveria +
+ * phone proxy (VM egress and the phone proxy both get a DDoS-Guard
+ * 403 on plain fetch; the phone itself passes, so no User-Agent
+ * override here -- the WebView clearance cookie must stay valid):
+ *  - Lists: ul.post-loop > li, .title a -> /g/{id}, category link,
+ *    flag-icon, time.date; 60 entries/page, cursor pagination via
+ *    a.page-link[rel=next] (?q=...&cursor=...). The default
+ *    "minimal" view has no thumbnails, so covers only appear after
+ *    opening the gallery (thumbnail view is a site cookie; if the
+ *    listing does carry an img it is used).
+ *  - Language: ?q=language:{tag} (english, indonesian and arabic
+ *    verified live, 60 entries each). Search terms append to the
+ *    same q, site syntax (category:, artist:, -female:...) passes
+ *    through untouched. There is no popular endpoint (/popular is
+ *    404), so Popular shows the same language listing as Latest.
+ *  - Detail: h1.entry-title, .entry-cover img, ul.info-list
+ *    li.meta-data (Category/Language/Group/Artist/tag namespaces/
+ *    Date/Pages), ol.page-loop thumbnails.
+ *  - Reader: /g/{id}/{page}, full image in #image-container img,
+ *    resolved lazily in getImageUrl. Thumbnail URLs cannot be
+ *    turned into full URLs (different hash suffix), so page URLs
+ *    are built from the Pages count instead.
+ * One gallery = one chapter. versionId = 2, host-locked, own icon.
+ */
+abstract class AkumaSource(
+    override val lang: String,
+    private val languageTag: String?,
+) : HttpSource() {
+    init { HostLock.verify() }
+
+    override val name = "Akuma"
+    override val baseUrl = "https://akuma.moe"
+    override val supportsLatest = true
+    override val versionId = 2
+
+    override fun headersBuilder(): Headers.Builder = super.headersBuilder()
+        .set("Referer", "$baseUrl/")
+        .set("Accept-Language", "en-US,en;q=0.9")
+
+    override fun getFilterList(): FilterList = FilterList()
+
+    // Cursor pagination: page N>1 needs the rel=next URL of page
+    // N-1. Cache it per listing key.
+    private val nextUrls = mutableMapOf<String, String>()
+
+    override suspend fun getPopularManga(page: Int): MangasPage =
+        searchPage(page, "")
+
+    override suspend fun getLatestUpdates(page: Int): MangasPage =
+        searchPage(page, "")
+
+    override suspend fun getSearchManga(
+        page: Int,
+        query: String,
+        filters: FilterList,
+    ): MangasPage = searchPage(page, query)
+
+    private suspend fun searchPage(page: Int, query: String): MangasPage {
+        val terms = listOfNotNull(
+            languageTag?.let { "language:$it" },
+            query.trim().takeIf { it.isNotBlank() },
+        ).joinToString(" ")
+        val key = terms
+        val url = if (page > 1) {
+            nextUrls[key] ?: return MangasPage(emptyList(), false)
+        } else if (terms.isBlank()) {
+            "$baseUrl/"
+        } else {
+            "$baseUrl/?q=" + URLEncoder.encode(terms, "UTF-8")
+        }
+        val doc = fetchDocument(url)
+        val mangas = parseList(doc)
+        if (mangas.isEmpty()) {
+            if (page == 1) {
+                throw IOException(
+                    "Tidak ada hasil / no results — $name: $terms",
+                )
+            }
+            return MangasPage(emptyList(), false)
+        }
+        val next = doc.selectFirst("a.page-link[rel=next]")
+            ?.attr("abs:href")?.takeIf { it.contains("cursor=") }
+        if (next != null) nextUrls[key] = next else nextUrls.remove(key)
+        return MangasPage(mangas, next != null)
+    }
+
+    private fun parseList(doc: Document): List<SManga> =
+        doc.select("ul.post-loop > li").mapNotNull { item ->
+            val link = item.selectFirst(".title a[href*=/g/]")
+                ?: return@mapNotNull null
+            val href = link.attr("href")
+            if (!GALLERY_REGEX.containsMatchIn(href)) return@mapNotNull null
+            val title = link.text().trim()
+            if (title.isBlank()) return@mapNotNull null
+            SManga.create().also { manga ->
+                manga.title = title
+                manga.url = normalizeUrl(href)
+                manga.thumbnail_url = item.selectFirst("img")?.let { img ->
+                    img.attr("data-src").takeIf { it.startsWith("http") }
+                        ?: img.attr("src").takeIf { it.startsWith("http") }
+                }
+                manga.genre = item.selectFirst("a.category-minimal")
+                    ?.text()?.trim()?.takeIf { it.isNotBlank() }
+            }
+        }.distinctBy { it.url }
+
+    override suspend fun getMangaUpdate(
+        manga: SManga,
+        chapters: List<SChapter>,
+        fetchDetails: Boolean,
+        fetchChapters: Boolean,
+    ): SMangaUpdate {
+        if (!fetchDetails && !fetchChapters) return SMangaUpdate(manga, chapters)
+        val doc = fetchDocument(baseUrl + manga.url)
+        val title = doc.selectFirst("h1.entry-title")?.text()?.trim()
+            ?: throw IOException(
+                "Galeri tidak ditemukan / gallery not found — ${manga.url}",
+            )
+        val pages = pageCount(doc)
+        val posted = parseDate(
+            doc.selectFirst("li.meta-data.date time")?.attr("datetime"),
+        )
+        val details = if (fetchDetails) {
+            val tags = mutableListOf<String>()
+            var author: String? = null
+            var artist: String? = null
+            doc.select("ul.info-list li.meta-data").forEach { row ->
+                val label = row.selectFirst("span.data")
+                    ?.text()?.trim()?.lowercase(Locale.ROOT)
+                val values = row.select("span.value a")
+                    .map { it.text().trim() }
+                    .filter { it.isNotBlank() }
+                when (label) {
+                    "artist" -> artist =
+                        values.joinToString().takeIf { it.isNotBlank() }
+                    "group" -> author =
+                        values.joinToString().takeIf { it.isNotBlank() }
+                    "date", "pages", "language" -> Unit
+                    else -> tags += values
+                }
+            }
+            SManga.create().also { created ->
+                created.url = manga.url
+                created.title = title
+                created.thumbnail_url = doc
+                    .selectFirst(".entry-cover img")?.attr("src")
+                    ?.takeIf { it.startsWith("http") }
+                    ?: manga.thumbnail_url
+                created.author = author ?: artist
+                created.artist = artist
+                created.genre = tags.distinct().joinToString()
+                    .takeIf { it.isNotBlank() }
+                created.description = pages?.let { "$it pages" }
+                created.status = SManga.COMPLETED
+                created.initialized = true
+            }
+        } else {
+            manga
+        }
+        val chapterList = if (fetchChapters) {
+            if (pages == null || pages <= 0) {
+                emptyList()
+            } else {
+                listOf(
+                    SChapter.create().also { chapter ->
+                        chapter.url = manga.url
+                        chapter.name = "Gallery ($pages pages)"
+                        chapter.chapter_number = 1f
+                        chapter.date_upload = posted
+                    },
+                )
+            }
+        } else {
+            chapters
+        }
+        return SMangaUpdate(details, chapterList)
+    }
+
+    override suspend fun getPageList(chapter: SChapter): List<Page> {
+        val doc = fetchDocument(baseUrl + chapter.url)
+        val pages = pageCount(doc)
+            ?: throw IOException(
+                "Jumlah halaman tidak ditemukan / page count not " +
+                    "found — ${chapter.url}",
+            )
+        if (pages <= 0 || pages > MAX_PAGES) {
+            throw IOException(
+                "Jumlah halaman tidak wajar / unreasonable page " +
+                    "count $pages — ${chapter.url}",
+            )
+        }
+        return (1..pages).map { number ->
+            Page(number - 1, "$baseUrl${chapter.url}/$number")
+        }
+    }
+
+    override suspend fun getImageUrl(page: Page): String {
+        val doc = fetchDocument(page.url)
+        return doc.selectFirst("#image-container img")?.attr("src")
+            ?.takeIf { it.startsWith("http") }
+            ?: throw IOException(
+                "Gambar tidak ditemukan / image not found — ${page.url}",
+            )
+    }
+
+    private fun pageCount(doc: Document): Int? =
+        doc.selectFirst("li.meta-data.pages span.value")
+            ?.text()?.trim()?.toIntOrNull()
+            ?: doc.select("ol.page-loop > li").size.takeIf { it > 0 }
+
+    private fun normalizeUrl(href: String): String {
+        val path = href.removePrefix(baseUrl).substringBefore("?")
+            .removeSuffix("/")
+        return if (path.startsWith("/")) path else "/$path"
+    }
+
+    private fun parseDate(text: String?): Long {
+        if (text.isNullOrBlank()) return 0L
+        return try {
+            SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ROOT)
+                .apply { timeZone = TimeZone.getTimeZone("UTC") }
+                .parse(text.trim())?.time ?: 0L
+        } catch (e: Exception) {
+            0L
+        }
+    }
+
+    override fun getMangaUrl(manga: SManga): String = baseUrl + manga.url
+    override fun getChapterUrl(chapter: SChapter): String = baseUrl + chapter.url
+
+    private suspend fun fetchDocument(url: String): Document = try {
+        val body = client.newCall(GET(url, headers)).awaitSuccessRetry()
+            .use { it.body.string() }
+        if (body.contains("DDoS-Guard") || body.contains("Just a moment")) {
+            throw IOException(
+                "DDoS-Guard challenge — buka situs di WebView dulu / " +
+                    "open the site in WebView first: $url",
+            )
+        }
+        Jsoup.parse(body, url)
+    } catch (e: IOException) {
+        throw e
+    } catch (e: Exception) {
+        throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
+    }
+
+    companion object {
+        private const val MAX_PAGES = 2000
+        private val GALLERY_REGEX = Regex("""/g/[A-Za-z0-9]+/?$""")
+    }
+}

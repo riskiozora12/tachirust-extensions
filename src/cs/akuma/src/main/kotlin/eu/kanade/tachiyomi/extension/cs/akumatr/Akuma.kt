@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.cs.akumatr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.akuma.AkumaSource
 
-/** Akuma (cs): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Akuma : GenericEnSource("Akuma", "https://akuma.moe", "cs")
+/** Akuma (cs): dedicated parser lib-multisrc/akuma since
+ * 28 Dec 2026 (generic engine showed one coverless entry).
+ * Own icon. */
+class Akuma : AkumaSource("cs", "czech")
