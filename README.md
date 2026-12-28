@@ -691,7 +691,6 @@ its respective owners; takedown requests via GitHub issues.
 | Akuma | all | NSFW | https://akuma.moe |
 | AllPornComics.co | all | NSFW | https://allporncomics.co |
 | AsmHentai | all | NSFW | https://asmhentai.com |
-| BookOrbit | all | SAFE | https://127.0.0.1:3000 |
 | Buon Dua | all | NSFW | https://buondua.com |
 | Cin.blue | all | NSFW | https://cin.blue |
 | Comic Growl | all | SAFE | https://comic-growl.com |
