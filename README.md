@@ -183,28 +183,13 @@ its respective owners; takedown requests via GitHub issues.
 | Comizy | English | MIXED | https://comizy.io |
 | Coolmic | English | MIXED | https://coolmic.me |
 | Cutie Comics | English | NSFW | https://cutiecomics.com |
-| Cyanide & Happiness | English | SAFE | https://explosm.net |
 | Cyrisia | English | MIXED | https://cyrisia.com |
 | D9 Comics | English | SAFE | https://d9comics.com |
 | Danke fürs Lesen | English | MIXED | https://danke.moe |
-| Dark Legacy Comics | English | SAFE | https://www.darklegacycomics.com |
-| Dark Science | English | SAFE | https://dresdencodak.com |
-| Darths & Droids | English | SAFE | https://www.darthsanddroids.net |
-| Dashtoon | English | MIXED | https://dashtoon.com |
-| DC Universe Infinite | English | SAFE | https://www.dcuniverseinfinite.com |
-| Death Toll Scans | English | SAFE | https://reader.deathtollscans.net |
 | Decadence Scans | English | MIXED | https://reader.decadencescans.com |
-| DesireScans | English | NSFW | https://desirescans.com |
-| Digimon Web | English | SAFE | https://digimon.net |
-| Digital Comic Museum | English | SAFE | https://digitalcomicmuseum.com |
 | Diva Scans | English | MIXED | https://divascans.org |
-| DLsite | English | NSFW | https://www.dlsite.com |
-| DokiBL | English | NSFW | https://dokibl.com |
-| Doro Toons | English | NSFW | https://dorotoons.com |
 | Doujin.io - J18 | English | NSFW | https://doujin.io |
 | Doujins | English | NSFW | https://doujins.com |
-| Dragon Ball Multiverse | English | SAFE | https://www.dragonball-multiverse.com |
-| DragonTea | English | SAFE | https://dragontea.ink |
 | Drake Scans | English | SAFE | https://drakecomic.net |
 | Dream-Manga | English | MIXED | https://dream-manga.com |
 | Dynasty Scans | English | MIXED | https://dynasty-scans.com |
@@ -776,7 +761,6 @@ its respective owners; takedown requests via GitHub issues.
 | ComicsGate | ar | SAFE | https://www.comicsgate.net |
 | Despair Manga | ar | SAFE | https://despair-world.com |
 | Dilar | ar | SAFE | https://dilar.tube |
-| Dragon Ball Multiverse | ar | SAFE | https://www.dragonball-multiverse.com |
 | Duskoryvile | ar | MIXED | https://duskoryvile.com |
 | Empire Webtoon | ar | NSFW | https://webtoonempire-bl.com |
 | EShadow | ar | SAFE | https://shadowss.net |
@@ -859,7 +843,6 @@ its respective owners; takedown requests via GitHub issues.
 | XCOMIC | be | MIXED | https://xcomic.me |
 | 3Hentai | bg | NSFW | https://3hentai.net |
 | Comico.moe | bg | MIXED | https://comico.moe |
-| Dragon Ball Multiverse | bg | SAFE | https://www.dragonball-multiverse.com |
 | GlobalComix | bg | MIXED | https://globalcomix.com |
 | HentaiHand | bg | NSFW | https://hentaihand.com |
 | Manga Ball | bg | MIXED | https://mangaball.net |
@@ -880,11 +863,9 @@ its respective owners; takedown requests via GitHub issues.
 | Toonsutra | bn | SAFE | https://www.toonsutra.com |
 | XCOMIC | bn | MIXED | https://xcomic.me |
 | Manga Million | bo | SAFE | https://mangamillion.shueisha.co.jp |
-| Dragon Ball Multiverse | br | SAFE | https://www.dragonball-multiverse.com |
 | MangaDot | bs | MIXED | https://mangadot.to |
 | Akuma | ca | NSFW | https://akuma.moe |
 | Comico.moe | ca | MIXED | https://comico.moe |
-| Dragon Ball Multiverse | ca | SAFE | https://www.dragonball-multiverse.com |
 | Fansubs.cat | ca | SAFE | https://manga.fansubs.cat |
 | Hentai.cat | ca | NSFW | https://manga.hentai.cat |
 | Hitomi | ca | NSFW | https://hitomi.la |
@@ -903,7 +884,6 @@ its respective owners; takedown requests via GitHub issues.
 | nHentai.com (unoriginal) | ceb | NSFW | https://nhentai.com |
 | XCOMIC | ceb | MIXED | https://xcomic.me |
 | Manga Million | cnr | SAFE | https://mangamillion.shueisha.co.jp |
-| Dragon Ball Multiverse | co | SAFE | https://www.dragonball-multiverse.com |
 | 3Hentai | cs | NSFW | https://3hentai.net |
 | Akuma | cs | NSFW | https://akuma.moe |
 | Comico.moe | cs | MIXED | https://comico.moe |
@@ -925,7 +905,6 @@ its respective owners; takedown requests via GitHub issues.
 | Manga Million | cy | SAFE | https://mangamillion.shueisha.co.jp |
 | Akuma | da | NSFW | https://akuma.moe |
 | Comico.moe | da | MIXED | https://comico.moe |
-| Dragon Ball Multiverse | da | SAFE | https://www.dragonball-multiverse.com |
 | GlobalComix | da | MIXED | https://globalcomix.com |
 | Hitomi | da | NSFW | https://hitomi.la |
 | Manga Ball | da | MIXED | https://mangaball.net |
@@ -938,7 +917,6 @@ its respective owners; takedown requests via GitHub issues.
 | Ahri Gallery | de | NSFW | https://ahri-gallery.com |
 | Akuma | de | NSFW | https://akuma.moe |
 | Comico.moe | de | MIXED | https://comico.moe |
-| Dragon Ball Multiverse | de | SAFE | https://www.dragonball-multiverse.com |
 | E-Hentai | de | NSFW | https://e-hentai.org |
 | FSI Comics | de | NSFW | https://de.fsicomics.com |
 | GlobalComix | de | MIXED | https://globalcomix.com |
@@ -983,7 +961,6 @@ its respective owners; takedown requests via GitHub issues.
 | Manga Million | dv | SAFE | https://mangamillion.shueisha.co.jp |
 | Manga Million | ee | SAFE | https://mangamillion.shueisha.co.jp |
 | Comico.moe | el | MIXED | https://comico.moe |
-| Dragon Ball Multiverse | el | SAFE | https://www.dragonball-multiverse.com |
 | GlobalComix | el | MIXED | https://globalcomix.com |
 | HentaiHand | el | NSFW | https://hentaihand.com |
 | Manga Ball | el | MIXED | https://mangaball.net |
@@ -1031,10 +1008,8 @@ its respective owners; takedown requests via GitHub issues.
 | D9 Comics | es | SAFE | https://d9comics.com |
 | Dark Room Fansub | es | NSFW | https://lector-darkroomfansub.blogspot.com |
 | Dat-Gar Scan | es | SAFE | https://datgarscanlation.blogspot.com |
-| DLsite | es | NSFW | https://www.dlsite.com |
 | DoujinHentai | es | NSFW | https://doujinhentai.net |
 | DoujinsHell | es | NSFW | https://doujinshell.net |
-| Dragon Ball Multiverse | es | SAFE | https://www.dragonball-multiverse.com |
 | DragonTranslation.org | es | MIXED | https://dragontranslation.org |
 | Dynasty | es | MIXED | https://manhuako.net |
 | E-Hentai | es | NSFW | https://e-hentai.org |
@@ -1211,7 +1186,6 @@ its respective owners; takedown requests via GitHub issues.
 | ZonaTMO.org (unoriginal) | es | MIXED | https://zonatmo.org |
 | Zonatmo.to (unoriginal) | es | MIXED | https://zonatmo.to |
 | Comico.moe | es-419 | MIXED | https://comico.moe |
-| Dragon Ball Multiverse | es-419 | SAFE | https://www.dragonball-multiverse.com |
 | MangaDex | es-419 | MIXED | https://mangadex.org |
 | MangaDot | es-419 | MIXED | https://mangadot.to |
 | MangaFire | es-419 | MIXED | https://mangafire.to |
@@ -1228,7 +1202,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaDex | et | MIXED | https://mangadex.org |
 | MangaDot | et | MIXED | https://mangadot.to |
 | XCOMIC | et | MIXED | https://xcomic.me |
-| Dragon Ball Multiverse | eu | SAFE | https://www.dragonball-multiverse.com |
 | Manga Million | eu | SAFE | https://mangamillion.shueisha.co.jp |
 | MangaDex | eu | MIXED | https://mangadex.org |
 | MangaDot | eu | MIXED | https://mangadot.to |
@@ -1240,7 +1213,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaDot | fa | MIXED | https://mangadot.to |
 | XCOMIC | fa | MIXED | https://xcomic.me |
 | Comico.moe | fi | MIXED | https://comico.moe |
-| Dragon Ball Multiverse | fi | SAFE | https://www.dragonball-multiverse.com |
 | GlobalComix | fi | MIXED | https://globalcomix.com |
 | HentaiHand | fi | NSFW | https://hentaihand.com |
 | Manga Ball | fi | MIXED | https://mangaball.net |
@@ -1249,7 +1221,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaDot | fi | MIXED | https://mangadot.to |
 | XCOMIC | fi | MIXED | https://xcomic.me |
 | Comico.moe | fil | MIXED | https://comico.moe |
-| Dragon Ball Multiverse | fil | SAFE | https://www.dragonball-multiverse.com |
 | GlobalComix | fil | MIXED | https://globalcomix.com |
 | MangaDex | fil | MIXED | https://mangadex.org |
 | NamiComi | fil | SAFE | https://namicomi.com |
@@ -1275,9 +1246,6 @@ its respective owners; takedown requests via GitHub issues.
 | Comics Tracker | fr | MIXED | https://comics-tracker.net |
 | CrunchyScan (unoriginal) | fr | MIXED | https://crunchyscan.st |
 | Dassou Scan | fr | SAFE | https://dassouscan.com |
-| DLsite | fr | NSFW | https://www.dlsite.com |
-| Dragon Ball Multiverse | fr | SAFE | https://www.dragonball-multiverse.com |
-| Dragon Ball Multiverse Parody | fr | SAFE | https://www.dragonball-multiverse.com |
 | E-Hentai | fr | NSFW | https://e-hentai.org |
 | Epsilon Scan | fr | NSFW | https://epsilonscan.to |
 | FMTEAM | fr | SAFE | https://fmteam.fr |
@@ -1376,7 +1344,6 @@ its respective owners; takedown requests via GitHub issues.
 | XCOMIC | fr | MIXED | https://xcomic.me |
 | xkcd | fr | SAFE | https://xkcd.lapin.org |
 | Yurei Scan | fr | MIXED | https://yurei-scan.fr |
-| Dragon Ball Multiverse | ga | SAFE | https://www.dragonball-multiverse.com |
 | Manga Million | ga | SAFE | https://mangamillion.shueisha.co.jp |
 | MangaDex | ga | MIXED | https://mangadex.org |
 | MangaDot | ga | MIXED | https://mangadot.to |
@@ -1393,7 +1360,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaDot | ha | MIXED | https://mangadot.to |
 | Manga Million | haw | SAFE | https://mangamillion.shueisha.co.jp |
 | Comico.moe | he | MIXED | https://comico.moe |
-| Dragon Ball Multiverse | he | SAFE | https://www.dragonball-multiverse.com |
 | GlobalComix | he | MIXED | https://globalcomix.com |
 | Manga Ball | he | MIXED | https://mangaball.net |
 | Manga Million | he | SAFE | https://mangamillion.shueisha.co.jp |
@@ -1416,7 +1382,6 @@ its respective owners; takedown requests via GitHub issues.
 | Toonsutra | hi | SAFE | https://www.toonsutra.com |
 | XCOMIC | hi | MIXED | https://xcomic.me |
 | Manga Million | hmn | SAFE | https://mangamillion.shueisha.co.jp |
-| Dragon Ball Multiverse | hr | SAFE | https://www.dragonball-multiverse.com |
 | Manga Million | hr | SAFE | https://mangamillion.shueisha.co.jp |
 | MangaDex | hr | MIXED | https://mangadex.org |
 | MangaDot | hr | MIXED | https://mangadot.to |
@@ -1426,7 +1391,6 @@ its respective owners; takedown requests via GitHub issues.
 | Ahri Gallery | hu | NSFW | https://ahri-gallery.com |
 | Akuma | hu | NSFW | https://akuma.moe |
 | Comico.moe | hu | MIXED | https://comico.moe |
-| Dragon Ball Multiverse | hu | SAFE | https://www.dragonball-multiverse.com |
 | E-Hentai | hu | NSFW | https://e-hentai.org |
 | GlobalComix | hu | MIXED | https://globalcomix.com |
 | HentaiHand | hu | NSFW | https://hentaihand.com |
@@ -1444,7 +1408,6 @@ its respective owners; takedown requests via GitHub issues.
 | CGBUM | id | MIXED | https://cgbum.com |
 | Comico.moe | id | MIXED | https://comico.moe |
 | Comikey | id | SAFE | https://comikey.com |
-| DLsite | id | NSFW | https://www.dlsite.com |
 | GlobalComix | id | MIXED | https://globalcomix.com |
 | HentaiHand | id | NSFW | https://hentaihand.com |
 | Hitomi | id | NSFW | https://hitomi.la |
@@ -1491,7 +1454,6 @@ its respective owners; takedown requests via GitHub issues.
 | Beyond The Ataraxia | it | MIXED | https://www.beyondtheataraxia.com |
 | Comico.moe | it | MIXED | https://comico.moe |
 | DDT Team | it | SAFE | https://ddt.hastateam.com |
-| Dragon Ball Multiverse | it | SAFE | https://www.dragonball-multiverse.com |
 | E-Hentai | it | NSFW | https://e-hentai.org |
 | FSI Comics | it | NSFW | https://it.fsicomics.com |
 | GlobalComix | it | MIXED | https://globalcomix.com |
@@ -1573,12 +1535,9 @@ its respective owners; takedown requests via GitHub issues.
 | Corona EX | ja | SAFE | https://to-corona-ex.com |
 | CyComi | ja | SAFE | https://cycomi.com |
 | DAYS NEO | ja | SAFE | https://daysneo.com |
-| Digimon Web | ja | SAFE | https://digimon.net |
-| DLsite | ja | NSFW | https://www.dlsite.com |
 | DMM | ja | MIXED | https://book.dmm.com |
 | Docomo | ja | SAFE | https://dbook.docomo.ne.jp |
 | Dokiraw | ja | MIXED | https://dokiraw.site |
-| Dragon Ball Multiverse | ja | SAFE | https://www.dragonball-multiverse.com |
 | DreComi+ | ja | MIXED | https://drecomi-plus.jp |
 | E-Hentai | ja | NSFW | https://e-hentai.org |
 | eBookJapan | ja | MIXED | https://ebookjapan.yahoo.co.jp |
@@ -1777,8 +1736,6 @@ its respective owners; takedown requests via GitHub issues.
 | Bomtoon | ko | NSFW | https://www.bomtoon.com |
 | Comico.moe | ko | MIXED | https://comico.moe |
 | Cookmana | ko | NSFW | https://cookmana12.com |
-| DLsite | ko | NSFW | https://www.dlsite.com |
-| Dragon Ball Multiverse | ko | SAFE | https://www.dragonball-multiverse.com |
 | E-Hentai | ko | NSFW | https://e-hentai.org |
 | GlobalComix | ko | MIXED | https://globalcomix.com |
 | GoodToon | ko | MIXED | https://www.goodtoon018.com |
@@ -1843,7 +1800,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaDot | ku | MIXED | https://mangadot.to |
 | MangaDot | ky | MIXED | https://mangadot.to |
 | 3Hentai | la | NSFW | https://3hentai.net |
-| Dragon Ball Multiverse | la | SAFE | https://www.dragonball-multiverse.com |
 | HentaiHand | la | NSFW | https://hentaihand.com |
 | Manga Million | la | SAFE | https://mangamillion.shueisha.co.jp |
 | MangaDex | la | MIXED | https://mangadex.org |
@@ -1853,12 +1809,10 @@ its respective owners; takedown requests via GitHub issues.
 | Manga Million | lb | SAFE | https://mangamillion.shueisha.co.jp |
 | MangaDot | lb | MIXED | https://mangadot.to |
 | Manga Million | lg | SAFE | https://mangamillion.shueisha.co.jp |
-| Dragon Ball Multiverse | lmo | SAFE | https://www.dragonball-multiverse.com |
 | Manga Million | ln | SAFE | https://mangamillion.shueisha.co.jp |
 | Manga Million | lo | SAFE | https://mangamillion.shueisha.co.jp |
 | MangaDot | lo | MIXED | https://mangadot.to |
 | Comico.moe | lt | MIXED | https://comico.moe |
-| Dragon Ball Multiverse | lt | SAFE | https://www.dragonball-multiverse.com |
 | Manga Million | lt | SAFE | https://mangamillion.shueisha.co.jp |
 | MangaDex | lt | MIXED | https://mangadex.org |
 | MangaDot | lt | MIXED | https://mangadot.to |
@@ -1918,7 +1872,6 @@ its respective owners; takedown requests via GitHub issues.
 | Ahri Gallery | nl | NSFW | https://ahri-gallery.com |
 | Akuma | nl | NSFW | https://akuma.moe |
 | Comico.moe | nl | MIXED | https://comico.moe |
-| Dragon Ball Multiverse | nl | SAFE | https://www.dragonball-multiverse.com |
 | E-Hentai | nl | NSFW | https://e-hentai.org |
 | GlobalComix | nl | MIXED | https://globalcomix.com |
 | HentaiHand | nl | NSFW | https://hentaihand.com |
@@ -1928,7 +1881,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaDot | nl | MIXED | https://mangadot.to |
 | XCOMIC | nl | MIXED | https://xcomic.me |
 | Comico.moe | no | MIXED | https://comico.moe |
-| Dragon Ball Multiverse | no | SAFE | https://www.dragonball-multiverse.com |
 | Manga Ball | no | MIXED | https://mangaball.net |
 | Manga Million | no | SAFE | https://mangamillion.shueisha.co.jp |
 | MangaDex | no | MIXED | https://mangadex.org |
@@ -1950,7 +1902,6 @@ its respective owners; takedown requests via GitHub issues.
 | Ahri Gallery | pl | NSFW | https://ahri-gallery.com |
 | Akuma | pl | NSFW | https://akuma.moe |
 | Comico.moe | pl | MIXED | https://comico.moe |
-| Dragon Ball Multiverse | pl | SAFE | https://www.dragonball-multiverse.com |
 | E-Hentai | pl | NSFW | https://e-hentai.org |
 | GlobalComix | pl | MIXED | https://globalcomix.com |
 | HentaiHand | pl | NSFW | https://hentaihand.com |
@@ -1969,7 +1920,6 @@ its respective owners; takedown requests via GitHub issues.
 | Akuma | pt | NSFW | https://akuma.moe |
 | BenDezOmniHero | pt | SAFE | https://bendezomnihero.blogspot.com |
 | Comico.moe | pt | MIXED | https://comico.moe |
-| Dragon Ball Multiverse | pt | SAFE | https://www.dragonball-multiverse.com |
 | GlobalComix | pt | MIXED | https://globalcomix.com |
 | Hentai Comics | pt | NSFW | https://hentaicomics.biz |
 | Hentai Fusion | pt | NSFW | https://hentaifusion.me |
@@ -2014,8 +1964,6 @@ its respective owners; takedown requests via GitHub issues.
 | Comikey Brasil | pt-BR | SAFE | https://br.comikey.com |
 | Coven Scan | pt-BR | NSFW | https://covendasbruxonas.com |
 | D9 Comics | pt-BR | SAFE | https://d9comics.com |
-| DLsite | pt-BR | NSFW | https://www.dlsite.com |
-| Dragon Ball Multiverse | pt-BR | SAFE | https://www.dragonball-multiverse.com |
 | Drope Scan | pt-BR | SAFE | https://beta.dropescan.com |
 | Duo Scans | pt-BR | SAFE | https://duoscanlators.blogspot.com |
 | E-Hentai | pt-BR | NSFW | https://e-hentai.org |
@@ -2153,7 +2101,6 @@ its respective owners; takedown requests via GitHub issues.
 | Manga Million | qu | SAFE | https://mangamillion.shueisha.co.jp |
 | MangaDot | rm | MIXED | https://mangadot.to |
 | Comico.moe | ro | MIXED | https://comico.moe |
-| Dragon Ball Multiverse | ro | SAFE | https://www.dragonball-multiverse.com |
 | GlobalComix | ro | MIXED | https://globalcomix.com |
 | Manga Ball | ro | MIXED | https://mangaball.net |
 | Manga Million | ro | SAFE | https://mangamillion.shueisha.co.jp |
@@ -2171,7 +2118,6 @@ its respective owners; takedown requests via GitHub issues.
 | Com-X | ru | SAFE | https://ru.com-x.life |
 | Comico.moe | ru | MIXED | https://comico.moe |
 | Desu | ru | MIXED | https://desu.uno |
-| Dragon Ball Multiverse | ru | SAFE | https://www.dragonball-multiverse.com |
 | E-Hentai | ru | NSFW | https://e-hentai.org |
 | GlobalComix | ru | MIXED | https://globalcomix.com |
 | HenChan | ru | NSFW | https://xxl.hentaichan.live |
@@ -2272,7 +2218,6 @@ its respective owners; takedown requests via GitHub issues.
 | XCOMIC | ss | MIXED | https://xcomic.me |
 | MangaDot | st | MIXED | https://mangadot.to |
 | Comico.moe | sv | MIXED | https://comico.moe |
-| Dragon Ball Multiverse | sv | SAFE | https://www.dragonball-multiverse.com |
 | GlobalComix | sv | MIXED | https://globalcomix.com |
 | Manga Ball | sv | MIXED | https://mangaball.net |
 | Manga Million | sv | SAFE | https://mangamillion.shueisha.co.jp |
@@ -2303,7 +2248,6 @@ its respective owners; takedown requests via GitHub issues.
 | Cat300 | th | NSFW | https://cat-300.com |
 | ComicGo | th | MIXED | https://comicgo.to |
 | Comico.moe | th | MIXED | https://comico.moe |
-| DLsite | th | NSFW | https://www.dlsite.com |
 | Doodmanga | th | SAFE | https://www.doodmanga.com |
 | Doujin Moon | th | NSFW | https://doujinmoon.com |
 | Doujin-Lc | th | NSFW | https://doujin-lc.net |
@@ -2402,7 +2346,6 @@ its respective owners; takedown requests via GitHub issues.
 | Averis Fansub | tr | NSFW | https://averisfansub.site |
 | Comico.moe | tr | MIXED | https://comico.moe |
 | DiamondFansub | tr | SAFE | https://diamondfansub.com |
-| Dragon Ball Multiverse | tr | SAFE | https://www.dragonball-multiverse.com |
 | Duck Scans | tr | SAFE | https://duckscans.com |
 | DxD Fansub | tr | MIXED | https://dxdfansub.com |
 | Elder Manga | tr | SAFE | https://eldermanga.com |
@@ -2546,7 +2489,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaDex | uz | MIXED | https://mangadex.org |
 | MangaDot | uz | MIXED | https://mangadot.to |
 | XCOMIC | uz | MIXED | https://xcomic.me |
-| Dragon Ball Multiverse | vec | SAFE | https://www.dragonball-multiverse.com |
 | 3Hentai | vi | NSFW | https://3hentai.net |
 | Ahri Gallery | vi | NSFW | https://ahri-gallery.com |
 | Akuma | vi | NSFW | https://akuma.moe |
@@ -2559,7 +2501,6 @@ its respective owners; takedown requests via GitHub issues.
 | DamCoNuong | vi | NSFW | https://damconuong.cafe |
 | DaoMeoDen | vi | MIXED | https://daomeoden.net |
 | DeDe | vi | NSFW | https://www.dede.city |
-| DLsite | vi | NSFW | https://www.dlsite.com |
 | DocTruyen3Q | vi | MIXED | https://doctruyen3qhub.co |
 | DocTruyen5s | vi | SAFE | https://manga.io.vn |
 | Dưa Leo Truyện | vi | NSFW | https://dualeotruyenil.com |
@@ -2675,8 +2616,6 @@ its respective owners; takedown requests via GitHub issues.
 | Cartoon18 | zh | NSFW | https://www.cartoon18.com |
 | Cin.blue | zh | NSFW | https://cin.blue |
 | CManhua | zh | MIXED | https://cmanhua.com |
-| Digimon Web | zh | SAFE | https://digimon.net |
-| Dragon Ball Multiverse | zh | SAFE | https://www.dragonball-multiverse.com |
 | E-Hentai | zh | NSFW | https://e-hentai.org |
 | Gallery Epic | zh | NSFW | https://galleryepic.com |
 | GoDa漫画 | zh | SAFE | https://baozimh.org |
@@ -2784,7 +2723,6 @@ its respective owners; takedown requests via GitHub issues.
 | Manga Million | zh-CN | SAFE | https://mangamillion.shueisha.co.jp |
 | Manga Million | zh-HK | SAFE | https://mangamillion.shueisha.co.jp |
 | Comico.moe | zh-Hans | MIXED | https://comico.moe |
-| DLsite | zh-Hans | NSFW | https://www.dlsite.com |
 | Dongman Manhua | zh-Hans | SAFE | https://www.dongmanmanhua.cn |
 | GlobalComix | zh-Hans | MIXED | https://globalcomix.com |
 | MangaDex | zh-Hans | MIXED | https://mangadex.org |
@@ -2798,7 +2736,6 @@ its respective owners; takedown requests via GitHub issues.
 | BookWalker Taiwan | zh-Hant | MIXED | https://www.bookwalker.com.tw |
 | CCC追漫台 | zh-Hant | SAFE | https://www.creative-comic.tw |
 | Comico.moe | zh-Hant | MIXED | https://comico.moe |
-| DLsite | zh-Hant | NSFW | https://www.dlsite.com |
 | MangaDex | zh-Hant | MIXED | https://mangadex.org |
 | MangaDot | zh-Hant | MIXED | https://mangadot.to |
 | NamiComi | zh-Hant | SAFE | https://namicomi.com |
