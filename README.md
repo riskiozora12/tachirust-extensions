@@ -389,7 +389,6 @@ its respective owners; takedown requests via GitHub issues.
 | ManhwaBuddy | English | MIXED | https://manhwabuddy.com |
 | ManhwaClub.net | English | NSFW | https://manhwaclub.net |
 | Manhwaddict | English | MIXED | https://manhwaddict.com |
-| ManhwaDen | English | NSFW | https://www.manhwaden.com |
 | ManhwaFan | English | MIXED | https://www.manhwafan.com |
 | ManhwaGalaxy | English | MIXED | https://manhwagalaxy.com |
 | ManhwaH | English | NSFW | https://manhwah.com |
