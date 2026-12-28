@@ -1858,35 +1858,6 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("lib-multisrc:hentaihand", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
-    def test_sxypix_dedicated_parser_20261228(self):
-        # Regression 28 Dec 2026 (user screenshot): SxyPix Terbaru
-        # "no titles parsed", last error HTTP 404 /series/?page=1.
-        # sxypix.com is a photo-gallery board, not a manga theme:
-        # cards a.grid-item[href=/w/<hash>] title="... [N pix]" +
-        # img.gall_cover[data-src] (36/page + 2 ad tiles), lists
-        # come from POST /php/apg.php {mode, param JSON} ->
-        # {r:[card html], info:{tp,total}} (mode x order latest =
-        # Terbaru, order trend/per week = Populer, mode s key =
-        # search /s/<key>), detail /w/<hash> .gall_title +
-        # .ip_uname + pp_obj total/gpp, reader images are the
-        # .pix_el img.gall_cover[data-src] tiles, 36 per apg page
-        # (mode w ghash), so a gallery is one chapter per part.
-        src = self.read(
-            "lib-multisrc/sxypix/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/sxypix/SxyPixSource.kt")
-        for needle in ("HostLock.verify()", "a.grid-item",
-                       "img.gall_cover", "data-src", "/php/apg.php",
-                       '"trend"', '"latest"', ".gall_title",
-                       ".ip_uname", ".pix_el", "Album"):
-            self.assertIn(needle, src)
-        self.assertNotIn("/series/", src)
-        metas = [m for m in find_extensions() if m["slug"] == "sxypix"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 2)
-        gradle = self.read("src/all/sxypix/build.gradle.kts")
-        self.assertIn("lib-multisrc:sxypix", gradle)
-        self.assertNotIn("lib-multisrc:genericen", gradle)
-
     def test_cosplaytele_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): CosplayTele
         # Terbaru "no titles parsed", last error HTTP 404

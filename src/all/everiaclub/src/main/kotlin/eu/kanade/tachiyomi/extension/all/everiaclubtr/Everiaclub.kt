@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.all.everiaclubtr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.everiaclub.EveriaClubSource
 
-/** Everia.club (all): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Everiaclub : GenericEnSource("Everia.club", "https://everia.club", "all")
+/** Everia.club (all): dedicated parser since 1.6.2 (28 Dec 2026) --
+ * the generic engine showed only 1 album on this WordPress
+ * photo-album grid (.rt-grid-item cards, 30 per page). */
+class Everiaclub : EveriaClubSource()
