@@ -64,7 +64,8 @@ import java.util.TimeZone
  *  - CuuTruyen pages arrive as shuffled full-width strips;
  *    drmData (base64, XOR key) lists where each strip belongs and
  *    the interceptor unscrambles, adapted from upstream.
- * Content ratings safe+suggestive, upstream default. No desktop
+ * Content ratings safe+suggestive, upstream default.
+ * CI recheck after parallel settings cleanup. No desktop
  * UA override: app/WebView mobile UA stays so any Cloudflare
  * clearance cookie remains valid. versionId = 2, host-locked.
  */
