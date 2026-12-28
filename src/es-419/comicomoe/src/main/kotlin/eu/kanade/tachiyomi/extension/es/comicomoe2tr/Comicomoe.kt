@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.es.comicomoe2tr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.comicomoe.ComicomoeSource
 
-/** Comico.moe (es-419): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Comicomoe : GenericEnSource("Comico.moe", "https://comico.moe", "es-419")
+/** Comico.moe (es-419): dedicated JSON API parser
+ * (lib-multisrc/comicomoe), 29 Dec 2026. Generic engine showed
+ * an empty Latest list. */
+class Comicomoe : ComicomoeSource("es-419")

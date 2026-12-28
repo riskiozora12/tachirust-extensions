@@ -4270,6 +4270,38 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertGreaterEqual(metas[0]["versionCode"], 2)
 
 
+    def test_comicomoe_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 (user screenshot): Latest empty,
+        # generic engine probing ended at /series/?page=1 404.
+        # comico.moe is a Nuxt site with a JSON API; upstream
+        # Keiyoushi Comicomoe (Apache-2.0) uses /api/manga
+        # (sort=popular / q=), /api/stats/titles?sort=latest,
+        # chapters merged per provider, reader access token +
+        # POST open {"proxyMethod":"all"} (readerSourceId omitted,
+        # explicit null is HTTP 400), Atsu direct fallback, and
+        # CuuTruyen drmData unscrambling. Live 29 Dec 2026:
+        # popular 23 cards, latest 12, search 21, detail +
+        # MangaDex provider 189 en chapters, direct Atsu pages.
+        src = self.read(
+            "lib-multisrc/comicomoe/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/comicomoe/ComicomoeSource.kt")
+        for needle in ("HostLock.verify()", "/api/manga?source=all",
+                       "/api/stats/titles?sort=latest",
+                       "/sources", "/chapters",
+                       "/api/reader/access/",
+                       "/api/reader/chapters/",
+                       '"proxyMethod"', "browserSources",
+                       "cdn.atsu.moe", "3141592653589793"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "comicomoe"]
+        self.assertEqual(len(metas), 40)
+        for meta in metas:
+            self.assertGreaterEqual(meta["versionCode"], 2)
+        gradle = self.read("src/en/comicomoe/build.gradle.kts")
+        self.assertIn("lib-multisrc:comicomoe", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
 def test_ahrigallery_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Ahri Gallery
         # Terbaru "no titles parsed", last error HTTP 404
