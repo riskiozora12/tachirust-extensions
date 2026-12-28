@@ -173,7 +173,6 @@ its respective owners; takedown requests via GitHub issues.
 | Buttsmithy | English | NSFW | https://incase.buttsmithy.com |
 | CapybaraTranslator | English | MIXED | https://capybaratranslator.com |
 | CartoonPorn | English | NSFW | https://cartoonporn.to |
-| Character Design References | English | SAFE | https://characterdesignreferences.com |
 | Chikari | English | MIXED | https://chikari.moe |
 | Cin.blue | English | NSFW | https://cin.blue |
 | ClanManhwa | English | MIXED | https://www.clanmanhwa.com |
