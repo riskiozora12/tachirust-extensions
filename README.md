@@ -166,7 +166,6 @@ its respective owners; takedown requests via GitHub issues.
 | BookWalker | English | MIXED | https://bookwalker.com |
 | Borat Scans | English | SAFE | https://boratscans.com |
 | BrainRotComics | English | SAFE | https://brainrotcomics.com |
-| Buttsmithy | English | NSFW | https://incase.buttsmithy.com |
 | CapybaraTranslator | English | MIXED | https://capybaratranslator.com |
 | CartoonPorn | English | NSFW | https://cartoonporn.to |
 | Chikari | English | MIXED | https://chikari.moe |
@@ -176,21 +175,13 @@ its respective owners; takedown requests via GitHub issues.
 | Coffee Manga (Unoriginal) | English | MIXED | https://coffeemanga.net |
 | Colorized Mangas | English | SAFE | https://colorizedmangas.com |
 | Comic Asura | English | MIXED | https://comicasura.net |
-| ComicHubFree | English | SAFE | https://comichubfree.com |
-| Comici Manga | English | SAFE | https://manga.comici.jp |
 | ComicLand | English | MIXED | https://comicland.org |
 | Comico.moe | English | MIXED | https://comico.moe |
-| Comics Kingdom | English | SAFE | https://wp.comicskingdom.com |
 | Comikey | English | SAFE | https://comikey.com |
 | Comivex | English | SAFE | https://comivex.com |
 | Comix | English | MIXED | https://comix.li |
 | Comizy | English | MIXED | https://comizy.io |
-| Commit Strip | English | SAFE | https://www.commitstrip.com |
-| Complex Bowler | English | SAFE | https://complexbowler.neocities.org |
 | Coolmic | English | MIXED | https://coolmic.me |
-| Crunchyroll Manga | English | MIXED | https://www.crunchyroll.com |
-| Cubari | English | SAFE | https://cubari.moe |
-| Cucumber Manga | English | NSFW | https://cucumbermanga.com |
 | Cutie Comics | English | NSFW | https://cutiecomics.com |
 | Cyanide & Happiness | English | SAFE | https://explosm.net |
 | Cyrisia | English | MIXED | https://cyrisia.com |
@@ -692,7 +683,6 @@ its respective owners; takedown requests via GitHub issues.
 | Coomer | all | NSFW | https://coomer.st |
 | CosplayRule34 | all | NSFW | https://cosplayrule34.com |
 | CosplayTele | all | NSFW | https://cosplaytele.com |
-| Cubari | all | SAFE | https://cubari.moe |
 | Danbooru | all | NSFW | https://danbooru.donmai.us |
 | Doujiva | all | NSFW | https://doujiva.com |
 | Elite Babes | all | NSFW | https://www.elitebabes.com |
@@ -1036,7 +1026,6 @@ its respective owners; takedown requests via GitHub issues.
 | Colorcito Scan | es | NSFW | https://coloresito.site |
 | Colorcito Toons | es | NSFW | https://colorcitotoons.site |
 | Comico.moe | es | MIXED | https://comico.moe |
-| Comics Kingdom | es | SAFE | https://wp.comicskingdom.com |
 | Comics18 | es | NSFW | https://comics18.org |
 | Comikey | es | SAFE | https://comikey.com |
 | D9 Comics | es | SAFE | https://d9comics.com |
@@ -1284,7 +1273,6 @@ its respective owners; takedown requests via GitHub issues.
 | ChaosTrad | fr | SAFE | https://chaostrad.fr |
 | Comico.moe | fr | MIXED | https://comico.moe |
 | Comics Tracker | fr | MIXED | https://comics-tracker.net |
-| Commit Strip | fr | SAFE | https://www.commitstrip.com |
 | CrunchyScan (unoriginal) | fr | MIXED | https://crunchyscan.st |
 | Dassou Scan | fr | SAFE | https://dassouscan.com |
 | DLsite | fr | NSFW | https://www.dlsite.com |
@@ -1951,7 +1939,6 @@ its respective owners; takedown requests via GitHub issues.
 | Manga Million | ny | SAFE | https://mangamillion.shueisha.co.jp |
 | MangaDot | ny | MIXED | https://mangadot.to |
 | Manga Million | or | SAFE | https://mangamillion.shueisha.co.jp |
-| Cubari | other | SAFE | https://cubari.moe |
 | E-Hentai | other | NSFW | https://e-hentai.org |
 | FoolSlide Customizable | other | SAFE | https://127.0.0.1 |
 | HentaiHand | other | NSFW | https://hentaihand.com |
