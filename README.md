@@ -579,7 +579,6 @@ its respective owners; takedown requests via GitHub issues.
 | Comick (Unoriginal) | all | MIXED | https://comick.live |
 | CosplayRule34 | all | NSFW | https://cosplayrule34.com |
 | CosplayTele | all | NSFW | https://cosplaytele.com |
-| Danbooru | all | NSFW | https://danbooru.donmai.us |
 | Doujiva | all | NSFW | https://doujiva.com |
 | Elite Babes | all | NSFW | https://www.elitebabes.com |
 | Everia.club | all | NSFW | https://everia.club |

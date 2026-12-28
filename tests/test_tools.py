@@ -1538,35 +1538,6 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
-    def test_danbooru_post_chapter_20261228(self):
-        # Regression 28 Dec 2026 (user screenshot): Danbooru detail
-        # "0 bab / Tidak ada bab yang ditemukan". Danbooru is an
-        # image board: a post IS the chapter (one picture), there
-        # are no chapter anchors for the generic engine. Dedicated
-        # lib-multisrc/danbooru parser: /posts?tags=order:score
-        # popular, /posts latest, /posts?tags=<q> search,
-        # article.post-preview cards, detail /posts/<id> with
-        # #image data-large-file-url as the single page. No UA
-        # override (Cloudflare clearance from WebView must stay
-        # valid), one request per screen, no probing burst.
-        src = self.read(
-            "lib-multisrc/danbooru/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/danbooru/DanbooruSource.kt")
-        for needle in ("HostLock.verify()", "order:score",
-                       "article.post-preview", "post-preview-link",
-                       "data-large-file-url", "Post (1 picture)",
-                       "search-tag", "Just a moment"):
-            self.assertIn(needle, src)
-        self.assertNotIn("Windows NT", src)
-        metas = [m for m in find_extensions()
-                 if m["slug"] == "danbooru"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 2)
-        gradle = self.read("src/all/danbooru/build.gradle.kts")
-        self.assertIn("lib-multisrc:danbooru", gradle)
-        self.assertNotIn("lib-multisrc:genericen", gradle)
-
-
     def test_elitebabes_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Elite Babes
         # Terbaru "no titles parsed", last error HTTP 404
@@ -1943,35 +1914,6 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertGreaterEqual(metas[0]["versionCode"], 2)
         gradle = self.read("src/all/comickunoriginal/build.gradle.kts")
         self.assertIn("lib-multisrc:comick", gradle)
-        self.assertNotIn("lib-multisrc:genericen", gradle)
-
-
-    def test_danbooru_post_chapter_20261228(self):
-        # Regression 28 Dec 2026 (user screenshot): Danbooru detail
-        # "0 bab / Tidak ada bab yang ditemukan". Danbooru is an
-        # image board: a post IS the chapter (one picture), there
-        # are no chapter anchors for the generic engine. Dedicated
-        # lib-multisrc/danbooru parser: /posts?tags=order:score
-        # popular, /posts latest, /posts?tags=<q> search,
-        # article.post-preview cards, detail /posts/<id> with
-        # #image data-large-file-url as the single page. No UA
-        # override (Cloudflare clearance from WebView must stay
-        # valid), one request per screen, no probing burst.
-        src = self.read(
-            "lib-multisrc/danbooru/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/danbooru/DanbooruSource.kt")
-        for needle in ("HostLock.verify()", "order:score",
-                       "article.post-preview", "post-preview-link",
-                       "data-large-file-url", "Post (1 picture)",
-                       "search-tag", "Just a moment"):
-            self.assertIn(needle, src)
-        self.assertNotIn("Windows NT", src)
-        metas = [m for m in find_extensions()
-                 if m["slug"] == "danbooru"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 2)
-        gradle = self.read("src/all/danbooru/build.gradle.kts")
-        self.assertIn("lib-multisrc:danbooru", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
