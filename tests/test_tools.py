@@ -4058,6 +4058,35 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
+    def test_comicland_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 05:58 WITA (user screenshot):
+        # ComicLand Terbaru empty, generic engine probed Madara/
+        # MangaThemesia URLs on comicland.org (React SPA). Dedicated
+        # parser on the site JSON API found in its JS bundle:
+        # api.comicland.org/api/comics (Terbaru), /comics/popular,
+        # /comic/search?q=, /comic/detail?slug=,
+        # /chapter/pages_by_index?slug=&index=. Verified live
+        # 29 Dec 2026: list/popular/search/detail 45 chapters,
+        # reader pages + cover HTTP 200 on cdn.comicland.org.
+        src = self.read(
+            "lib-multisrc/comicland/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/comicland/ComicLandSource.kt")
+        for needle in ("HostLock.verify()", "api.comicland.org/api",
+                       "/comics/popular", "/comic/search",
+                       "/comic/detail?slug=",
+                       "/chapter/pages_by_index",
+                       "cover_url", "chapter_index"):
+            self.assertIn(needle, src)
+        self.assertNotIn("m_orderby", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "comicland"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/comicland/build.gradle.kts")
+        self.assertIn("lib-multisrc:comicland", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
 def test_ahrigallery_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Ahri Gallery
         # Terbaru "no titles parsed", last error HTTP 404
