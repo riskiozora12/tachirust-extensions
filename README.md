@@ -359,9 +359,7 @@ its respective owners; takedown requests via GitHub issues.
 | MangaNel | English | MIXED | https://manganel.me |
 | MangaNow | English | MIXED | https://manganow.to |
 | MangaOnline.fun | English | MIXED | https://mangaonline.fun |
-| MangaOwl.io (unoriginal) | English | MIXED | https://mangaowl.io |
 | MangaPanda.onl | English | MIXED | https://mangapanda.onl |
-| MangaPark.tv (unoriginal) | English | NSFW | https://mangapark.tv |
 | MangaPill | English | MIXED | https://mangapill.com |
 | MangaPlaza | English | MIXED | https://mangaplaza.com |
 | MangaRead.org | English | MIXED | https://www.mangaread.org |
