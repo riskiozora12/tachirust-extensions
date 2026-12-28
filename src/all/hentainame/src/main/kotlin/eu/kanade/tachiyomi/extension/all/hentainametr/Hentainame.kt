@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.all.hentainametr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.hentainame.HentaiNameSource
 
-/** Hentai.name (all): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Hentainame : GenericEnSource("Hentai.name", "https://www.hentai.name", "all")
+/** Hentai.name (all): dedicated parser lib-multisrc/hentainame since
+ * 28 Dec 2026 (generic engine showed a single "Last Searches" card).
+ * Own icon. */
+class Hentainame : HentaiNameSource()
