@@ -7,3 +7,4 @@ import eu.kanade.tachiyomi.multisrc.gensura.GensuraSource
  * Compile-check trigger after settings reconciliation (b5a2281).
  */
 class Gensura : GensuraSource()
+// compile-check 29 Des 2026 serial
