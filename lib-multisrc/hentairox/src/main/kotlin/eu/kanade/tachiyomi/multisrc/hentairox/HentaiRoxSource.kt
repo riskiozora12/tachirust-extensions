@@ -194,7 +194,7 @@ abstract class HentaiRoxSource(
                 created.url = manga.url
                 created.title = title
                 created.thumbnail_url = doc
-                    .selectFirst("img[src$=/cover.jpg]")
+                    .selectFirst("img[src$='/cover.jpg']")
                     ?.attr("src")?.let { absoluteUrl(it) }
                     ?: manga.thumbnail_url
                 created.author = author ?: artist
