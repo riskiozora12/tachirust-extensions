@@ -1,0 +1,17 @@
+{
+  "name": "\u3084\u308f\u3089\u304b\u30b9\u30d4\u30ea\u30c3\u30c4",
+  "slug": "source9",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.source9tr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\u3084\u308f\u3089\u304b\u30b9\u30d4\u30ea\u30c3\u30c4",
+      "lang": "ja",
+      "baseUrl": "https://yawaspi.com",
+      "versionId": 2
+    }
+  ]
+}

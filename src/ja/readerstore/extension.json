@@ -1,0 +1,17 @@
+{
+  "name": "Reader Store",
+  "slug": "readerstore",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.readerstoretr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Reader Store",
+      "lang": "ja",
+      "baseUrl": "https://ebookstore.sony.jp",
+      "versionId": 2
+    }
+  ]
+}

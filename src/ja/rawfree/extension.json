@@ -1,0 +1,17 @@
+{
+  "name": "Rawfree",
+  "slug": "rawfree",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.rawfreetr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Rawfree",
+      "lang": "ja",
+      "baseUrl": "https://rawfree.mobi",
+      "versionId": 2
+    }
+  ]
+}

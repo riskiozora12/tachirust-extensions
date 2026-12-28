@@ -1,0 +1,17 @@
+{
+  "name": "Tonari no Young Jump",
+  "slug": "tonarinoyoungjump",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.tonarinoyoungjumptr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Tonari no Young Jump",
+      "lang": "ja",
+      "baseUrl": "https://tonarinoyj.jp",
+      "versionId": 2
+    }
+  ]
+}

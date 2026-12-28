@@ -1,0 +1,17 @@
+{
+  "name": "NHentai.website",
+  "slug": "nhentaiwebsite",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.nhentaiwebsitetr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "NHentai.website",
+      "lang": "ja",
+      "baseUrl": "https://nhentai.website",
+      "versionId": 2
+    }
+  ]
+}

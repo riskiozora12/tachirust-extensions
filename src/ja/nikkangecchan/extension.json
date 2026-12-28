@@ -1,0 +1,17 @@
+{
+  "name": "Nikkangecchan",
+  "slug": "nikkangecchan",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.nikkangecchantr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Nikkangecchan",
+      "lang": "ja",
+      "baseUrl": "https://nikkangecchan.jp",
+      "versionId": 2
+    }
+  ]
+}

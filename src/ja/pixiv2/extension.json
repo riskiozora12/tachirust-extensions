@@ -1,0 +1,17 @@
+{
+  "name": "Pixiv\u30b3\u30df\u30c3\u30af",
+  "slug": "pixiv2",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.pixiv2tr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Pixiv\u30b3\u30df\u30c3\u30af",
+      "lang": "ja",
+      "baseUrl": "https://comic.pixiv.net",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Manga Time Square",
+  "slug": "mangatimesquare",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.mangatimesquaretr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Manga Time Square",
+      "lang": "ja",
+      "baseUrl": "https://mangatime-square.com",
+      "versionId": 2
+    }
+  ]
+}

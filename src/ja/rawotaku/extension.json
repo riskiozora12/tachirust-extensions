@@ -1,0 +1,17 @@
+{
+  "name": "Raw Otaku",
+  "slug": "rawotaku",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.rawotakutr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Raw Otaku",
+      "lang": "ja",
+      "baseUrl": "https://rawotaku.com",
+      "versionId": 2
+    }
+  ]
+}

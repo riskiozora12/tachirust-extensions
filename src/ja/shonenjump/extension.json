@@ -1,0 +1,17 @@
+{
+  "name": "Shonen Jump+",
+  "slug": "shonenjump",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.shonenjumptr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Shonen Jump+",
+      "lang": "ja",
+      "baseUrl": "https://shonenjumpplus.com",
+      "versionId": 2
+    }
+  ]
+}

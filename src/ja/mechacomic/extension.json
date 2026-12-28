@@ -1,0 +1,17 @@
+{
+  "name": "Mecha Comic",
+  "slug": "mechacomic",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.mechacomictr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Mecha Comic",
+      "lang": "ja",
+      "baseUrl": "https://mechacomic.jp",
+      "versionId": 2
+    }
+  ]
+}

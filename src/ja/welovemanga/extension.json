@@ -1,0 +1,17 @@
+{
+  "name": "WeLoveManga",
+  "slug": "welovemanga",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.welovemangatr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "WeLoveManga",
+      "lang": "ja",
+      "baseUrl": "https://weloma.net",
+      "versionId": 2
+    }
+  ]
+}

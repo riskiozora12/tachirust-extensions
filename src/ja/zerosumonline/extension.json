@@ -1,0 +1,17 @@
+{
+  "name": "Zerosum Online",
+  "slug": "zerosumonline",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.zerosumonlinetr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Zerosum Online",
+      "lang": "ja",
+      "baseUrl": "https://zerosumonline.com",
+      "versionId": 2
+    }
+  ]
+}

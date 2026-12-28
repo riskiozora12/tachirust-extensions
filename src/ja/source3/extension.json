@@ -1,0 +1,17 @@
+{
+  "name": "\u30ab\u30c9\u30b3\u30df",
+  "slug": "source3",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.source3tr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\u30ab\u30c9\u30b3\u30df",
+      "lang": "ja",
+      "baseUrl": "https://comic-walker.com",
+      "versionId": 2
+    }
+  ]
+}

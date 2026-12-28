@@ -1,0 +1,17 @@
+{
+  "name": "Our Feel",
+  "slug": "ourfeel",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.ourfeeltr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Our Feel",
+      "lang": "ja",
+      "baseUrl": "https://ourfeel.jp",
+      "versionId": 2
+    }
+  ]
+}

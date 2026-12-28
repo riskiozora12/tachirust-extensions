@@ -1,0 +1,17 @@
+{
+  "name": "Ohta Web Comic",
+  "slug": "ohtawebcomic",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.ohtawebcomictr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Ohta Web Comic",
+      "lang": "ja",
+      "baseUrl": "https://webcomic.ohtabooks.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Twi4",
+  "slug": "twi4",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.twi4tr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Twi4",
+      "lang": "ja",
+      "baseUrl": "https://sai-zen-sen.jp/comics/twi4",
+      "versionId": 2
+    }
+  ]
+}

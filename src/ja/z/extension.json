@@ -1,0 +1,17 @@
+{
+  "name": "\u30de\u30f3\u30ac\u56f3\u66f8\u9928Z",
+  "slug": "z",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.ztr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "\u30de\u30f3\u30ac\u56f3\u66f8\u9928Z",
+      "lang": "ja",
+      "baseUrl": "https://www.mangaz.com",
+      "versionId": 2
+    }
+  ]
+}

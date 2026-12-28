@@ -1,0 +1,17 @@
+{
+  "name": "RimacomiPlus",
+  "slug": "rimacomiplus",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.rimacomiplustr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "RimacomiPlus",
+      "lang": "ja",
+      "baseUrl": "https://rimacomiplus.jp",
+      "versionId": 2
+    }
+  ]
+}

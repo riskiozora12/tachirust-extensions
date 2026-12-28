@@ -1,0 +1,17 @@
+{
+  "name": "Raw1001",
+  "slug": "raw1001",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.raw1001tr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Raw1001",
+      "lang": "ja",
+      "baseUrl": "https://raw1001.net",
+      "versionId": 2
+    }
+  ]
+}

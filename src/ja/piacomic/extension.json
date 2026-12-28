@@ -1,0 +1,17 @@
+{
+  "name": "PiaComic",
+  "slug": "piacomic",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.piacomictr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "PiaComic",
+      "lang": "ja",
+      "baseUrl": "https://piacomic.jp",
+      "versionId": 2
+    }
+  ]
+}

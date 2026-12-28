@@ -1,0 +1,17 @@
+{
+  "name": "Manraku",
+  "slug": "manraku",
+  "pkg": "eu.kanade.tachiyomi.extension.ka.manrakutr",
+  "lang": "ka",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manraku",
+      "lang": "ka",
+      "baseUrl": "https://manraku.ge",
+      "versionId": 2
+    }
+  ]
+}

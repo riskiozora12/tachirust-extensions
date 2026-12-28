@@ -1,0 +1,17 @@
+{
+  "name": "Simply Hentai",
+  "slug": "simplyhentai",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.simplyhentaitr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Simply Hentai",
+      "lang": "ja",
+      "baseUrl": "https://www.simply-hentai.com",
+      "versionId": 2
+    }
+  ]
+}

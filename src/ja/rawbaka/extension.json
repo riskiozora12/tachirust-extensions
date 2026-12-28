@@ -1,0 +1,17 @@
+{
+  "name": "RawBaka",
+  "slug": "rawbaka",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.rawbakatr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "RawBaka",
+      "lang": "ja",
+      "baseUrl": "https://rawbaka.site",
+      "versionId": 2
+    }
+  ]
+}

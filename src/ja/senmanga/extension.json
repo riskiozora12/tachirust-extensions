@@ -1,0 +1,17 @@
+{
+  "name": "Sen Manga",
+  "slug": "senmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.senmangatr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Sen Manga",
+      "lang": "ja",
+      "baseUrl": "https://raw.senmanga.com",
+      "versionId": 2
+    }
+  ]
+}

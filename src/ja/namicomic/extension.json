@@ -1,0 +1,17 @@
+{
+  "name": "Nami Comic",
+  "slug": "namicomic",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.namicomictr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Nami Comic",
+      "lang": "ja",
+      "baseUrl": "https://namicomic.jp",
+      "versionId": 2
+    }
+  ]
+}

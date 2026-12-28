@@ -1,0 +1,17 @@
+{
+  "name": "Sugo Comics",
+  "slug": "sugocomics",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.sugocomicstr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Sugo Comics",
+      "lang": "ja",
+      "baseUrl": "https://nadeshiko-shoten.jp",
+      "versionId": 2
+    }
+  ]
+}

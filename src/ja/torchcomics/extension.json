@@ -1,0 +1,17 @@
+{
+  "name": "Torch Comics",
+  "slug": "torchcomics",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.torchcomicstr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Torch Comics",
+      "lang": "ja",
+      "baseUrl": "https://to-ti.in",
+      "versionId": 2
+    }
+  ]
+}

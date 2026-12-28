@@ -1,0 +1,17 @@
+{
+  "name": "U-NEXT",
+  "slug": "unext",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.unexttr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "U-NEXT",
+      "lang": "ja",
+      "baseUrl": "https://video.unext.jp",
+      "versionId": 2
+    }
+  ]
+}

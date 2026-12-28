@@ -1,0 +1,17 @@
+{
+  "name": "RawINU",
+  "slug": "rawinu",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.rawinutr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "RawINU",
+      "lang": "ja",
+      "baseUrl": "https://rawinu.com",
+      "versionId": 2
+    }
+  ]
+}
