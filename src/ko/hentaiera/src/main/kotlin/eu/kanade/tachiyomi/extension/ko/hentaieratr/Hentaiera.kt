@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.extension.ko.hentaieratr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.hentaiera.HentaiEraSource
 
-/** HentaiEra (ko): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Hentaiera : GenericEnSource("HentaiEra", "https://hentaiera.com", "ko")
+/** HentaiEra (ko): dedicated gallery parser (28 Dec 2026 fix:
+ * generic engine showed category names as titles, detail 0 bab). */
+class Hentaiera : HentaiEraSource("ko")
