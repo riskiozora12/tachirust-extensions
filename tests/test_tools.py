@@ -1324,5 +1324,36 @@ class MegaUpdate20261228Test(unittest.TestCase):
             self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
+    def test_airibox_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Airibox Terbaru
+        # "no titles parsed", last error HTTP 404 /series/?page=1.
+        # airibox.top is a plain WordPress photo-album blog
+        # (twentytwentyfive), not a manga theme: cards are
+        # li.wp-block-post in the main ul.wp-block-post-template
+        # (.wp-block-post-title a + first .entry-content img as
+        # cover, 10/page, /page/N/, 21 pages live; the latest-posts
+        # widget reuses the card markup and must be excluded or an
+        # empty search returns fake results), search = /?s=<q>
+        # (+/page/N/?s=<q>), one post = one chapter, reader =
+        # .entry-content img (305-740 photos/post live). No
+        # popularity data exists, so Popular = newest.
+        src = self.read(
+            "lib-multisrc/airibox/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/airibox/AiriboxSource.kt")
+        for needle in ("HostLock.verify()", "li.wp-block-post",
+                       "ul.wp-block-post-template",
+                       "wp-container-core-post-template",
+                       ".wp-block-post-title", ".entry-content img",
+                       "/page/", "?s=", "Album ("):
+            self.assertIn(needle, src)
+        self.assertNotIn("/series/", src)
+        metas = [m for m in find_extensions() if m["slug"] == "airibox"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/all/airibox/build.gradle.kts")
+        self.assertIn("lib-multisrc:airibox", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
 if __name__ == "__main__":
     unittest.main()
