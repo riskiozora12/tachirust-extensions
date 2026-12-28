@@ -4028,6 +4028,39 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
+
+
+    def test_chikari_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 (user screenshot): Terbaru "no
+        # titles parsed" from the generic engine. chikari.moe is a
+        # SvelteKit SPA with no cards in listing HTML. Dedicated
+        # parser adapted from upstream Keiyoushi Chikari
+        # (Apache-2.0), verified live via impit_tls + curl:
+        # /api/series?sort=popular|updated&type=manga|manhwa|manhua
+        # &content_rating=...&limit=36&offset=N (36 cards, search
+        # "solo" -> Solo Leveling), detail /api/series/<slug>,
+        # chapters /chapters?order=desc&limit=200 (per-scanlator
+        # ?scan= rows), reader /chapters/<number> pages[].
+        # HTTP 429 challenge_required = honest WebView error,
+        # Turnstile never automated; requests spaced 2s.
+        src = self.read(
+            "lib-multisrc/chikari/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/chikari/ChikariSource.kt")
+        for needle in ("HostLock.verify()", "/api/series",
+                       '"sort"', '"updated"', '"popular"',
+                       "content_rating", "challenge_required",
+                       "/chapters", '"scan"', "cover_url",
+                       "alt_titles", "ContentRatingFilter",
+                       "GenreFilter"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "chikari"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/chikari/build.gradle.kts")
+        self.assertIn("lib-multisrc:chikari", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
     def test_alphamanga_dedicated_parser_20261229(self):
         # Regression 29 Dec 2026 (user screenshot): Alpha Manga
         # Terbaru "no titles parsed" from the generic engine
