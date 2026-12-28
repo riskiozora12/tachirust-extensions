@@ -594,7 +594,6 @@ its respective owners; takedown requests via GitHub issues.
 | FoamGirl | all | NSFW | https://foamgirl.net |
 | FTV Hunter | all | NSFW | https://www.ftvhunter.com |
 | Gaoqingpao | all | NSFW | https://www.gaoqingpao.com |
-| Grabber Zone | all | SAFE | https://grabber.zone |
 | Hentai Cosplay | all | NSFW | https://hentai-cosplay-xxx.com |
 | Hentai Image | all | NSFW | https://hentai-img.com |
 | Hentai.name | all | NSFW | https://www.hentai.name |
