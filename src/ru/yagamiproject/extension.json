@@ -1,0 +1,17 @@
+{
+  "name": "YagamiProject",
+  "slug": "yagamiproject",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.yagamiprojecttr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "YagamiProject",
+      "lang": "ru",
+      "baseUrl": "https://read.yagami.me",
+      "versionId": 2
+    }
+  ]
+}

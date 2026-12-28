@@ -1,0 +1,17 @@
+{
+  "name": "KingsManga",
+  "slug": "kingsmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.th.kingsmangatr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "KingsManga",
+      "lang": "th",
+      "baseUrl": "https://www.kingsmanga.net",
+      "versionId": 2
+    }
+  ]
+}

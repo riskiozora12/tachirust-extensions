@@ -1,0 +1,17 @@
+{
+  "name": "DoujinB",
+  "slug": "doujinb",
+  "pkg": "eu.kanade.tachiyomi.extension.th.doujinbtr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "DoujinB",
+      "lang": "th",
+      "baseUrl": "https://doujinb.com",
+      "versionId": 2
+    }
+  ]
+}

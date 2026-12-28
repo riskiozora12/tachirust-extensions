@@ -1,0 +1,17 @@
+{
+  "name": "1668Manga",
+  "slug": "1668manga",
+  "pkg": "eu.kanade.tachiyomi.extension.th.1668mangatr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "1668Manga",
+      "lang": "th",
+      "baseUrl": "https://1668manga.com",
+      "versionId": 2
+    }
+  ]
+}

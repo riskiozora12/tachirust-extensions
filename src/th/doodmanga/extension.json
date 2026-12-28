@@ -1,0 +1,17 @@
+{
+  "name": "Doodmanga",
+  "slug": "doodmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.th.doodmangatr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Doodmanga",
+      "lang": "th",
+      "baseUrl": "https://www.doodmanga.com",
+      "versionId": 2
+    }
+  ]
+}

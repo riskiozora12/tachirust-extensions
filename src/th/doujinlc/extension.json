@@ -1,0 +1,17 @@
+{
+  "name": "Doujin-Lc",
+  "slug": "doujinlc",
+  "pkg": "eu.kanade.tachiyomi.extension.th.doujinlctr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Doujin-Lc",
+      "lang": "th",
+      "baseUrl": "https://doujin-lc.net",
+      "versionId": 2
+    }
+  ]
+}

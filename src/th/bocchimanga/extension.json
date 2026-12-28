@@ -1,0 +1,17 @@
+{
+  "name": "BocchiManga",
+  "slug": "bocchimanga",
+  "pkg": "eu.kanade.tachiyomi.extension.th.bocchimangatr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "BocchiManga",
+      "lang": "th",
+      "baseUrl": "https://bocchi-manga.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Bully Manga",
+  "slug": "bullymanga",
+  "pkg": "eu.kanade.tachiyomi.extension.th.bullymangatr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Bully Manga",
+      "lang": "th",
+      "baseUrl": "https://bully-manga.com",
+      "versionId": 2
+    }
+  ]
+}

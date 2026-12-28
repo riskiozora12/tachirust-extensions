@@ -1,0 +1,17 @@
+{
+  "name": "Go Manga",
+  "slug": "gomanga",
+  "pkg": "eu.kanade.tachiyomi.extension.th.gomangatr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Go Manga",
+      "lang": "th",
+      "baseUrl": "https://www.go-mangax.com",
+      "versionId": 2
+    }
+  ]
+}

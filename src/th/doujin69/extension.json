@@ -1,0 +1,17 @@
+{
+  "name": "Doujin69",
+  "slug": "doujin69",
+  "pkg": "eu.kanade.tachiyomi.extension.th.doujin69tr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Doujin69",
+      "lang": "th",
+      "baseUrl": "https://doujin69.com",
+      "versionId": 2
+    }
+  ]
+}

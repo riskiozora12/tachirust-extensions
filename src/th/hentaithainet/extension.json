@@ -1,0 +1,17 @@
+{
+  "name": "HentaiThai.net",
+  "slug": "hentaithainet",
+  "pkg": "eu.kanade.tachiyomi.extension.th.hentaithainettr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiThai.net",
+      "lang": "th",
+      "baseUrl": "https://hentaithai.net",
+      "versionId": 2
+    }
+  ]
+}

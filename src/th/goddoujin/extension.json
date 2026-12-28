@@ -1,0 +1,17 @@
+{
+  "name": "God-Doujin",
+  "slug": "goddoujin",
+  "pkg": "eu.kanade.tachiyomi.extension.th.goddoujintr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "God-Doujin",
+      "lang": "th",
+      "baseUrl": "https://god-doujin.com",
+      "versionId": 2
+    }
+  ]
+}

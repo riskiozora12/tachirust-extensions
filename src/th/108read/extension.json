@@ -1,0 +1,17 @@
+{
+  "name": "108Read",
+  "slug": "108read",
+  "pkg": "eu.kanade.tachiyomi.extension.th.108readtr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "108Read",
+      "lang": "th",
+      "baseUrl": "https://www.108read.com",
+      "versionId": 2
+    }
+  ]
+}
