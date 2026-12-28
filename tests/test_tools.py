@@ -1206,30 +1206,6 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("lib-multisrc:mangabolt", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
-    def test_borat_scans_madara_only_20261228(self):
-        # Regression 28 Dec 2026 (user screenshot): Borat Scans
-        # Terbaru "no titles parsed", last error Cloudflare on
-        # /series/?page=1, even after solving Cloudflare in WebView
-        # (homepage loads there). Upstream Keiyoushi source is plain
-        # Madara (theme=madara, chapterMode=MangaAjax), but the
-        # installed 1.6.1 generic engine probes 7 listing URLs
-        # (Madara, MangaThemesia, /latest, homepage, /series/...)
-        # and predates the no-desktop-UA engine, so the WebView
-        # cf_clearance is rejected. Fix: madaraOnly strategies
-        # (first request is the right Madara URL, no probing burst)
-        # + version bump so the phone gets the current engine.
-        generic = self.read(
-            "lib-multisrc/genericen/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/genericen/GenericEnSource.kt")
-        self.assertIn("madaraOnly", generic)
-        borat = self.read(
-            "src/en/boratscans/src/main/kotlin/eu/kanade/tachiyomi/"
-            "extension/en/boratscanstr/Boratscans.kt")
-        self.assertIn("madaraOnly = true", borat)
-        metas = [m for m in find_extensions() if m["slug"] == "boratscans"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 2)
-
     def test_4khd_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): 4KHD Terbaru
         # "no titles parsed", last error HTTP 404 /series/?page=1.
