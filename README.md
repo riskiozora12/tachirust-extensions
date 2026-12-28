@@ -511,8 +511,6 @@ its respective owners; takedown requests via GitHub issues.
 | Milftoon | English | NSFW | https://milftoon.xxx |
 | Mist Scans | English | MIXED | https://mistscans.to |
 | MLBB Lore Comics | English | SAFE | https://play.mobilelegends.com |
-| Monochrome Custom | English | SAFE | https://monochromecms.netlify.app |
-| Monochrome Scans | English | SAFE | https://manga.d34d.one |
 | Multporn | English | NSFW | https://multporn.net |
 | MurimScan | English | MIXED | https://www.murimscans.site |
 | MyAdultComics | English | NSFW | https://myadultcomics.com |
