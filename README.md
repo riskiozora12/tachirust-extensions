@@ -699,8 +699,6 @@ its respective owners; takedown requests via GitHub issues.
 | CosplayTele | all | NSFW | https://cosplaytele.com |
 | Cubari | all | SAFE | https://cubari.moe |
 | Danbooru | all | NSFW | https://danbooru.donmai.us |
-| DeviantArt | all | MIXED | https://www.deviantart.com |
-| DouDouDoujin | all | MIXED | https://doudoudoujin.com |
 | Doujiva | all | NSFW | https://doujiva.com |
 | e621 | all | NSFW | https://e621.net |
 | Elite Babes | all | NSFW | https://www.elitebabes.com |

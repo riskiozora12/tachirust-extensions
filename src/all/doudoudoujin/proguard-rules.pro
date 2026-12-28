@@ -1,6 +1,0 @@
--keep class eu.kanade.tachiyomi.extension.** { *; }
--keep class eu.kanade.tachiyomi.multisrc.** { *; }
--dontwarn eu.kanade.tachiyomi.**
--dontwarn uy.kohesive.injekt.**
--keep class kotlin.** { *; }
--keep class kotlinx.** { *; }
