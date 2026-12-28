@@ -165,10 +165,6 @@ its respective owners; takedown requests via GitHub issues.
 | BabeSource | English | NSFW | https://babesource.com |
 | Baetoon | English | SAFE | https://baetoon.com |
 | Bakaloli | English | MIXED | https://bakaloli.eu |
-| Bakkin | English | SAFE | https://bakkin.moe/reader |
-| Bakkin Self-hosted | English | SAFE | https://127.0.0.1 |
-| BatCave | English | SAFE | https://batcave.biz |
-| Battle In 5 Seconds After Meeting | English | SAFE | https://www.deatte5.com |
 | Bbato | English | MIXED | https://bato1.co.uk |
 | BookWalker | English | MIXED | https://bookwalker.com |
 | Borat Scans | English | SAFE | https://boratscans.com |
