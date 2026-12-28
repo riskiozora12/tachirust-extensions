@@ -68,12 +68,13 @@ abstract class EHentaiSource(
 
     private class CategoryFilter(name: String, val bit: Int) : Filter.TriState(name)
 
-    override fun getFilterList(): FilterList = FilterList(
+    private class CategoryGroup :
         Filter.Group<CategoryFilter>(
             "Exclude category",
             CATEGORIES.map { CategoryFilter(it.first, it.second) },
-        ),
-    )
+        )
+
+    override fun getFilterList(): FilterList = FilterList(CategoryGroup())
 
     // Cursor pagination: page N>1 needs the last gallery id of page
     // N-1 (?next=). Cache the next cursor per listing key.
