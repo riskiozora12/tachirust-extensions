@@ -1,0 +1,17 @@
+{
+  "name": "Web Komik Dewasa",
+  "slug": "webkomikdewasa",
+  "pkg": "eu.kanade.tachiyomi.extension.id.webkomikdewasatr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Web Komik Dewasa",
+      "lang": "id",
+      "baseUrl": "https://webkomikdewasa.top",
+      "versionId": 2
+    }
+  ]
+}

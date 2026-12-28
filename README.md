@@ -2514,3 +2514,9 @@ its respective owners; takedown requests via GitHub issues.
 | Pixiv | zh-tw | MIXED | https://www.pixiv.net |
 | MangaDot | zu | MIXED | https://mangadot.to |
 | XCOMIC | zu | MIXED | https://xcomic.me |
+| IndoManhwa | Indonesia | MIXED | https://indomanhwa.com |
+| Indokomik | Indonesia | NSFW | https://indokomik.com |
+| Nakaltoon | Indonesia | NSFW | https://nakaltoon.net |
+| Web Komik Dewasa | Indonesia | NSFW | https://webkomikdewasa.top |
+| KomikDoujin | Indonesia | NSFW | https://komikdoujin.com |
+| DoujinManhwa | Indonesia | NSFW | https://www.doujinmanhwa.com |

@@ -1,0 +1,17 @@
+{
+  "name": "Indokomik",
+  "slug": "indokomik",
+  "pkg": "eu.kanade.tachiyomi.extension.id.indokomiktr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Indokomik",
+      "lang": "id",
+      "baseUrl": "https://indokomik.com",
+      "versionId": 2
+    }
+  ]
+}

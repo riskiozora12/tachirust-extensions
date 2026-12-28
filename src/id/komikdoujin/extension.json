@@ -1,0 +1,17 @@
+{
+  "name": "KomikDoujin",
+  "slug": "komikdoujin",
+  "pkg": "eu.kanade.tachiyomi.extension.id.komikdoujintr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "KomikDoujin",
+      "lang": "id",
+      "baseUrl": "https://komikdoujin.com",
+      "versionId": 2
+    }
+  ]
+}

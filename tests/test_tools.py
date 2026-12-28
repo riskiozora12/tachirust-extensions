@@ -1230,6 +1230,40 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertEqual(len(metas), 1)
         self.assertGreaterEqual(metas[0]["versionCode"], 2)
 
+    def test_enam_sumber_indo_20261228(self):
+        # Owner order 28 Dec 2026: add IndoManhwa, Indokomik,
+        # Nakaltoon, WebKomikDewasa, KomikDoujin, DoujinManhwa.
+        # Live-proven shapes: indokomik/nakaltoon root-slug detail
+        # with data-start chapter offsets + sequential
+        # /img/img{id}_{page}.webp pages; doujinmanhwa JSON API
+        # /api/public-comics + /api/public-comic?slug=;
+        # komikdoujin .komik-card /series/ + /chapter/;
+        # webkomikdewasa MangaThemesia .bsx + ts_reader (generic).
+        want = {
+            "indomanhwa": "https://indomanhwa.com",
+            "indokomik": "https://indokomik.com",
+            "nakaltoon": "https://nakaltoon.net",
+            "webkomikdewasa": "https://webkomikdewasa.top",
+            "komikdoujin": "https://komikdoujin.com",
+            "doujinmanhwa": "https://www.doujinmanhwa.com",
+        }
+        metas = {m["slug"]: m for m in find_extensions()
+                 if m["slug"] in want and m["lang"] == "id"}
+        self.assertEqual(sorted(metas), sorted(want))
+        for slug, base in want.items():
+            self.assertEqual(metas[slug]["sources"][0]["baseUrl"], base)
+            self.assertEqual(metas[slug]["sources"][0]["versionId"], 2)
+        arsip = self.read(
+            "lib-multisrc/arsipbab/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/arsipbab/ArsipBabSource.kt")
+        self.assertIn("data-start", arsip)
+        self.assertIn("numberOfPages", arsip)
+        doujin = self.read(
+            "src/id/doujinmanhwa/src/main/kotlin/eu/kanade/tachiyomi/"
+            "extension/id/doujinmanhwatr/DoujinManhwa.kt")
+        self.assertIn("/api/public-comics", doujin)
+        self.assertIn("/api/public-comic?slug=", doujin)
+
 
 if __name__ == "__main__":
     unittest.main()

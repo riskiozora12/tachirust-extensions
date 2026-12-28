@@ -1,0 +1,17 @@
+{
+  "name": "DoujinManhwa",
+  "slug": "doujinmanhwa",
+  "pkg": "eu.kanade.tachiyomi.extension.id.doujinmanhwatr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "DoujinManhwa",
+      "lang": "id",
+      "baseUrl": "https://www.doujinmanhwa.com",
+      "versionId": 2
+    }
+  ]
+}
