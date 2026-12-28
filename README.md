@@ -367,9 +367,7 @@ its respective owners; takedown requests via GitHub issues.
 | Mangasushi | English | SAFE | https://mangasushi.org |
 | MangaToday | English | MIXED | https://mangatoday.fun |
 | Mangatown | English | MIXED | https://www.mangatown.com |
-| Mango | English | SAFE | https://127.0.0.1:9000 |
 | Manhua Plus | English | SAFE | https://manhuaplus.com |
-| ManhuaHot | English | SAFE | https://manhuahot.com |
 | Manhuanext | English | SAFE | https://manhuanext.com |
 | ManhuaPlus (Unoriginal) | English | SAFE | https://manhuaplus.org |
 | ManhuaPlus.top | English | SAFE | https://manhuaplus.top |
