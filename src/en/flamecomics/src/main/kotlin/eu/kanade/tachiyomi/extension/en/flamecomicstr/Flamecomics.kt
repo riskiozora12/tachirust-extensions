@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.extension.en.flamecomicstr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.flamecomics.FlameComicsSource
 
-/** Flame Comics: English source added 28 Dec 2026 from the Keiyoushi catalog
- * (user order: all English sources). Generic multi-theme engine; own icon. */
-class Flamecomics : GenericEnSource("Flame Comics", "https://flamecomics.xyz")
+/** Flame Comics: dedicated __NEXT_DATA__ parser (29 Dec 2026),
+ * one card per series with CDN covers. Own icon, host-locked. */
+class Flamecomics : FlameComicsSource()
