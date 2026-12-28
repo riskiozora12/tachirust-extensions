@@ -588,7 +588,6 @@ its respective owners; takedown requests via GitHub issues.
 | FTV Hunter | all | NSFW | https://www.ftvhunter.com |
 | Gaoqingpao | all | NSFW | https://www.gaoqingpao.com |
 | Hentai Cosplay | all | NSFW | https://hentai-cosplay-xxx.com |
-| Hentai Image | all | NSFW | https://hentai-img.com |
 | Hentai.name | all | NSFW | https://www.hentai.name |
 | Hentai20.ink (unoriginal) | all | NSFW | https://www.hentai20.ink |
 | HentaiClap | all | NSFW | https://hentaiclap.com |
