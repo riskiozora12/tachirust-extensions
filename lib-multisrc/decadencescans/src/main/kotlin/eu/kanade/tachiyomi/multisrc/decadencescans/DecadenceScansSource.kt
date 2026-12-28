@@ -49,6 +49,8 @@ import java.util.Locale
  *    space, trimmed).
  * No desktop UA override: the app/WebView mobile UA stays.
  * versionId = 2, host-locked, own icon.
+ * Compile-check re-trigger 29 Dec 2026: first CI run failed
+ * configuring an unrelated missing module before compiling.
  */
 open class DecadenceScansSource : HttpSource() {
     init { HostLock.verify() }
