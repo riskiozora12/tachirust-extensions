@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate every extension module. English and Indonesian only.
+"""Validate every extension module. All languages (28 Dec 2026).
 
 28 Dec 2026 (audit EXT-B1-007/009): host-lock and settings checks run
 on comment/string-stripped code, so a commented-out HostLock.verify()
@@ -136,7 +136,7 @@ def validate(root=None):
             if field not in m:
                 errors.append(f"{where}: missing {field}")
         if m.get("lang") not in ALLOWED_LANGS:
-            errors.append(f"{where}: lang must be en or id, got {m.get('lang')!r}")
+            errors.append(f"{where}: lang not allowed, got {m.get('lang')!r}")
         if not SLUG_RE.match(str(m.get("slug", ""))):
             errors.append(f"{where}: bad slug")
         if not PKG_RE.match(str(m.get("pkg", ""))):
@@ -167,9 +167,15 @@ def validate(root=None):
             if digest in seen_icons and seen_icons[digest] != src_name:
                 errors.append(f"{where}: icon.png duplicates {seen_icons[digest]} (each source needs its own site logo)")
             seen_icons[digest] = src_name
-            for dpi in ("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"):
-                if not os.path.isfile(os.path.join(m["_dir"], "src/main/res", f"mipmap-{dpi}", "ic_launcher.png")):
-                    errors.append(f"{where}: missing mipmap-{dpi}/ic_launcher.png")
+            # Mipmaps either committed, or generated at build time from
+            # icon.png by the generateIcon task (all-languages batch
+            # 28 Dec 2026: 2298 modules, no 5x duplicate PNGs in git).
+            gradle_path = os.path.join(m["_dir"], "build.gradle.kts")
+            gradle_text = _read(gradle_path) if os.path.isfile(gradle_path) else ""
+            if "generateIcon" not in gradle_text:
+                for dpi in ("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"):
+                    if not os.path.isfile(os.path.join(m["_dir"], "src/main/res", f"mipmap-{dpi}", "ic_launcher.png")):
+                        errors.append(f"{where}: missing mipmap-{dpi}/ic_launcher.png")
         if not os.path.isfile(os.path.join(m["_dir"], "build.gradle.kts")):
             errors.append(f"{where}: missing build.gradle.kts")
         else:
@@ -213,7 +219,7 @@ def validate(root=None):
                     errors.append(f"{manifest}: extension class {fqcn} not declared in module (ClassNotFound on device)")
         for s in m.get("sources") or []:
             if s.get("lang") not in ALLOWED_LANGS:
-                errors.append(f"{where}: source lang must be en or id")
+                errors.append(f"{where}: source lang not allowed")
             if not str(s.get("baseUrl", "")).startswith("https://"):
                 errors.append(f"{where}: source baseUrl must be https")
             sid = source_id(s["name"], s["lang"], s.get("versionId", 1))

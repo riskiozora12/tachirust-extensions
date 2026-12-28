@@ -1,7 +1,8 @@
 import hashlib, json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ALLOWED_LANGS = {"en", "id"}
-PKG_RE = re.compile(r"^eu\.kanade\.tachiyomi\.extension\.(en|id)\.[a-z0-9]+$")
+# All languages (owner order 28 Dec 2026: semua bahasa juga).
+ALLOWED_LANGS = {"other", "ps", "eo", "sq", "cv", "es", "gn", "ilo", "bho", "gu", "pl", "lus", "rm", "ee", "kok", "eu", "zu", "mi", "ky", "bg", "ko", "bs", "gl", "sv", "lmo", "hmn", "kk", "is", "lb", "sm", "am", "tl", "dv", "es-419", "fi", "da", "mg", "hu", "sd", "doi", "zh-Hans", "ru", "mt", "th", "sr", "none", "sh", "sn", "fa", "nso", "pa", "ro-MD", "mo", "no", "ar", "ig", "de", "te", "ur", "haw", "all", "es-MX", "co", "zh-Hant", "sa", "sw", "ms", "mr", "et", "pt", "zh-HK", "ts", "ht", "my", "lg", "en", "hr", "ny", "lv", "zh-CN", "es-AR", "vec", "ss", "lo", "ti", "it", "ku", "ta", "ga", "vi", "rw", "ja", "hy", "si", "to", "tr", "mww", "be", "zh-tw", "or", "mn", "ro", "pt-BR", "bn", "fo", "ca", "ko-KR", "br", "jv", "mni", "cy", "ne", "tk", "lt", "as", "sk", "ml", "uk", "mk", "bo", "fil", "kn", "st", "ln", "km", "mai", "la", "so", "zh-TW", "nl", "uz", "fr", "qu", "xh", "el", "tg", "ha", "he", "id", "az", "ceb", "cnr", "yi", "ka", "hi", "zh", "af", "ab", "sl", "yo", "cs"}
+PKG_RE = re.compile(r"^eu\.kanade\.tachiyomi\.extension\.[a-z]+\.[a-z0-9]+$")
 SLUG_RE = re.compile(r"^[a-z0-9]+$")
 
 def source_id(name, lang, version_id=1):

@@ -48,7 +48,10 @@ class ToolsTest(unittest.TestCase):
             self.assertIn("-keep class kotlinx.**", rules)
 
     def test_only_en_and_id(self):
-        self.assertEqual({m["lang"] for m in find_extensions()}, {"en", "id"})
+        # 28 Dec 2026 owner order: semua bahasa juga (all languages).
+        langs = {m["lang"] for m in find_extensions()}
+        self.assertTrue({"en", "id", "es", "ja", "pt-BR", "all"} <= langs)
+        self.assertGreater(len(langs), 100)
 
     def test_generate_index(self):
         with tempfile.TemporaryDirectory() as td:
@@ -60,7 +63,7 @@ class ToolsTest(unittest.TestCase):
             store = json.load(open(os.path.join(out, "index.json")))
             self.assertEqual(len(store["extensionList"]["extensions"]), len(find_extensions()))
             legacy = json.load(open(os.path.join(out, "index.min.json")))
-            self.assertEqual({e["lang"] for e in legacy}, {"en", "id"})
+            self.assertTrue({"en", "id", "es", "ja"} <= {e["lang"] for e in legacy})
             self.assertTrue(os.path.isfile(os.path.join(out, "repo.json")))
 
     def test_audit_fixes_165(self):
@@ -1030,6 +1033,25 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertNotIn("created.genre = listOf(", src)
         meta = [m for m in find_extensions() if m["slug"] == "sektedoujin"][0]
         self.assertGreaterEqual(meta["versionCode"], 6)
+
+    def test_english_all_sources_20261228(self):
+        # 28 Dec 2026 owner order: ALL English sources from Keiyoushi
+        # (604 en) + Cursed extras (E-Hentai/Hitomi/NHentai/Pururin/
+        # Hentai20/Hentai2Read); MangaDex en already existed.
+        exts = find_extensions()
+        en = [m for m in exts if m["lang"] == "en"]
+        self.assertGreaterEqual(len(en), 610)
+        names = {m["sources"][0]["name"] for m in en}
+        for needle in ("Asura Scans", "MangaFire", "E-Hentai", "NHentai",
+                       "Hitomi", "Hentai2Read"):
+            self.assertIn(needle, names)
+        generic = self.read(
+            "lib-multisrc/genericen/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/genericen/GenericEnSource.kt")
+        self.assertIn("HostLock.verify()", generic)
+        self.assertIn("m_orderby", generic)
+        self.assertIn("ts_reader", generic)
+        self.assertGreaterEqual(len(exts), 3000)
 
 
 if __name__ == "__main__":

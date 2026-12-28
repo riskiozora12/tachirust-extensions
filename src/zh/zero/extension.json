@@ -1,0 +1,17 @@
+{
+  "name": "zero\u642c\u8fd0\u7f51",
+  "slug": "zero",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.zerotr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "zero\u642c\u8fd0\u7f51",
+      "lang": "zh",
+      "baseUrl": "https://www.zerobyw33.com",
+      "versionId": 2
+    }
+  ]
+}
