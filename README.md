@@ -649,7 +649,6 @@ its respective owners; takedown requests via GitHub issues.
 | Roku Hentai | all | NSFW | https://rokuhentai.com |
 | Rule34 | all | NSFW | https://rule34.xxx |
 | Simply Cosplay | all | NSFW | https://www.simply-cosplay.com |
-| Susunova | all | NSFW | https://susunova.xyz |
 | SxyPix | all | NSFW | https://www.sxypix.com |
 | ToonLook | all | NSFW | https://toonlook.com |
 | V2PH | all | NSFW | https://www.v2ph.com |
