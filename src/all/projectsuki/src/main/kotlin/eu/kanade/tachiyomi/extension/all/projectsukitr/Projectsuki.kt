@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.all.projectsukitr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.projectsuki.ProjectSukiSource
 
-/** Project Suki (all): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Projectsuki : GenericEnSource("Project Suki", "https://projectsuki.com", "all")
+/** Project Suki: dedicated parser lib-multisrc/projectsuki since
+ * 28 Dec 2026 (generic engine: "new" badge in titles, scroll
+ * "Hasil tidak ditemukan", reader 1/1). Own icon. */
+class Projectsuki : ProjectSukiSource()
