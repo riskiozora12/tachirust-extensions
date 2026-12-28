@@ -15,6 +15,7 @@ import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import eu.kanade.tachiyomi.source.online.HttpSource
 import okhttp3.Headers
+import okhttp3.OkHttpClient
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -51,6 +52,13 @@ import java.util.TimeZone
  *    manifest wajib Sec-Fetch empty/cors/same-origin (tanpa itu 403
  *    "Forbidden"). Tanpa challenge valid manifest mengembalikan
  *    halaman dummy "dummy_*" (honeypot) — ditolak di sini.
+ *  - Sejak 29 Des 2026 challenge/manifest juga 403 "Forbidden" bila
+ *    Referer bukan halaman komik/bab (/comic/<slug>...): Referer
+ *    root situs atau /comics ditolak, URL bab diterima (terbukti
+ *    live: root 403, bab 200 + manifest 25 halaman). Karena itu
+ *    challenge/manifest memakai Referer URL bab, dan gambar media
+ *    (dimuat host dengan header sumber) Referer-nya ditulis ulang
+ *    interceptor ke URL bab terakhir.
  *  - Cover relatif di host gambar kumo.gorae.my.id.
  * versionId = 2. Own extension + site logo icon.
  */
@@ -82,12 +90,35 @@ class KumoPoi : HttpSource() {
         .set("Sec-Fetch-Mode", "no-cors")
         .set("Sec-Fetch-Site", "same-origin")
 
-    private fun apiHeaders(): Headers = headers.newBuilder()
-        .set("Accept", "application/json")
-        .set("Sec-Fetch-Dest", "empty")
-        .set("Sec-Fetch-Mode", "cors")
-        .set("Sec-Fetch-Site", "same-origin")
-        .build()
+    // Referer bab terakhir untuk gambar media (lihat catatan kelas).
+    @Volatile
+    private var lastReaderReferer: String = "$baseUrl/"
+
+    override val client: OkHttpClient by lazy {
+        super.client.newBuilder()
+            .addInterceptor { chain ->
+                val request = chain.request()
+                if (request.url.encodedPath == "/api/reader/media") {
+                    chain.proceed(
+                        request.newBuilder()
+                            .header("Referer", lastReaderReferer)
+                            .build(),
+                    )
+                } else {
+                    chain.proceed(request)
+                }
+            }
+            .build()
+    }
+
+    private fun apiHeaders(referer: String = "$baseUrl/"): Headers =
+        headers.newBuilder()
+            .set("Referer", referer)
+            .set("Accept", "application/json")
+            .set("Sec-Fetch-Dest", "empty")
+            .set("Sec-Fetch-Mode", "cors")
+            .set("Sec-Fetch-Site", "same-origin")
+            .build()
 
     // ------------------------------------------------------------------
     // Filters: urutan/tipe/status + genre tri-state (include dan exclude
@@ -328,8 +359,13 @@ class KumoPoi : HttpSource() {
 
     override suspend fun getPageList(chapter: SChapter): List<Page> {
         val chapterId = chapter.url.trimEnd('/').substringAfterLast('/')
-        val challengeData = apiGet("$baseUrl/api/reader/challenge")
-            .optJSONObject("data")
+        // Gerbang Referer 29 Des 2026: challenge/manifest/media hanya
+        // menerima Referer halaman komik/bab, bukan root situs.
+        lastReaderReferer = getChapterUrl(chapter)
+        val challengeData = apiGet(
+            "$baseUrl/api/reader/challenge",
+            apiHeaders(getChapterUrl(chapter)),
+        ).optJSONObject("data")
         val challenge = challengeData?.optText("challenge").orEmpty().orEmpty()
         val salt = challengeData?.optText("salt").orEmpty().orEmpty()
         val difficulty = challengeData?.optInt("difficulty", 0) ?: 0
@@ -346,7 +382,11 @@ class KumoPoi : HttpSource() {
             .toRequestBody("application/json".toMediaType())
         val manifest = try {
             val text = client.newCall(
-                POST("$baseUrl/api/reader/manifest", apiHeaders(), body),
+                POST(
+                    "$baseUrl/api/reader/manifest",
+                    apiHeaders(getChapterUrl(chapter)),
+                    body,
+                ),
             ).awaitSuccessRetry().use { it.body.string() }
             JSONObject(text)
         } catch (e: Exception) {
@@ -405,9 +445,12 @@ class KumoPoi : HttpSource() {
     // HTTP / dates
     // ------------------------------------------------------------------
 
-    private suspend fun apiGet(url: String): JSONObject {
+    private suspend fun apiGet(
+        url: String,
+        requestHeaders: Headers = apiHeaders(),
+    ): JSONObject {
         val body = try {
-            client.newCall(GET(url, apiHeaders())).awaitSuccessRetry()
+            client.newCall(GET(url, requestHeaders)).awaitSuccessRetry()
                 .use { it.body.string() }
         } catch (e: Exception) {
             throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)

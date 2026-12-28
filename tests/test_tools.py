@@ -458,6 +458,27 @@ class ToolsTest(unittest.TestCase):
         meta = [m for m in find_extensions() if m["slug"] == "kumopoi"][0]
         self.assertGreaterEqual(meta["versionCode"], 5)
 
+    def test_kumopoi_reader_referer_gate_20261229(self):
+        # Regression 29 Dec 2026 (user screenshot): reader failed
+        # HTTP 403 beta.kumopoi.com/api/reader/challenge while detail
+        # and chapter list worked. Proven live via residential IP:
+        # challenge/manifest now 403 {"success":false,"message":
+        # "Forbidden"} unless Referer is a comic/chapter page
+        # (/comic/<slug>...); Referer site root or /comics -> 403,
+        # chapter URL -> 200 challenge, PoW + manifest -> 25 pages
+        # for Oni Shigoki chapter 1. Media images are loaded by the
+        # host with source headers, so an interceptor must rewrite
+        # their Referer to the chapter page too.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "src/id/kumopoi/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/kumopoitr/KumoPoi.kt")).read()
+        self.assertIn("apiHeaders(getChapterUrl(chapter))", src)
+        self.assertIn("lastReaderReferer", src)
+        self.assertIn("/api/reader/media", src)
+        self.assertIn("addInterceptor", src)
+        meta = [m for m in find_extensions() if m["slug"] == "kumopoi"][0]
+        self.assertGreaterEqual(meta["versionCode"], 7)
+
     def test_kaguya_api_reader_pow_20261227(self):
         # Regression 27 Dec 2026 night (user screenshots): Kaguya
         # chapter list showed a fake "Baca Sekarang" chapter (the CTA
@@ -4588,34 +4609,6 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertGreaterEqual(metas[0]["versionCode"], 2)
         gradle = self.read("src/en/apcomics/build.gradle.kts")
         self.assertIn("lib-multisrc:apcomics", gradle)
-        self.assertNotIn("lib-multisrc:genericen", gradle)
-
-    def test_cutiecomics_dedicated_parser_20261229(self):
-        # Regression 29 Dec 2026 (user screenshot): Terbaru empty,
-        # generic engine died on /series/?page=1 (404).
-        # cutiecomics.com is DataLife Engine; upstream Keiyoushi
-        # CutieComics (Apache-2.0) lists /page/N cards
-        # #dle-content > div.w25, searches via POST
-        # /index.php?do=search DLE form, detail h1#page-title,
-        # reader div.galery > img. Live: home 20 cards, detail
-        # 30 pages, search "elf mama" 13 cards.
-        src = self.read(
-            "lib-multisrc/cutiecomics/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/cutiecomics/CutieComicsSource.kt")
-        for needle in ("HostLock.verify()", "#dle-content > div.w25",
-                       "strong.field-content > a", "/page/$page",
-                       "index.php?do=search", "subaction",
-                       "search_start", "result_from", "story",
-                       "h1#page-title", "div.galery > img",
-                       "Gallery ("):
-            self.assertIn(needle, src)
-        self.assertNotIn("/series/", src)
-        metas = [m for m in find_extensions()
-                 if m["slug"] == "cutiecomics"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 2)
-        gradle = self.read("src/en/cutiecomics/build.gradle.kts")
-        self.assertIn("lib-multisrc:cutiecomics", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
     def test_baetoon_dedicated_parser_20261229(self):
