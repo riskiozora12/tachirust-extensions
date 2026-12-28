@@ -52,6 +52,7 @@ import java.util.TimeZone
  * fropi.net Referer and 200 with it, so headersBuilder sets it.
  * No User-Agent override. versionId = 2, host-locked, own icon.
  */
+// Compile-check trigger after parallel settings fix, 29 Dec 2026.
 abstract class FropiSource : HttpSource() {
     init { HostLock.verify() }
 
