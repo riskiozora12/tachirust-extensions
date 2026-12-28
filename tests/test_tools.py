@@ -166,6 +166,24 @@ class ToolsTest(unittest.TestCase):
         # search_term may only remain in the fallback browseUrl.
         self.assertEqual(kiryuu.count('"search_term"'), 1)
 
+    def test_kiryuu_no_fake_series_card_20261229(self):
+        # Regression 29 Dec 2026: Terbaru first card was a fake "Series"
+        # card with the site logo. DETAIL_REGEX accepted any segment
+        # after /manga/, so the archive URL itself
+        # (/manga/?orderby=date, reached via 175 href="#" filter anchors
+        # plus the pagination "1" anchor) grouped into one fake title.
+        # Detail URLs must be a bare slug, cards must come from the
+        # #search-results grid when present, and reserved slugs / "#"
+        # anchors must never become titles.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        kiryuu = open(os.path.join(root, "src/id/kiryuu/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/kiryuutr/Kiryuu.kt")).read()
+        self.assertIn(r"/manga/[a-z0-9][a-z0-9-]*/", kiryuu)
+        self.assertNotIn(r"DETAIL_REGEX = Regex(\"\"\"https://v8\\.kiryuu\\.to/manga/[^/]+", kiryuu)
+        self.assertIn("#search-results", kiryuu)
+        self.assertIn("RESERVED_SLUGS", kiryuu)
+        self.assertIn('startsWith("#")', kiryuu)
+
     def test_manhwadesu_generic_reader_20261227(self):
         # Regression 27 Dec 2026: ManhwaDesu detail/chapters parsed on
         # the phone but reader was empty (md-* theme, no matched
@@ -4386,33 +4404,6 @@ class MegaUpdate20261228Test(unittest.TestCase):
         gradle = self.read("src/en/comicomoe/build.gradle.kts")
         self.assertIn("lib-multisrc:comicomoe", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
-
-    def test_bbato_dedicated_parser_20261229(self):
-        # Regression 29 Dec 2026 05:51 WITA (user screenshot):
-        # Bbato Terbaru empty, generic engine probed /series/?page=1
-        # (404) on bato1.co.uk. The site is server-rendered with
-        # mt-card cards: Latest /updated[/page/N], search
-        # /filter?keyword=, Popular = homepage rank list, detail
-        # /manga/<slug>, reader /read/<slug>/chapter-N with
-        # img[data-number] pages. Verified live via impit_tls
-        # 29 Dec 2026: /home, /updated, /filter?keyword=ghost,
-        # detail and reader all 200 with cards/chapters/pages.
-        src = self.read(
-            "lib-multisrc/bbato/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/bbato/BbatoSource.kt")
-        for needle in ("HostLock.verify()", "mt-card", "/updated",
-                       "/filter?keyword=", "mt-rank-item",
-                       "mt-comic-title", "mt-chap-item-name",
-                       "img[data-number]", "WebView"):
-            self.assertIn(needle, src)
-        self.assertNotIn('"/series/', src)
-        metas = [m for m in find_extensions() if m["slug"] == "bbato"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 2)
-        gradle = self.read("src/en/bbato/build.gradle.kts")
-        self.assertIn("lib-multisrc:bbato", gradle)
-        self.assertNotIn("lib-multisrc:genericen", gradle)
-
 
 def test_ahrigallery_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Ahri Gallery

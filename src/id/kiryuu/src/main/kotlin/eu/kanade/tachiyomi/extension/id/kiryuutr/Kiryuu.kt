@@ -278,9 +278,16 @@ class Kiryuu : HttpSource() {
      */
     private fun parseList(doc: Document): List<SManga> {
         val byUrl = linkedMapOf<String, MutableList<Element>>()
-        doc.select("a[href]").forEach { a ->
+        // Archive cards live in the #search-results grid; nav/filter/
+        // pagination anchors outside it must never become titles (fake
+        // "Series" card, 29 Dec 2026). Search fragments have no grid.
+        val scope = doc.selectFirst("#search-results") ?: doc
+        scope.select("a[href]").forEach { a ->
+            if (a.attr("href").trim().startsWith("#")) return@forEach
             val href = a.absUrl("href").ifBlank { a.attr("href").trim() }
-            if (DETAIL_REGEX.matches(href)) {
+            if (DETAIL_REGEX.matches(href) &&
+                href.removePrefix("$baseUrl/manga/").trim('/') !in RESERVED_SLUGS
+            ) {
                 val anchors = byUrl.getOrPut(pathOf(href)) { mutableListOf() }
                 anchors.add(a)
             }
@@ -531,7 +538,10 @@ class Kiryuu : HttpSource() {
         const val DAY_MS = 86_400_000L
         const val ADVANCED_SEARCH_PAGE_SIZE = 24
         val NONCE_REGEX = Regex("""name=['"]search_nonce['"]\s+value=['"]([a-f0-9]+)['"]""")
-        val DETAIL_REGEX = Regex("""https://v8\.kiryuu\.to/manga/[^/]+/?""")
+        val DETAIL_REGEX = Regex("""https://v8\.kiryuu\.to/manga/[a-z0-9][a-z0-9-]*/?""")
+        val RESERVED_SLUGS = setOf(
+            "series", "page", "genre", "advanced-search", "bookmark", "premium",
+        )
         val CHAPTER_REGEX = Regex("""/manga/[^/]+/chapter-[^/]+/?$""")
         val CHAPTER_NAME_REGEX = Regex(
             """Chapter\s+[\d]+(?:\.\d+)?""",
