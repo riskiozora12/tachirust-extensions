@@ -1,0 +1,17 @@
+{
+  "name": "AllPornComics.co",
+  "slug": "allporncomicsco",
+  "pkg": "eu.kanade.tachiyomi.extension.all.allporncomicscotr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "AllPornComics.co",
+      "lang": "all",
+      "baseUrl": "https://allporncomics.co",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "FTV Hunter",
+  "slug": "ftvhunter",
+  "pkg": "eu.kanade.tachiyomi.extension.all.ftvhuntertr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "FTV Hunter",
+      "lang": "all",
+      "baseUrl": "https://www.ftvhunter.com",
+      "versionId": 2
+    }
+  ]
+}

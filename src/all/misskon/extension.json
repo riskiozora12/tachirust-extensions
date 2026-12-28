@@ -1,0 +1,17 @@
+{
+  "name": "MissKon",
+  "slug": "misskon",
+  "pkg": "eu.kanade.tachiyomi.extension.all.misskontr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "MissKon",
+      "lang": "all",
+      "baseUrl": "https://misskon.com",
+      "versionId": 2
+    }
+  ]
+}

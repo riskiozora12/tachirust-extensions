@@ -1,0 +1,17 @@
+{
+  "name": "History of Hyrule",
+  "slug": "historyofhyrule",
+  "pkg": "eu.kanade.tachiyomi.extension.all.historyofhyruletr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "History of Hyrule",
+      "lang": "all",
+      "baseUrl": "https://historyofhyrule.com",
+      "versionId": 2
+    }
+  ]
+}

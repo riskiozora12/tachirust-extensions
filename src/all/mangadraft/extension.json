@@ -1,0 +1,17 @@
+{
+  "name": "MangaDraft",
+  "slug": "mangadraft",
+  "pkg": "eu.kanade.tachiyomi.extension.all.mangadrafttr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MangaDraft",
+      "lang": "all",
+      "baseUrl": "https://www.mangadraft.com",
+      "versionId": 2
+    }
+  ]
+}

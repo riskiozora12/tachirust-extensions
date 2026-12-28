@@ -1,0 +1,17 @@
+{
+  "name": "Grabber Zone",
+  "slug": "grabberzone",
+  "pkg": "eu.kanade.tachiyomi.extension.all.grabberzonetr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Grabber Zone",
+      "lang": "all",
+      "baseUrl": "https://grabber.zone",
+      "versionId": 2
+    }
+  ]
+}

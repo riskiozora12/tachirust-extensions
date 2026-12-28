@@ -1,0 +1,17 @@
+{
+  "name": "Everia.club",
+  "slug": "everiaclub",
+  "pkg": "eu.kanade.tachiyomi.extension.all.everiaclubtr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Everia.club",
+      "lang": "all",
+      "baseUrl": "https://everia.club",
+      "versionId": 2
+    }
+  ]
+}

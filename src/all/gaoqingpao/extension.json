@@ -1,0 +1,17 @@
+{
+  "name": "Gaoqingpao",
+  "slug": "gaoqingpao",
+  "pkg": "eu.kanade.tachiyomi.extension.all.gaoqingpaotr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Gaoqingpao",
+      "lang": "all",
+      "baseUrl": "https://www.gaoqingpao.com",
+      "versionId": 2
+    }
+  ]
+}

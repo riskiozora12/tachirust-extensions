@@ -1,0 +1,17 @@
+{
+  "name": "NakedPics",
+  "slug": "nakedpics",
+  "pkg": "eu.kanade.tachiyomi.extension.all.nakedpicstr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "NakedPics",
+      "lang": "all",
+      "baseUrl": "https://hotnakedwomen.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "BaoBua",
+  "slug": "baobua",
+  "pkg": "eu.kanade.tachiyomi.extension.all.baobuatr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "BaoBua",
+      "lang": "all",
+      "baseUrl": "https://baobua.net",
+      "versionId": 2
+    }
+  ]
+}

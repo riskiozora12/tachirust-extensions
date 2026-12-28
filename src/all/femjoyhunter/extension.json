@@ -1,0 +1,17 @@
+{
+  "name": "Femjoy Hunter",
+  "slug": "femjoyhunter",
+  "pkg": "eu.kanade.tachiyomi.extension.all.femjoyhuntertr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Femjoy Hunter",
+      "lang": "all",
+      "baseUrl": "https://www.femjoyhunter.com",
+      "versionId": 2
+    }
+  ]
+}

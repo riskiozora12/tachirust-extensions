@@ -1,0 +1,17 @@
+{
+  "name": "Naisho",
+  "slug": "naisho",
+  "pkg": "eu.kanade.tachiyomi.extension.all.naishotr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Naisho",
+      "lang": "all",
+      "baseUrl": "https://naisho.moe",
+      "versionId": 2
+    }
+  ]
+}

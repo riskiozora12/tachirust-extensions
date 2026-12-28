@@ -1,0 +1,17 @@
+{
+  "name": "Kemono",
+  "slug": "kemono",
+  "pkg": "eu.kanade.tachiyomi.extension.all.kemonotr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Kemono",
+      "lang": "all",
+      "baseUrl": "https://kemono.cr",
+      "versionId": 2
+    }
+  ]
+}

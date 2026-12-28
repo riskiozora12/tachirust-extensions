@@ -1,0 +1,17 @@
+{
+  "name": "DB New Hope",
+  "slug": "dbnewhope",
+  "pkg": "eu.kanade.tachiyomi.extension.all.dbnewhopetr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "DB New Hope",
+      "lang": "all",
+      "baseUrl": "https://dbnewhope.com",
+      "versionId": 2
+    }
+  ]
+}

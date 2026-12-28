@@ -1,0 +1,17 @@
+{
+  "name": "Cin.blue",
+  "slug": "cinblue",
+  "pkg": "eu.kanade.tachiyomi.extension.all.cinbluetr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Cin.blue",
+      "lang": "all",
+      "baseUrl": "https://cin.blue",
+      "versionId": 2
+    }
+  ]
+}

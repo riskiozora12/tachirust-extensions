@@ -1,0 +1,17 @@
+{
+  "name": "Comick (Unoriginal)",
+  "slug": "comickunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.all.comickunoriginaltr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Comick (Unoriginal)",
+      "lang": "all",
+      "baseUrl": "https://comick.live",
+      "versionId": 2
+    }
+  ]
+}

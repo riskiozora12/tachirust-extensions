@@ -1,0 +1,17 @@
+{
+  "name": "Hentai Cosplay",
+  "slug": "hentaicosplay",
+  "pkg": "eu.kanade.tachiyomi.extension.all.hentaicosplaytr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hentai Cosplay",
+      "lang": "all",
+      "baseUrl": "https://hentai-cosplay-xxx.com",
+      "versionId": 2
+    }
+  ]
+}

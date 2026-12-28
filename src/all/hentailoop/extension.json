@@ -1,0 +1,17 @@
+{
+  "name": "HentaiLoop",
+  "slug": "hentailoop",
+  "pkg": "eu.kanade.tachiyomi.extension.all.hentailooptr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiLoop",
+      "lang": "all",
+      "baseUrl": "https://hentailoop.com",
+      "versionId": 2
+    }
+  ]
+}

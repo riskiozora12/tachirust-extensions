@@ -1,0 +1,17 @@
+{
+  "name": "LANraragi (1)",
+  "slug": "lanraragi1",
+  "pkg": "eu.kanade.tachiyomi.extension.all.lanraragi1tr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "LANraragi (1)",
+      "lang": "all",
+      "baseUrl": "https://127.0.0.1:3000",
+      "versionId": 2
+    }
+  ]
+}

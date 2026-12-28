@@ -1,0 +1,17 @@
+{
+  "name": "MangaDNA",
+  "slug": "mangadna",
+  "pkg": "eu.kanade.tachiyomi.extension.all.mangadnatr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaDNA",
+      "lang": "all",
+      "baseUrl": "https://mangadna.com",
+      "versionId": 2
+    }
+  ]
+}

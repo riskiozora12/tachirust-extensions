@@ -1,0 +1,17 @@
+{
+  "name": "CosplayRule34",
+  "slug": "cosplayrule34",
+  "pkg": "eu.kanade.tachiyomi.extension.all.cosplayrule34tr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "CosplayRule34",
+      "lang": "all",
+      "baseUrl": "https://cosplayrule34.com",
+      "versionId": 2
+    }
+  ]
+}

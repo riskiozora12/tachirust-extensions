@@ -1,0 +1,17 @@
+{
+  "name": "Elite Babes",
+  "slug": "elitebabes",
+  "pkg": "eu.kanade.tachiyomi.extension.all.elitebabestr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Elite Babes",
+      "lang": "all",
+      "baseUrl": "https://www.elitebabes.com",
+      "versionId": 2
+    }
+  ]
+}

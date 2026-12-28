@@ -1,0 +1,17 @@
+{
+  "name": "Hentai.name",
+  "slug": "hentainame",
+  "pkg": "eu.kanade.tachiyomi.extension.all.hentainametr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hentai.name",
+      "lang": "all",
+      "baseUrl": "https://www.hentai.name",
+      "versionId": 2
+    }
+  ]
+}

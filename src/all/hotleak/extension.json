@@ -1,0 +1,17 @@
+{
+  "name": "Hotleak",
+  "slug": "hotleak",
+  "pkg": "eu.kanade.tachiyomi.extension.all.hotleaktr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hotleak",
+      "lang": "all",
+      "baseUrl": "https://hotleak.vip",
+      "versionId": 2
+    }
+  ]
+}

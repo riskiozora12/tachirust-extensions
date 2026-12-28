@@ -1,0 +1,17 @@
+{
+  "name": "Koakuma",
+  "slug": "koakuma",
+  "pkg": "eu.kanade.tachiyomi.extension.all.koakumatr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Koakuma",
+      "lang": "all",
+      "baseUrl": "https://koakuma.moe",
+      "versionId": 2
+    }
+  ]
+}

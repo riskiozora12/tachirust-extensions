@@ -1,0 +1,17 @@
+{
+  "name": "MangaCrazy",
+  "slug": "mangacrazy",
+  "pkg": "eu.kanade.tachiyomi.extension.all.mangacrazytr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "MangaCrazy",
+      "lang": "all",
+      "baseUrl": "https://mangacrazy.net",
+      "versionId": 2
+    }
+  ]
+}

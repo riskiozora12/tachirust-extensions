@@ -1,0 +1,17 @@
+{
+  "name": "HentaiEnvy",
+  "slug": "hentaienvy",
+  "pkg": "eu.kanade.tachiyomi.extension.all.hentaienvytr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiEnvy",
+      "lang": "all",
+      "baseUrl": "https://hentaienvy.com",
+      "versionId": 2
+    }
+  ]
+}

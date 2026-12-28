@@ -1,0 +1,17 @@
+{
+  "name": "FoamGirl",
+  "slug": "foamgirl",
+  "pkg": "eu.kanade.tachiyomi.extension.all.foamgirltr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "FoamGirl",
+      "lang": "all",
+      "baseUrl": "https://foamgirl.net",
+      "versionId": 2
+    }
+  ]
+}

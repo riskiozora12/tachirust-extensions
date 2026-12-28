@@ -1,0 +1,17 @@
+{
+  "name": "HentaiPaw",
+  "slug": "hentaipaw",
+  "pkg": "eu.kanade.tachiyomi.extension.all.hentaipawtr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiPaw",
+      "lang": "all",
+      "baseUrl": "https://hentaipaw.com",
+      "versionId": 2
+    }
+  ]
+}

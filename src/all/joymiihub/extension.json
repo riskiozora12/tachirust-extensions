@@ -1,0 +1,17 @@
+{
+  "name": "Joymii Hub",
+  "slug": "joymiihub",
+  "pkg": "eu.kanade.tachiyomi.extension.all.joymiihubtr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Joymii Hub",
+      "lang": "all",
+      "baseUrl": "https://www.joymiihub.com",
+      "versionId": 2
+    }
+  ]
+}
