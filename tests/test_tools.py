@@ -4087,6 +4087,64 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
+    def test_dankefrslesen_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 06:03 WITA (user screenshot):
+        # Terbaru empty, generic engine probing ended at
+        # /manga/ 404 on danke.moe. Site is Guya (upstream
+        # Keiyoushi Guya multisrc, Apache-2.0): JSON API
+        # /api/get_all_series/ (656 series, last_updated) and
+        # /api/series/<slug>/ (chapters groups pages).
+        # Live 29 Dec 2026: latest Rentarou's Family first,
+        # 100 Girlfriends detail 308 chapters, reader page
+        # /media/manga/<slug>/chapters/<folder>/<group>/<file>
+        # HTTP 206, cover 206.
+        src = self.read(
+            "lib-multisrc/dankefrslesen/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/dankefrslesen/DankeSource.kt")
+        for needle in ("HostLock.verify()", "/api/get_all_series/",
+                       "/api/series/", "last_updated", "is_public",
+                       "/media/manga/", "/chapters/", "release_date"):
+            self.assertIn(needle, src)
+        self.assertNotIn("m_orderby", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "dankefrslesen"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/dankefrslesen/build.gradle.kts")
+        self.assertIn("lib-multisrc:dankefrslesen", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+    def test_decadencescans_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 06:04 WITA (user screenshot):
+        # detail showed only 2 chapters "Read First/Read Last" and
+        # reader 1/1 page. Generic engine took the Madara
+        # Read First/Last buttons as chapters; reader default is
+        # paged style (1 of 30). Dedicated Madara parser: chapters
+        # only from POST <manga>/ajax/chapters/ li.wp-manga-chapter
+        # under the manga's own slug, reader ?style=list
+        # img.wp-manga-chapter-img. Verified live 29 Dec 2026 via
+        # impit_tls: Sexy Tanaka-san 25 chapters, chapter 10C
+        # reader 30 pages, listing 10 cards/page.
+        src = self.read(
+            "lib-multisrc/decadencescans/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/decadencescans/DecadenceScansSource.kt")
+        for needle in ("HostLock.verify()", "ajax/chapters/",
+                       "li.wp-manga-chapter", "style=list",
+                       "img.wp-manga-chapter-img", ".page-item-detail",
+                       "m_orderby=views", "m_orderby=latest",
+                       "post_type=wp-manga"):
+            self.assertIn(needle, src)
+        self.assertNotIn("Read First", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "decadencescans"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/decadencescans/build.gradle.kts")
+        self.assertIn("lib-multisrc:decadencescans", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
+
 def test_ahrigallery_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Ahri Gallery
         # Terbaru "no titles parsed", last error HTTP 404
