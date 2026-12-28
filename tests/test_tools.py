@@ -1264,6 +1264,35 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("/api/public-comics", doujin)
         self.assertIn("/api/public-comic?slug=", doujin)
 
+    def test_3hentai_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): 3Hentai Terbaru/
+        # Jelajahi listed series pages ("Serie .hack", covers mostly
+        # missing) and detail showed "0 bab". All 28 language modules
+        # used the generic engine, which knows Madara/MangaThemesia
+        # cards only. 3hentai.net markup verified live via impit:
+        # .doujin-col cards (a.cover /d/<id>, img data-src thumb.jpg,
+        # .title), popular = homepage /<page>, latest =
+        # /language/<name>/<page> newest-first, search
+        # /search?q=language:<name> <query>&page=N, detail h1 +
+        # .tag-container fields + Pages + time[datetime], reader
+        # thumbs #thumbnail-gallery Nt.jpg -> full N.jpg.
+        src = self.read(
+            "lib-multisrc/s3hentai/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/s3hentai/S3HentaiSource.kt")
+        for needle in ("HostLock.verify()", ".doujin-col", "a.cover",
+                       "data-src", "/language/", "language:",
+                       ".tag-container", "#thumbnail-gallery",
+                       "t.jpg", "Gallery ("):
+            self.assertIn(needle, src)
+        mods = [m for m in find_extensions() if m["slug"] == "3hentai"]
+        self.assertEqual(len(mods), 28)
+        for meta in mods:
+            self.assertGreaterEqual(meta["versionCode"], 2)
+            gradle = self.read(
+                f"src/{meta['lang']}/3hentai/build.gradle.kts")
+            self.assertIn("lib-multisrc:s3hentai", gradle)
+            self.assertNotIn("lib-multisrc:genericen", gradle)
+
 
 if __name__ == "__main__":
     unittest.main()
