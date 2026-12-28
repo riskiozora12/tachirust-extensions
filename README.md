@@ -730,7 +730,6 @@ its respective owners; takedown requests via GitHub issues.
 | Junmeitu | all | NSFW | https://meijuntu.com |
 | Kiutaku | all | NSFW | https://kiutaku.com |
 | Koakuma | all | NSFW | https://koakuma.moe |
-| Kodoku Studio | all | MIXED | https://kodokustudio.com |
 | Komga | all | SAFE | https://127.0.0.1:25600 |
 | Komga (2) | all | SAFE | https://127.0.0.1:25600 |
 | Komga (3) | all | SAFE | https://127.0.0.1:25600 |
