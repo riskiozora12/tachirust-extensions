@@ -1,0 +1,17 @@
+{
+  "name": "StellarSaber",
+  "slug": "stellarsaber",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.stellarsabertr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "StellarSaber",
+      "lang": "ar",
+      "baseUrl": "https://stellarsaber.pro",
+      "versionId": 2
+    }
+  ]
+}

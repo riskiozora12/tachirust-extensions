@@ -1,0 +1,17 @@
+{
+  "name": "Bangla Manga",
+  "slug": "banglamanga",
+  "pkg": "eu.kanade.tachiyomi.extension.bn.banglamangatr",
+  "lang": "bn",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Bangla Manga",
+      "lang": "bn",
+      "baseUrl": "https://www.banglamanga.com",
+      "versionId": 2
+    }
+  ]
+}

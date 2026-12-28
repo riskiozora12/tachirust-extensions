@@ -1,0 +1,17 @@
+{
+  "name": "\u0639\u0631\u0628 \u062a\u0648\u0646\u0632",
+  "slug": "source3",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.source3tr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "\u0639\u0631\u0628 \u062a\u0648\u0646\u0632",
+      "lang": "ar",
+      "baseUrl": "https://arabtoons.net",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Rocks Manga",
+  "slug": "rocksmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.rocksmangatr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Rocks Manga",
+      "lang": "ar",
+      "baseUrl": "https://rocksmanga.com",
+      "versionId": 2
+    }
+  ]
+}

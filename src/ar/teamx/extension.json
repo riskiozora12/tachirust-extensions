@@ -1,0 +1,17 @@
+{
+  "name": "Team X",
+  "slug": "teamx",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.teamxtr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Team X",
+      "lang": "ar",
+      "baseUrl": "https://fareeqx.com",
+      "versionId": 2
+    }
+  ]
+}

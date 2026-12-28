@@ -1,0 +1,17 @@
+{
+  "name": "REUO MANGA",
+  "slug": "reuomanga",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.reuomangatr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "REUO MANGA",
+      "lang": "ar",
+      "baseUrl": "https://mgadoji.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}
