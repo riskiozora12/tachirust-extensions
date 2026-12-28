@@ -1407,6 +1407,76 @@ class MegaUpdate20261228Test(unittest.TestCase):
             self.assertNotIn("lib-multisrc:genericen", gradle, meta["lang"])
 
 
+    def test_imhentai_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): IMHentai Terbaru/
+        # Jelajahi titles all read "Doujinshi" with flag covers.
+        # The 8 modules used the generic engine, which took the
+        # card's category link (.thumb_cat) as title and the
+        # language flag img as cover. imhentai.xxx is a gallery
+        # site: cards .thumb, real title h2.gallery_title a
+        # (/gallery/<id>/), cover .inner_thumb img.lazy data-src
+        # thumb.jpg. Latest = /language/<name>/?page=N (english/
+        # japanese/spanish/french/korean/german/russian = module
+        # langs), popular = /popular?page=N, search =
+        # /search/?key=<q> with per-language flags en/jp/es/fr/
+        # kr/de/ru (verified live via scrapling_tls + phone
+        # proxy; VM egress times out, Cloudflare challenge).
+        # Detail: h1, cover.jpg, .galleries_info rows, "Pages: N";
+        # one gallery = one chapter; detail embeds 10 thumbs
+        # (<n>t.jpg), reader synthesizes <base>/<i>.jpg 1..N
+        # (37.jpg of a 37-page gallery verified HTTP 200).
+        src = self.read(
+            "lib-multisrc/imhentai/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/imhentai/ImHentaiSource.kt")
+        for needle in ("HostLock.verify()", ".thumb",
+                       "h2.gallery_title", ".inner_thumb",
+                       "/language/", "/popular", "/search/?key=",
+                       "Pages:", "Gallery ("):
+            self.assertIn(needle, src)
+        self.assertNotIn("thumb_cat", src)
+        metas = [m for m in find_extensions() if m["slug"] == "imhentai"]
+        self.assertEqual(len(metas), 8)
+        for meta in metas:
+            self.assertGreaterEqual(meta["versionCode"], 2, meta["lang"])
+            gradle = self.read(
+                f"src/{meta['lang']}/imhentai/build.gradle.kts")
+            self.assertIn("lib-multisrc:imhentai", gradle, meta["lang"])
+            self.assertNotIn("lib-multisrc:genericen", gradle, meta["lang"])
+
+
+    def test_hentairox_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): HentaiRox Terbaru
+        # and Jelajahi showed only two covers titled "Doujinshi" and
+        # "Western". The generic engine took the category heading
+        # (h3.hr-home-card__cat) as the title; the real title is
+        # h2.hr-home-card__title / h2.hr-gallery-card__title linking
+        # /gallery/<id>/. Markup verified live via impit_tls +
+        # scrapling_tls: latest = /language/<english|japanese>/,
+        # popular = /language/<name>/popular/, search =
+        # /search/?key=<language>, <query> (comma terms), detail
+        # .hr-gallery-metadata + .hr-gallery-pages "N pages", reader
+        # /g/<id>/<page>/ with #readerImg (full image extension is
+        # not derivable from the .jpg thumb: verified .webp), so
+        # getImageUrl resolves it lazily.
+        src = self.read(
+            "lib-multisrc/hentairox/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/hentairox/HentaiRoxSource.kt")
+        for needle in ("HostLock.verify()", ".hr-gallery-card",
+                       ".hr-home-card", "__title", "/language/",
+                       "/popular/", "/search/?key=",
+                       ".hr-gallery-pages", "getImageUrl",
+                       "#readerImg", "Gallery ("):
+            self.assertIn(needle, src)
+        self.assertNotIn("/series/", src)
+        metas = [m for m in find_extensions() if m["slug"] == "hentairox"]
+        self.assertEqual(len(metas), 3)
+        for meta in metas:
+            self.assertGreaterEqual(meta["versionCode"], 2, meta["lang"])
+            gradle = self.read(
+                f"src/{meta['lang']}/hentairox/build.gradle.kts")
+            self.assertIn("lib-multisrc:hentairox", gradle, meta["lang"])
+            self.assertNotIn("lib-multisrc:genericen", gradle, meta["lang"])
+
     def test_cosplayrule34_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): CosplayRule34
         # Terbaru listed, but detail showed "0 bab" and the next

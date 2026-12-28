@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.en.imhentaitr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.imhentai.ImHentaiSource
 
-/** IMHentai: English source added 28 Dec 2026 from the Keiyoushi catalog
- * (user order: all English sources). Generic multi-theme engine; own icon. */
-class Imhentai : GenericEnSource("IMHentai", "https://imhentai.xxx")
+/** IMHentai (en): dedicated parser lib-multisrc/imhentai since
+ * 28 Dec 2026 (generic engine showed "Doujinshi" titles with flag
+ * covers). Own icon. */
+class Imhentai : ImHentaiSource("en")
