@@ -1156,5 +1156,32 @@ class MegaUpdate20261228Test(unittest.TestCase):
             self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
+    def test_manga18_club_me_reader_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Manga18.Club
+        # chapter -> "no page images found", blank cover, unknown
+        # author. Live check (scrapling_tls + phone proxy): page
+        # URLs exist only as base64 slides_p_path array injected
+        # into .chapter_boxImages (48 pages, cdn.manga18.club);
+        # detail info is .detail_listInfo .item > .info_label +
+        # .info_value; cover is .detail_avatar img (og:image host
+        # azmin.* dead). Manga18.me reader is .read-content img
+        # (40 pages), also unmatched before.
+        src = self.read(
+            "lib-multisrc/genericen/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/genericen/GenericEnSource.kt")
+        for needle in ("slides_p_path", "SLIDES_PATH_REGEX",
+                       "parseSlidesPath", ".read-content img",
+                       ".chapter_boxImages img", ".detail_avatar img",
+                       ".detail_listInfo .item", ".info_label",
+                       ".info_value"):
+            self.assertIn(needle, src)
+        for slug, count in (("manga18club", 1), ("manga18me", 2)):
+            metas = [m for m in find_extensions() if m["slug"] == slug]
+            self.assertEqual(len(metas), count, slug)
+            for meta in metas:
+                self.assertGreaterEqual(meta["versionCode"], 2, slug)
+
+
+
 if __name__ == "__main__":
     unittest.main()

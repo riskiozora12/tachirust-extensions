@@ -569,14 +569,20 @@ abstract class GenericEnSource(
         }
         doc.select(
             ".post-content_item, .post-status, .fmed, .imptdt, .spe span, " +
-                ".infotable tr, table.info tr, .info-item, .detail-item",
+                ".infotable tr, table.info tr, .info-item, .detail-item, " +
+                // Manga18.Club: .detail_listInfo .item > .info_label +
+                // .info_value (Author/Artist/Status/Other name).
+                ".detail_listInfo .item",
         ).forEach { row ->
             val labelElement = row.selectFirst(
-                ".summary-heading, .summary-title, b, strong, th, .label",
+                ".summary-heading, .summary-title, b, strong, th, .label, " +
+                    ".info_label",
             )
             val label = (labelElement?.text() ?: row.ownText()).trim()
             if (label.isBlank()) return@forEach
-            val value = row.selectFirst(".summary-content, td:last-child, .value")?.text()
+            val value = row.selectFirst(
+                ".summary-content, td:last-child, .value, .info_value",
+            )?.text()
                 ?: row.text().removePrefix(labelElement?.text().orEmpty())
             putInfo(label, value)
         }
@@ -622,7 +628,10 @@ abstract class GenericEnSource(
             this.title = title
             thumbnail_url = doc.select(
                 ".summary_image img, .thumb img, img.wp-post-image, .cover img, " +
-                    ".series-thumb img, .manga-cover img, .post-thumb img",
+                    ".series-thumb img, .manga-cover img, .post-thumb img, " +
+                    // Manga18.Club detail cover; its og:image host
+                    // (azmin.*) is dead, the in-page cdn cover works.
+                    ".detail_avatar img",
             ).firstNotNullOfOrNull { imgUrl(it) }
                 ?: resolveUrl(doc.selectFirst("meta[property=og:image]")?.attr("content"))
                 ?: manga.thumbnail_url
@@ -855,7 +864,8 @@ abstract class GenericEnSource(
             val data = script.data()
             if (data.contains("ts_reader") || data.contains("\"images\"") ||
                 data.contains("\"imageUrls\"") || data.contains("\"pages\"") ||
-                data.contains("\"chapterImages\"")
+                data.contains("\"chapterImages\"") ||
+                data.contains("slides_p_path")
             ) {
                 texts += data
             }
@@ -884,6 +894,12 @@ abstract class GenericEnSource(
             }
             IMAGE_LIST_REGEX.findAll(text).forEach { match ->
                 parseImageArray(match.groupValues[1])?.let { return it }
+            }
+            // Manga18.Club: page URLs only exist as a base64 array
+            // (var slides_p_path = ["aHR0cHM6...", ...]) that JS
+            // injects into .chapter_boxImages; no <img> in the HTML.
+            SLIDES_PATH_REGEX.findAll(text).forEach { match ->
+                parseSlidesPath(match.groupValues[1])?.let { return it }
             }
         }
         return null
@@ -934,6 +950,24 @@ abstract class GenericEnSource(
         imageArrayUrls(JSONArray(arrayText)).takeIf { it.isNotEmpty() }
     }.getOrNull()
 
+    /** slides_p_path entries are base64-encoded page URLs. */
+    private fun parseSlidesPath(arrayText: String): List<String>? = runCatching {
+        val array = JSONArray(arrayText)
+        (0 until array.length())
+            .mapNotNull { idx ->
+                val encoded = array.optText(idx)?.trim().orEmpty()
+                if (encoded.isBlank()) return@mapNotNull null
+                runCatching {
+                    Base64.decode(encoded, Base64.DEFAULT)
+                        .toString(Charsets.UTF_8).trim()
+                }.getOrNull()
+            }
+            .mapNotNull { resolveUrl(it) }
+            .filter { isPageImage(it) }
+            .distinct()
+            .takeIf { it.isNotEmpty() }
+    }.getOrNull()
+
     private fun imageArrayUrls(images: JSONArray): List<String> =
         (0 until images.length())
             .map { idx ->
@@ -953,7 +987,10 @@ abstract class GenericEnSource(
             ".reading-content img, .readerarea img, #readerarea img, " +
                 ".chapter-content img, #chapter-content img, .page-break img, " +
                 "img.wp-manga-chapter-img, #reader img, .reader-content img, " +
-                ".entry-content img, [class*=reader] img",
+                ".entry-content img, [class*=reader] img, " +
+                // Manga18.me reader (.read-content, img.p1..pN) and
+                // Manga18.Club's JS-filled .chapter_boxImages.
+                ".read-content img, .chapter_boxImages img",
         )
             .filterNot { isInChrome(it) }
             .filterNot { isSmallIcon(it) }
@@ -1128,6 +1165,10 @@ abstract class GenericEnSource(
         val TRAILING_CHAPTER_REGEX = Regex(
             """\s*[-–—]?\s*(?:chapter|episode)\s*\d+(?:\.\d+)?\s*$""",
             RegexOption.IGNORE_CASE,
+        )
+        val SLIDES_PATH_REGEX = Regex(
+            """slides_p_path\s*=\s*(\[.*?])""",
+            RegexOption.DOT_MATCHES_ALL,
         )
         val WHITESPACE_REGEX = Regex("""\s+""")
         val CSS_URL_REGEX = Regex("""url\(['"]?([^'")]+)['"]?\)""")
