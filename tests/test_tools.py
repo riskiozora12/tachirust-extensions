@@ -4590,6 +4590,34 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("lib-multisrc:apcomics", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
+    def test_cutiecomics_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 (user screenshot): Terbaru empty,
+        # generic engine died on /series/?page=1 (404).
+        # cutiecomics.com is DataLife Engine; upstream Keiyoushi
+        # CutieComics (Apache-2.0) lists /page/N cards
+        # #dle-content > div.w25, searches via POST
+        # /index.php?do=search DLE form, detail h1#page-title,
+        # reader div.galery > img. Live: home 20 cards, detail
+        # 30 pages, search "elf mama" 13 cards.
+        src = self.read(
+            "lib-multisrc/cutiecomics/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/cutiecomics/CutieComicsSource.kt")
+        for needle in ("HostLock.verify()", "#dle-content > div.w25",
+                       "strong.field-content > a", "/page/$page",
+                       "index.php?do=search", "subaction",
+                       "search_start", "result_from", "story",
+                       "h1#page-title", "div.galery > img",
+                       "Gallery ("):
+            self.assertIn(needle, src)
+        self.assertNotIn("/series/", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "cutiecomics"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/cutiecomics/build.gradle.kts")
+        self.assertIn("lib-multisrc:cutiecomics", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
     def test_baetoon_dedicated_parser_20261229(self):
         # Regression 29 Dec 2026 (user screenshot): detail showed
         # 0 chapters. Baetoon is a Next.js site; generic engine
