@@ -496,7 +496,6 @@ its respective owners; takedown requests via GitHub issues.
 | StoneScape | English | SAFE | https://stonescape.xyz |
 | Sunshine Butterfly Scans | English | NSFW | https://wings.sbs |
 | SUPER MEGA | English | SAFE | https://www.supermegacomics.com |
-| Swarm | English | MIXED | https://swarm.ws |
 | SwordMangas | English | SAFE | https://swordmangas.com |
 | Swords Comic | English | SAFE | https://swordscomic.com |
 | Tailspace | English | NSFW | https://tailspace.com |
@@ -1026,7 +1025,6 @@ its respective owners; takedown requests via GitHub issues.
 | Spicy Scan | es | MIXED | https://spicyseries.com |
 | SpnManga | es | MIXED | https://www.spnmanga.com |
 | Submanhwa | es | MIXED | https://submanhwa.com |
-| Swarm | es | MIXED | https://swarm.ws |
 | SwordMangas | es | SAFE | https://swordmangas.com |
 | Taurus Fansub | es | SAFE | https://lectortaurus.com |
 | TMOHentai (unoriginal) | es | NSFW | https://tmohentai.app |
@@ -1060,7 +1058,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaFire | es-419 | MIXED | https://mangafire.to |
 | NamiComi | es-419 | SAFE | https://namicomi.com |
 | OniSaga | es-419 | MIXED | https://onisaga.com |
-| Swarm | es-419 | MIXED | https://swarm.ws |
 | Toomics | es-419 | NSFW | https://global.toomics.com |
 | XCOMIC | es-419 | MIXED | https://xcomic.me |
 | Akuma | et | NSFW | https://akuma.moe |
@@ -1186,7 +1183,6 @@ its respective owners; takedown requests via GitHub issues.
 | Solaris Scans | fr | MIXED | https://solaris-scans.fr |
 | Sushi-Scan | fr | MIXED | https://sushiscan.net |
 | Sushiscan (unoriginal) | fr | MIXED | https://sushiscan.st |
-| Swarm | fr | MIXED | https://swarm.ws |
 | Tappytoon | fr | MIXED | https://www.tappytoon.com/fr |
 | Toomics | fr | NSFW | https://global.toomics.com |
 | Toon FR | fr | NSFW | https://toonfr.com |
@@ -1269,7 +1265,6 @@ its respective owners; takedown requests via GitHub issues.
 | PandaChaika | id | NSFW | https://panda.chaika.moe |
 | Say Comics | id | MIXED | https://saycomic.com |
 | SayManhwa | id | MIXED | https://saymanhwa.net |
-| Swarm | id | MIXED | https://swarm.ws |
 | Webcomics | id | SAFE | https://webcomicsapp.com |
 | XCOMIC | id | MIXED | https://xcomic.me |
 | MangaDot | ig | MIXED | https://mangadot.to |
@@ -1595,7 +1590,6 @@ its respective owners; takedown requests via GitHub issues.
 | RawDEX | ko | NSFW | https://rawdex.net |
 | RidiBooks | ko | MIXED | https://ridibooks.com |
 | Simply Hentai | ko | NSFW | https://www.simply-hentai.com |
-| Swarm | ko | MIXED | https://swarm.ws |
 | Toomics | ko | NSFW | https://global.toomics.com |
 | Toomics Korea | ko | MIXED | https://m.toomics.com |
 | Toonkor | ko | MIXED | https://019.toonkor.net |
@@ -1699,7 +1693,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaDot | pl | MIXED | https://mangadot.to |
 | NamiComi | pl | SAFE | https://namicomi.com |
 | Simply Hentai | pl | NSFW | https://www.simply-hentai.com |
-| Swarm | pl | MIXED | https://swarm.ws |
 | XCOMIC | pl | MIXED | https://xcomic.me |
 | MangaDot | ps | MIXED | https://mangadot.to |
 | 3Hentai | pt | NSFW | https://3hentai.net |
@@ -1853,7 +1846,6 @@ its respective owners; takedown requests via GitHub issues.
 | Super Ecchi | pt-BR | NSFW | https://superecchi.com |
 | Super Hentai | pt-BR | NSFW | https://superhentai.blog |
 | SuperHQ | pt-BR | NSFW | https://www.superhq.net |
-| Swarm | pt-BR | MIXED | https://swarm.ws |
 | Taimu Mangas | pt-BR | MIXED | https://beta.taimumangas.com |
 | Taiyō | pt-BR | MIXED | https://taiyo.moe |
 | Tankou Hentai | pt-BR | NSFW | https://tankouhentai.com |
@@ -1936,7 +1928,6 @@ its respective owners; takedown requests via GitHub issues.
 | SexKomix2 | ru | NSFW | https://sexkomix2.com |
 | Simply Hentai | ru | NSFW | https://www.simply-hentai.com |
 | SlashLib | ru | MIXED | https://v2.shlib.life |
-| Swarm | ru | MIXED | https://swarm.ws |
 | Tomilo-lib | ru | MIXED | https://tomilo-lib.ru |
 | ToonSpace | ru | NSFW | https://toon.space |
 | UniComics | ru | SAFE | https://unicomics.ru |
@@ -2062,7 +2053,6 @@ its respective owners; takedown requests via GitHub issues.
 | SingManga | th | SAFE | https://www.sing-manga.com |
 | Slow Manga | th | MIXED | https://www.slowmanga.net |
 | Speed Manga | th | MIXED | https://speed-manga.com |
-| Swarm | th | MIXED | https://swarm.ws |
 | Tanuki-Manga | th | MIXED | https://www.tanuki-manga.net |
 | ThaiManga | th | MIXED | https://www.thaimanga.net |
 | Toomics | th | NSFW | https://global.toomics.com |
@@ -2187,7 +2177,6 @@ its respective owners; takedown requests via GitHub issues.
 | Stray Fansub | tr | NSFW | https://strayfansub.buzz |
 | SummerToon | tr | SAFE | https://summertoons.xyz |
 | Sunset Manga | tr | MIXED | https://sunsetscans.com.tr |
-| Swarm | tr | MIXED | https://swarm.ws |
 | Tarot Scans | tr | SAFE | https://www.tarotscans.com |
 | Tempest Manga | tr | MIXED | https://mangatempest.com |
 | Tenshi Manga | tr | SAFE | https://tenshimanga.com |
@@ -2313,7 +2302,6 @@ its respective owners; takedown requests via GitHub issues.
 | SinhSieuSao | vi | NSFW | https://sinhsieusao.com |
 | SoaiCaComic | vi | MIXED | https://soaicacomic2.top |
 | SuicaoDex | vi | MIXED | https://suicaodex.com |
-| Swarm | vi | MIXED | https://swarm.ws |
 | Team Lạnh Lùng | vi | MIXED | https://lanhlungteam3.top |
 | TeleTruyen | vi | MIXED | https://teletruyen.com |
 | TheGioiTruyen | vi | SAFE | https://thegioitruyen.vn |
@@ -2387,7 +2375,6 @@ its respective owners; takedown requests via GitHub issues.
 | PornPics | zh | NSFW | https://www.pornpics.com |
 | Rehanman | zh | NSFW | https://rehanman.com |
 | Simply Hentai | zh | NSFW | https://www.simply-hentai.com |
-| Swarm | zh | MIXED | https://swarm.ws |
 | TIBIU漫画 | zh | NSFW | https://comic.tibiu.net |
 | ToonLook | zh | NSFW | https://toonlook.com |
 | ToonSpace | zh | NSFW | https://toon.space |
