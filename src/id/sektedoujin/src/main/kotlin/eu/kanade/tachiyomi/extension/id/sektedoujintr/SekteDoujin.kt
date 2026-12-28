@@ -146,12 +146,25 @@ class SekteDoujin : HttpSource() {
             created.title = title
             created.thumbnail_url = absolute(item.optText("cover_image").orEmpty())
             created.author = item.optText("author").orEmpty().ifBlank { null }
-            created.genre = listOf(item.optText("genres").orEmpty(), item.optText("type").orEmpty())
-                .filter { it.isNotBlank() }.joinToString()
-                .ifBlank { null }
+            created.genre = genreList(
+                item.optText("genres").orEmpty(),
+                item.optText("type").orEmpty(),
+            )
             created.status = parseStatus(item.optText("status").orEmpty())
         }
     }
+
+    // API sends genres comma-joined without spaces
+    // ("Adult,Fantasy,Mature"); the app splits genre chips on ", ",
+    // so split on "," first and rejoin with ", " or all genres
+    // collapse into one chip (user screenshot 28 Dec 2026).
+    private fun genreList(vararg parts: String): String? = parts
+        .flatMap { it.split(",") }
+        .map { it.trim() }
+        .filter { it.isNotBlank() }
+        .distinct()
+        .joinToString()
+        .ifBlank { null }
 
     private fun parseStatus(text: String): Int = when {
         text.contains("ongoing", true) -> SManga.ONGOING
@@ -195,11 +208,11 @@ class SekteDoujin : HttpSource() {
                     series.optText("alt_title").orEmpty().ifBlank { null }
                         ?.let { "Judul alternatif: $it" },
                 ).joinToString("\n\n").ifBlank { null }
-                created.genre = listOf(
+                created.genre = genreList(
                     series.optText("genres").orEmpty(),
                     series.optText("type").orEmpty(),
                     series.optText("released").orEmpty(),
-                ).filter { it.isNotBlank() }.joinToString().ifBlank { null }
+                )
                 created.status = parseStatus(series.optText("status").orEmpty())
             }
         } else {

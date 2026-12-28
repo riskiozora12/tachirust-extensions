@@ -1016,6 +1016,21 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertEqual(meta["sources"][0]["baseUrl"],
                          "https://v7.luvyaa.co")
 
+    def test_sektedoujin_genre_split_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot, A Game of Desire):
+        # detail genre chip showed "Adult,Fantasy,Mature,Seinen,Smut"
+        # as ONE chip. API sends genres comma-joined WITHOUT spaces;
+        # the app splits genre chips on ", ", so the raw string must
+        # be split on "," and rejoined with ", " (list + detail).
+        src = self.read("src/id/sektedoujin/src/main/kotlin/eu/kanade/"
+                        "tachiyomi/extension/id/sektedoujintr/SekteDoujin.kt")
+        self.assertIn("private fun genreList", src)
+        self.assertGreaterEqual(src.count("genreList("), 3)
+        self.assertNotIn('listOf(item.optText("genres")', src)
+        self.assertNotIn("created.genre = listOf(", src)
+        meta = [m for m in find_extensions() if m["slug"] == "sektedoujin"][0]
+        self.assertGreaterEqual(meta["versionCode"], 6)
+
 
 if __name__ == "__main__":
     unittest.main()
