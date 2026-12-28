@@ -275,17 +275,35 @@ class Hwago : HttpSource() {
 
     private fun parseChapters(doc: Document, manga: SManga, mangaUrl: String): List<SChapter> {
         val seriesSlug = manga.url.trim('/').substringAfterLast('/')
-        val chapters = doc.select("a[href]").mapNotNull { a ->
+        // Anchor text is "Chapter <n> <views> <relative date>"
+        // (e.g. "Chapter 28 60 3 bulan lalu"); shortcut anchors
+        // "Chapter Pertama"/"Chapter Terbaru" point at the first/
+        // latest chapter with no number or date. Rebuild the name
+        // from the URL number and let the dated list anchor win
+        // dedup so date_upload is real (29 Dec 2026 screenshot).
+        val anchors = doc.select("a[href]").filter { a ->
             val href = a.absUrl("href").ifBlank { a.attr("href").trim() }
-            if (!CHAPTER_REGEX.containsMatchIn(href)) return@mapNotNull null
-            // Detail pages also link other series' chapters (recommendations).
-            if (seriesSlug.isNotBlank() && seriesSlug !in href) return@mapNotNull null
+            CHAPTER_REGEX.containsMatchIn(href) &&
+                (seriesSlug.isBlank() || seriesSlug in href)
+        }.groupBy { a ->
+            pathOf(a.absUrl("href").ifBlank { a.attr("href").trim() })
+        }.values.map { group ->
+            group.firstOrNull {
+                RELATIVE_REGEX.containsMatchIn(it.text().lowercase(Locale.ROOT))
+            } ?: group.first()
+        }
+        val chapters = anchors.mapNotNull { a ->
+            val href = a.absUrl("href").ifBlank { a.attr("href").trim() }
             val number = (NUMBER_REGEX.find(href)?.groupValues?.get(1)
                 ?: NUMBER_REGEX.find(a.text())?.groupValues?.get(1))
                 ?.replace(Regex("""^(\d+)-(\d+)$"""), "$1.$2")?.toFloatOrNull() ?: -1f
-            val name = a.text().lines().map { it.trim() }
-                .firstOrNull { it.contains("chapter", true) && it.length < 80 }
-                ?: if (number >= 0) "Chapter ${formatNumber(number)}" else a.text().trim()
+            val name = if (number >= 0) {
+                "Chapter ${formatNumber(number)}"
+            } else {
+                a.text().lines().map { it.trim() }
+                    .firstOrNull { it.contains("chapter", true) && it.length < 80 }
+                    ?: a.text().trim()
+            }
             if (name.isBlank()) return@mapNotNull null
             SChapter.create().apply {
                 url = pathOf(href)

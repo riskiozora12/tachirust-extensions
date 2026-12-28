@@ -4565,3 +4565,24 @@ if __name__ == "__main__":
         gradle = self.read("src/en/doujinioj18/build.gradle.kts")
         self.assertIn("lib-multisrc:doujinioj18", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
+
+    def test_hwago_chapter_name_clean_20261229(self):
+        # Regression 29 Dec 2026 06:43 WITA (user screenshot):
+        # chapter names "Chapter 28 60 3 bulan lalu" (view count +
+        # relative date stuck to name), "Chapter Pertama" with no
+        # number. Anchor text is "Chapter <n> <views> <date>";
+        # name rebuilt as "Chapter <n>" from URL number, dated
+        # list anchor wins dedup over Pertama/Terbaru shortcuts.
+        # Live 29 Dec 2026 via impit+phone proxy: latest/popular
+        # 25 cards, search "endless" 10, Endless Yearning detail
+        # chapters 43..22, reader ch37 19 pages, ch22 25 pages,
+        # image HTTP 200.
+        src = self.read(
+            "src/id/hwago/src/main/kotlin/eu/kanade/tachiyomi/"
+            "extension/id/hwagotr/Hwago.kt")
+        for needle in ("Chapter ${formatNumber(number)}",
+                       "RELATIVE_REGEX.containsMatchIn"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions() if m["slug"] == "hwago"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 6)
