@@ -361,7 +361,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaOnline.fun | English | MIXED | https://mangaonline.fun |
 | MangaPanda.onl | English | MIXED | https://mangapanda.onl |
 | MangaPill | English | MIXED | https://mangapill.com |
-| MangaPlaza | English | MIXED | https://mangaplaza.com |
 | MangaRead.org | English | MIXED | https://www.mangaread.org |
 | MangaReader.site | English | MIXED | https://mangareader.site |
 | Mangastash | English | MIXED | https://mangastash.org |
