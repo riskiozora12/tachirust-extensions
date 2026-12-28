@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.ja.lunarmangatr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.lunarmanga.LunarMangaSource
 
-/** Lunar Manga (ja): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Lunarmanga : GenericEnSource("Lunar Manga", "https://lunarx.cz", "ja")
+/** Lunar Manga (ja): dedicated API parser (28 Dec 2026 fix);
+ * own icon, host-locked. Reader pages are anti-bot sealed on the
+ * site, so the reader errors honestly toward WebView. */
+class Lunarmanga : LunarMangaSource("ja")

@@ -2831,47 +2831,101 @@ class MegaUpdate20261228Test(unittest.TestCase):
                                     f"{meta['lang']}/{meta['slug']}")
 
 
-    def test_hentaizap_dedicated_parser_20261228(self):
-        # Regression 28 Dec 2026 (user screenshot): HentaiZap (es)
-        # Terbaru/Jelajahi showed only 2-3 titles and opening one
-        # gave "Language: spanish - (80,463) results", 0 bab.
-        # The 8 modules used the generic engine, which took the
-        # card's category/language links as titles. hentaizap.com
-        # is a gallery site: cards .hz-gallery-card, real title
-        # .hz-gallery-card__title a (/gallery/<id>/), cover
-        # .hz-gallery-card__cover img thumb.jpg (30/home, 24-25
-        # per language/search page, verified live via
-        # impit_tls/scrapling_tls). Latest/popular/search =
-        # /search/?filter=yes&lt=1|pp=1[&key=<q>] plus the
-        # per-language flag en/jp/es/fr/kr/de/ru (es search =
-        # 25/25 spanish cards). Detail: h1#gallery-title,
-        # .hz-gallery-entity-group rows, "Pages: N", cover.jpg;
-        # one gallery = one chapter; detail embeds only 10
-        # thumbs (<n>t.jpg), reader /g/<id>/1/ serves <n>.webp,
-        # so synthesize 1..N .webp (45.webp of a 45-page gallery
-        # verified 206, 46.webp 404).
+    def test_lunarmanga_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Terbaru empty,
+        # generic engine probed /series/?page=1 -> 404. Lunar is a
+        # Next.js app; public API at api.lunarx.cz verified live:
+        # search ?query=&sort=popular|latest&language=&page=,
+        # title /api/manga/title/<slug>, chapters
+        # /api/manga/<slug>?language=, reader images are honeypot
+        # URLs (404) with real pages sealed in session_data, so
+        # reader must error honestly instead of fake pages.
         src = self.read(
-            "lib-multisrc/hentaizap/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/hentaizap/HentaiZapSource.kt")
-        for needle in ("HostLock.verify()", ".hz-gallery-card",
-                       ".hz-gallery-card__title", "/search/?",
-                       "filter=yes", "Pages:", "Gallery (",
-                       ".webp"):
+            "lib-multisrc/lunarmanga/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/lunarmanga/LunarMangaSource.kt")
+        for needle in ("HostLock.verify()", "api.lunarx.cz",
+                       "/api/manga/search", "sort=popular",
+                       "/api/manga/title/", "session_data",
+                       "WebView"):
             self.assertIn(needle, src)
-        self.assertNotIn("/series/", src)
+        self.assertNotIn("m_orderby", src)
         metas = [m for m in find_extensions()
-                 if m["slug"] == "hentaizap"]
-        self.assertEqual(len(metas), 8)
-        for meta in metas:
-            self.assertGreaterEqual(meta["versionCode"], 2,
-                                    meta["lang"])
+                 if m["slug"] == "lunarmanga"]
+        self.assertEqual(len(metas), 4)
+        for m in metas:
+            self.assertGreaterEqual(m["versionCode"], 2)
             gradle = self.read(
-                f"src/{meta['lang']}/hentaizap/build.gradle.kts")
-            self.assertIn("lib-multisrc:hentaizap", gradle,
-                          meta["lang"])
-            self.assertNotIn("lib-multisrc:genericen", gradle,
-                             meta["lang"])
+                f"src/{m['lang']}/lunarmanga/build.gradle.kts")
+            self.assertIn("lib-multisrc:lunarmanga", gradle)
+            self.assertNotIn("lib-multisrc:genericen", gradle)
 
+    def test_onisaga_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshots): OniSaga
+        # Terbaru showed only 5 titles and Populer loaded
+        # forever, titles glued with "No cover on file ...".
+        # onisaga.com is a custom app (new site Nov 2026) with
+        # its own RPC API; the generic engine scraped the
+        # homepage spotlight only. Dedicated parser on the
+        # site API (upstream Keiyoushi all/onisaga v9 shape):
+        # POST /api/rpc/catalog/browse {json:{limit,q,languages,
+        # sort,cursor}} -> items[] {slug,title,coverUrl} +
+        # nextCursor (signed cursor paging, cached per listing);
+        # detail/chapters POST /api/rpc/account/titleView
+        # {slug,lang,stream,chapters:all,order:desc,cc};
+        # reader POST /api/rpc/account/readerView
+        # {slug,releaseId} -> bootstrap.manifest.pages[].url
+        # (signed /api/media/ urls). Age confirmation cookie
+        # via POST /api/age-confirmation. No UA override so
+        # the WebView Cloudflare clearance stays valid;
+        # Cloudflare 403 gets an honest WebView error.
+        src = self.read(
+            "lib-multisrc/onisaga/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/onisaga/OniSagaSource.kt")
+        for needle in ("HostLock.verify()", "catalog/browse",
+                       "account/titleView", "account/readerView",
+                       "nextCursor", "coverUrl", "age-confirmation",
+                       "Just a moment", "WebView"):
+            self.assertIn(needle, src)
+        self.assertNotIn("Windows NT", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "onisaga"]
+        self.assertEqual(len(metas), 8)
+        for m in metas:
+            self.assertGreaterEqual(m["versionCode"], 2)
+            gradle = self.read(
+                f"src/{m['lang']}/onisaga/build.gradle.kts")
+            self.assertIn("lib-multisrc:onisaga", gradle)
+            self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
+
+    def test_pawchive_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Pawchive Terbaru
+        # "no titles parsed" -- the module used the generic engine,
+        # but pawchive.pw is an SPA backed by its own JSON API
+        # (Kemono-family). Verified live via proxy HP: bare-array
+        # /api/v1/posts?o= + ?q=, /api/v1/{service}/user/{id}/profile
+        # + /posts?o= + /post/{id} (file/attachments carry server +
+        # path), icons at pawchive.pw/icons/{service}/{id}, all
+        # needing the "Accept: text/css" header. No popular endpoint
+        # (404), so Popular = Latest. Creator = manga, post =
+        # chapter. The 5.6 MB /api/v1/creators list is NOT used.
+        src = self.read(
+            "lib-multisrc/pawchive/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/pawchive/PawchiveSource.kt")
+        for needle in ("HostLock.verify()", "Accept", "text/css",
+                       "/api/v1/posts?o=", "/api/v1/posts?q=",
+                       "/profile", "/posts?o=", "/post/",
+                       "$baseUrl/icons"):
+            self.assertIn(needle, src)
+        self.assertNotIn("/api/v1/creators", src)
+        self.assertNotIn("/api/v1/posts/popular", src)
+        metas = [m for m in find_extensions() if m["slug"] == "pawchive"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/all/pawchive/build.gradle.kts")
+        self.assertIn("lib-multisrc:pawchive", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
 
 if __name__ == "__main__":
     unittest.main()
