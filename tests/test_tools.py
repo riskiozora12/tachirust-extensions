@@ -4971,3 +4971,36 @@ if __name__ == "__main__":
         gradle = self.read("src/en/ezmanga/build.gradle.kts")
         self.assertIn("lib-multisrc:ezmanga", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
+
+    def test_freeadultcomix_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 06:16 WITA (user screenshot):
+        # Terbaru empty, generic engine probed /series/?page=1
+        # -> 404. freeadultcomix.com is WordPress tema-fotos
+        # gallery theme, each post one gallery: cards
+        # ul.videos li .video-conteudo (a.titulo,
+        # img.thumb.wp-post-image), Latest / + /page/N/ (es:
+        # /category/spanish/), no popular sort on site so
+        # Popular = same archive, search /?s= + /page/N/?s=,
+        # detail h1 + og:image + .post-tags a, one Gallery
+        # chapter, reader figure.dgwt-jg-item > a (verified
+        # live via impit_tls + phone proxy: latest/es/search
+        # 24 cards, detail Art Class 3, reader 117 pages).
+        src = self.read(
+            "lib-multisrc/freeadultcomix/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/freeadultcomix/"
+            "FreeAdultComixSource.kt")
+        for needle in ("HostLock.verify()", "ul.videos li .video-conteudo",
+                       "a.titulo", "img.thumb.wp-post-image",
+                       "/category/spanish/", "/?s=",
+                       "figure.dgwt-jg-item > a[href]",
+                       ".post-tags a", "og:image", "Just a moment"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "freeadultcomix"]
+        self.assertEqual(len(metas), 2)
+        for meta in metas:
+            self.assertGreaterEqual(meta["versionCode"], 2)
+            gradle = self.read(
+                f"src/{meta['lang']}/freeadultcomix/build.gradle.kts")
+            self.assertIn("lib-multisrc:freeadultcomix", gradle)
+            self.assertNotIn("lib-multisrc:genericen", gradle)
