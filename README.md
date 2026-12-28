@@ -548,8 +548,6 @@ its respective owners; takedown requests via GitHub issues.
 | vgperson | English | SAFE | https://vgperson.com |
 | Vinnie Veritas - CCC | English | SAFE | https://ccc.vinnieveritas.com |
 | Violet Scans | English | SAFE | https://violetmanga.com |
-| Vision Haze | English | SAFE | https://www.visionhaze.com |
-| Vixen Logic | English | NSFW | https://www.vixenlogic.com |
 | W Porn Comics | English | NSFW | https://wporncomics.com |
 | Webcomics | English | SAFE | https://webcomicsapp.com |
 | Webdex Scans | English | SAFE | https://webdexscans.com |
