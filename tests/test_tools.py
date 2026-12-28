@@ -4961,7 +4961,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("lib-multisrc:erofus", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
-def test_ahrigallery_dedicated_parser_20261228(self):
+    def test_ahrigallery_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Ahri Gallery
         # Terbaru "no titles parsed", last error HTTP 404
         # /series/?page=1. ahri-gallery.com is a gallery site
@@ -4990,7 +4990,7 @@ def test_ahrigallery_dedicated_parser_20261228(self):
             self.assertIn("lib-multisrc:ahrigallery", gradle, meta["lang"])
             self.assertNotIn("lib-multisrc:genericen", gradle, meta["lang"])
 
-def test_akuma_dedicated_parser_20261228(self):
+    def test_akuma_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Akuma Terbaru
         # showed one coverless entry, then "Hasil tidak ditemukan".
         # All 27 language modules used the generic engine; Akuma is
@@ -5016,7 +5016,7 @@ def test_akuma_dedicated_parser_20261228(self):
             self.assertIn("lib-multisrc:akuma", gradle)
             self.assertNotIn("lib-multisrc:genericen", gradle)
 
-def test_cinblue_dedicated_parser_20261228(self):
+    def test_cinblue_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Cin.blue Terbaru
         # "no titles parsed", last error HTTP 404 /series/?page=1.
         # cin.blue is a Next.js gallery site, not Madara/MangaThemesia.
@@ -5042,7 +5042,7 @@ def test_cinblue_dedicated_parser_20261228(self):
             self.assertIn("lib-multisrc:cinblue", gradle, meta["lang"])
             self.assertNotIn("lib-multisrc:genericen", gradle, meta["lang"])
 
-def test_airibox_dedicated_parser_20261228(self):
+    def test_airibox_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Airibox Terbaru
         # "no titles parsed", last error HTTP 404 /series/?page=1.
         # airibox.top is a plain WordPress photo-album blog
@@ -5072,7 +5072,7 @@ def test_airibox_dedicated_parser_20261228(self):
         self.assertIn("lib-multisrc:airibox", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
-def test_metarthunter_dedicated_parser_20261228(self):
+    def test_metarthunter_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Metart Hunter
         # Terbaru "no titles parsed", last error HTTP 404
         # /series/?page=1. metarthunter.com is a WordPress
@@ -5106,7 +5106,7 @@ def test_metarthunter_dedicated_parser_20261228(self):
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
-def test_8musesunoriginal_dedicated_parser_20261229(self):
+    def test_8musesunoriginal_dedicated_parser_20261229(self):
         # Regression 29 Dec 2026 (user screenshot): 8Muses
         # (unoriginal) Terbaru generic titles (Adopted/Artwork
         # repeated), detail 0 chapters. Generic engine guessed
@@ -5176,8 +5176,6 @@ def test_8musesunoriginal_dedicated_parser_20261229(self):
         self.assertIn("lib-multisrc:asurascans", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
-if __name__ == "__main__":
-    unittest.main()
 
     def test_ezmanga_dedicated_parser_20261229(self):
         # Regression 29 Dec 2026 06:14 WITA (user screenshot):
@@ -5242,3 +5240,6 @@ if __name__ == "__main__":
                 f"src/{meta['lang']}/freeadultcomix/build.gradle.kts")
             self.assertIn("lib-multisrc:freeadultcomix", gradle)
             self.assertNotIn("lib-multisrc:genericen", gradle)
+
+if __name__ == "__main__":
+    unittest.main()
