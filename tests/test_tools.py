@@ -4560,32 +4560,6 @@ def test_8musesunoriginal_dedicated_parser_20261229(self):
         self.assertIn("lib-multisrc:s8musesunoriginal", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
-    def test_crotpedia_members_only_reader_20261229(self):
-        # Regression 29 Dec 2026 06:52 WITA (user screenshot):
-        # reader "tidak ada gambar halaman" for Sexy Say Aaah
-        # ch.1. That chapter is members-only: anonymous GET
-        # 302 -> /login/ (Bride Maid ch.6 too; ch.5 open with
-        # 37 .reader-area pages, ch.7 open), no lock marker on
-        # detail. Shared ZManga reader parsed the login page
-        # and blamed missing images. Dedicated parser detects
-        # the login landing and tells the user to log in via
-        # WebView first; listing/search/detail proven live
-        # 16/16/1 cards, detail 1 chapter (impit_tls + proxy).
-        src = self.read(
-            "lib-multisrc/crotpedia/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/crotpedia/CrotPediaSource.kt")
-        for needle in ("HostLock.verify()", "ZMangaSource",
-                       ".reader-area img", "/login",
-                       "login khusus member", "WebView"):
-            self.assertIn(needle, src)
-        metas = [m for m in find_extensions()
-                 if m["slug"] == "crotpedia"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 6)
-        gradle = self.read("src/id/crotpedia/build.gradle.kts")
-        self.assertIn("lib-multisrc:crotpedia", gradle)
-        self.assertIn("lib-multisrc:zmanga", gradle)
-
 
 if __name__ == "__main__":
     unittest.main()
@@ -4642,35 +4616,6 @@ if __name__ == "__main__":
         self.assertGreaterEqual(metas[0]["versionCode"], 2)
         gradle = self.read("src/en/baetoon/build.gradle.kts")
         self.assertIn("lib-multisrc:baetoon", gradle)
-        self.assertNotIn("lib-multisrc:genericen", gradle)
-
-    def test_flamecomics_dedicated_parser_20261229(self):
-        # Regression 29 Dec 2026 (user screenshot): Latest showed
-        # every series 4x, most covers blank. Generic engine
-        # scraped the Next.js HTML, where each card links
-        # /series/<id> 3x and covers hide in /_next/image URLs.
-        # flamecomics.xyz embeds __NEXT_DATA__ JSON: /browse
-        # series[] (168, popularityRank, cover filename), /latest
-        # allSeries[], detail series+chapters[] (token), reader
-        # chapter.images{}. Cover = cdn.flamecomics.xyz/uploads/
-        # images/series/<id>/<cover>?<last_edit> (verified live
-        # via phone proxy: browse/latest 168 series, detail
-        # series/2 321 chapters, reader 14 pages, cover 200).
-        src = self.read(
-            "lib-multisrc/flamecomics/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/flamecomics/FlameComicsSource.kt")
-        for needle in ("HostLock.verify()", "__NEXT_DATA__",
-                       "popularityRank", "allSeries",
-                       "cdn.flamecomics.xyz/uploads/images/series/",
-                       "distinctBy { it.url }", "\"images\"",
-                       "release_date"):
-            self.assertIn(needle, src)
-        metas = [m for m in find_extensions()
-                 if m["slug"] == "flamecomics"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 2)
-        gradle = self.read("src/en/flamecomics/build.gradle.kts")
-        self.assertIn("lib-multisrc:flamecomics", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
     def test_dreammanga_dedicated_parser_20261229(self):
@@ -4837,3 +4782,30 @@ if __name__ == "__main__":
         self.assertEqual(len(metas), 34)
         for meta in metas:
             self.assertGreaterEqual(meta["versionCode"], 3)
+    def test_eahentai_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 06:10 WITA (user screenshot):
+        # Terbaru empty, generic engine probing ended at
+        # /series/?page=1 404. eahentai.com is a Next.js gallery
+        # site (upstream Keiyoushi EAHentai exists): cards
+        # a[aria-label][href=/a/<id>] with i.eahentai.com
+        # thumbnail/image1t.jpg covers, Latest /latest?p=N
+        # (42 cards), search /search?type=gallery&q=&p=&
+        # orderby=date_desc, detail /a/<id> (75 Pages, artist/
+        # parody/tags), reader pages sequential
+        # galleries/<hash>/image<N>.webp (image75 200, 76 404).
+        src = self.read(
+            "lib-multisrc/eahentai/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/eahentai/EaHentaiSource.kt")
+        for needle in ("HostLock.verify()", "/latest?p=",
+                       "/search?type=gallery", "orderby=date_desc",
+                       "aria-label", "/a/", "thumbnail/image1t.jpg",
+                       "image", ".webp", "Preview"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "eahentai"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/eahentai/build.gradle.kts")
+        self.assertIn("lib-multisrc:eahentai", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+

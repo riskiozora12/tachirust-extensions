@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.extension.en.eahentaitr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.eahentai.EaHentaiSource
 
-/** EAHentai: English source added 28 Dec 2026 from the Keiyoushi catalog
- * (user order: all English sources). Generic multi-theme engine; own icon. */
-class Eahentai : GenericEnSource("EAHentai", "https://eahentai.com")
+/** EAHentai: dedicated parser (lib-multisrc:eahentai), 29 Dec 2026.
+ * Was GenericEnSource; Terbaru empty on the Next.js gallery site. */
+class Eahentai : EaHentaiSource()
