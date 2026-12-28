@@ -568,10 +568,8 @@ its respective owners; takedown requests via GitHub issues.
 | Wildtoon | English | NSFW | https://wildtoon.com |
 | Writer Scans | English | SAFE | https://writerscans.com |
 | XCOMIC | English | MIXED | https://xcomic.me |
-| xkcd | English | SAFE | https://xkcd.com |
 | XlecX | English | NSFW | https://xlecx.one |
 | XoManga | English | MIXED | https://www.xomanga.site |
-| XOXO Comics | English | SAFE | https://xoxocomic.com |
 | XYZ Comics | English | NSFW | https://xyzcomics.com |
 | YakshaComics | English | SAFE | https://yakshacomics.com |
 | Yurivan | English | MIXED | https://www.yurivan.com |
@@ -1078,7 +1076,6 @@ its respective owners; takedown requests via GitHub issues.
 | Webcomics | es | SAFE | https://webcomicsapp.com |
 | Webtoons.com | es | SAFE | https://www.webtoons.com |
 | XCOMIC | es | MIXED | https://xcomic.me |
-| xkcd | es | SAFE | https://es.xkcd.com |
 | Yupmanga | es | MIXED | https://www.yupmanga.com |
 | Yuri-Online | es | MIXED | https://yuri-online.com |
 | YuriIsland | es | MIXED | https://yuri-island.com |
@@ -1231,7 +1228,6 @@ its respective owners; takedown requests via GitHub issues.
 | Webtoons.com | fr | SAFE | https://www.webtoons.com |
 | X-Manga | fr | NSFW | https://x-manga.org |
 | XCOMIC | fr | MIXED | https://xcomic.me |
-| xkcd | fr | SAFE | https://xkcd.lapin.org |
 | Yurei Scan | fr | MIXED | https://yurei-scan.fr |
 | MangaDex | ga | MIXED | https://mangadex.org |
 | MangaDot | ga | MIXED | https://mangadot.to |
@@ -1992,7 +1988,6 @@ its respective owners; takedown requests via GitHub issues.
 | Web Fandom | ru | SAFE | https://webfandom.ru |
 | WebOfComics | ru | MIXED | https://webofcomics.top |
 | XCOMIC | ru | MIXED | https://xcomic.me |
-| xkcd | ru | SAFE | https://xkcd.ru |
 | YagamiProject | ru | SAFE | https://read.yagami.me |
 | MangaDot | sd | MIXED | https://mangadot.to |
 | MangaDot | sh | MIXED | https://mangadot.to |
@@ -2446,7 +2441,6 @@ its respective owners; takedown requests via GitHub issues.
 | vomic | zh | SAFE | https://vomicmh.com |
 | W漫画 | zh | MIXED | https://www.wmanhua.com |
 | XCOMIC | zh | MIXED | https://xcomic.me |
-| xkcd | zh | SAFE | https://xkcd.tw |
 | zero搬运网 | zh | MIXED | https://www.zerobyw33.com |
 | 《崩坏3》IP站 | zh | SAFE | https://comic.bh3.com |
 | 一本漫画 | zh | NSFW | https://www.yibenmanhua.com |
