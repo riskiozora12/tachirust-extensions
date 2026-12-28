@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.es.achymangatr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.achymanga.AchyMangaSource
 
-/** AchyManga (es): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Achymanga : GenericEnSource("AchyManga", "https://achymanga.online", "es")
+/** AchyManga (es): dedicated parser, 29 Dec 2026. */
+class Achymanga : AchyMangaSource() {
+    override val lang = "es"
+}
