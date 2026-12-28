@@ -1,0 +1,17 @@
+{
+  "name": "Mangack",
+  "slug": "mangack",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangacktr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Mangack",
+      "lang": "en",
+      "baseUrl": "https://mangack.com",
+      "versionId": 2
+    }
+  ]
+}

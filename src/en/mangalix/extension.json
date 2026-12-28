@@ -1,0 +1,17 @@
+{
+  "name": "MangaLix",
+  "slug": "mangalix",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangalixtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaLix",
+      "lang": "en",
+      "baseUrl": "https://mangalix.com",
+      "versionId": 2
+    }
+  ]
+}

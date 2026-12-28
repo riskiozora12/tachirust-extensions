@@ -1,0 +1,17 @@
+{
+  "name": "MangaGeko",
+  "slug": "mangageko",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangagekotr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaGeko",
+      "lang": "en",
+      "baseUrl": "https://www.mgeko.cc",
+      "versionId": 2
+    }
+  ]
+}

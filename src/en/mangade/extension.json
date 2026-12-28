@@ -1,0 +1,17 @@
+{
+  "name": "MangaDE",
+  "slug": "mangade",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangadetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaDE",
+      "lang": "en",
+      "baseUrl": "https://mangade.io",
+      "versionId": 2
+    }
+  ]
+}

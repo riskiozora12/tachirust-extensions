@@ -1,0 +1,17 @@
+{
+  "name": "Manga Eclipse",
+  "slug": "mangaeclipse",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangaeclipsetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Manga Eclipse",
+      "lang": "en",
+      "baseUrl": "https://mangaeclipse.com",
+      "versionId": 2
+    }
+  ]
+}

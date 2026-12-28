@@ -1,0 +1,17 @@
+{
+  "name": "LoLoBun",
+  "slug": "lolobun",
+  "pkg": "eu.kanade.tachiyomi.extension.en.lolobuntr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "LoLoBun",
+      "lang": "en",
+      "baseUrl": "https://www.lolobun.com",
+      "versionId": 2
+    }
+  ]
+}

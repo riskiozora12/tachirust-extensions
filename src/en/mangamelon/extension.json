@@ -1,0 +1,17 @@
+{
+  "name": "MangaMelon",
+  "slug": "mangamelon",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangamelontr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaMelon",
+      "lang": "en",
+      "baseUrl": "https://mangamelon.com",
+      "versionId": 2
+    }
+  ]
+}

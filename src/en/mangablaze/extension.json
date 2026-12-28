@@ -1,0 +1,17 @@
+{
+  "name": "MangaBlaze",
+  "slug": "mangablaze",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangablazetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaBlaze",
+      "lang": "en",
+      "baseUrl": "https://mangablaze.com",
+      "versionId": 2
+    }
+  ]
+}

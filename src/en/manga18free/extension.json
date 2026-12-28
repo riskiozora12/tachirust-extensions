@@ -1,0 +1,17 @@
+{
+  "name": "Manga18Free",
+  "slug": "manga18free",
+  "pkg": "eu.kanade.tachiyomi.extension.en.manga18freetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Manga18Free",
+      "lang": "en",
+      "baseUrl": "https://manga18free.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "MangaPill",
+  "slug": "mangapill",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangapilltr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaPill",
+      "lang": "en",
+      "baseUrl": "https://mangapill.com",
+      "versionId": 2
+    }
+  ]
+}

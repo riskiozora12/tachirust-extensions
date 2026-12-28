@@ -1,0 +1,17 @@
+{
+  "name": "KuraManga",
+  "slug": "kuramanga",
+  "pkg": "eu.kanade.tachiyomi.extension.en.kuramangatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "KuraManga",
+      "lang": "en",
+      "baseUrl": "https://kuramanga.com",
+      "versionId": 2
+    }
+  ]
+}

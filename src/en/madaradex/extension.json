@@ -1,0 +1,17 @@
+{
+  "name": "MadaraDex",
+  "slug": "madaradex",
+  "pkg": "eu.kanade.tachiyomi.extension.en.madaradextr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MadaraDex",
+      "lang": "en",
+      "baseUrl": "https://madaradex.org",
+      "versionId": 2
+    }
+  ]
+}

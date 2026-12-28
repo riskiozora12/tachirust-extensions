@@ -1,0 +1,17 @@
+{
+  "name": "MangaHome",
+  "slug": "mangahome",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangahometr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaHome",
+      "lang": "en",
+      "baseUrl": "https://www.mangahome.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Kissmanga.in",
+  "slug": "kissmangain",
+  "pkg": "eu.kanade.tachiyomi.extension.en.kissmangaintr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Kissmanga.in",
+      "lang": "en",
+      "baseUrl": "https://kissmanga.in",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "KunManga.co.uk",
+  "slug": "kunmangacouk",
+  "pkg": "eu.kanade.tachiyomi.extension.en.kunmangacouktr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "KunManga.co.uk",
+      "lang": "en",
+      "baseUrl": "https://www.kunmanga.co.uk",
+      "versionId": 2
+    }
+  ]
+}

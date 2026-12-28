@@ -1,0 +1,17 @@
+{
+  "name": "MangaGG",
+  "slug": "mangagg",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangaggtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaGG",
+      "lang": "en",
+      "baseUrl": "https://mangagg.com",
+      "versionId": 2
+    }
+  ]
+}

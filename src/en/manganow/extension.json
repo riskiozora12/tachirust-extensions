@@ -1,0 +1,17 @@
+{
+  "name": "MangaNow",
+  "slug": "manganow",
+  "pkg": "eu.kanade.tachiyomi.extension.en.manganowtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaNow",
+      "lang": "en",
+      "baseUrl": "https://manganow.to",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "MangaHere.onl",
+  "slug": "mangahereonl",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangahereonltr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaHere.onl",
+      "lang": "en",
+      "baseUrl": "https://mangahere.onl",
+      "versionId": 2
+    }
+  ]
+}

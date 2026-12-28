@@ -1,0 +1,17 @@
+{
+  "name": "Manganato",
+  "slug": "manganato",
+  "pkg": "eu.kanade.tachiyomi.extension.en.manganatotr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manganato",
+      "lang": "en",
+      "baseUrl": "https://www.saiyanmanga.com",
+      "versionId": 2
+    }
+  ]
+}

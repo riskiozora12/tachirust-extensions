@@ -1,0 +1,17 @@
+{
+  "name": "Kotokotek",
+  "slug": "kotokotek",
+  "pkg": "eu.kanade.tachiyomi.extension.en.kotokotektr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Kotokotek",
+      "lang": "en",
+      "baseUrl": "https://kotokotek.wixsite.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "MangaNel",
+  "slug": "manganel",
+  "pkg": "eu.kanade.tachiyomi.extension.en.manganeltr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaNel",
+      "lang": "en",
+      "baseUrl": "https://manganel.me",
+      "versionId": 2
+    }
+  ]
+}

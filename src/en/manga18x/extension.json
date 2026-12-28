@@ -1,0 +1,17 @@
+{
+  "name": "Manga 18x",
+  "slug": "manga18x",
+  "pkg": "eu.kanade.tachiyomi.extension.en.manga18xtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Manga 18x",
+      "lang": "en",
+      "baseUrl": "https://manga18x.net",
+      "versionId": 2
+    }
+  ]
+}

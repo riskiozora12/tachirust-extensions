@@ -1,0 +1,17 @@
+{
+  "name": "Lgbtics",
+  "slug": "lgbtics",
+  "pkg": "eu.kanade.tachiyomi.extension.en.lgbticstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Lgbtics",
+      "lang": "en",
+      "baseUrl": "https://lgbtics.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Kodansha",
+  "slug": "kodansha",
+  "pkg": "eu.kanade.tachiyomi.extension.en.kodanshatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Kodansha",
+      "lang": "en",
+      "baseUrl": "https://kodansha.us",
+      "versionId": 2
+    }
+  ]
+}

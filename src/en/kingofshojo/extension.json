@@ -1,0 +1,17 @@
+{
+  "name": "King of Shojo",
+  "slug": "kingofshojo",
+  "pkg": "eu.kanade.tachiyomi.extension.en.kingofshojotr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "King of Shojo",
+      "lang": "en",
+      "baseUrl": "https://kingofshojo.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "KingComiX",
+  "slug": "kingcomix",
+  "pkg": "eu.kanade.tachiyomi.extension.en.kingcomixtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "KingComiX",
+      "lang": "en",
+      "baseUrl": "https://kingcomix.com",
+      "versionId": 2
+    }
+  ]
+}

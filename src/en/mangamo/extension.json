@@ -1,0 +1,17 @@
+{
+  "name": "Mangamo",
+  "slug": "mangamo",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangamotr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Mangamo",
+      "lang": "en",
+      "baseUrl": "https://www.mangamo.com",
+      "versionId": 2
+    }
+  ]
+}

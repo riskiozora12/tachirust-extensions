@@ -1,0 +1,17 @@
+{
+  "name": "Manga Dass",
+  "slug": "mangadass",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangadasstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manga Dass",
+      "lang": "en",
+      "baseUrl": "https://mangadass.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Leslie&Victims",
+  "slug": "leslievictims",
+  "pkg": "eu.kanade.tachiyomi.extension.en.leslievictimstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Leslie&Victims",
+      "lang": "en",
+      "baseUrl": "https://leslie-victims.pages.dev",
+      "versionId": 2
+    }
+  ]
+}

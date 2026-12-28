@@ -1,0 +1,17 @@
+{
+  "name": "Mangafreak",
+  "slug": "mangafreak",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangafreaktr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Mangafreak",
+      "lang": "en",
+      "baseUrl": "https://ww3.mangafreak.me",
+      "versionId": 2
+    }
+  ]
+}

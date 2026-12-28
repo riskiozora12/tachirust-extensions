@@ -1,0 +1,17 @@
+{
+  "name": "LinkManga",
+  "slug": "linkmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.en.linkmangatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "LinkManga",
+      "lang": "en",
+      "baseUrl": "https://linkmanga.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Lezhin Comics",
+  "slug": "lezhincomics",
+  "pkg": "eu.kanade.tachiyomi.extension.en.lezhincomicstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Lezhin Comics",
+      "lang": "en",
+      "baseUrl": "https://www.lezhinus.com",
+      "versionId": 2
+    }
+  ]
+}

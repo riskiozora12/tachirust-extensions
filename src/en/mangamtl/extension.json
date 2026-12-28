@@ -1,0 +1,17 @@
+{
+  "name": "Manga MTL",
+  "slug": "mangamtl",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangamtltr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manga MTL",
+      "lang": "en",
+      "baseUrl": "https://mtlmanga.org",
+      "versionId": 2
+    }
+  ]
+}

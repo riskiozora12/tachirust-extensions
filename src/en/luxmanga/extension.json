@@ -1,0 +1,17 @@
+{
+  "name": "LuxManga",
+  "slug": "luxmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.en.luxmangatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "LuxManga",
+      "lang": "en",
+      "baseUrl": "https://luxmanhwa.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Lagoon Scans",
+  "slug": "lagoonscans",
+  "pkg": "eu.kanade.tachiyomi.extension.en.lagoonscanstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Lagoon Scans",
+      "lang": "en",
+      "baseUrl": "https://lagoonscans.net",
+      "versionId": 2
+    }
+  ]
+}

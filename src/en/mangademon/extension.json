@@ -1,0 +1,17 @@
+{
+  "name": "Manga Demon",
+  "slug": "mangademon",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangademontr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Manga Demon",
+      "lang": "en",
+      "baseUrl": "https://demonicscans.org",
+      "versionId": 2
+    }
+  ]
+}

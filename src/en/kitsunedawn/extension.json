@@ -1,0 +1,17 @@
+{
+  "name": "Kitsune Dawn",
+  "slug": "kitsunedawn",
+  "pkg": "eu.kanade.tachiyomi.extension.en.kitsunedawntr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Kitsune Dawn",
+      "lang": "en",
+      "baseUrl": "https://kitsunedawn.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "MangaMikan (unoriginal)",
+  "slug": "mangamikanunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangamikanunoriginaltr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MangaMikan (unoriginal)",
+      "lang": "en",
+      "baseUrl": "https://mangamikan.com",
+      "versionId": 2
+    }
+  ]
+}

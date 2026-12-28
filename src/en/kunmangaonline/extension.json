@@ -1,0 +1,17 @@
+{
+  "name": "Kun Manga Online",
+  "slug": "kunmangaonline",
+  "pkg": "eu.kanade.tachiyomi.extension.en.kunmangaonlinetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Kun Manga Online",
+      "lang": "en",
+      "baseUrl": "https://www.kunmanga.online",
+      "versionId": 2
+    }
+  ]
+}
