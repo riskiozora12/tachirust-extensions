@@ -730,13 +730,6 @@ its respective owners; takedown requests via GitHub issues.
 | Junmeitu | all | NSFW | https://meijuntu.com |
 | Kiutaku | all | NSFW | https://kiutaku.com |
 | Koakuma | all | NSFW | https://koakuma.moe |
-| Komga | all | SAFE | https://127.0.0.1:25600 |
-| Komga (2) | all | SAFE | https://127.0.0.1:25600 |
-| Komga (3) | all | SAFE | https://127.0.0.1:25600 |
-| Kusowanka | all | NSFW | https://kusowanka.com |
-| LANraragi (1) | all | SAFE | https://127.0.0.1:3000 |
-| LANraragi (2) | all | SAFE | https://127.0.0.1:3000 |
-| Lemoon | all | MIXED | https://lemoon.io |
 | Lunar Manga | all | MIXED | https://lunarx.cz |
 | Luscious | all | NSFW | https://www.luscious.net |
 | Manga Lotus (unoriginal) | all | NSFW | https://mangalotus.com |
