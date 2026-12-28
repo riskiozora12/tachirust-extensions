@@ -69,7 +69,7 @@ abstract class EHentaiSource(
     private class CategoryFilter(name: String, val bit: Int) : Filter.TriState(name)
 
     override fun getFilterList(): FilterList = FilterList(
-        Filter.Group(
+        Filter.Group<CategoryFilter>(
             "Exclude category",
             CATEGORIES.map { CategoryFilter(it.first, it.second) },
         ),
