@@ -158,7 +158,6 @@ its respective owners; takedown requests via GitHub issues.
 | Babes Rater | English | NSFW | https://babesrater.com |
 | Baetoon | English | SAFE | https://baetoon.com |
 | Bbato | English | MIXED | https://bato1.co.uk |
-| BrainRotComics | English | SAFE | https://brainrotcomics.com |
 | CapybaraTranslator | English | MIXED | https://capybaratranslator.com |
 | CartoonPorn | English | NSFW | https://cartoonporn.to |
 | Chikari | English | MIXED | https://chikari.moe |
