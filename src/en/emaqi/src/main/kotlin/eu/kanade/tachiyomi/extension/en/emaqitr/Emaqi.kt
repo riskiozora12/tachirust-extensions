@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.extension.en.emaqitr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.emaqi.EmaqiSource
 
-/** emaqi: English source added 28 Dec 2026 from the Keiyoushi catalog
- * (user order: all English sources). Generic multi-theme engine; own icon. */
-class Emaqi : GenericEnSource("emaqi", "https://emaqi.com")
+/** emaqi: dedicated parser (RSC volumes/chapters), own icon. */
+class Emaqi : EmaqiSource()
