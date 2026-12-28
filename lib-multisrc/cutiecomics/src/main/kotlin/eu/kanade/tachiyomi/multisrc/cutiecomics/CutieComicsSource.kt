@@ -23,7 +23,7 @@ import java.io.IOException
  *
  * User screenshot 29 Dec 2026 06:02 WITA: Terbaru empty, the
  * generic engine probed Madara/MangaThemesia URLs and died on
- * /series/?page=1 (404). The site is DataLife Engine, one
+ * a guessed archive route (404). The site is DataLife Engine, one
  * request per screen here, no probing. Logic adapted from the
  * upstream Keiyoushi CutieComics parser (Apache-2.0):
  *  - Listing: /page/N, cards #dle-content > div.w25, title
