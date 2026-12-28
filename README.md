@@ -401,9 +401,7 @@ its respective owners; takedown requests via GitHub issues.
 | ManhwaX (unoriginal) | English | NSFW | https://manhwax.pro |
 | ManhwaZ | English | MIXED | https://manhwaz.cc |
 | ManhwaZone | English | MIXED | https://manhwazone.com |
-| Manta | English | MIXED | https://manta.net/en |
 | MayoTune | English | SAFE | https://mayochuu.xyz |
-| Megatokyo | English | SAFE | https://megatokyo.com |
 | Mehgazone | English | NSFW | https://mehgazone.com |
 | MeiToon | English | SAFE | https://meitoon.org |
 | Mgread.io | English | MIXED | https://mgread.io |
@@ -1025,7 +1023,6 @@ its respective owners; takedown requests via GitHub issues.
 | ManhwaOnline | es | NSFW | https://manhwa-online.com |
 | ManhwaShot | es | MIXED | https://manhwashot.lat |
 | ManhwaWeb | es | MIXED | https://manhwaweb.com |
-| Manta | es | MIXED | https://manta.net/es |
 | Mantraz Scan | es | MIXED | https://mantrazscanss.lat |
 | Marmota | es | SAFE | https://marmota.me |
 | MegaBanana | es | SAFE | https://megabanana.mx |
