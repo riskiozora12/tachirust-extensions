@@ -177,7 +177,6 @@ its respective owners; takedown requests via GitHub issues.
 | Doujins | English | NSFW | https://doujins.com |
 | Drake Scans | English | SAFE | https://drakecomic.net |
 | Dream-Manga | English | MIXED | https://dream-manga.com |
-| Dynasty Scans | English | MIXED | https://dynasty-scans.com |
 | E-Hentai | English | NSFW | https://e-hentai.org |
 | EAHentai | English | NSFW | https://eahentai.com |
 | Eggporncomics | English | NSFW | https://eggporncomics.com |
