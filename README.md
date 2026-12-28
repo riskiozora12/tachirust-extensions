@@ -540,7 +540,6 @@ its respective owners; takedown requests via GitHub issues.
 | TopManga | English | MIXED | https://topmanga.world |
 | TopManhua.fan | English | MIXED | https://www.topmanhua.fan |
 | Toptoon | English | NSFW | https://global.toptoon.com |
-| Transfusions | English | NSFW | https://transfusionscomic.com |
 | TritiniaScans | English | SAFE | https://tritinia.org |
 | Uncensored Manga | English | NSFW | https://uncensoredmanga.com |
 | Violet Scans | English | SAFE | https://violetmanga.com |
