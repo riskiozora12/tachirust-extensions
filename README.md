@@ -186,7 +186,6 @@ its respective owners; takedown requests via GitHub issues.
 | Elf Toon | English | SAFE | https://elftoon.net |
 | emaqi | English | MIXED | https://emaqi.com |
 | Eris Scans | English | NSFW | https://erisscans.com |
-| Ero18x | English | NSFW | https://ero18x.com |
 | Erofus | English | NSFW | https://www.erofus.com |
 | Eva Scans | English | SAFE | https://evascans.net |
 | EZmanga | English | SAFE | https://ezmanga.org |
