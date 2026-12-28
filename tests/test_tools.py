@@ -4672,3 +4672,28 @@ if __name__ == "__main__":
         metas = [m for m in find_extensions() if m["slug"] == "hwago"]
         self.assertEqual(len(metas), 1)
         self.assertGreaterEqual(metas[0]["versionCode"], 6)
+
+    def test_hentaihand_indonesian_empty_20261229(self):
+        # Regression 29 Dec 2026 06:47 WITA (user screenshot):
+        # HentaiHand Indonesian Latest "tidak ada hasil", user
+        # asked whether Indonesian exists on the site at all.
+        # Language ids match upstream Keiyoushi factory exactly
+        # (id=38), site is hard-Cloudflare from VM + phone proxy
+        # (impit/scrapling/alveria/cfbypass all Just a moment),
+        # so on an empty first page the parser resolves the id
+        # live via /api/languages (upstream LookupFilter uri)
+        # and retries once if it moved; same id = honest
+        # "bahasa Indonesia kosong di situsnya" message.
+        src = self.read(
+            "lib-multisrc/hentaihand/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/hentaihand/HentaiHandSource.kt")
+        for needle in ("/api/languages", "resolveLanguageIds",
+                       "LANGUAGE_SEARCH_TERMS", "allowLangRetry",
+                       "bahasa Indonesia kosong",
+                       '"id" to listOf(38)'):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "hentaihand"]
+        self.assertEqual(len(metas), 34)
+        for meta in metas:
+            self.assertGreaterEqual(meta["versionCode"], 3)

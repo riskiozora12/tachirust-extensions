@@ -48,6 +48,16 @@ import java.util.Locale
  *    {images:[{page,source_url}]}.
  * Language ids per module from the upstream factory mapping
  * (en=2,27 id=38 ja=3,29 zh=1,50 ...); "all" sends no filter.
+ * 29 Dec 2026 (user screenshot): Indonesian Latest came back
+ * empty on the phone ("tidak ada hasil") and the user asked
+ * whether Indonesian exists on the site at all. The mapping
+ * above matches upstream exactly, so either the site has no
+ * Indonesian galleries under id 38 or the id moved. On an
+ * empty first page the parser now resolves the language id
+ * live via GET /api/languages?q=<name> (the upstream
+ * LookupFilter uri) and retries once if it differs; if it is
+ * the same id, the error says plainly that this language is
+ * empty on the site instead of a bare "no results".
  * versionId = 2, host-locked, own icon per module.
  */
 abstract class HentaiHandSource(
@@ -90,13 +100,15 @@ abstract class HentaiHandSource(
         page: Int,
         sort: String?,
         query: String?,
+        langIds: List<Int> = languageIds,
+        allowLangRetry: Boolean = true,
     ): MangasPage {
         val url = "$baseUrl/api/comics".toHttpUrl().newBuilder()
             .addQueryParameter("page", page.toString())
             .addQueryParameter("order", "desc")
             .addQueryParameter("duration", "all")
         if (sort != null) url.addQueryParameter("sort", sort)
-        languageIds.forEachIndexed { index, id ->
+        langIds.forEachIndexed { index, id ->
             url.addQueryParameter("languages[${-index - 1}]", id.toString())
         }
         if (query != null) {
@@ -111,14 +123,75 @@ abstract class HentaiHandSource(
         val mangas = parseList(json.optJSONArray("data"))
         if (mangas.isEmpty()) {
             if (page == 1) {
-                throw IOException(
-                    "Tidak ada hasil / no results — $name" +
-                        (query?.let { ": $it" } ?: ""),
-                )
+                // Empty language filter: the hardcoded id may
+                // have moved on the site. Resolve it live once
+                // and retry; same id means the language really
+                // has no galleries there (Indonesian, 29 Dec
+                // 2026 screenshot), so say that plainly.
+                if (allowLangRetry && langIds.isNotEmpty()) {
+                    val resolved = resolveLanguageIds()
+                    if (resolved.isNotEmpty() && resolved != langIds) {
+                        return listPage(
+                            page, sort, query, resolved,
+                            allowLangRetry = false,
+                        )
+                    }
+                }
+                throw IOException(emptyMessage(query))
             }
             return MangasPage(emptyList(), false)
         }
         return MangasPage(mangas, json.optText("next_page_url") != null)
+    }
+
+    private var resolvedLangIds: List<Int>? = null
+
+    /**
+     * Live language ids for this module's language from
+     * GET /api/languages?q=<name> -> {data:[{id,name}]}, the
+     * same lookup uri the upstream LanguagesFilter uses.
+     * Empty list when the site knows no such language or the
+     * lookup fails (the honest empty message then applies).
+     */
+    private suspend fun resolveLanguageIds(): List<Int> {
+        resolvedLangIds?.let { return it }
+        val terms = LANGUAGE_SEARCH_TERMS[lang].orEmpty()
+        val found = mutableListOf<Int>()
+        for (term in terms) {
+            val url = "$baseUrl/api/languages".toHttpUrl().newBuilder()
+                .addQueryParameter("q", term)
+                .build()
+            val results = try {
+                fetchJson(url.toString()).optJSONArray("data")
+            } catch (e: Exception) {
+                null
+            } ?: continue
+            for (i in 0 until results.length()) {
+                val item = results.optJSONObject(i) ?: continue
+                val itemName = item.optText("name")?.lowercase()
+                    ?: continue
+                if (terms.any { itemName == it || itemName.startsWith("$it ") || itemName.startsWith("$it (") }) {
+                    val id = item.optInt("id", -1)
+                    if (id >= 0 && id !in found) found += id
+                }
+            }
+            if (found.isNotEmpty()) break
+        }
+        resolvedLangIds = found
+        return found
+    }
+
+    private fun emptyMessage(query: String?): String {
+        val suffix = query?.let { ": $it" } ?: ""
+        return if (lang == "id") {
+            "Tidak ada hasil — HentaiHand bahasa Indonesia kosong " +
+                "di situsnya, coba modul English atau All$suffix"
+        } else if (languageIds.isNotEmpty()) {
+            "Tidak ada hasil / no results — $name ($lang) kosong " +
+                "di situsnya / empty on the site, try English or All$suffix"
+        } else {
+            "Tidak ada hasil / no results — $name$suffix"
+        }
     }
 
     private fun parseList(data: JSONArray?): List<SManga> {
@@ -344,6 +417,44 @@ abstract class HentaiHandSource(
             "hu" to listOf(48),
             "nl" to listOf(53),
             "hi" to listOf(56),
+        )
+
+        // Module lang -> names to look up on /api/languages
+        // when the hardcoded ids above return an empty list.
+        private val LANGUAGE_SEARCH_TERMS = mapOf(
+            "ja" to listOf("japanese"),
+            "en" to listOf("english"),
+            "zh" to listOf("chinese"),
+            "bg" to listOf("bulgarian"),
+            "ceb" to listOf("cebuano"),
+            "other" to listOf("other"),
+            "tl" to listOf("tagalog", "filipino"),
+            "ar" to listOf("arabic"),
+            "el" to listOf("greek"),
+            "sr" to listOf("serbian"),
+            "jv" to listOf("javanese"),
+            "uk" to listOf("ukrainian"),
+            "tr" to listOf("turkish"),
+            "fi" to listOf("finnish"),
+            "la" to listOf("latin"),
+            "mn" to listOf("mongolian"),
+            "eo" to listOf("esperanto"),
+            "sk" to listOf("slovak"),
+            "cs" to listOf("czech"),
+            "ko" to listOf("korean"),
+            "ru" to listOf("russian"),
+            "it" to listOf("italian"),
+            "es" to listOf("spanish"),
+            "pt-BR" to listOf("portuguese"),
+            "th" to listOf("thai"),
+            "fr" to listOf("french"),
+            "id" to listOf("indonesian", "bahasa indonesia", "indonesia"),
+            "vi" to listOf("vietnamese"),
+            "de" to listOf("german"),
+            "pl" to listOf("polish"),
+            "hu" to listOf("hungarian"),
+            "nl" to listOf("dutch"),
+            "hi" to listOf("hindi"),
         )
     }
 }
