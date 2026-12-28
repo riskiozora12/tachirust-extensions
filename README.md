@@ -453,7 +453,6 @@ its respective owners; takedown requests via GitHub issues.
 | PornPics | English | NSFW | https://www.pornpics.com |
 | Pururin | English | NSFW | https://pururin.me |
 | QiScans | English | SAFE | https://qimanga.com |
-| Questionable Content | English | SAFE | https://www.questionablecontent.net |
 | Rackus | English | SAFE | https://rackusreads.com |
 | Rage Scans | English | SAFE | https://ragescans.com |
 | Randowiz | English | SAFE | https://randowis.com |
