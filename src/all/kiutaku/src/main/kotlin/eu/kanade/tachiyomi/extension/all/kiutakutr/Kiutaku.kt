@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.extension.all.kiutakutr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.kiutaku.KiutakuSource
 
-/** Kiutaku (all): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Kiutaku : GenericEnSource("Kiutaku", "https://kiutaku.com", "all")
+/** Kiutaku (all): dedicated Joomla album parser (28 Dec 2026),
+ * host-locked, own icon. */
+class Kiutaku : KiutakuSource()
