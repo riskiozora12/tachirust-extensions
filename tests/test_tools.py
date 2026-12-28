@@ -2481,6 +2481,35 @@ class MegaUpdate20261228Test(unittest.TestCase):
 
 
 
+    def test_allmanga_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 05:41 WITA (user screenshot):
+        # AllManga Terbaru empty, generic engine probed Madara/
+        # MangaThemesia URLs on mkissa.to (JS site). Dedicated
+        # parser adapted from upstream Keiyoushi AllManga
+        # (src/en/allanime, Apache-2.0): GraphQL api.mkissa.net,
+        # x-build-id, queryPopular/mangas/manga+episodeInfos,
+        # chapterPages AES-GCM "tobeparsed" + signed aaReq lane k9.
+        # Verified live 29 Dec 2026: Popular/Latest/detail 200,
+        # signed pages decrypted 37 URLs, cover 200. Turnstile
+        # NEED_CAPTCHA is not automated: honest WebView error.
+        src = self.read(
+            "lib-multisrc/allmanga/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/allmanga/AllMangaSource.kt")
+        for needle in ("HostLock.verify()", "api.mkissa.net",
+                       "x-build-id", "queryPopular", "episodeInfos",
+                       "chapterPages", "tobeparsed", "aaReq",
+                       "NEED_CAPTCHA", "WebView",
+                       "availableChaptersDetail"):
+            self.assertIn(needle, src)
+        self.assertNotIn("m_orderby", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "allmanga"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/allmanga/build.gradle.kts")
+        self.assertIn("lib-multisrc:allmanga", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
     def test_akuma_thumbnail_covers_20261228(self):
         # Regression 28 Dec 2026 22:12 WITA (user screenshot): Akuma
         # Populer listed titles but every cover was a placeholder.
