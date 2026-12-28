@@ -17,7 +17,8 @@ import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import java.io.IOException
 import java.net.URLEncoder
-import java.time.OffsetDateTime
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 /**
  * FSI Comics dedicated parser, 29 Dec 2026.
@@ -227,7 +228,8 @@ abstract class FsiComicsSource(
             .selectFirst("meta[property=article:published_time]")
             ?.attr("content")?.trim().orEmpty()
         return try {
-            OffsetDateTime.parse(raw).toInstant().toEpochMilli()
+            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.ROOT)
+                .parse(raw)?.time ?: 0L
         } catch (e: Exception) {
             0L
         }
