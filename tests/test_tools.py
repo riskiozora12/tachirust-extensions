@@ -5261,3 +5261,26 @@ if __name__ == "__main__":
                 f"src/{meta['lang']}/freeadultcomix/build.gradle.kts")
             self.assertIn("lib-multisrc:freeadultcomix", gradle)
             self.assertNotIn("lib-multisrc:genericen", gradle)
+
+    def test_comix_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 06:00 WITA (user screenshot):
+        # Comix Terbaru empty, generic engine probed Madara/
+        # MangaThemesia URLs on comix.li (JS app) and died on
+        # /series/?page=1 (404). Dedicated parser: home/title
+        # initial-data JSON (trending 50 Popular, hot latest 31,
+        # full detail), search/chapters/reader from the rendered
+        # page in a hidden WebView. Verified live 29 Dec 2026:
+        # home + title 200, cover 200.
+        src = self.read(
+            "lib-multisrc/comix/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/comix/ComixSource.kt")
+        for needle in ("HostLock.verify()", "initial-data",
+                       "trending", "chapter_updated_at",
+                       "renderAndExtract", "-chapter-"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions() if m["slug"] == "comix"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/comix/build.gradle.kts")
+        self.assertIn("lib-multisrc:comix", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
