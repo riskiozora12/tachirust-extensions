@@ -267,7 +267,18 @@ class MirrorKomik : HttpSource() {
             // honestly. Falling through to DOM images served the
             // PASANG IKLAN banner as page 1 (user screenshot
             // 27 Dec 2026 23:55, Genius Blinker ch.6, 2 pages).
-            throw IOException("Tidak ada halaman gambar / no page images (listchap kosong) — $url")
+            // 28 Dec 2026: listchap now returns only the
+            // bookmark-dulu ad entry and the web reader itself sits
+            // on the loader behind a guest ad gate
+            // (/guest/lihatIklan, "Bebas Iklan 30 Menit") / login
+            // redirect, so pages are site-locked, not misparsed.
+            // Never auto-click the ad gate; the user opens WebView,
+            // clears it there, and the shared cookie unlocks retry.
+            throw IOException(
+                "Halaman terkunci iklan/login di situs MirrorKomik / " +
+                    "pages locked behind the site ad/login gate — buka WebView, " +
+                    "selesaikan gerbangnya, lalu coba lagi — $url",
+            )
         }
         if (doc.selectFirst("form[action*=login], input[type=password]") != null) {
             throw IOException("Reader butuh login di situs / reader is login-walled — $url")
