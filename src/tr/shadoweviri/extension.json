@@ -1,0 +1,17 @@
+{
+  "name": "Shadow \u00c7eviri",
+  "slug": "shadoweviri",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.shadoweviritr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Shadow \u00c7eviri",
+      "lang": "tr",
+      "baseUrl": "https://shadowceviri.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Manga Kusu",
+  "slug": "mangakusu",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.mangakusutr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Manga Kusu",
+      "lang": "tr",
+      "baseUrl": "https://mangakusu.com",
+      "versionId": 2
+    }
+  ]
+}

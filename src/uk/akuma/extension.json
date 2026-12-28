@@ -1,0 +1,17 @@
+{
+  "name": "Akuma",
+  "slug": "akuma",
+  "pkg": "eu.kanade.tachiyomi.extension.uk.akumatr",
+  "lang": "uk",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Akuma",
+      "lang": "uk",
+      "baseUrl": "https://akuma.moe",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Nox Subs",
+  "slug": "noxsubs",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.noxsubstr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Nox Subs",
+      "lang": "tr",
+      "baseUrl": "https://noxsubs.net",
+      "versionId": 2
+    }
+  ]
+}

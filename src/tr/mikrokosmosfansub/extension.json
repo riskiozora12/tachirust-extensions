@@ -1,0 +1,17 @@
+{
+  "name": "Mikrokosmos Fansub",
+  "slug": "mikrokosmosfansub",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.mikrokosmosfansubtr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Mikrokosmos Fansub",
+      "lang": "tr",
+      "baseUrl": "https://mikrokosmos.fans",
+      "versionId": 2
+    }
+  ]
+}

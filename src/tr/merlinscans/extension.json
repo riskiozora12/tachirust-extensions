@@ -1,0 +1,17 @@
+{
+  "name": "Merlin Scans",
+  "slug": "merlinscans",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.merlinscanstr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Merlin Scans",
+      "lang": "tr",
+      "baseUrl": "https://merlintoon.net",
+      "versionId": 2
+    }
+  ]
+}

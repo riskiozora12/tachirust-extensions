@@ -1,0 +1,17 @@
+{
+  "name": "Uzay Manga",
+  "slug": "uzaymanga",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.uzaymangatr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Uzay Manga",
+      "lang": "tr",
+      "baseUrl": "https://uzaymanga.com",
+      "versionId": 2
+    }
+  ]
+}

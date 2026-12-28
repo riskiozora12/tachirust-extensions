@@ -1,0 +1,17 @@
+{
+  "name": "Tortuga Ceviri",
+  "slug": "tortugaceviri",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.tortugaceviritr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Tortuga Ceviri",
+      "lang": "tr",
+      "baseUrl": "https://tortugaceviri.com",
+      "versionId": 2
+    }
+  ]
+}

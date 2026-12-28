@@ -1,0 +1,17 @@
+{
+  "name": "Webtoon Hatti",
+  "slug": "webtoonhatti",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.webtoonhattitr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Webtoon Hatti",
+      "lang": "tr",
+      "baseUrl": "https://webtoonhatti.club",
+      "versionId": 2
+    }
+  ]
+}

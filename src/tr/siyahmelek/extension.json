@@ -1,0 +1,17 @@
+{
+  "name": "Siyah Melek",
+  "slug": "siyahmelek",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.siyahmelektr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Siyah Melek",
+      "lang": "tr",
+      "baseUrl": "https://siyahmelek.help",
+      "versionId": 2
+    }
+  ]
+}

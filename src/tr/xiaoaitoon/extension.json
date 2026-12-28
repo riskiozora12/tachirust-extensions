@@ -1,0 +1,17 @@
+{
+  "name": "Xiaoaitoon",
+  "slug": "xiaoaitoon",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.xiaoaitoontr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Xiaoaitoon",
+      "lang": "tr",
+      "baseUrl": "https://xiaoaitoon.org.tr",
+      "versionId": 2
+    }
+  ]
+}

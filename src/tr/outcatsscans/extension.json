@@ -1,0 +1,17 @@
+{
+  "name": "Outcats Scans",
+  "slug": "outcatsscans",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.outcatsscanstr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Outcats Scans",
+      "lang": "tr",
+      "baseUrl": "https://outcatscans.net",
+      "versionId": 2
+    }
+  ]
+}

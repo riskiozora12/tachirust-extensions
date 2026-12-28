@@ -1,0 +1,17 @@
+{
+  "name": "NamiComi",
+  "slug": "namicomi",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.namicomitr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "NamiComi",
+      "lang": "tr",
+      "baseUrl": "https://namicomi.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Tempest Manga",
+  "slug": "tempestmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.tempestmangatr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Tempest Manga",
+      "lang": "tr",
+      "baseUrl": "https://mangatempest.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Koreli Scans",
+  "slug": "koreliscans",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.koreliscanstr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Koreli Scans",
+      "lang": "tr",
+      "baseUrl": "https://www.nabicix.com",
+      "versionId": 2
+    }
+  ]
+}

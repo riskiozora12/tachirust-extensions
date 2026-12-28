@@ -1,0 +1,17 @@
+{
+  "name": "WebtoonOku",
+  "slug": "webtoonoku",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.webtoonokutr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "WebtoonOku",
+      "lang": "tr",
+      "baseUrl": "https://webtoonoku.org",
+      "versionId": 2
+    }
+  ]
+}

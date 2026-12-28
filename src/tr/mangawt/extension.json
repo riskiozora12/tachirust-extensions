@@ -1,0 +1,17 @@
+{
+  "name": "MangaWT",
+  "slug": "mangawt",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.mangawttr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MangaWT",
+      "lang": "tr",
+      "baseUrl": "https://mangawt.com",
+      "versionId": 2
+    }
+  ]
+}

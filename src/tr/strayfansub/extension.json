@@ -1,0 +1,17 @@
+{
+  "name": "Stray Fansub",
+  "slug": "strayfansub",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.strayfansubtr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Stray Fansub",
+      "lang": "tr",
+      "baseUrl": "https://strayfansub.buzz",
+      "versionId": 2
+    }
+  ]
+}

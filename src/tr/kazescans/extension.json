@@ -1,0 +1,17 @@
+{
+  "name": "KazeScans",
+  "slug": "kazescans",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.kazescanstr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "KazeScans",
+      "lang": "tr",
+      "baseUrl": "https://www.kazescans.com",
+      "versionId": 2
+    }
+  ]
+}

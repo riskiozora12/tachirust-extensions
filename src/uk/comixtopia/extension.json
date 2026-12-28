@@ -1,0 +1,17 @@
+{
+  "name": "ComixTopia",
+  "slug": "comixtopia",
+  "pkg": "eu.kanade.tachiyomi.extension.uk.comixtopiatr",
+  "lang": "uk",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "ComixTopia",
+      "lang": "uk",
+      "baseUrl": "https://comixtopia.in.ua",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Nairatoon",
+  "slug": "nairatoon",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.nairatoontr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Nairatoon",
+      "lang": "tr",
+      "baseUrl": "https://nairatoon.com",
+      "versionId": 2
+    }
+  ]
+}

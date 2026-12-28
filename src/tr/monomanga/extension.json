@@ -1,0 +1,17 @@
+{
+  "name": "Mono Manga",
+  "slug": "monomanga",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.monomangatr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Mono Manga",
+      "lang": "tr",
+      "baseUrl": "https://monomanga.com.tr",
+      "versionId": 2
+    }
+  ]
+}

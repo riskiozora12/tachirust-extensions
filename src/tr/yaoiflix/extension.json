@@ -1,0 +1,17 @@
+{
+  "name": "Yaoi Flix",
+  "slug": "yaoiflix",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.yaoiflixtr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Yaoi Flix",
+      "lang": "tr",
+      "baseUrl": "https://yaoiflix.nl",
+      "versionId": 2
+    }
+  ]
+}

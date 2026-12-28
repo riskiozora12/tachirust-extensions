@@ -1,0 +1,17 @@
+{
+  "name": "Manga Tepesi",
+  "slug": "mangatepesi",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.mangatepesitr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manga Tepesi",
+      "lang": "tr",
+      "baseUrl": "https://mangatepesi.com",
+      "versionId": 2
+    }
+  ]
+}

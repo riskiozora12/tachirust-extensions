@@ -1,0 +1,17 @@
+{
+  "name": "Merlin Shoujo",
+  "slug": "merlinshoujo",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.merlinshoujotr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Merlin Shoujo",
+      "lang": "tr",
+      "baseUrl": "https://merlinshoujo.com",
+      "versionId": 2
+    }
+  ]
+}

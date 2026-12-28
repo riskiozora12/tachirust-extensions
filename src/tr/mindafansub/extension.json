@@ -1,0 +1,17 @@
+{
+  "name": "Minda Fansub",
+  "slug": "mindafansub",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.mindafansubtr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Minda Fansub",
+      "lang": "tr",
+      "baseUrl": "https://mindafansub.nl",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Lethe Scans",
+  "slug": "lethescans",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.lethescanstr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Lethe Scans",
+      "lang": "tr",
+      "baseUrl": "https://www.lethescans.com",
+      "versionId": 2
+    }
+  ]
+}

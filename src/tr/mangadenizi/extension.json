@@ -1,0 +1,17 @@
+{
+  "name": "MangaDenizi",
+  "slug": "mangadenizi",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.mangadenizitr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaDenizi",
+      "lang": "tr",
+      "baseUrl": "https://mangadenizi.net",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "OkuToon",
+  "slug": "okutoon",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.okutoontr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "OkuToon",
+      "lang": "tr",
+      "baseUrl": "https://okutoon.net",
+      "versionId": 2
+    }
+  ]
+}

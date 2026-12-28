@@ -1,0 +1,17 @@
+{
+  "name": "Manga Bah\u00e7esi",
+  "slug": "mangabahesi",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.mangabahesitr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manga Bah\u00e7esi",
+      "lang": "tr",
+      "baseUrl": "https://mangabahcesi.com",
+      "versionId": 2
+    }
+  ]
+}

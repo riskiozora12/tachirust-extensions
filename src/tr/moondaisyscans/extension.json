@@ -1,0 +1,17 @@
+{
+  "name": "Moon Daisy Scans",
+  "slug": "moondaisyscans",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.moondaisyscanstr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Moon Daisy Scans",
+      "lang": "tr",
+      "baseUrl": "https://moondaisyscans.xyz",
+      "versionId": 2
+    }
+  ]
+}

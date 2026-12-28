@@ -1,0 +1,17 @@
+{
+  "name": "Manga Portal\u0131",
+  "slug": "mangaportal",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.mangaportaltr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Manga Portal\u0131",
+      "lang": "tr",
+      "baseUrl": "https://www.mangaportali.com",
+      "versionId": 2
+    }
+  ]
+}

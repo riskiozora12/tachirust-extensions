@@ -1,0 +1,17 @@
+{
+  "name": "Toontaku",
+  "slug": "toontaku",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.toontakutr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Toontaku",
+      "lang": "tr",
+      "baseUrl": "https://toontaku.com",
+      "versionId": 2
+    }
+  ]
+}

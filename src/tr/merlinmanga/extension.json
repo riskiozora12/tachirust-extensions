@@ -1,0 +1,17 @@
+{
+  "name": "Merlin Manga",
+  "slug": "merlinmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.merlinmangatr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Merlin Manga",
+      "lang": "tr",
+      "baseUrl": "https://merlinmanga.com",
+      "versionId": 2
+    }
+  ]
+}

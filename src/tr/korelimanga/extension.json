@@ -1,0 +1,17 @@
+{
+  "name": "Koreli Manga",
+  "slug": "korelimanga",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.korelimangatr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Koreli Manga",
+      "lang": "tr",
+      "baseUrl": "https://korelimanga.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "T\u00fcrk\u00e7e Manga",
+  "slug": "trkemanga",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.trkemangatr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "T\u00fcrk\u00e7e Manga",
+      "lang": "tr",
+      "baseUrl": "https://turkcemanga.com",
+      "versionId": 2
+    }
+  ]
+}

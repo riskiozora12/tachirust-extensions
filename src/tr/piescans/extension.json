@@ -1,0 +1,17 @@
+{
+  "name": "Piescans",
+  "slug": "piescans",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.piescanstr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Piescans",
+      "lang": "tr",
+      "baseUrl": "https://piescans.com",
+      "versionId": 2
+    }
+  ]
+}

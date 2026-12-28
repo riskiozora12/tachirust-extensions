@@ -1,0 +1,17 @@
+{
+  "name": "Opiatoon",
+  "slug": "opiatoon",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.opiatoontr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Opiatoon",
+      "lang": "tr",
+      "baseUrl": "https://opiatoon.shop",
+      "versionId": 2
+    }
+  ]
+}

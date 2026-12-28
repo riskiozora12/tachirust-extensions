@@ -1,0 +1,17 @@
+{
+  "name": "Luna Scans",
+  "slug": "lunascans",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.lunascanstr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Luna Scans",
+      "lang": "tr",
+      "baseUrl": "https://tuhafscans.com",
+      "versionId": 2
+    }
+  ]
+}

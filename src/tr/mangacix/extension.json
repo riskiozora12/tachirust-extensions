@@ -1,0 +1,17 @@
+{
+  "name": "MangaciX",
+  "slug": "mangacix",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.mangacixtr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaciX",
+      "lang": "tr",
+      "baseUrl": "https://mangacix.net",
+      "versionId": 2
+    }
+  ]
+}

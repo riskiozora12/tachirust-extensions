@@ -1,0 +1,17 @@
+{
+  "name": "TrManga",
+  "slug": "trmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.trmangatr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "TrManga",
+      "lang": "tr",
+      "baseUrl": "https://trmanga.com",
+      "versionId": 2
+    }
+  ]
+}

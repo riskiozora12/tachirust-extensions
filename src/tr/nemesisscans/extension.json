@@ -1,0 +1,17 @@
+{
+  "name": "Nemesisscans",
+  "slug": "nemesisscans",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.nemesisscanstr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Nemesisscans",
+      "lang": "tr",
+      "baseUrl": "https://nemesisscans.com",
+      "versionId": 2
+    }
+  ]
+}
