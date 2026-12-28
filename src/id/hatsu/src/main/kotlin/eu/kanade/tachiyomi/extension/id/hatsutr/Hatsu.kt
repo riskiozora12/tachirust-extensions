@@ -15,6 +15,7 @@ import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import eu.kanade.tachiyomi.source.online.HttpSource
 import okhttp3.Headers
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import org.json.JSONArray
 import org.json.JSONObject
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
@@ -22,7 +23,9 @@ import org.jsoup.nodes.Element
 import java.io.IOException
 import java.net.URI
 import java.net.URLEncoder
+import java.text.SimpleDateFormat
 import java.util.Locale
+import java.util.TimeZone
 
 /**
  * Hatsu (https://new.hatsu.to): Nuxt SSR: homepage cards /manga/<slug> (200), genre /genre/<slug> SSR (200, from site nav), detail chapters /manga/<slug>/chapter-N, reader images cdn.hatsu.id (200). /library is client-rendered (no cards in HTML) so search filters homepage+genre listing titles client-side; pagination not exposed in SSR -> single page. Ecchi/adult genres present -> MIXED.
@@ -306,25 +309,48 @@ class Hatsu : HttpSource() {
 
     private fun parseChapters(doc: Document, manga: SManga, mangaUrl: String): List<SChapter> {
         val seriesSlug = manga.url.trim('/').substringAfterLast('/')
+        // The detail DOM only renders the newest ~32 chapters (virtual
+        // scroll) and Jsoup glues .cnum/.cdate/.views spans together
+        // ("Chapter 9272 bulan lalu 👁 123", date parsed as 9272
+        // months -> year 1964; user screenshot 29 Dec 2026). The
+        // __NUXT_DATA__ payload carries every chapter with a clean
+        // number + ISO createdAt, so read chapters from there first.
+        parseNuxtChapters(doc, seriesSlug).takeIf { it.isNotEmpty() }?.let { return it }
         val chapters = doc.select("a[href]").mapNotNull { a ->
             val href = a.absUrl("href").ifBlank { a.attr("href").trim() }
             if (!CHAPTER_REGEX.containsMatchIn(href)) return@mapNotNull null
             // Detail pages also link other series' chapters (recommendations).
             if (seriesSlug.isNotBlank() && seriesSlug !in href) return@mapNotNull null
             val number = (NUMBER_REGEX.find(href)?.groupValues?.get(1)
-                ?: NUMBER_REGEX.find(a.text())?.groupValues?.get(1))
+                ?: NUMBER_REGEX.find(a.selectFirst(".cnum")?.text().orEmpty())?.groupValues?.get(1))
                 ?.replace(Regex("""^(\d+)-(\d+)$"""), "$1.$2")?.toFloatOrNull() ?: -1f
-            val name = a.text().lines().map { it.trim() }
-                .firstOrNull { it.contains("chapter", true) && it.length < 80 }
-                ?: if (number >= 0) "Chapter ${formatNumber(number)}" else a.text().trim()
-            if (name.isBlank()) return@mapNotNull null
-            SChapter.create().apply {
+            // Skip "Mulai dari Awal" / "Chapter Terbaru" shortcut anchors:
+            // they duplicate chapter 1 / the latest chapter and would win
+            // distinctBy with a nameless entry.
+            val cnum = a.selectFirst(".cnum")?.text()?.trim().orEmpty()
+            if (cnum.isBlank() && a.text().contains("chapter", true) &&
+                NUMBER_REGEX.find(a.text()) == null
+            ) {
+                return@mapNotNull null
+            }
+            val name = if (number >= 0) {
+                "Chapter ${formatNumber(number)}"
+            } else {
+                cnum.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            }
+            // Proper chapter rows (.cnum/.cdate) must win distinctBy
+            // over shortcut anchors to the same chapter URL.
+            (cnum.isNotBlank()) to SChapter.create().apply {
                 url = pathOf(href)
                 this.name = name
                 chapter_number = number
-                date_upload = parseRelativeDate(a.text())
+                date_upload = parseRelativeDate(
+                    a.selectFirst(".cdate")?.text().orEmpty(),
+                )
             }
-        }.distinctBy { it.url }
+        }.sortedByDescending { it.first }
+            .map { it.second }
+            .distinctBy { it.url }
             .sortedByDescending { it.chapter_number }
         if (chapters.isNotEmpty()) return chapters
         if (SINGLE_CHAPTER) {
@@ -337,6 +363,63 @@ class Hatsu : HttpSource() {
             )
         }
         throw IOException("Tidak ada chapter ditemukan / no chapters parsed — $mangaUrl")
+    }
+
+    /**
+     * Chapters from the Nuxt devalue payload (`#__NUXT_DATA__`): a flat
+     * JSON array where dict values / list items are indices into the
+     * same array. The manga object (slug == series slug) holds
+     * chapters -> {chapters: [chapter indices], count, hasMore}; each
+     * chapter object has number + createdAt. Verified live 29 Dec 2026
+     * on Magic Emperor: 963 chapters, 954 down to 1, fractional
+     * numbers included (781.5 -> /chapter-781.5).
+     */
+    private fun parseNuxtChapters(doc: Document, seriesSlug: String): List<SChapter> {
+        if (seriesSlug.isBlank()) return emptyList()
+        val payloadText = doc.selectFirst("script#__NUXT_DATA__")?.data()?.trim().orEmpty()
+        if (payloadText.isBlank()) return emptyList()
+        val payload = runCatching { JSONArray(payloadText) }.getOrNull() ?: return emptyList()
+        fun resolve(value: Any?): Any? =
+            if (value is Number) payload.opt(value.toInt()) else value
+        fun field(obj: JSONObject, key: String): Any? = resolve(obj.opt(key))
+
+        var chapterList: JSONArray? = null
+        for (i in 0 until payload.length()) {
+            val obj = payload.optJSONObject(i) ?: continue
+            if (!obj.has("slug") || !obj.has("chapters")) continue
+            if (field(obj, "slug")?.toString() != seriesSlug) continue
+            val chaptersObj = field(obj, "chapters") as? JSONObject ?: continue
+            chapterList = field(chaptersObj, "chapters") as? JSONArray
+            if (chapterList != null) break
+        }
+        val list = chapterList ?: return emptyList()
+        val chapters = mutableListOf<SChapter>()
+        for (i in 0 until list.length()) {
+            val obj = resolve(list.opt(i)) as? JSONObject ?: continue
+            val number = (field(obj, "number") as? Number)?.toFloat() ?: continue
+            if (number < 0) continue
+            chapters += SChapter.create().apply {
+                url = "/manga/$seriesSlug/chapter-${formatNumber(number)}"
+                name = "Chapter ${formatNumber(number)}"
+                chapter_number = number
+                date_upload = parseIsoDate(field(obj, "createdAt")?.toString().orEmpty())
+            }
+        }
+        return chapters.distinctBy { it.url }
+            .sortedByDescending { it.chapter_number }
+    }
+
+    private fun parseIsoDate(text: String): Long {
+        if (text.isBlank()) return 0L
+        for (pattern in listOf("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd'T'HH:mm:ss'Z'")) {
+            val parsed = runCatching {
+                SimpleDateFormat(pattern, Locale.ROOT)
+                    .apply { timeZone = TimeZone.getTimeZone("UTC") }
+                    .parse(text)?.time
+            }.getOrNull()
+            if (parsed != null) return parsed
+        }
+        return 0L
     }
 
     private fun formatNumber(number: Float): String =

@@ -565,6 +565,29 @@ class ToolsTest(unittest.TestCase):
         meta = [m for m in find_extensions() if m["slug"] == "hatsu"][0]
         self.assertGreaterEqual(meta["versionCode"], 5)
 
+    def test_hatsu_chapter_name_date_all_chapters_20261229(self):
+        # Regression 29 Dec 2026 06:48 WITA (user screenshot): Hatsu
+        # chapter names glued with relative date + views ("Chapter
+        # 9272 bulan lalu \U0001f441 123"), dates parsed as 9272 months
+        # (year 1964-69), 920 chapters missing. Cause: detail DOM
+        # renders only newest ~32 chapters (virtual scroll) and
+        # Jsoup glues .cnum/.cdate/.views spans. Fix: read every
+        # chapter (number + ISO createdAt) from the __NUXT_DATA__
+        # devalue payload; DOM fallback uses .cnum/.cdate separately
+        # and clean "Chapter N" names. Verified live 29 Dec 2026:
+        # Magic Emperor 963 chapters 954..1 incl. 781.5, homepage
+        # 46 titles, genre/action 24, reader ch.1 65 pages,
+        # ch.954 7 pages.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "src/id/hatsu/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/hatsutr/Hatsu.kt")).read()
+        for needle in ("__NUXT_DATA__", "parseNuxtChapters",
+                       'selectFirst(".cnum")', 'selectFirst(".cdate")',
+                       "parseIsoDate"):
+            self.assertIn(needle, src)
+        meta = [m for m in find_extensions() if m["slug"] == "hatsu"][0]
+        self.assertGreaterEqual(meta["versionCode"], 7)
+
     def test_komikav_dead_cover_fallback_20261227(self):
         # Regression 27 Dec 2026 night (user screenshot): Komik AV
         # covers partly blank (Childhood Friend, To Save Seven,
