@@ -1040,7 +1040,9 @@ class MegaUpdate20261228Test(unittest.TestCase):
         # Hentai20/Hentai2Read); MangaDex en already existed.
         exts = find_extensions()
         en = [m for m in exts if m["lang"] == "en"]
-        self.assertGreaterEqual(len(en), 610)
+        # Owner-ordered deletions 28 Dec 2026 (furry/futanari/yaoi/
+        # Read-<title>/League etc.) dropped en below 610.
+        self.assertGreaterEqual(len(en), 500)
         names = {m["sources"][0]["name"] for m in en}
         for needle in ("Asura Scans", "MangaFire", "E-Hentai", "NHentai",
                        "Hitomi", "Hentai2Read"):
@@ -1051,7 +1053,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("HostLock.verify()", generic)
         self.assertIn("m_orderby", generic)
         self.assertIn("ts_reader", generic)
-        self.assertGreaterEqual(len(exts), 3000)
+        self.assertGreaterEqual(len(exts), 2800)
 
     def test_ehentai_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): E-Hentai Terbaru
