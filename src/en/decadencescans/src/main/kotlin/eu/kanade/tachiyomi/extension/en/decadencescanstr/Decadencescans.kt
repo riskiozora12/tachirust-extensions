@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.en.decadencescanstr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.decadencescans.DecadenceScansSource
 
-/** Decadence Scans: English source added 28 Dec 2026 from the Keiyoushi catalog
- * (user order: all English sources). Generic multi-theme engine; own icon. */
-class Decadencescans : GenericEnSource("Decadence Scans", "https://reader.decadencescans.com")
+/** Decadence Scans: dedicated Madara parser (lib-multisrc:decadencescans),
+ * 29 Dec 2026. Generic engine showed only the first/last read buttons
+ * as chapters and a 1-page reader. */
+class Decadencescans : DecadenceScansSource()
