@@ -722,7 +722,6 @@ its respective owners; takedown requests via GitHub issues.
 | HentaiRox | all | NSFW | https://hentairox.com |
 | HentaiRun | all | NSFW | https://hentairun.com |
 | HentaiZap | all | NSFW | https://hentaizap.com |
-| History of Hyrule | all | MIXED | https://historyofhyrule.com |
 | Hitomi | all | NSFW | https://hitomi.la |
 | HNI-Scantrad | all | SAFE | https://hni-scantrad.net |
 | Hotleak | all | NSFW | https://hotleak.vip |
