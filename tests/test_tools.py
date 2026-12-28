@@ -942,6 +942,28 @@ class MegaUpdate20261228Test(unittest.TestCase):
             self.assertIn(needle, src)
         self.assertNotIn('throw IOException("Daftar populer kosong', src)
 
+    def test_sektekomik_colorlib_grid_20261228(self):
+        # Regression 28 Dec 2026 (user screenshots): Sekte Komik
+        # Populer/Terbaru/Jelajahi all empty ("Tidak ada hasil" on
+        # /manga). First build guessed a sektedoujin-style API plus
+        # generic anchor cards; real site is Colorlib-Anime: grid
+        # cards .col-6 .product__item, title in h5 link text, cover
+        # in .set-bg[data-setbg] (no img), chapters
+        # /manga/{slug}/ch/{n}, reader .read-img img. Live via
+        # cfbypass: old logic 0 titles/0 chapters on real HTML, new
+        # logic 24 cards with covers, 972 chapters, 65 reader pages.
+        src = self.read("src/id/sektekomik/src/main/kotlin/eu/kanade/"
+                        "tachiyomi/extension/id/sektekomiktr/SekteKomik.kt")
+        for needle in (".col-6 .product__item", "data-setbg",
+                       ".anime__details__episodes a.chapter-item",
+                       ".read-img img", 'addQueryParameter("categorie"',
+                       'addQueryParameter("search"', "/ch/(["):
+            self.assertIn(needle, src)
+        self.assertNotIn("/api/latest", src)
+        self.assertNotIn("parseCards", src)
+        meta = [m for m in find_extensions() if m["slug"] == "sektekomik"][0]
+        self.assertGreaterEqual(meta["versionCode"], 6)
+
 
 if __name__ == "__main__":
     unittest.main()
