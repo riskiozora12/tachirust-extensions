@@ -800,6 +800,33 @@ class ToolsTest(unittest.TestCase):
 
 class MegaUpdate20261228Test(unittest.TestCase):
 
+    def test_fropi_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 06:17 WITA (user screenshot):
+        # Fropi chapter names had the date glued on ("Chapter 90
+        # 07.12.2026"), every date showed today, 83 of 93 chapters
+        # missing. Generic engine scraped the Next.js detail page
+        # whose SSR renders only the newest ~10 chapter cards.
+        # Dedicated parser on the site JSON API: /api/v1/series
+        # (sort=popularity|updated, q=, cursor), /api/v1/series/
+        # <slug>, /chapters cursor-followed (93 live, ch.90
+        # publishedAt 2026-12-07), reader /chapters/<id> pages
+        # (21 live). CDN needs fropi.net Referer (403 without).
+        src = self.read(
+            "lib-multisrc/fropi/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/fropi/FropiSource.kt")
+        for needle in ("HostLock.verify()", "/api/v1/series",
+                       "sort=popularity", "sort=updated",
+                       "nextCursor", "publishedAt", '"pages"',
+                       '"Chapter " + formatNumber'):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions() if m["slug"] == "fropi"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/fropi/build.gradle.kts")
+        self.assertIn("lib-multisrc:fropi", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
     def test_eggporncomics_dedicated_parser_20261229(self):
         # Regression 29 Dec 2026 (user screenshot): Latest empty,
         # generic engine probed WordPress /series/?page=1 -> 404.
