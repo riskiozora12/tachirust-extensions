@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.en.hentairoxtr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.hentairox.HentaiRoxSource
 
-/** HentaiRox: English source added 28 Dec 2026 from the Keiyoushi catalog
- * (user order: all English sources). Generic multi-theme engine; own icon. */
-class Hentairox : GenericEnSource("HentaiRox", "https://hentairox.com")
+/** HentaiRox (en): dedicated parser lib-multisrc/hentairox since
+ * 28 Dec 2026 (generic engine read the card category heading as
+ * the title: "Doujinshi"/"Western"). Own icon. */
+class Hentairox : HentaiRoxSource("en")
