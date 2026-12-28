@@ -175,7 +175,6 @@ its respective owners; takedown requests via GitHub issues.
 | ComicLand | English | MIXED | https://comicland.org |
 | Comico.moe | English | MIXED | https://comico.moe |
 | Comikey | English | SAFE | https://comikey.com |
-| Comivex | English | SAFE | https://comivex.com |
 | Comix | English | MIXED | https://comix.li |
 | Comizy | English | MIXED | https://comizy.io |
 | Coolmic | English | MIXED | https://coolmic.me |
