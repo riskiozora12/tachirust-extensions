@@ -652,7 +652,6 @@ its respective owners; takedown requests via GitHub issues.
 | Xiutaku | all | NSFW | https://xiutaku.com |
 | Yabai | all | NSFW | https://yabai.si |
 | YesPornPics | all | NSFW | https://yespornpics.com |
-| 杂志迷 | all | SAFE | https://www.zazhimi.net |
 | MangaDot | am | MIXED | https://mangadot.to |
 | 3Hentai | ar | NSFW | https://3hentai.net |
 | Akuma | ar | NSFW | https://akuma.moe |
@@ -1244,7 +1243,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaDot | hy | MIXED | https://mangadot.to |
 | 3Hentai | id | NSFW | https://3hentai.net |
 | Akuma | id | NSFW | https://akuma.moe |
-| CGBUM | id | MIXED | https://cgbum.com |
 | Comico.moe | id | MIXED | https://comico.moe |
 | Comikey | id | SAFE | https://comikey.com |
 | GlobalComix | id | MIXED | https://globalcomix.com |
@@ -1252,7 +1250,6 @@ its respective owners; takedown requests via GitHub issues.
 | Hitomi | id | NSFW | https://hitomi.la |
 | HOLONOMETRIA | id | SAFE | https://holoearth.com |
 | Inkwell | id | MIXED | https://inkwelt.xyz |
-| Kuro Manga | id | SAFE | https://kuromanga.id |
 | Manga Ball | id | MIXED | https://mangaball.net |
 | Manga Club | id | SAFE | https://www.mangaclub.net |
 | MangaDex | id | MIXED | https://mangadex.org |
