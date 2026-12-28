@@ -369,7 +369,6 @@ its respective owners; takedown requests via GitHub issues.
 | Manga District | English | MIXED | https://mangadistrict.com |
 | Manga Drama | English | NSFW | https://mangadrama.com |
 | Manga Eclipse | English | SAFE | https://mangaeclipse.com |
-| Manga Lotus (unoriginal) | English | NSFW | https://mangalotus.com |
 | Manga Million | English | SAFE | https://mangamillion.shueisha.co.jp |
 | Manga MTL | English | MIXED | https://mtlmanga.org |
 | Manga Multi | English | SAFE | https://www.mangamulti.com |
@@ -732,13 +731,11 @@ its respective owners; takedown requests via GitHub issues.
 | Koakuma | all | NSFW | https://koakuma.moe |
 | Lunar Manga | all | MIXED | https://lunarx.cz |
 | Luscious | all | NSFW | https://www.luscious.net |
-| Manga Lotus (unoriginal) | all | NSFW | https://mangalotus.com |
 | Manga18.me | all | NSFW | https://manga18.me |
 | Manga18fx | all | NSFW | https://manga18fx.com |
 | MangaCrazy | all | NSFW | https://mangacrazy.net |
 | MangaDex | all | MIXED | https://mangadex.org |
 | MangaDNA | all | MIXED | https://mangadna.com |
-| MangaDraft | all | SAFE | https://www.mangadraft.com |
 | MangaForFree.net | all | NSFW | https://mangaforfree.net |
 | Manhwa-raw | all | NSFW | https://manhwa-raw.com |
 | Manhwa18.cc | all | NSFW | https://manhwa18.cc |
@@ -747,9 +744,6 @@ its respective owners; takedown requests via GitHub issues.
 | Mitaku | all | NSFW | https://mitaku.net |
 | Naisho | all | NSFW | https://naisho.moe |
 | NakedPics | all | NSFW | https://hotnakedwomen.com |
-| Network Share | all | SAFE | https://127.0.0.1 |
-| Network Share (2) | all | SAFE | https://127.0.0.1 |
-| Network Share (3) | all | SAFE | https://127.0.0.1 |
 | NHentai | all | NSFW | https://nhentai.net |
 | nHentai.com (unoriginal) | all | NSFW | https://nhentai.com |
 | NHentai.to | all | NSFW | https://nhentai.to |
@@ -1350,7 +1344,6 @@ its respective owners; takedown requests via GitHub issues.
 | Manga-Scantrad | fr | MIXED | https://manga-scantrad.com |
 | MangaDex | fr | MIXED | https://mangadex.org |
 | MangaDot | fr | MIXED | https://mangadot.to |
-| Mangadraft (unoriginal) | fr | MIXED | https://mangadraft.st |
 | MangaFire | fr | MIXED | https://mangafire.to |
 | MangaHub.fr | fr | MIXED | https://mangahub.fr |
 | Mangakawaii | fr | SAFE | https://www.mangakawaii.fr |
@@ -1668,7 +1661,6 @@ its respective owners; takedown requests via GitHub issues.
 | Manga Ball | ja | MIXED | https://mangaball.net |
 | Manga Kingdom | ja | MIXED | https://comic.k-manga.jp |
 | Manga Koma | ja | NSFW | https://mangakoma01.top |
-| Manga Lotus (unoriginal) | ja | NSFW | https://mangalotus.com |
 | Manga One | ja | SAFE | https://manga-one.com |
 | MANGA Plus TV (unoriginal) | ja | MIXED | https://mangaplus.shueisha.tv |
 | Manga Rw | ja | MIXED | https://mangarw.com |
@@ -1827,7 +1819,6 @@ its respective owners; takedown requests via GitHub issues.
 | Lezhin Comics | ko | MIXED | https://www.lezhin.com |
 | Luscious | ko | NSFW | https://www.luscious.net |
 | Manga Ball | ko | MIXED | https://mangaball.net |
-| Manga Lotus (unoriginal) | ko | NSFW | https://mangalotus.com |
 | MangaDex | ko | MIXED | https://mangadex.org |
 | MangaDot | ko | MIXED | https://mangadot.to |
 | MangaForFree.net | ko | NSFW | https://mangaforfree.net |
@@ -2724,7 +2715,6 @@ its respective owners; takedown requests via GitHub issues.
 | Komiic | zh | MIXED | https://komiic.com |
 | Luscious | zh | NSFW | https://www.luscious.net |
 | Manga Ball | zh | MIXED | https://mangaball.net |
-| Manga Lotus (unoriginal) | zh | NSFW | https://mangalotus.com |
 | Manga Xiao Si | zh | NSFW | https://www.jjmhw2.top |
 | Mangabz | zh | SAFE | https://mangabz.com |
 | MangaDot | zh | MIXED | https://mangadot.to |
