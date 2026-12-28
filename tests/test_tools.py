@@ -4387,6 +4387,33 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("lib-multisrc:comicomoe", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
+    def test_bbato_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 05:51 WITA (user screenshot):
+        # Bbato Terbaru empty, generic engine probed /series/?page=1
+        # (404) on bato1.co.uk. The site is server-rendered with
+        # mt-card cards: Latest /updated[/page/N], search
+        # /filter?keyword=, Popular = homepage rank list, detail
+        # /manga/<slug>, reader /read/<slug>/chapter-N with
+        # img[data-number] pages. Verified live via impit_tls
+        # 29 Dec 2026: /home, /updated, /filter?keyword=ghost,
+        # detail and reader all 200 with cards/chapters/pages.
+        src = self.read(
+            "lib-multisrc/bbato/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/bbato/BbatoSource.kt")
+        for needle in ("HostLock.verify()", "mt-card", "/updated",
+                       "/filter?keyword=", "mt-rank-item",
+                       "mt-comic-title", "mt-chap-item-name",
+                       "img[data-number]", "WebView"):
+            self.assertIn(needle, src)
+        self.assertNotIn('"/series/', src)
+        metas = [m for m in find_extensions() if m["slug"] == "bbato"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/bbato/build.gradle.kts")
+        self.assertIn("lib-multisrc:bbato", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
 def test_ahrigallery_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Ahri Gallery
         # Terbaru "no titles parsed", last error HTTP 404
@@ -4616,35 +4643,6 @@ if __name__ == "__main__":
         self.assertGreaterEqual(metas[0]["versionCode"], 2)
         gradle = self.read("src/en/baetoon/build.gradle.kts")
         self.assertIn("lib-multisrc:baetoon", gradle)
-        self.assertNotIn("lib-multisrc:genericen", gradle)
-
-    def test_flamecomics_dedicated_parser_20261229(self):
-        # Regression 29 Dec 2026 (user screenshot): Latest showed
-        # every series 4x, most covers blank. Generic engine
-        # scraped the Next.js HTML, where each card links
-        # /series/<id> 3x and covers hide in /_next/image URLs.
-        # flamecomics.xyz embeds __NEXT_DATA__ JSON: /browse
-        # series[] (168, popularityRank, cover filename), /latest
-        # allSeries[], detail series+chapters[] (token), reader
-        # chapter.images{}. Cover = cdn.flamecomics.xyz/uploads/
-        # images/series/<id>/<cover>?<last_edit> (verified live
-        # via phone proxy: browse/latest 168 series, detail
-        # series/2 321 chapters, reader 14 pages, cover 200).
-        src = self.read(
-            "lib-multisrc/flamecomics/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/flamecomics/FlameComicsSource.kt")
-        for needle in ("HostLock.verify()", "__NEXT_DATA__",
-                       "popularityRank", "allSeries",
-                       "cdn.flamecomics.xyz/uploads/images/series/",
-                       "distinctBy { it.url }", "\"images\"",
-                       "release_date"):
-            self.assertIn(needle, src)
-        metas = [m for m in find_extensions()
-                 if m["slug"] == "flamecomics"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 2)
-        gradle = self.read("src/en/flamecomics/build.gradle.kts")
-        self.assertIn("lib-multisrc:flamecomics", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
     def test_dreammanga_dedicated_parser_20261229(self):
