@@ -178,7 +178,6 @@ its respective owners; takedown requests via GitHub issues.
 | ClanManhwa | English | MIXED | https://www.clanmanhwa.com |
 | Cocomic | English | MIXED | https://cocomic.co |
 | Coffee Manga (Unoriginal) | English | MIXED | https://coffeemanga.net |
-| Collected Curios | English | SAFE | https://www.collectedcurios.com |
 | Colorized Mangas | English | SAFE | https://colorizedmangas.com |
 | Comic Asura | English | MIXED | https://comicasura.net |
 | ComicHubFree | English | SAFE | https://comichubfree.com |
