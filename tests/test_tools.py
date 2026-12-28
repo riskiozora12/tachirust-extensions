@@ -3667,6 +3667,25 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("lib-multisrc:rokuhentai", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
+    def test_rokuhentai_precursor_beacon_not_challenge_20261228(self):
+        # Regression 28 Dec 2026 22:37 WITA (user screenshot):
+        # Populer "Cloudflare meminta verifikasi" while the site
+        # opened fine in WebView. Normal pages carry the
+        # /cdn-cgi/challenge-platform/scripts/precursor beacon
+        # after clearance; the parser's bare "challenge-platform"
+        # substring check threw before parsing cards. Live home
+        # verified 200 with .site-manga-card + precursor beacon.
+        src = self.read(
+            "lib-multisrc/rokuhentai/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/rokuhentai/RokuHentaiSource.kt")
+        self.assertIn("isChallengePage(body)", src)
+        self.assertIn("challenge-platform/scripts/precursor", src)
+        self.assertIn("challenge-platform/scripts/jsd", src)
+        self.assertNotIn('body.contains("challenge-platform")', src)
+        metas = [m for m in find_extensions() if m["slug"] == "rokuhentai"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 3)
+
     def test_pururin_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Pururin detail
         # "The Price of Sin" showed a chapter from another gallery
