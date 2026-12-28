@@ -389,14 +389,27 @@ abstract class GenericEnSource(
             ?: anchors.firstOrNull()
             ?: return null
         val href = link.absUrl("href").ifBlank { link.attr("href") }
-        val title = cleanTitle(
-            element.selectFirst("h2 a, h3 a, h4 a, h5 a, .tt, .title, .manga-title, .series-title")
-                ?.text()
-                ?: element.selectFirst("h2, h3, h4, h5")?.text()
-                ?: link.attr("title").ifBlank { null }
-                ?: element.selectFirst("img")?.attr("alt")?.ifBlank { null }
-                ?: link.text(),
-        ) ?: return null
+        // Madara cards can put a language badge anchor FIRST inside the
+        // heading (<a href="/comic-tag/english/"><span
+        // class="manga-title-badges">flag emoji</span></a>, seen on
+        // AllPornComics.co 28 Dec 2026): taking the first heading
+        // anchor made every grid title just the flag. Skip badge
+        // anchors and take the first candidate that cleans to a title.
+        val headingTitle = element
+            .select("h2 a, h3 a, h4 a, h5 a, .tt, .title, .manga-title, .series-title")
+            .firstNotNullOfOrNull { candidate ->
+                if (candidate.selectFirst(".manga-title-badges") != null) {
+                    null
+                } else {
+                    cleanTitle(candidate.text())
+                }
+            }
+        val title = headingTitle
+            ?: cleanTitle(element.selectFirst("h2, h3, h4, h5")?.text())
+            ?: cleanTitle(link.attr("title").ifBlank { null })
+            ?: cleanTitle(element.selectFirst("img")?.attr("alt")?.ifBlank { null })
+            ?: cleanTitle(link.text())
+            ?: return null
         return SManga.create().apply {
             url = pathOf(href)
             this.title = title
@@ -540,7 +553,12 @@ abstract class GenericEnSource(
         if (title.isBlank()) return null
         // Card anchors often read "Series Title Chapter 12".
         title = title.replace(TRAILING_CHAPTER_REGEX, "").trim()
+        // Language badge flags / decorative emoji prefixing a title
+        // (Madara .manga-title-badges) are not part of the title.
+        title = title.replace(LEADING_EMOJI_REGEX, "").trim()
         if (title.length < 2) return null
+        // Emoji/symbol-only text (a lone flag badge) is not a title.
+        if (title.none { it.isLetterOrDigit() }) return null
         if (title.all { it.isDigit() || it == '.' }) return null
         if (CHAPTER_LABEL_REGEX.matches(title)) return null
         if (title.lowercase(Locale.ROOT) in JUNK_TITLES) return null
@@ -567,9 +585,11 @@ abstract class GenericEnSource(
     }
 
     private fun parseDetails(doc: Document, manga: SManga): SManga {
-        val title = doc.selectFirst(
-            ".post-title h1, h1.entry-title, .series-title, .manga-title, h1",
-        )?.text()?.replace(WHITESPACE_REGEX, " ")?.trim()?.ifBlank { null }
+        val title = cleanTitle(
+            doc.selectFirst(
+                ".post-title h1, h1.entry-title, .series-title, .manga-title, h1",
+            )?.text(),
+        )
             ?: doc.selectFirst("meta[property=og:title]")?.attr("content")
                 ?.substringBefore(" | ")?.trim()?.ifBlank { null }
             ?: manga.title.takeIf { it.isNotBlank() }
@@ -1191,6 +1211,11 @@ abstract class GenericEnSource(
             RegexOption.DOT_MATCHES_ALL,
         )
         val WHITESPACE_REGEX = Regex("""\s+""")
+        // Leading emoji (flag badges are regional-indicator surrogate
+        // pairs) plus variation selectors / ZWJ joiners.
+        val LEADING_EMOJI_REGEX = Regex(
+            """^([\uD83C-\uDBFF][\uDC00-\uDFFF]|\uFE0F|\u200D)+\s*""",
+        )
         val CSS_URL_REGEX = Regex("""url\(['"]?([^'")]+)['"]?\)""")
         // "images":[...] / "imageUrls":[...] / "pages":[...] embedded array.
         val IMAGE_LIST_REGEX = Regex(

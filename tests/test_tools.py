@@ -1324,35 +1324,87 @@ class MegaUpdate20261228Test(unittest.TestCase):
             self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
-    def test_airibox_dedicated_parser_20261228(self):
-        # Regression 28 Dec 2026 (user screenshot): Airibox Terbaru
-        # "no titles parsed", last error HTTP 404 /series/?page=1.
-        # airibox.top is a plain WordPress photo-album blog
-        # (twentytwentyfive), not a manga theme: cards are
-        # li.wp-block-post in the main ul.wp-block-post-template
-        # (.wp-block-post-title a + first .entry-content img as
-        # cover, 10/page, /page/N/, 21 pages live; the latest-posts
-        # widget reuses the card markup and must be excluded or an
-        # empty search returns fake results), search = /?s=<q>
-        # (+/page/N/?s=<q>), one post = one chapter, reader =
-        # .entry-content img (305-740 photos/post live). No
-        # popularity data exists, so Popular = newest.
-        src = self.read(
-            "lib-multisrc/airibox/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/airibox/AiriboxSource.kt")
-        for needle in ("HostLock.verify()", "li.wp-block-post",
-                       "ul.wp-block-post-template",
-                       "wp-container-core-post-template",
-                       ".wp-block-post-title", ".entry-content img",
-                       "/page/", "?s=", "Album ("):
-            self.assertIn(needle, src)
-        self.assertNotIn("/series/", src)
-        metas = [m for m in find_extensions() if m["slug"] == "airibox"]
+    def test_allporncomicsco_flag_badge_title_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): AllPornComics.co
+        # grid titles were just flag emoji (US/India). Madara cards
+        # put a language badge anchor FIRST inside the h3:
+        # <a href="/comic-tag/english/"><span
+        # class="manga-title-badges"><span class="text">FLAG</span>
+        # </span></a> then the real title anchor. parseCard took
+        # selectFirst("h3 a") = the badge, and cleanTitle accepted
+        # the flag (4 UTF-16 units, not junk-listed). Fix: skip
+        # badge anchors when picking the card title and reject
+        # emoji/symbol-only titles in cleanTitle; bump the module
+        # so the phone gets the fixed engine.
+        generic = self.read(
+            "lib-multisrc/genericen/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/genericen/GenericEnSource.kt")
+        self.assertIn("manga-title-badges", generic)
+        self.assertIn("isLetterOrDigit", generic)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "allporncomicsco"]
         self.assertEqual(len(metas), 1)
         self.assertGreaterEqual(metas[0]["versionCode"], 2)
-        gradle = self.read("src/all/airibox/build.gradle.kts")
-        self.assertIn("lib-multisrc:airibox", gradle)
+
+
+
+    def test_buondua_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Buon Dua Terbaru
+        # "no titles parsed", last error HTTP 404 /series/?page=1.
+        # Buon Dua is a Joomla photo-album site, not a manga theme:
+        # cards are .items-row (.item-thumb img + .page-header a),
+        # latest = /?start=N, popular = /hot?start=N, search =
+        # /?search=<q>&start=N (20 cards/page, verified live via
+        # impit_tls). One album = one chapter; reader images are
+        # .article-fulltext img split over ?page=1..14 (272 photos),
+        # related .items-row cards on the detail page excluded.
+        src = self.read(
+            "lib-multisrc/buondua/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/buondua/BuonDuaSource.kt")
+        for needle in ("HostLock.verify()", ".items-row",
+                       ".article-fulltext img", "/hot", "start=",
+                       "search=", "Album ("):
+            self.assertIn(needle, src)
+        self.assertNotIn("/series/", src)
+        metas = [m for m in find_extensions() if m["slug"] == "buondua"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/all/buondua/build.gradle.kts")
+        self.assertIn("lib-multisrc:buondua", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
+
+    def test_asmhentai_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): AsmHentai Terbaru
+        # "no titles parsed", last error HTTP 404 /series/?page=1.
+        # asmhentai.com is a gallery site, not Madara/MangaThemesia:
+        # cards are .preview_item (a /g/<id>/, img.lazy data-src
+        # //images.asmhentai.com/.../thumb.jpg, h2.caption), latest =
+        # /language/<name>/?page=N (english/japanese/chinese, the
+        # module languages), popular = homepage /?page=N, search =
+        # /search/?q=<language>, <query> (comma-separated terms,
+        # verified live via impit_tls). Detail: h1 + .tags rows +
+        # "Pages: N", cover.jpg; one gallery = one chapter; detail
+        # only embeds 10 thumbs, so reader synthesizes
+        # <base>/<i>.jpg for i=1..N from the first thumb URL
+        # (181.jpg of a 181-page gallery verified HTTP 200).
+        src = self.read(
+            "lib-multisrc/asmhentai/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/asmhentai/AsmHentaiSource.kt")
+        for needle in ("HostLock.verify()", ".preview_item",
+                       "h2.caption", "/language/", "/search/?q=",
+                       "Pages:", "Gallery ("):
+            self.assertIn(needle, src)
+        self.assertNotIn("/series/", src)
+        metas = [m for m in find_extensions() if m["slug"] == "asmhentai"]
+        self.assertEqual(len(metas), 4)
+        for meta in metas:
+            self.assertGreaterEqual(meta["versionCode"], 2, meta["lang"])
+            gradle = self.read(
+                f"src/{meta['lang']}/asmhentai/build.gradle.kts")
+            self.assertIn("lib-multisrc:asmhentai", gradle, meta["lang"])
+            self.assertNotIn("lib-multisrc:genericen", gradle, meta["lang"])
 
 
 if __name__ == "__main__":
