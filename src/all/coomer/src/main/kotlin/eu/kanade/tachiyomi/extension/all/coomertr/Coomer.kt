@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.all.coomertr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.coomer.CoomerSource
 
-/** Coomer (all): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Coomer : GenericEnSource("Coomer", "https://coomer.st", "all")
+/** Coomer (all): dedicated parser lib-multisrc/coomer since
+ * 28 Dec 2026 (coomer.st is a SPA + JSON API; the generic engine
+ * probed WordPress archives and found no titles). Own icon. */
+class Coomer : CoomerSource()
