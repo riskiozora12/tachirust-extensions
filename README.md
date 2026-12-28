@@ -1706,7 +1706,6 @@ its respective owners; takedown requests via GitHub issues.
 | E-Hentai | none | NSFW | https://e-hentai.org |
 | MangaDot | ny | MIXED | https://mangadot.to |
 | E-Hentai | other | NSFW | https://e-hentai.org |
-| FoolSlide Customizable | other | SAFE | https://127.0.0.1 |
 | HentaiHand | other | NSFW | https://hentaihand.com |
 | Luscious | other | NSFW | https://www.luscious.net |
 | nHentai.com (unoriginal) | other | NSFW | https://nhentai.com |
