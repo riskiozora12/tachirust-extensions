@@ -1,0 +1,17 @@
+{
+  "name": "Hana Book",
+  "slug": "hanabook",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.hanabooktr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hana Book",
+      "lang": "fr",
+      "baseUrl": "https://www.hana-book.fr",
+      "versionId": 2
+    }
+  ]
+}

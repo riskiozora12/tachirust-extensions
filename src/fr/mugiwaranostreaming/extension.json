@@ -1,0 +1,17 @@
+{
+  "name": "Mugiwara-no Streaming",
+  "slug": "mugiwaranostreaming",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.mugiwaranostreamingtr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Mugiwara-no Streaming",
+      "lang": "fr",
+      "baseUrl": "https://www.mugiwara-no-streaming.com",
+      "versionId": 2
+    }
+  ]
+}

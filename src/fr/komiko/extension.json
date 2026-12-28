@@ -1,0 +1,17 @@
+{
+  "name": "Komiko",
+  "slug": "komiko",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.komikotr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Komiko",
+      "lang": "fr",
+      "baseUrl": "https://www.komiko.io",
+      "versionId": 2
+    }
+  ]
+}

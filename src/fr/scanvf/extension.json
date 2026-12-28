@@ -1,0 +1,17 @@
+{
+  "name": "Scan VF",
+  "slug": "scanvf",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.scanvftr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Scan VF",
+      "lang": "fr",
+      "baseUrl": "https://www.scan-vf.net",
+      "versionId": 2
+    }
+  ]
+}

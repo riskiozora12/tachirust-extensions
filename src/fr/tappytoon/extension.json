@@ -1,0 +1,17 @@
+{
+  "name": "Tappytoon",
+  "slug": "tappytoon",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.tappytoontr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Tappytoon",
+      "lang": "fr",
+      "baseUrl": "https://www.tappytoon.com/fr",
+      "versionId": 2
+    }
+  ]
+}

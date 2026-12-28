@@ -1,0 +1,17 @@
+{
+  "name": "Mangas Ka\u00ef",
+  "slug": "mangaska",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.mangaskatr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Mangas Ka\u00ef",
+      "lang": "fr",
+      "baseUrl": "https://mangaskai.com",
+      "versionId": 2
+    }
+  ]
+}

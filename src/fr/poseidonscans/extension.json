@@ -1,0 +1,17 @@
+{
+  "name": "Poseidon Scans",
+  "slug": "poseidonscans",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.poseidonscanstr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Poseidon Scans",
+      "lang": "fr",
+      "baseUrl": "https://poseidon-scans.net",
+      "versionId": 2
+    }
+  ]
+}

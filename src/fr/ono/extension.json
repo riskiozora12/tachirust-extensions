@@ -1,0 +1,17 @@
+{
+  "name": "Ono",
+  "slug": "ono",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.onotr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Ono",
+      "lang": "fr",
+      "baseUrl": "https://www.ono.live",
+      "versionId": 2
+    }
+  ]
+}

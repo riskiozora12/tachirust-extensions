@@ -1,0 +1,17 @@
+{
+  "name": "MangaMoins",
+  "slug": "mangamoins",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.mangamoinstr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MangaMoins",
+      "lang": "fr",
+      "baseUrl": "https://mangamoins.com",
+      "versionId": 2
+    }
+  ]
+}

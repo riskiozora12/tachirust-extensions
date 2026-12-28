@@ -1,0 +1,17 @@
+{
+  "name": "Only Yuri Scan Trad",
+  "slug": "onlyyuriscantrad",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.onlyyuriscantradtr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Only Yuri Scan Trad",
+      "lang": "fr",
+      "baseUrl": "https://only-yuri-scan-trad.fr",
+      "versionId": 2
+    }
+  ]
+}

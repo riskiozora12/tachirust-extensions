@@ -1,0 +1,17 @@
+{
+  "name": "Les Poroiniens",
+  "slug": "lesporoiniens",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.lesporoinienstr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Les Poroiniens",
+      "lang": "fr",
+      "baseUrl": "https://lesporoiniens.org",
+      "versionId": 2
+    }
+  ]
+}

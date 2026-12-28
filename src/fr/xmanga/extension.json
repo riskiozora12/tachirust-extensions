@@ -1,0 +1,17 @@
+{
+  "name": "X-Manga",
+  "slug": "xmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.xmangatr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "X-Manga",
+      "lang": "fr",
+      "baseUrl": "https://x-manga.org",
+      "versionId": 2
+    }
+  ]
+}

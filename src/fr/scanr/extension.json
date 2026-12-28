@@ -1,0 +1,17 @@
+{
+  "name": "ScanR",
+  "slug": "scanr",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.scanrtr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "ScanR",
+      "lang": "fr",
+      "baseUrl": "https://teamscanr.fr",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Scan-Manga",
+  "slug": "scanmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.scanmangatr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Scan-Manga",
+      "lang": "fr",
+      "baseUrl": "https://m.scan-manga.com",
+      "versionId": 2
+    }
+  ]
+}

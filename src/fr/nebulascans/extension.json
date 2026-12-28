@@ -1,0 +1,17 @@
+{
+  "name": "Nebula Scans",
+  "slug": "nebulascans",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.nebulascanstr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Nebula Scans",
+      "lang": "fr",
+      "baseUrl": "https://nebula-scans.com",
+      "versionId": 2
+    }
+  ]
+}

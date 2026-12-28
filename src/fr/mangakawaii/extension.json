@@ -1,0 +1,17 @@
+{
+  "name": "Mangakawaii",
+  "slug": "mangakawaii",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.mangakawaiitr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Mangakawaii",
+      "lang": "fr",
+      "baseUrl": "https://www.mangakawaii.fr",
+      "versionId": 2
+    }
+  ]
+}

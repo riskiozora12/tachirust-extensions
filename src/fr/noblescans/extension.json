@@ -1,0 +1,17 @@
+{
+  "name": "Noble Scans",
+  "slug": "noblescans",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.noblescanstr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Noble Scans",
+      "lang": "fr",
+      "baseUrl": "https://noble-scans.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "MangaHub.fr",
+  "slug": "mangahubfr",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.mangahubfrtr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaHub.fr",
+      "lang": "fr",
+      "baseUrl": "https://mangahub.fr",
+      "versionId": 2
+    }
+  ]
+}

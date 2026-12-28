@@ -1,0 +1,17 @@
+{
+  "name": "Ortega Scans",
+  "slug": "ortegascans",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.ortegascanstr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Ortega Scans",
+      "lang": "fr",
+      "baseUrl": "https://ortegascans.fr",
+      "versionId": 2
+    }
+  ]
+}

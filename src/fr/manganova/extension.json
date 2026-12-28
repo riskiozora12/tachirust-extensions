@@ -1,0 +1,17 @@
+{
+  "name": "MangaNova",
+  "slug": "manganova",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.manganovatr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MangaNova",
+      "lang": "fr",
+      "baseUrl": "https://www.manga-nova.com",
+      "versionId": 2
+    }
+  ]
+}

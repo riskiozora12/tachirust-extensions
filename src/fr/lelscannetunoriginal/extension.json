@@ -1,0 +1,17 @@
+{
+  "name": "Lelscan.net (unoriginal)",
+  "slug": "lelscannetunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.lelscannetunoriginaltr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Lelscan.net (unoriginal)",
+      "lang": "fr",
+      "baseUrl": "https://lelscan.net",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Toonkr",
+  "slug": "toonkr",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.toonkrtr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Toonkr",
+      "lang": "fr",
+      "baseUrl": "https://toonkr.org",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "The Library of Ohara",
+  "slug": "thelibraryofohara",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.thelibraryofoharatr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "The Library of Ohara",
+      "lang": "fr",
+      "baseUrl": "https://thelibraryofohara.com",
+      "versionId": 2
+    }
+  ]
+}

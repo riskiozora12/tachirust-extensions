@@ -1,0 +1,17 @@
+{
+  "name": "Punk Records",
+  "slug": "punkrecords",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.punkrecordstr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Punk Records",
+      "lang": "fr",
+      "baseUrl": "https://punkrecordz.com",
+      "versionId": 2
+    }
+  ]
+}

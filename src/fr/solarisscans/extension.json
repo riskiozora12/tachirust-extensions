@@ -1,0 +1,17 @@
+{
+  "name": "Solaris Scans",
+  "slug": "solarisscans",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.solarisscanstr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Solaris Scans",
+      "lang": "fr",
+      "baseUrl": "https://solaris-scans.fr",
+      "versionId": 2
+    }
+  ]
+}

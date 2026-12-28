@@ -1,0 +1,17 @@
+{
+  "name": "Japscan (unoriginal)",
+  "slug": "japscanunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.japscanunoriginaltr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Japscan (unoriginal)",
+      "lang": "fr",
+      "baseUrl": "https://japscan.st",
+      "versionId": 2
+    }
+  ]
+}

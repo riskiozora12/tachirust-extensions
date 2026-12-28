@@ -1,0 +1,17 @@
+{
+  "name": "Hentai-Scantrad",
+  "slug": "hentaiscantrad",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.hentaiscantradtr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hentai-Scantrad",
+      "lang": "fr",
+      "baseUrl": "https://hentai-scantrad.org",
+      "versionId": 2
+    }
+  ]
+}

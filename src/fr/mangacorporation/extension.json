@@ -1,0 +1,17 @@
+{
+  "name": "Manga-Corporation",
+  "slug": "mangacorporation",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.mangacorporationtr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Manga-Corporation",
+      "lang": "fr",
+      "baseUrl": "https://manga-corporation.com",
+      "versionId": 2
+    }
+  ]
+}

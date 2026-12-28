@@ -1,0 +1,17 @@
+{
+  "name": "Yurei Scan",
+  "slug": "yureiscan",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.yureiscantr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Yurei Scan",
+      "lang": "fr",
+      "baseUrl": "https://yurei-scan.fr",
+      "versionId": 2
+    }
+  ]
+}

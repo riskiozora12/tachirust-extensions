@@ -1,0 +1,17 @@
+{
+  "name": "Hot Manga",
+  "slug": "hotmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.hotmangatr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hot Manga",
+      "lang": "fr",
+      "baseUrl": "https://www.hot-manga.fr",
+      "versionId": 2
+    }
+  ]
+}

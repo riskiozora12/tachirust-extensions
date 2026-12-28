@@ -1,0 +1,17 @@
+{
+  "name": "LanorTrad",
+  "slug": "lanortrad",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.lanortradtr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "LanorTrad",
+      "lang": "fr",
+      "baseUrl": "https://lanortrad.com",
+      "versionId": 2
+    }
+  ]
+}

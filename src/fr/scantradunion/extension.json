@@ -1,0 +1,17 @@
+{
+  "name": "Scantrad Union",
+  "slug": "scantradunion",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.scantraduniontr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Scantrad Union",
+      "lang": "fr",
+      "baseUrl": "https://scantrad-union.com",
+      "versionId": 2
+    }
+  ]
+}
