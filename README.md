@@ -1279,7 +1279,6 @@ its respective owners; takedown requests via GitHub issues.
 | Pramramadhan | id | MIXED | https://01.pramramadhan.my.id |
 | Say Comics | id | MIXED | https://saycomic.com |
 | SayManhwa | id | MIXED | https://saymanhwa.net |
-| Story About Us | id | NSFW | https://storyabout-us.com |
 | Swarm | id | MIXED | https://swarm.ws |
 | The Library of Ohara | id | SAFE | https://thelibraryofohara.com |
 | Toonsutra | id | SAFE | https://www.toonsutra.com |
