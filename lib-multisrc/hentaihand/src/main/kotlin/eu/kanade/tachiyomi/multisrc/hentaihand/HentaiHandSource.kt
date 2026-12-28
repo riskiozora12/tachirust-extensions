@@ -1,0 +1,349 @@
+package eu.kanade.tachiyomi.multisrc.hentaihand
+
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
+
+import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.source.model.FilterList
+import eu.kanade.tachiyomi.source.model.MangasPage
+import eu.kanade.tachiyomi.source.model.Page
+import eu.kanade.tachiyomi.source.model.SChapter
+import eu.kanade.tachiyomi.source.model.SManga
+import eu.kanade.tachiyomi.source.model.SMangaUpdate
+import eu.kanade.tachiyomi.source.online.HttpSource
+import okhttp3.Headers
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.IOException
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
+
+/**
+ * HentaiHand (https://hentaihand.com) dedicated parser, 28 Dec 2026.
+ *
+ * The all-languages batch pointed all 34 modules at the generic
+ * engine: listing/detail loaded on the phone but detail showed
+ * "0 bab" (user screenshot 28 Dec 2026), because the site is a
+ * JSON-API gallery, not a manga theme with chapter links.
+ * API shape verified from the upstream Keiyoushi multisrc theme
+ * the same day; the site itself is hard-Cloudflare from the VM
+ * and from the phone proxy (impit/scrapling/alveria all 403
+ * "Just a moment"), but on the phone the generic listing already
+ * loaded, so WebView clearance + the same mobile UA reaches the
+ * API too. No desktop UA override, one request per screen:
+ *  - Popular: GET /api/comics?page=N&sort=popularity&order=desc
+ *    &duration=all&languages[-1]=<id>...
+ *  - Latest: same with sort=uploaded_at.
+ *  - Search: same endpoint with q=<query>; an exact tag/artist/
+ *    character name resolves to its id first (genre tap), because
+ *    a bare q search can 500 on this API family.
+ *  - List response: {data:[{slug,title,image_url,...}],
+ *    next_page_url}.
+ *  - Detail: GET /api/comics/<slug> (artists/authors/tags/...);
+ *    one gallery = one chapter "Gallery (N pages)".
+ *  - Reader: GET /api/comics/<slug>/images ->
+ *    {images:[{page,source_url}]}.
+ * Language ids per module from the upstream factory mapping
+ * (en=2,27 id=38 ja=3,29 zh=1,50 ...); "all" sends no filter.
+ * versionId = 2, host-locked, own icon per module.
+ */
+abstract class HentaiHandSource(
+    override val lang: String,
+) : HttpSource() {
+    init { HostLock.verify() }
+
+    override val name = "HentaiHand"
+    override val baseUrl = "https://hentaihand.com"
+    override val supportsLatest = true
+    override val versionId = 2
+
+    private val languageIds: List<Int> = LANGUAGE_IDS[lang].orEmpty()
+
+    // Exact tag/artist/character name -> "uri:id", "" = no match.
+    private val lookupCache = mutableMapOf<String, String>()
+
+    override fun headersBuilder(): Headers.Builder = super.headersBuilder()
+        .set("Referer", "$baseUrl/")
+        .set("X-Requested-With", "XMLHttpRequest")
+        .set("Accept", "application/json")
+
+    override suspend fun getPopularManga(page: Int): MangasPage =
+        listPage(page, sort = "popularity", query = null)
+
+    override suspend fun getLatestUpdates(page: Int): MangasPage =
+        listPage(page, sort = "uploaded_at", query = null)
+
+    override suspend fun getSearchManga(
+        page: Int,
+        query: String,
+        filters: FilterList,
+    ): MangasPage {
+        val trimmed = query.trim()
+        if (trimmed.isBlank()) return getLatestUpdates(page)
+        return listPage(page, sort = null, query = trimmed)
+    }
+
+    private suspend fun listPage(
+        page: Int,
+        sort: String?,
+        query: String?,
+    ): MangasPage {
+        val url = "$baseUrl/api/comics".toHttpUrl().newBuilder()
+            .addQueryParameter("page", page.toString())
+            .addQueryParameter("order", "desc")
+            .addQueryParameter("duration", "all")
+        if (sort != null) url.addQueryParameter("sort", sort)
+        languageIds.forEachIndexed { index, id ->
+            url.addQueryParameter("languages[${-index - 1}]", id.toString())
+        }
+        if (query != null) {
+            val resolved = lookupExact(query)
+            if (resolved != null) {
+                url.addQueryParameter("${resolved.first}[0]", resolved.second)
+            } else {
+                url.addQueryParameter("q", query)
+            }
+        }
+        val json = fetchJson(url.build().toString())
+        val mangas = parseList(json.optJSONArray("data"))
+        if (mangas.isEmpty()) {
+            if (page == 1) {
+                throw IOException(
+                    "Tidak ada hasil / no results — $name" +
+                        (query?.let { ": $it" } ?: ""),
+                )
+            }
+            return MangasPage(emptyList(), false)
+        }
+        return MangasPage(mangas, json.optText("next_page_url") != null)
+    }
+
+    private fun parseList(data: JSONArray?): List<SManga> {
+        if (data == null) return emptyList()
+        return (0 until data.length()).mapNotNull { i ->
+            val item = data.optJSONObject(i) ?: return@mapNotNull null
+            val slug = item.optText("slug") ?: return@mapNotNull null
+            val title = item.optText("title") ?: return@mapNotNull null
+            SManga.create().also { manga ->
+                manga.title = title
+                manga.url = "/en/comic/$slug"
+                manga.thumbnail_url = item.optText("image_url")
+            }
+        }.distinctBy { it.url }
+    }
+
+    /** Exact tag/artist/character name -> (uri, id), else null. */
+    private suspend fun lookupExact(query: String): Pair<String, String>? {
+        val key = query.lowercase()
+        lookupCache[key]?.let { cached ->
+            if (cached.isEmpty()) return null
+            val parts = cached.split(":", limit = 2)
+            return parts[0] to parts[1]
+        }
+        var failed = false
+        for (uri in listOf("tags", "artists", "characters")) {
+            val url = "$baseUrl/api/$uri".toHttpUrl().newBuilder()
+                .addQueryParameter("q", query)
+                .build()
+            val results = try {
+                fetchJson(url.toString()).optJSONArray("data")
+            } catch (e: Exception) {
+                failed = true
+                null
+            } ?: continue
+            for (i in 0 until results.length()) {
+                val item = results.optJSONObject(i) ?: continue
+                if (item.optText("name").equals(query, ignoreCase = true)) {
+                    val id = item.optInt("id", -1)
+                    if (id >= 0) {
+                        lookupCache[key] = "$uri:$id"
+                        return uri to id.toString()
+                    }
+                }
+            }
+        }
+        if (!failed) lookupCache[key] = ""
+        return null
+    }
+
+    override suspend fun getMangaUpdate(
+        manga: SManga,
+        chapters: List<SChapter>,
+        fetchDetails: Boolean,
+        fetchChapters: Boolean,
+    ): SMangaUpdate {
+        if (!fetchDetails && !fetchChapters) return SMangaUpdate(manga, chapters)
+        val slug = slugOf(manga.url)
+        val json = fetchJson("$baseUrl/api/comics/$slug")
+        val title = json.optText("title")
+            ?: throw IOException("Galeri tidak ditemukan / gallery not found — ${manga.url}")
+        val pages = json.optInt("pages", -1).takeIf { it > 0 }
+        val details = if (fetchDetails) {
+            val artists = names(json.optJSONArray("artists"))
+            val authors = names(json.optJSONArray("authors"))
+            val genres = listOfNotNull(
+                names(json.optJSONArray("tags")),
+                names(json.optJSONArray("relationships")),
+            ).flatMap { it.split(", ") }.distinct()
+            SManga.create().also { created ->
+                created.url = manga.url
+                created.title = title
+                created.thumbnail_url = json.optText("image_url")
+                    ?: manga.thumbnail_url
+                created.artist = artists
+                created.author = authors ?: artists
+                created.genre = genres.joinToString()
+                    .takeIf { it.isNotBlank() }
+                created.description = listOfNotNull(
+                    json.optText("description"),
+                    json.optText("alternative_title")
+                        ?.let { "Alternative: $it" },
+                    json.optJSONObject("category")?.optText("name")
+                        ?.let { "Category: $it" },
+                    json.optJSONObject("language")?.optText("name")
+                        ?.let { "Language: $it" },
+                    names(json.optJSONArray("parodies"))
+                        ?.let { "Parodies: $it" },
+                    names(json.optJSONArray("characters"))
+                        ?.let { "Characters: $it" },
+                    names(json.optJSONArray("groups"))
+                        ?.let { "Groups: $it" },
+                    pages?.let { "$it pages" },
+                ).joinToString("\n\n").takeIf { it.isNotBlank() }
+                created.status = when (json.optText("status")) {
+                    "ongoing", "onhold" -> SManga.ONGOING
+                    else -> SManga.COMPLETED
+                }
+            }
+        } else {
+            manga
+        }
+        val chapterList = if (fetchChapters) {
+            listOf(
+                SChapter.create().also { chapter ->
+                    chapter.url = slug
+                    chapter.name = if (pages != null) {
+                        "Gallery ($pages pages)"
+                    } else {
+                        "Gallery"
+                    }
+                    chapter.chapter_number = 1f
+                    chapter.date_upload = parseDate(
+                        json.optText("updated_at")
+                            ?: json.optText("added_at"),
+                    )
+                },
+            )
+        } else {
+            chapters
+        }
+        return SMangaUpdate(details, chapterList)
+    }
+
+    override suspend fun getPageList(chapter: SChapter): List<Page> {
+        val slug = slugOf(chapter.url)
+        val json = fetchJson("$baseUrl/api/comics/$slug/images")
+        val images = json.optJSONArray("images")
+            ?: throw IOException("Tidak ada halaman gambar / no page images — ${chapter.url}")
+        val pages = (0 until images.length()).mapNotNull { i ->
+            val item = images.optJSONObject(i) ?: return@mapNotNull null
+            val imageUrl = item.optText("source_url")
+                ?: return@mapNotNull null
+            item.optInt("page", i + 1) to imageUrl
+        }.sortedBy { it.first }.distinctBy { it.second }
+        if (pages.isEmpty()) {
+            throw IOException("Tidak ada halaman gambar / no page images — ${chapter.url}")
+        }
+        return pages.mapIndexed { index, (_, imageUrl) ->
+            Page(index, "$baseUrl/en/comic/$slug", imageUrl)
+        }
+    }
+
+    override fun getMangaUrl(manga: SManga): String = baseUrl + manga.url
+    override fun getChapterUrl(chapter: SChapter): String =
+        "$baseUrl/en/comic/${slugOf(chapter.url)}"
+
+    private fun slugOf(url: String): String =
+        url.removePrefix(baseUrl)
+            .substringAfter("/en/comic/", url.removePrefix(baseUrl))
+            .trim('/')
+            .substringBefore('/')
+
+    private fun names(array: JSONArray?): String? {
+        if (array == null) return null
+        val values = (0 until array.length()).mapNotNull { i ->
+            array.optJSONObject(i)?.optText("name")
+        }
+        return values.joinToString().takeIf { it.isNotBlank() }
+    }
+
+    private fun parseDate(date: String?): Long {
+        if (date == null) return 0L
+        if (date.contains("day")) {
+            val days = date.filter { it.isDigit() }.toIntOrNull() ?: return 0L
+            return Calendar.getInstance().apply {
+                add(Calendar.DATE, -days)
+            }.timeInMillis
+        }
+        return try {
+            SimpleDateFormat("yyyy-MM-dd", Locale.US)
+                .parse(date.take(10))?.time ?: 0L
+        } catch (e: Exception) {
+            0L
+        }
+    }
+
+    private suspend fun fetchJson(url: String): JSONObject = try {
+        val body = client.newCall(GET(url, headers)).awaitSuccessRetry()
+            .use { it.body.string() }
+        JSONObject(body)
+    } catch (e: IOException) {
+        throw e
+    } catch (e: Exception) {
+        throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
+    }
+
+    companion object {
+        // Module lang -> hentaihand.com language ids, from the
+        // upstream Keiyoushi factory mapping (28 Dec 2026).
+        // "all" has no entry on purpose (no language filter).
+        private val LANGUAGE_IDS = mapOf(
+            "ja" to listOf(3, 29),
+            "en" to listOf(2, 27),
+            "zh" to listOf(1, 50),
+            "bg" to listOf(4),
+            "ceb" to listOf(5, 44),
+            "other" to listOf(6),
+            "tl" to listOf(7, 55),
+            "ar" to listOf(8, 49),
+            "el" to listOf(9),
+            "sr" to listOf(10),
+            "jv" to listOf(11, 51),
+            "uk" to listOf(12, 46),
+            "tr" to listOf(13, 41),
+            "fi" to listOf(14, 54),
+            "la" to listOf(15),
+            "mn" to listOf(16),
+            "eo" to listOf(17, 47),
+            "sk" to listOf(18),
+            "cs" to listOf(19, 52),
+            "ko" to listOf(30, 39),
+            "ru" to listOf(31),
+            "it" to listOf(32),
+            "es" to listOf(33, 37),
+            "pt-BR" to listOf(34),
+            "th" to listOf(35, 40),
+            "fr" to listOf(36),
+            "id" to listOf(38),
+            "vi" to listOf(42),
+            "de" to listOf(43),
+            "pl" to listOf(45),
+            "hu" to listOf(48),
+            "nl" to listOf(53),
+            "hi" to listOf(56),
+        )
+    }
+}

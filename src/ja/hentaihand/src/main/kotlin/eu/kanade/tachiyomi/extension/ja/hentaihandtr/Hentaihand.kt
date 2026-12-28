@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.ja.hentaihandtr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.hentaihand.HentaiHandSource
 
-/** HentaiHand (ja): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Hentaihand : GenericEnSource("HentaiHand", "https://hentaihand.com", "ja")
+/** HentaiHand (ja): dedicated API parser lib-multisrc/hentaihand
+ * since 28 Dec 2026 (generic engine detail showed 0 bab).
+ * Own icon. */
+class Hentaihand : HentaiHandSource("ja")

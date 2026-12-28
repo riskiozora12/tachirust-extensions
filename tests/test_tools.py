@@ -1754,5 +1754,39 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
+    def test_hentaihand_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): HentaiHand
+        # detail loads (title/cover/description) but "0 bab".
+        # hentaihand.com is a JSON-API gallery site, not a manga
+        # theme: the generic engine has no chapter links to find.
+        # API shape verified from upstream Keiyoushi multisrc
+        # theme (site itself is hard-Cloudflare from VM + phone
+        # proxy, impit/scrapling/alveria all 403 "Just a moment";
+        # on the phone the generic listing already loaded, so
+        # WebView clearance + same UA reaches the API too):
+        # GET /api/comics?page=&sort=popularity|uploaded_at
+        # &languages[-1]=<id> -> {data:[{slug,title,image_url}],
+        # next_page_url}; GET /api/comics/<slug> -> detail +
+        # single gallery chapter; GET /api/comics/<slug>/images
+        # -> {images:[{page,source_url}]}. Language ids per
+        # module from upstream factory (en=2,27 id=38 ja=3,29...).
+        src = self.read(
+            "lib-multisrc/hentaihand/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/hentaihand/HentaiHandSource.kt")
+        for needle in ("HostLock.verify()", "/api/comics",
+                       "sort", "popularity", "uploaded_at",
+                       "languages[", "/images", "source_url",
+                       "next_page_url", "Gallery ("):
+            self.assertIn(needle, src)
+        self.assertNotIn("/series/", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "hentaihand"]
+        self.assertEqual(len(metas), 34)
+        for m in metas:
+            self.assertGreaterEqual(m["versionCode"], 2)
+        gradle = self.read("src/en/hentaihand/build.gradle.kts")
+        self.assertIn("lib-multisrc:hentaihand", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
 if __name__ == "__main__":
     unittest.main()
