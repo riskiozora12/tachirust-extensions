@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
 import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 import eu.kanade.tachiyomi.multisrc.hostlock.optText
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -87,8 +88,41 @@ class DoujinManhwa : HttpSource() {
     override suspend fun getLatestUpdates(page: Int): MangasPage =
         paged(catalogue().sortedByDescending { it.optText("updatedAt").orEmpty() }, page)
 
+
+    // Genre filter: catalogue items carry genres[] (284 distinct
+    // live 29 Dec 2026); list = genres on >=10 titles.
+    // Include = all must match, exclude = none may match.
+    private class GenreFilter(name: String) : Filter.TriState(name)
+
+    private class GenreGroup : Filter.Group<GenreFilter>(
+        "Genre",
+        GENRES.map { GenreFilter(it) },
+    )
+
+    override fun getFilterList(): FilterList = FilterList(GenreGroup())
+
+    private fun genresOf(obj: JSONObject): Set<String> {
+        val arr = obj.optJSONArray("genres") ?: return emptySet()
+        return (0 until arr.length()).mapNotNull { arr.optText(it) }
+            .map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+    }
+
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        val items = catalogue()
+        val group = filters.filterIsInstance<GenreGroup>().firstOrNull()
+        val included = group?.state.orEmpty()
+            .filter { it.state == Filter.TriState.STATE_INCLUDE }
+            .map { it.name }
+        val excluded = group?.state.orEmpty()
+            .filter { it.state == Filter.TriState.STATE_EXCLUDE }
+            .map { it.name }.toSet()
+        var items = catalogue()
+        if (included.isNotEmpty() || excluded.isNotEmpty()) {
+            items = items.filter { obj ->
+                val genres = genresOf(obj)
+                genres.containsAll(included) &&
+                    genres.none { it in excluded }
+            }
+        }
         val filtered = if (query.isBlank()) {
             items.sortedByDescending { it.optInt("views") }
         } else {
@@ -202,6 +236,42 @@ class DoujinManhwa : HttpSource() {
 
     private companion object {
         const val PAGE_SIZE = 30
+        val GENRES = listOf(
+            "Action", "Adult", "Adventure", "Ahegao",
+            "Anal", "Apron", "Aunt", "Bald",
+            "Bathroom", "Bbm", "Bbw", "Beauty Mark",
+            "Big Areolae", "Big Ass", "Big Breasts", "Big Dick",
+            "Big Penis", "Bikini", "Blackmail", "Blowjob",
+            "Blowjob Face", "Bondage", "Booty", "Bukkake",
+            "Bunny girl", "Busty", "Cheating", "Chubby",
+            "Comedy", "Condom", "Cosplay", "Creampie",
+            "Cunnilingus", "Dark skin", "Darkskin", "Deepthroat",
+            "Dilf", "Double Penetration", "Drama", "Ecchi",
+            "Elf", "Exhibitionism", "Eyebrows", "Fangs",
+            "Fantasy", "Femdom", "Ffm threesome", "Filming",
+            "Fingering", "Full Color", "Gangbang", "Glasses",
+            "Group", "Gyaru", "hairy", "Handjob",
+            "Harem", "Heart Pupils", "Hidden sex", "House wife",
+            "HouseWife", "Huge boobs", "Huge breasts", "Humiliation",
+            "Impregnation", "Incest", "Inseki", "Inverted Nipples",
+            "Isekai", "Kemonomimi", "Kimono", "Kissing",
+            "Kogal", "Lactation", "Lingerie", "Lolicon",
+            "Love Hotel", "Magic", "Maid", "Manga",
+            "Manhwa", "Mantap", "Masturbation", "Mating Press",
+            "Mature", "MILF", "Mmf Threesome", "Monster Girl",
+            "Mother", "Nakadashi", "Netorare", "Netorase",
+            "Ntr", "Office lady", "Osananajimi", "Outdoors",
+            "Oyakodon", "Paizuri", "Pantyhose", "Parody",
+            "Ponytail", "Pregnant", "Prostitution", "Psychological",
+            "Pubic hair", "Rape", "Reincarnation", "Romance",
+            "School Girl", "School girl uniform", "School Life", "Schoolgirl outfit",
+            "Seinen", "Short Hair", "Shotacon", "Shounen",
+            "Sister", "Slice of Life", "Smut", "Sole Female",
+            "Sole Male", "Squirting", "Stockings", "Story Arc",
+            "Supernatural", "Swimsuit", "Tall girl", "Teacher",
+            "Threesome", "Tomboy", "Twintails", "Uncensored",
+            "Vanilla", "Virgin", "Webtoon",
+        )
         val NUMBER_REGEX = Regex("""chapter[- ]?([\d]+(?:\.[\d]+)?)""", RegexOption.IGNORE_CASE)
     }
 }
