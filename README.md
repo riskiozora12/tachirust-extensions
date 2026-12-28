@@ -249,7 +249,6 @@ its respective owners; takedown requests via GitHub issues.
 | Hitomi | English | NSFW | https://hitomi.la |
 | Hive Scans | English | SAFE | https://hivetoons.org |
 | HM2D | English | NSFW | https://doujindistrict.com |
-| HOLONOMETRIA | English | SAFE | https://holoearth.com |
 | Honeytoon | English | MIXED | https://honeytoon.com |
 | HotComics | English | NSFW | https://hotcomics.io |
 | Hunlight Comics | English | MIXED | https://hunlightcomics.com |
@@ -1222,7 +1221,6 @@ its respective owners; takedown requests via GitHub issues.
 | GlobalComix | id | MIXED | https://globalcomix.com |
 | HentaiHand | id | NSFW | https://hentaihand.com |
 | Hitomi | id | NSFW | https://hitomi.la |
-| HOLONOMETRIA | id | SAFE | https://holoearth.com |
 | Inkwell | id | MIXED | https://inkwelt.xyz |
 | Manga Ball | id | MIXED | https://mangaball.net |
 | Manga Club | id | SAFE | https://www.mangaclub.net |
@@ -1358,7 +1356,6 @@ its respective owners; takedown requests via GitHub issues.
 | HentaiZap | ja | NSFW | https://hentaizap.com |
 | HERO'S Web | ja | SAFE | https://heros-web.com |
 | Hitomi | ja | NSFW | https://hitomi.la |
-| HOLONOMETRIA | ja | SAFE | https://holoearth.com |
 | Honto | ja | MIXED | https://honto.jp |
 | Ichicomi | ja | SAFE | https://ichicomi.com |
 | Idol. gravureprincess .date | ja | NSFW | https://idol.gravureprincess.date |
