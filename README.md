@@ -634,7 +634,6 @@ its respective owners; takedown requests via GitHub issues.
 | Pururin | all | NSFW | https://pururin.me |
 | Roku Hentai | all | NSFW | https://rokuhentai.com |
 | Simply Cosplay | all | NSFW | https://www.simply-cosplay.com |
-| SxyPix | all | NSFW | https://www.sxypix.com |
 | ToonLook | all | NSFW | https://toonlook.com |
 | V2PH | all | NSFW | https://www.v2ph.com |
 | XArt Hunter | all | NSFW | https://www.xarthunter.com |
