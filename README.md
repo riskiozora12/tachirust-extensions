@@ -345,7 +345,6 @@ its respective owners; takedown requests via GitHub issues.
 | Karh Scans | English | SAFE | https://karh.org |
 | Kayn Scans | English | SAFE | https://kaynscans.com |
 | Keenspot TwoKinds | English | SAFE | https://twokinds.keenspot.com |
-| Kemono Café | English | MIXED | https://kemono.cafe |
 | Ken Scans | English | SAFE | https://kencomics.com |
 | Kensscan | English | MIXED | https://kensscan.com |
 | KeroScans | English | MIXED | https://keroscans.net |
@@ -772,7 +771,6 @@ its respective owners; takedown requests via GitHub issues.
 | JJCOS | all | NSFW | https://jjcos.com |
 | Joymii Hub | all | NSFW | https://www.joymiihub.com |
 | Junmeitu | all | NSFW | https://meijuntu.com |
-| Kemono | all | NSFW | https://kemono.cr |
 | Kiutaku | all | NSFW | https://kiutaku.com |
 | Koakuma | all | NSFW | https://koakuma.moe |
 | Kodoku Studio | all | MIXED | https://kodokustudio.com |
