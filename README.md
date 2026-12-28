@@ -512,7 +512,6 @@ its respective owners; takedown requests via GitHub issues.
 | The Girl from Random Chatting Manga Online | English | SAFE | https://thegirlfromrandomchatting.com |
 | The Hentai | English | NSFW | https://en.thehentai.net |
 | The Interpretation of Shadows | English | SAFE | https://tioscomic.com |
-| The Library of Ohara | English | SAFE | https://thelibraryofohara.com |
 | The Order Of The Stick (OOTS) | English | SAFE | https://www.giantitp.com |
 | The Property of Hate | English | SAFE | https://jolleycomics.com |
 | The Wandering Inn | English | SAFE | https://webcomic.wanderinginn.com |
@@ -718,7 +717,6 @@ its respective owners; takedown requests via GitHub issues.
 | SayManhwa | ar | MIXED | https://saymanhwa.net |
 | StellarSaber | ar | SAFE | https://stellarsaber.pro |
 | Team X | ar | SAFE | https://fareeqx.com |
-| The Library of Ohara | ar | SAFE | https://thelibraryofohara.com |
 | ToonSpace | ar | NSFW | https://toon.space |
 | XCOMIC | ar | MIXED | https://xcomic.me |
 | XSano Manga | ar | SAFE | https://www.xsano-manga.com |
@@ -1031,7 +1029,6 @@ its respective owners; takedown requests via GitHub issues.
 | Swarm | es | MIXED | https://swarm.ws |
 | SwordMangas | es | SAFE | https://swordmangas.com |
 | Taurus Fansub | es | SAFE | https://lectortaurus.com |
-| The Library of Ohara | es | SAFE | https://thelibraryofohara.com |
 | TMOHentai (unoriginal) | es | NSFW | https://tmohentai.app |
 | TmoManhwa | es | NSFW | https://tmomanhwa.com |
 | Toomics | es | NSFW | https://global.toomics.com |
@@ -1191,7 +1188,6 @@ its respective owners; takedown requests via GitHub issues.
 | Sushiscan (unoriginal) | fr | MIXED | https://sushiscan.st |
 | Swarm | fr | MIXED | https://swarm.ws |
 | Tappytoon | fr | MIXED | https://www.tappytoon.com/fr |
-| The Library of Ohara | fr | SAFE | https://thelibraryofohara.com |
 | Toomics | fr | NSFW | https://global.toomics.com |
 | Toon FR | fr | NSFW | https://toonfr.com |
 | Toonaki | fr | SAFE | https://toonaki.com |
@@ -1274,7 +1270,6 @@ its respective owners; takedown requests via GitHub issues.
 | Say Comics | id | MIXED | https://saycomic.com |
 | SayManhwa | id | MIXED | https://saymanhwa.net |
 | Swarm | id | MIXED | https://swarm.ws |
-| The Library of Ohara | id | SAFE | https://thelibraryofohara.com |
 | Webcomics | id | SAFE | https://webcomicsapp.com |
 | XCOMIC | id | MIXED | https://xcomic.me |
 | MangaDot | ig | MIXED | https://mangadot.to |
@@ -1320,7 +1315,6 @@ its respective owners; takedown requests via GitHub issues.
 | PornPics | it | NSFW | https://www.pornpics.com |
 | Shinobi Scans | it | SAFE | https://shinobiscans.com |
 | Simply Hentai | it | NSFW | https://www.simply-hentai.com |
-| The Library of Ohara | it | SAFE | https://thelibraryofohara.com |
 | Toomics | it | NSFW | https://global.toomics.com |
 | ToonSpace | it | NSFW | https://toon.space |
 | TuttoAnimeManga | it | SAFE | https://tuttoanimemanga.net |
