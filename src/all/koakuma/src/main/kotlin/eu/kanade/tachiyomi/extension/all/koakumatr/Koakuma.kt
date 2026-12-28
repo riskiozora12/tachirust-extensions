@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.extension.all.koakumatr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.koakuma.KoakumaSource
 
-/** Koakuma (all): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Koakuma : GenericEnSource("Koakuma", "https://koakuma.moe", "all")
+/** Koakuma (all): dedicated parser since 1.6.2 (28 Dec 2026);
+ * the generic engine parsed 0 titles behind the age page. */
+class Koakuma : KoakumaSource()
