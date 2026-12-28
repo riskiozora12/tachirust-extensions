@@ -96,13 +96,18 @@ class ToolsTest(unittest.TestCase):
     def test_ur_tested_sources_20261227(self):
         # 27 Dec 2026: 12 failed ID sources retested via UR exit. Astral
         # Scans chapters load only via admin-ajax get_chapters (no server
+        # rows); KumaPoi (Kombatch successor) has a public JSON API.
         root = os.path.join(os.path.dirname(__file__), "..")
         themesia = open(os.path.join(root, "lib-multisrc/mangathemesia/src/main/kotlin/"
             "eu/kanade/tachiyomi/multisrc/mangathemesia/MangaThemesiaSource.kt")).read()
         self.assertIn('"get_chapters"', themesia)
         self.assertIn("admin-ajax.php", themesia)
+        kuma = open(os.path.join(root, "src/id/kumapoi/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/kumapoitr/KumaPoi.kt")).read()
+        for needle in ("/api/latest", "/api/series/", "/api/read/", '"genre"'):
+            self.assertIn(needle, kuma)
         slugs = {m["slug"] for m in find_extensions()}
-        self.assertTrue({"astralscans"} <= slugs)
+        self.assertTrue({"astralscans", "kumapoi"} <= slugs)
 
     def test_westmanga_source_20261227(self):
         # 27 Dec 2026: West Manga JSON API needs the X-WM-Visit token
