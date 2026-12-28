@@ -1,0 +1,17 @@
+{
+  "name": "Chikari",
+  "slug": "chikari",
+  "pkg": "eu.kanade.tachiyomi.extension.en.chikaritr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Chikari",
+      "lang": "en",
+      "baseUrl": "https://chikari.moe",
+      "versionId": 2
+    }
+  ]
+}

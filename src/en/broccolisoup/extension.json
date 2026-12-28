@@ -1,0 +1,17 @@
+{
+  "name": "Broccoli Soup",
+  "slug": "broccolisoup",
+  "pkg": "eu.kanade.tachiyomi.extension.en.broccolisouptr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Broccoli Soup",
+      "lang": "en",
+      "baseUrl": "https://politeandgood.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Asuratoons (unoriginal)",
+  "slug": "asuratoonsunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.en.asuratoonsunoriginaltr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Asuratoons (unoriginal)",
+      "lang": "en",
+      "baseUrl": "https://www.asuratoons.info",
+      "versionId": 2
+    }
+  ]
+}

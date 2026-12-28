@@ -1,0 +1,17 @@
+{
+  "name": "AllPornComic.io",
+  "slug": "allporncomicio",
+  "pkg": "eu.kanade.tachiyomi.extension.en.allporncomiciotr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "AllPornComic.io",
+      "lang": "en",
+      "baseUrl": "https://allporncomic.io",
+      "versionId": 2
+    }
+  ]
+}

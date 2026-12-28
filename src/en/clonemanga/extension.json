@@ -1,0 +1,17 @@
+{
+  "name": "Clone Manga",
+  "slug": "clonemanga",
+  "pkg": "eu.kanade.tachiyomi.extension.en.clonemangatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Clone Manga",
+      "lang": "en",
+      "baseUrl": "https://manga.clone-army.org",
+      "versionId": 2
+    }
+  ]
+}

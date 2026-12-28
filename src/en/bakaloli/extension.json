@@ -1,0 +1,17 @@
+{
+  "name": "Bakaloli",
+  "slug": "bakaloli",
+  "pkg": "eu.kanade.tachiyomi.extension.en.bakalolitr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Bakaloli",
+      "lang": "en",
+      "baseUrl": "https://bakaloli.eu",
+      "versionId": 2
+    }
+  ]
+}

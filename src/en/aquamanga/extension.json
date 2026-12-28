@@ -1,0 +1,17 @@
+{
+  "name": "Aqua Manga",
+  "slug": "aquamanga",
+  "pkg": "eu.kanade.tachiyomi.extension.en.aquamangatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Aqua Manga",
+      "lang": "en",
+      "baseUrl": "https://aquamanga.io",
+      "versionId": 2
+    }
+  ]
+}

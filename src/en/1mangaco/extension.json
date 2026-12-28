@@ -1,0 +1,17 @@
+{
+  "name": "1Manga.co",
+  "slug": "1mangaco",
+  "pkg": "eu.kanade.tachiyomi.extension.en.1mangacotr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "1Manga.co",
+      "lang": "en",
+      "baseUrl": "https://1manga.co",
+      "versionId": 2
+    }
+  ]
+}

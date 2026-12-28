@@ -1,0 +1,17 @@
+{
+  "name": "AllManga",
+  "slug": "allmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.en.allmangatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "AllManga",
+      "lang": "en",
+      "baseUrl": "https://mkissa.to",
+      "versionId": 2
+    }
+  ]
+}

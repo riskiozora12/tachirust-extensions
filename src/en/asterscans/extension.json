@@ -1,0 +1,17 @@
+{
+  "name": "Aster Scans",
+  "slug": "asterscans",
+  "pkg": "eu.kanade.tachiyomi.extension.en.asterscanstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Aster Scans",
+      "lang": "en",
+      "baseUrl": "https://asterscans.com",
+      "versionId": 2
+    }
+  ]
+}

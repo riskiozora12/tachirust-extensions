@@ -1,0 +1,17 @@
+{
+  "name": "8Muses (unoriginal)",
+  "slug": "8musesunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.en.8musesunoriginaltr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "8Muses (unoriginal)",
+      "lang": "en",
+      "baseUrl": "https://8muses.xxx",
+      "versionId": 2
+    }
+  ]
+}

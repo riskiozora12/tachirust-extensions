@@ -1,0 +1,17 @@
+{
+  "name": "Bbato",
+  "slug": "bbato",
+  "pkg": "eu.kanade.tachiyomi.extension.en.bbatotr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Bbato",
+      "lang": "en",
+      "baseUrl": "https://bato1.co.uk",
+      "versionId": 2
+    }
+  ]
+}

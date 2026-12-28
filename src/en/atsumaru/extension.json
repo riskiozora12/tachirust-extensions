@@ -1,0 +1,17 @@
+{
+  "name": "Atsumaru",
+  "slug": "atsumaru",
+  "pkg": "eu.kanade.tachiyomi.extension.en.atsumarutr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Atsumaru",
+      "lang": "en",
+      "baseUrl": "https://atsu.moe",
+      "versionId": 2
+    }
+  ]
+}

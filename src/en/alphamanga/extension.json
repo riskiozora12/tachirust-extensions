@@ -1,0 +1,17 @@
+{
+  "name": "Alpha Manga",
+  "slug": "alphamanga",
+  "pkg": "eu.kanade.tachiyomi.extension.en.alphamangatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Alpha Manga",
+      "lang": "en",
+      "baseUrl": "https://www.alpha-manga.com",
+      "versionId": 2
+    }
+  ]
+}

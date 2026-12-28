@@ -1,0 +1,17 @@
+{
+  "name": "CartoonPorn",
+  "slug": "cartoonporn",
+  "pkg": "eu.kanade.tachiyomi.extension.en.cartoonporntr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "CartoonPorn",
+      "lang": "en",
+      "baseUrl": "https://cartoonporn.to",
+      "versionId": 2
+    }
+  ]
+}

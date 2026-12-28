@@ -1,0 +1,17 @@
+{
+  "name": "Arknights Comics",
+  "slug": "arknightscomics",
+  "pkg": "eu.kanade.tachiyomi.extension.en.arknightscomicstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Arknights Comics",
+      "lang": "en",
+      "baseUrl": "https://arknights.global",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Cathexis",
+  "slug": "cathexis",
+  "pkg": "eu.kanade.tachiyomi.extension.en.cathexistr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Cathexis",
+      "lang": "en",
+      "baseUrl": "https://www.cathexis.world",
+      "versionId": 2
+    }
+  ]
+}
