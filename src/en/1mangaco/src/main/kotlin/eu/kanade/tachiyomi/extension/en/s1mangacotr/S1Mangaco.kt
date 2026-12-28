@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.extension.en.s1mangacotr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.onemangaco.OneMangaCoSource
 
-/** 1Manga.co: English source added 28 Dec 2026 from the Keiyoushi catalog
- * (user order: all English sources). Generic multi-theme engine; own icon. */
-class S1Mangaco : GenericEnSource("1Manga.co", "https://1manga.co")
+/** 1Manga.co: dedicated MangaHub-family parser (29 Dec 2026,
+ * generic probing burst tripped HTTP 403 on detail); own icon. */
+class S1Mangaco : OneMangaCoSource()
