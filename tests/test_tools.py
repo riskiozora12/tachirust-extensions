@@ -4224,5 +4224,32 @@ class MegaUpdate20261228Test(unittest.TestCase):
 
 
 
+    def test_cinblue_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Cin.blue Terbaru
+        # "no titles parsed", last error HTTP 404 /series/?page=1.
+        # cin.blue is a Next.js gallery site, not Madara/MangaThemesia.
+        # Its own JSON API (found in the site JS chunk, verified live
+        # via impit_tls + curl): same.yui.pw/api/v6/search/<q>/<page>/
+        # <sort> (popular/date, language:english|japanese|chinese for
+        # the module languages, "-" for all) and /book/<id> with
+        # title/cover/tags/images.pages[].t (page image verified 200).
+        # One gallery = one chapter.
+        src = self.read(
+            "lib-multisrc/cinblue/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/cinblue/CinBlueSource.kt")
+        for needle in ("HostLock.verify()", "same.yui.pw/api/v6",
+                       "/search/", "/book/", "language:", "Gallery ("):
+            self.assertIn(needle, src)
+        self.assertNotIn("/series/", src)
+        metas = [m for m in find_extensions() if m["slug"] == "cinblue"]
+        self.assertEqual(len(metas), 4)
+        for meta in metas:
+            self.assertGreaterEqual(meta["versionCode"], 2, meta["lang"])
+            gradle = self.read(
+                f"src/{meta['lang']}/cinblue/build.gradle.kts")
+            self.assertIn("lib-multisrc:cinblue", gradle, meta["lang"])
+            self.assertNotIn("lib-multisrc:genericen", gradle, meta["lang"])
+
+
 if __name__ == "__main__":
     unittest.main()

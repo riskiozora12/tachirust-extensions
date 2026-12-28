@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.en.cinbluetr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.cinblue.CinBlueSource
 
-/** Cin.blue: English source added 28 Dec 2026 from the Keiyoushi catalog
- * (user order: all English sources). Generic multi-theme engine; own icon. */
-class Cinblue : GenericEnSource("Cin.blue", "https://cin.blue")
+/** Cin.blue (en): dedicated parser lib-multisrc/cinblue since
+ * 28 Dec 2026 (generic engine probed WordPress archives, 404).
+ * Own icon. */
+class Cinblue : CinBlueSource("en")
