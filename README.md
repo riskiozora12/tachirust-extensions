@@ -624,7 +624,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaDex | all | MIXED | https://mangadex.org |
 | MangaDNA | all | MIXED | https://mangadna.com |
 | MangaForFree.net | all | NSFW | https://mangaforfree.net |
-| Manhwa-raw | all | NSFW | https://manhwa-raw.com |
 | Manhwa18.cc | all | NSFW | https://manhwa18.cc |
 | Metart Hunter | all | NSFW | https://www.metarthunter.com |
 | MissKon | all | NSFW | https://misskon.com |
