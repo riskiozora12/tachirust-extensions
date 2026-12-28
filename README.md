@@ -350,7 +350,6 @@ its respective owners; takedown requests via GitHub issues.
 | Kensscan | English | MIXED | https://kensscan.com |
 | KeroScans | English | MIXED | https://keroscans.net |
 | Kewn Scans | English | SAFE | https://kewnscans.org |
-| KillSixBillionDemons | English | SAFE | https://killsixbilliondemons.com |
 | King of Shojo | English | MIXED | https://kingofshojo.com |
 | KingComiX | English | NSFW | https://kingcomix.com |
 | Kissmanga.in | English | MIXED | https://kissmanga.in |
