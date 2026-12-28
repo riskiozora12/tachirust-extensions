@@ -649,7 +649,6 @@ its respective owners; takedown requests via GitHub issues.
 | VoyceMe | English | SAFE | https://www.voyce.me |
 | VyvyManga | English | MIXED | https://mangavyvy.net |
 | W Porn Comics | English | NSFW | https://wporncomics.com |
-| War For Rayuba | English | SAFE | https://xrabohrok.github.io/WarMap/# |
 | Webcomics | English | SAFE | https://webcomicsapp.com |
 | Webdex Scans | English | SAFE | https://webdexscans.com |
 | Webnex | English | MIXED | https://webnex.cc |
@@ -692,7 +691,6 @@ its respective owners; takedown requests via GitHub issues.
 | Akuma | all | NSFW | https://akuma.moe |
 | AllPornComics.co | all | NSFW | https://allporncomics.co |
 | AsmHentai | all | NSFW | https://asmhentai.com |
-| BaoBua | all | NSFW | https://baobua.net |
 | BookOrbit | all | SAFE | https://127.0.0.1:3000 |
 | Buon Dua | all | NSFW | https://buondua.com |
 | Cin.blue | all | NSFW | https://cin.blue |
