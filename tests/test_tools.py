@@ -4114,5 +4114,34 @@ def test_metarthunter_dedicated_parser_20261228(self):
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
+def test_8musesunoriginal_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 (user screenshot): 8Muses
+        # (unoriginal) Terbaru generic titles (Adopted/Artwork
+        # repeated), detail 0 chapters. Generic engine guessed
+        # WordPress routes on this Next.js gallery site. Titles
+        # are the site's real album titles; duplicate titles get
+        # slug number appended. Live via impit_tls: /comics 36
+        # article.comic-card, /comics/page/N (112), search
+        # /?s=<q> single page, detail /comics/<slug> issue links
+        # /comics/<slug>/issue-N/read, reader
+        # .reader-scroll-stack img.
+        src = self.read(
+            "lib-multisrc/s8musesunoriginal/src/main/kotlin/eu/"
+            "kanade/tachiyomi/multisrc/s8musesunoriginal/"
+            "EightMusesUnoriginalSource.kt")
+        for needle in ("HostLock.verify()", "article.comic-card",
+                       "/comics/page/", "/?s=", "issue-",
+                       ".reader-scroll-stack img", "displayTitle",
+                       "unwrapNextImage"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "8musesunoriginal"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/8musesunoriginal/build.gradle.kts")
+        self.assertIn("lib-multisrc:s8musesunoriginal", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
 if __name__ == "__main__":
     unittest.main()

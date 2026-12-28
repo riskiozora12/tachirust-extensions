@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.en.s8musesunoriginaltr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.s8musesunoriginal.EightMusesUnoriginalSource
 
-/** 8Muses (unoriginal): English source added 28 Dec 2026 from the Keiyoushi catalog
- * (user order: all English sources). Generic multi-theme engine; own icon. */
-class S8Musesunoriginal : GenericEnSource("8Muses (unoriginal)", "https://8muses.xxx")
+/** 8Muses (unoriginal): dedicated parser since 29 Dec 2026
+ * (generic engine showed 0 chapters on this Next.js site);
+ * own icon, host-locked. */
+class S8Musesunoriginal : EightMusesUnoriginalSource()
