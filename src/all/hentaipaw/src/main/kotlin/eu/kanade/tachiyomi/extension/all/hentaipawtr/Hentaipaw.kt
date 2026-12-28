@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.all.hentaipawtr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.hentaipaw.HentaiPawSource
 
-/** HentaiPaw (all): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Hentaipaw : GenericEnSource("HentaiPaw", "https://hentaipaw.com", "all")
+/** HentaiPaw (all): dedicated parser lib-multisrc/hentaipaw since
+ * 28 Dec 2026 (generic engine probed Madara URLs and found
+ * nothing). Own icon. */
+class Hentaipaw : HentaiPawSource()

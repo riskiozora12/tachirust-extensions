@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.extension.all.photos18tr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.photos18.Photos18Source
 
-/** Photos18 (all): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Photos18 : GenericEnSource("Photos18", "https://www.photos18.com", "all")
+/** Photos18 (all): dedicated parser since 1.6.2 (28 Dec 2026);
+ * the generic engine found 0 chapters on this photo-gallery site. */
+class Photos18 : Photos18Source()

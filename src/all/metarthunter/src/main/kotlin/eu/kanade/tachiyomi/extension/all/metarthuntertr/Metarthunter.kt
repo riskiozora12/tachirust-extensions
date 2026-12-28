@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.all.metarthuntertr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.metarthunter.MetartHunterSource
 
-/** Metart Hunter (all): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Metarthunter : GenericEnSource("Metart Hunter", "https://www.metarthunter.com", "all")
+/** Metart Hunter (all): dedicated parser since 1.6.2 (28 Dec 2026) --
+ * the generic engine parsed 0 titles on this WordPress photo-album
+ * site (ul.list-gallery cards, /sort/newest/, /mpage/N/). */
+class Metarthunter : MetartHunterSource()

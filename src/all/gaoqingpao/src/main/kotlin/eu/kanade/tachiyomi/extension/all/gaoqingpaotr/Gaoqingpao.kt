@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.all.gaoqingpaotr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.gaoqingpao.GaoqingpaoSource
 
-/** Gaoqingpao (all): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Gaoqingpao : GenericEnSource("Gaoqingpao", "https://www.gaoqingpao.com", "all")
+/** Gaoqingpao (all): dedicated parser since 1.6.2 (28 Dec 2026);
+ * detail HTML has one preview image and no chapter links, full
+ * album comes from WP REST. Host-locked, own icon. */
+class Gaoqingpao : GaoqingpaoSource()

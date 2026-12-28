@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.extension.all.v2phtr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.v2ph.V2PhSource
 
-/** V2PH (all): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class V2Ph : GenericEnSource("V2PH", "https://www.v2ph.com", "all")
+/** V2PH (all): dedicated parser since 1.6.2 (28 Dec 2026);
+ * the generic engine found 0 chapters on this photo-album site. */
+class V2Ph : V2PhSource()

@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.extension.all.ososedkitr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.ososedki.OsosedkiSource
 
-/** OSOSEDKI (all): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Ososedki : GenericEnSource("OSOSEDKI", "https://ososedki.com", "all")
+/** OSOSEDKI (all): dedicated parser since 1.6.2 (28 Dec 2026);
+ * photo-album site, generic engine gave 0 chapters. Own icon. */
+class Ososedki : OsosedkiSource()

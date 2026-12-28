@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.extension.all.pawchivetr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.pawchive.PawchiveSource
 
-/** Pawchive (all): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Pawchive : GenericEnSource("Pawchive", "https://pawchive.pw", "all")
+/** Pawchive (all): dedicated JSON-API parser since 1.6.2
+ * (28 Dec 2026); own icon, host-locked. */
+class Pawchive : PawchiveSource()

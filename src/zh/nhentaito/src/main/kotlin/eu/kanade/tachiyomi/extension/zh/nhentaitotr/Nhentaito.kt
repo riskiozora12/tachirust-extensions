@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.zh.nhentaitotr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.nhentaito.NhentaiToSource
 
-/** NHentai.to (zh): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Nhentaito : GenericEnSource("NHentai.to", "https://nhentai.to", "zh")
+/** NHentai.to (zh): dedicated gallery parser since 1.6.2
+ * (28 Dec 2026); the generic engine probed Madara/MangaThemesia
+ * URLs and found no titles. Own icon, host-locked. */
+class Nhentaito : NhentaiToSource("zh")

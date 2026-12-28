@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.ja.nhentaixxxtr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.nhentaixxx.NhentaiXxxSource
 
-/** NHentai.xxx (ja): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Nhentaixxx : GenericEnSource("NHentai.xxx", "https://nhentai.xxx", "ja")
+/** NHentai.xxx (ja): dedicated parser lib-multisrc/nhentaixxx since
+ * 28 Dec 2026 (generic engine probed /series/ and found nothing).
+ * Own icon. */
+class Nhentaixxx : NhentaiXxxSource("ja")

@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.extension.all.playmatehuntertr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.playmatehunter.PlaymateHunterSource
 
-/** Playmate Hunter (all): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Playmatehunter : GenericEnSource("Playmate Hunter", "https://pmatehunter.com", "all")
+/** Playmate Hunter (all): dedicated parser since 1.6.2 (28 Dec 2026);
+ * the generic engine parsed 0 titles on this TGP front page. */
+class Playmatehunter : PlaymateHunterSource()

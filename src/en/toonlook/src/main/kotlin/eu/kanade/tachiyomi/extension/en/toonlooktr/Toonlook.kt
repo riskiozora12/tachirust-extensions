@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.en.toonlooktr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.toonlook.ToonLookSource
 
-/** ToonLook: English source added 28 Dec 2026 from the Keiyoushi catalog
- * (user order: all English sources). Generic multi-theme engine; own icon. */
-class Toonlook : GenericEnSource("ToonLook", "https://toonlook.com")
+/** ToonLook (en): dedicated parser lib-multisrc/toonlook since
+ * 28 Dec 2026 (generic engine reader found no page images;
+ * Mangora chapterData + strip-scrambled pages). Own icon. */
+class Toonlook : ToonLookSource("en")
