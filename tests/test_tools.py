@@ -4938,6 +4938,244 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
+    def test_erofus_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 (user screenshot): detail
+        # "TabooLicious.xxx Comics" showed 0 chapters; generic
+        # engine probed WordPress routes on a nested-album
+        # gallery. Live via impit_tls + phone proxy: latest/
+        # popular/search cards a.a-click, category 15 series,
+        # issue reader 13 pages, /thumb/ -> /medium/ full image.
+        src = self.read(
+            "lib-multisrc/erofus/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/erofus/ErofusSource.kt")
+        for needle in ("HostLock.verify()", "a.a-click",
+                       ".thumbnail-title", "sort=recent",
+                       "sort=viewed", "search=", "sort=az",
+                       "/pic/", "/thumb/", "/medium/",
+                       "collectSubAlbums", "collectPictures"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions() if m["slug"] == "erofus"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/erofus/build.gradle.kts")
+        self.assertIn("lib-multisrc:erofus", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+def test_ahrigallery_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Ahri Gallery
+        # Terbaru "no titles parsed", last error HTTP 404
+        # /series/?page=1. ahri-gallery.com is a gallery site
+        # (route=comic/list, .gallery-group cards 100/page,
+        # route=comic/article&comic_id=&c_id= detail with tag table,
+        # route=comic/reader with Image_List/IMAGE_SERVER/
+        # IMAGE_FOLDER JS), not Madara/MangaThemesia. Search =
+        # search_key, popular = sort=fav, language per module via
+        # lang_filter cookie. One gallery = one chapter.
+        src = self.read(
+            "lib-multisrc/ahrigallery/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/ahrigallery/AhriGallerySource.kt")
+        for needle in ("HostLock.verify()", "route=comic/list",
+                       ".gallery-group", "search_key", "sort=fav",
+                       "lang_filter", "route=comic/reader",
+                       "Image_List", "IMAGE_SERVER", "IMAGE_FOLDER",
+                       "Gallery ("):
+            self.assertIn(needle, src)
+        self.assertNotIn("/series/", src)
+        metas = [m for m in find_extensions() if m["slug"] == "ahrigallery"]
+        self.assertEqual(len(metas), 16)
+        for meta in metas:
+            self.assertGreaterEqual(meta["versionCode"], 2, meta["lang"])
+            gradle = self.read(
+                f"src/{meta['lang']}/ahrigallery/build.gradle.kts")
+            self.assertIn("lib-multisrc:ahrigallery", gradle, meta["lang"])
+            self.assertNotIn("lib-multisrc:genericen", gradle, meta["lang"])
+
+def test_akuma_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Akuma Terbaru
+        # showed one coverless entry, then "Hasil tidak ditemukan".
+        # All 27 language modules used the generic engine; Akuma is
+        # a gallery site (ul.post-loop .title a -> /g/{id}, 60/page,
+        # cursor pagination, ?q=language:{tag}; detail entry-cover
+        # + info-list Pages; reader /g/{id}/{page}
+        # #image-container img). Verified live via Alveria + phone
+        # proxy (plain fetch gets DDoS-Guard 403).
+        src = self.read(
+            "lib-multisrc/akuma/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/akuma/AkumaSource.kt")
+        for needle in ("HostLock.verify()", "ul.post-loop",
+                       ".title a", "language:", "cursor",
+                       "entry-cover", "info-list", "page-loop",
+                       "getImageUrl", "Gallery (", "DDoS-Guard"):
+            self.assertIn(needle, src)
+        ak = [m for m in find_extensions() if m["slug"] == "akuma"]
+        self.assertEqual(len(ak), 27)
+        for meta in ak:
+            self.assertGreaterEqual(meta["versionCode"], 2)
+            gradle = self.read(
+                f"src/{meta['lang']}/akuma/build.gradle.kts")
+            self.assertIn("lib-multisrc:akuma", gradle)
+            self.assertNotIn("lib-multisrc:genericen", gradle)
+
+def test_cinblue_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Cin.blue Terbaru
+        # "no titles parsed", last error HTTP 404 /series/?page=1.
+        # cin.blue is a Next.js gallery site, not Madara/MangaThemesia.
+        # Its own JSON API (found in the site JS chunk, verified live
+        # via impit_tls + curl): same.yui.pw/api/v6/search/<q>/<page>/
+        # <sort> (popular/date, language:english|japanese|chinese for
+        # the module languages, "-" for all) and /book/<id> with
+        # title/cover/tags/images.pages[].t (page image verified 200).
+        # One gallery = one chapter.
+        src = self.read(
+            "lib-multisrc/cinblue/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/cinblue/CinBlueSource.kt")
+        for needle in ("HostLock.verify()", "same.yui.pw/api/v6",
+                       "/search/", "/book/", "language:", "Gallery ("):
+            self.assertIn(needle, src)
+        self.assertNotIn("/series/", src)
+        metas = [m for m in find_extensions() if m["slug"] == "cinblue"]
+        self.assertEqual(len(metas), 4)
+        for meta in metas:
+            self.assertGreaterEqual(meta["versionCode"], 2, meta["lang"])
+            gradle = self.read(
+                f"src/{meta['lang']}/cinblue/build.gradle.kts")
+            self.assertIn("lib-multisrc:cinblue", gradle, meta["lang"])
+            self.assertNotIn("lib-multisrc:genericen", gradle, meta["lang"])
+
+def test_airibox_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Airibox Terbaru
+        # "no titles parsed", last error HTTP 404 /series/?page=1.
+        # airibox.top is a plain WordPress photo-album blog
+        # (twentytwentyfive), not a manga theme: cards are
+        # li.wp-block-post in the main ul.wp-block-post-template
+        # (.wp-block-post-title a + first .entry-content img as
+        # cover, 10/page, /page/N/, 21 pages live; the latest-posts
+        # widget reuses the card markup and must be excluded or an
+        # empty search returns fake results), search = /?s=<q>
+        # (+/page/N/?s=<q>), one post = one chapter, reader =
+        # .entry-content img (305-740 photos/post live). No
+        # popularity data exists, so Popular = newest.
+        src = self.read(
+            "lib-multisrc/airibox/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/airibox/AiriboxSource.kt")
+        for needle in ("HostLock.verify()", "li.wp-block-post",
+                       "ul.wp-block-post-template",
+                       "wp-container-core-post-template",
+                       ".wp-block-post-title", ".entry-content img",
+                       "/page/", "?s=", "Album"):
+            self.assertIn(needle, src)
+        self.assertNotIn("/series/", src)
+        metas = [m for m in find_extensions() if m["slug"] == "airibox"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/all/airibox/build.gradle.kts")
+        self.assertIn("lib-multisrc:airibox", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+def test_metarthunter_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Metart Hunter
+        # Terbaru "no titles parsed", last error HTTP 404
+        # /series/?page=1. metarthunter.com is a WordPress
+        # photo-album site (masonry theme, same family as
+        # Femjoy Hunter/Elite Babes), not a manga theme: cards
+        # ul.list-gallery li figure a[href=/<slug>/][title].
+        # Live via impit_tls + phone proxy: latest
+        # /sort/newest/[/mpage/N/] (20 cards), popular
+        # /sort/popular/, search /search/post/<q>/[/mpage/N/]
+        # (100 cards sampled), detail h1 + /model/ + /tag/,
+        # reader a[data-fancybox=images] largest in
+        # data-srcset (18 photos sampled, image HTTP 206);
+        # one album = one chapter.
+        src = self.read(
+            "lib-multisrc/metarthunter/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/metarthunter/MetartHunterSource.kt")
+        for needle in ("HostLock.verify()",
+                       "ul.list-gallery:not(.static)",
+                       "/sort/newest/", "/sort/popular/",
+                       "/search/post/", "mpage/",
+                       "a[data-fancybox=images]", "data-srcset",
+                       "/model/", "/tag/"):
+            self.assertIn(needle, src)
+        self.assertNotIn("m_orderby", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "metarthunter"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/all/metarthunter/build.gradle.kts")
+        self.assertIn("lib-multisrc:metarthunter", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
+def test_8musesunoriginal_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 (user screenshot): 8Muses
+        # (unoriginal) Terbaru generic titles (Adopted/Artwork
+        # repeated), detail 0 chapters. Generic engine guessed
+        # WordPress routes on this Next.js gallery site. Titles
+        # are the site's real album titles; duplicate titles get
+        # slug number appended. Live via impit_tls: /comics 36
+        # article.comic-card, /comics/page/N (112), search
+        # /?s=<q> single page, detail /comics/<slug> issue links
+        # /comics/<slug>/issue-N/read, reader
+        # .reader-scroll-stack img.
+        src = self.read(
+            "lib-multisrc/s8musesunoriginal/src/main/kotlin/eu/"
+            "kanade/tachiyomi/multisrc/s8musesunoriginal/"
+            "EightMusesUnoriginalSource.kt")
+        for needle in ("HostLock.verify()", "article.comic-card",
+                       "/comics/page/", "/?s=", "issue-",
+                       ".reader-scroll-stack img", "displayTitle",
+                       "unwrapNextImage"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "8musesunoriginal"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/8musesunoriginal/build.gradle.kts")
+        self.assertIn("lib-multisrc:s8musesunoriginal", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
+
+    def test_comicasura_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 (user screenshot): Terbaru empty,
+        # last error HTTP 404 /series/?page=1. comicasura.net has
+        # no WordPress routes; live via impit_tls: latest
+        # /advanced-search?sort=latest, popular sort=bookmark,
+        # search name=, grid cards 15/page, detail 413 chapters
+        # on Nano Machine, reader 101 pages on chapter 1.
+        src = self.read(
+            "lib-multisrc/comicasura/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/comicasura/ComicAsuraSource.kt")
+        for needle in ("HostLock.verify()", "sort=latest",
+                       "sort=bookmark", "name=$q",
+                       "div.grid > a[href*=/manga/]",
+                       "h1.comic-title-content", "/chapter-",
+                       "2xstorage.com", "/thumb/"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions() if m["slug"] == "comicasura"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/comicasura/build.gradle.kts")
+        self.assertIn("lib-multisrc:comicasura", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
+    def test_asurascans_dedicated_parser_20261229(self):
+        src = self.read(
+            "lib-multisrc/asurascans/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/asurascans/AsuraScansSource.kt")
+        for needle in ("HostLock.verify()", "/browse/comics",
+                       "sort=popular", "search=", "/chapter/",
+                       "asura-images/chapters"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "asurascans"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/asurascans/build.gradle.kts")
+        self.assertIn("lib-multisrc:asurascans", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
 if __name__ == "__main__":
     unittest.main()
 

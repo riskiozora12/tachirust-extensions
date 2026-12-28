@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.extension.en.asurascanstr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.asurascans.AsuraScansSource
 
-/** Asura Scans: English source added 28 Dec 2026 from the Keiyoushi catalog
- * (user order: all English sources). Generic multi-theme engine; own icon. */
-class Asurascans : GenericEnSource("Asura Scans", "https://asurascans.com")
+/** Asura Scans: dedicated parser (29 Dec 2026), host-locked, own icon. */
+class Asurascans : AsuraScansSource()

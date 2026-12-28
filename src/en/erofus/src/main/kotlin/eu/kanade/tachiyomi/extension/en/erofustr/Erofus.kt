@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.extension.en.erofustr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.erofus.ErofusSource
 
-/** Erofus: English source added 28 Dec 2026 from the Keiyoushi catalog
- * (user order: all English sources). Generic multi-theme engine; own icon. */
-class Erofus : GenericEnSource("Erofus", "https://www.erofus.com")
+/** Erofus: dedicated nested-album parser (29 Dec 2026); own icon. */
+class Erofus : ErofusSource()

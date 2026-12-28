@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.extension.en.comicasuratr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.comicasura.ComicAsuraSource
 
-/** Comic Asura: English source added 28 Dec 2026 from the Keiyoushi catalog
- * (user order: all English sources). Generic multi-theme engine; own icon. */
-class Comicasura : GenericEnSource("Comic Asura", "https://comicasura.net")
+/** Comic Asura: dedicated parser (29 Dec 2026), host-locked, own icon. */
+class Comicasura : ComicAsuraSource()
