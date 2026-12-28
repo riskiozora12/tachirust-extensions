@@ -1,0 +1,17 @@
+{
+  "name": "TimelessToons",
+  "slug": "timelesstoons",
+  "pkg": "eu.kanade.tachiyomi.extension.en.timelesstoonstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "TimelessToons",
+      "lang": "en",
+      "baseUrl": "https://timelesstoons.net",
+      "versionId": 2
+    }
+  ]
+}

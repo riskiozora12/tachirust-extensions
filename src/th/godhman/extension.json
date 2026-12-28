@@ -1,0 +1,17 @@
+{
+  "name": "GodhMan",
+  "slug": "godhman",
+  "pkg": "eu.kanade.tachiyomi.extension.th.godhmantr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "GodhMan",
+      "lang": "th",
+      "baseUrl": "https://www.godhman.net",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "TMOHentai (unoriginal)",
+  "slug": "tmohentaiunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.es.tmohentaiunoriginaltr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "TMOHentai (unoriginal)",
+      "lang": "es",
+      "baseUrl": "https://tmohentai.app",
+      "versionId": 2
+    }
+  ]
+}

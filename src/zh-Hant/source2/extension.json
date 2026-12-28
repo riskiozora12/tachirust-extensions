@@ -1,0 +1,17 @@
+{
+  "name": "\u5495\u549a\u6f2b\u756b",
+  "slug": "source2",
+  "pkg": "eu.kanade.tachiyomi.extension.zhhant.source2tr",
+  "lang": "zh-Hant",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\u5495\u549a\u6f2b\u756b",
+      "lang": "zh-Hant",
+      "baseUrl": "https://www.kutoon.com",
+      "versionId": 2
+    }
+  ]
+}

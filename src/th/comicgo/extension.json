@@ -1,0 +1,17 @@
+{
+  "name": "ComicGo",
+  "slug": "comicgo",
+  "pkg": "eu.kanade.tachiyomi.extension.th.comicgotr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "ComicGo",
+      "lang": "th",
+      "baseUrl": "https://comicgo.to",
+      "versionId": 2
+    }
+  ]
+}

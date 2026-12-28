@@ -1,0 +1,17 @@
+{
+  "name": "Photos18",
+  "slug": "photos18",
+  "pkg": "eu.kanade.tachiyomi.extension.all.photos18tr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Photos18",
+      "lang": "all",
+      "baseUrl": "https://www.photos18.com",
+      "versionId": 2
+    }
+  ]
+}

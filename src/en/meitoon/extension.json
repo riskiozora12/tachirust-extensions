@@ -1,0 +1,17 @@
+{
+  "name": "MeiToon",
+  "slug": "meitoon",
+  "pkg": "eu.kanade.tachiyomi.extension.en.meitoontr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MeiToon",
+      "lang": "en",
+      "baseUrl": "https://meitoon.org",
+      "versionId": 2
+    }
+  ]
+}

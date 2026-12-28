@@ -1,0 +1,17 @@
+{
+  "name": "Zenon",
+  "slug": "zenon",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.zenontr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Zenon",
+      "lang": "ja",
+      "baseUrl": "https://comic-zenon.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Web Fandom",
+  "slug": "webfandom",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.webfandomtr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Web Fandom",
+      "lang": "ru",
+      "baseUrl": "https://webfandom.ru",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "emaqi",
+  "slug": "emaqi",
+  "pkg": "eu.kanade.tachiyomi.extension.en.emaqitr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "emaqi",
+      "lang": "en",
+      "baseUrl": "https://emaqi.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "4PornComic",
+  "slug": "4porncomic",
+  "pkg": "eu.kanade.tachiyomi.extension.en.4porncomictr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "4PornComic",
+      "lang": "en",
+      "baseUrl": "https://4porncomic.com",
+      "versionId": 2
+    }
+  ]
+}

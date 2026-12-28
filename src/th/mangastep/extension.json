@@ -1,0 +1,17 @@
+{
+  "name": "Mangastep",
+  "slug": "mangastep",
+  "pkg": "eu.kanade.tachiyomi.extension.th.mangasteptr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Mangastep",
+      "lang": "th",
+      "baseUrl": "https://mangastep.com",
+      "versionId": 2
+    }
+  ]
+}

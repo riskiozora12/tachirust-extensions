@@ -1,0 +1,17 @@
+{
+  "name": "AComics",
+  "slug": "acomics",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.acomicstr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "AComics",
+      "lang": "ru",
+      "baseUrl": "https://acomics.ru",
+      "versionId": 2
+    }
+  ]
+}

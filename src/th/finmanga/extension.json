@@ -1,0 +1,17 @@
+{
+  "name": "Fin Manga",
+  "slug": "finmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.th.finmangatr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Fin Manga",
+      "lang": "th",
+      "baseUrl": "https://www.fin-manga.com",
+      "versionId": 2
+    }
+  ]
+}

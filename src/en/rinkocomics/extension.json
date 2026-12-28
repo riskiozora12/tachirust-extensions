@@ -1,0 +1,17 @@
+{
+  "name": "Rinko Comics",
+  "slug": "rinkocomics",
+  "pkg": "eu.kanade.tachiyomi.extension.en.rinkocomicstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Rinko Comics",
+      "lang": "en",
+      "baseUrl": "https://rinkocomics.com",
+      "versionId": 2
+    }
+  ]
+}

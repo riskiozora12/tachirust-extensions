@@ -1,0 +1,17 @@
+{
+  "name": "War For Rayuba",
+  "slug": "warforrayuba",
+  "pkg": "eu.kanade.tachiyomi.extension.en.warforrayubatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "War For Rayuba",
+      "lang": "en",
+      "baseUrl": "https://xrabohrok.github.io/WarMap/#",
+      "versionId": 2
+    }
+  ]
+}

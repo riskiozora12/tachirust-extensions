@@ -1,0 +1,17 @@
+{
+  "name": "DMM",
+  "slug": "dmm",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.dmmtr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "DMM",
+      "lang": "ja",
+      "baseUrl": "https://book.dmm.com",
+      "versionId": 2
+    }
+  ]
+}

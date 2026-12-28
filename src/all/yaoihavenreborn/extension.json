@@ -1,0 +1,17 @@
+{
+  "name": "Yaoi Haven Reborn",
+  "slug": "yaoihavenreborn",
+  "pkg": "eu.kanade.tachiyomi.extension.all.yaoihavenreborntr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Yaoi Haven Reborn",
+      "lang": "all",
+      "baseUrl": "https://yaoihavenreborn.com",
+      "versionId": 2
+    }
+  ]
+}

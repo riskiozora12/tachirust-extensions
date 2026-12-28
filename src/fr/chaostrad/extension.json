@@ -1,0 +1,17 @@
+{
+  "name": "ChaosTrad",
+  "slug": "chaostrad",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.chaostradtr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "ChaosTrad",
+      "lang": "fr",
+      "baseUrl": "https://chaostrad.fr",
+      "versionId": 2
+    }
+  ]
+}

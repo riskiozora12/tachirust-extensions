@@ -1,0 +1,17 @@
+{
+  "name": "MHScans",
+  "slug": "mhscans",
+  "pkg": "eu.kanade.tachiyomi.extension.es.mhscanstr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MHScans",
+      "lang": "es",
+      "baseUrl": "https://mhscans.com",
+      "versionId": 2
+    }
+  ]
+}

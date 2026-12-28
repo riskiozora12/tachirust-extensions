@@ -1,0 +1,17 @@
+{
+  "name": "LavibitWindroom",
+  "slug": "lavibitwindroom",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.lavibitwindroomtr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "LavibitWindroom",
+      "lang": "vi",
+      "baseUrl": "https://lavibitwindroomgl.fun",
+      "versionId": 2
+    }
+  ]
+}

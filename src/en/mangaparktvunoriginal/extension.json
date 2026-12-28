@@ -1,0 +1,17 @@
+{
+  "name": "MangaPark.tv (unoriginal)",
+  "slug": "mangaparktvunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangaparktvunoriginaltr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "MangaPark.tv (unoriginal)",
+      "lang": "en",
+      "baseUrl": "https://mangapark.tv",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "LeerMangaEsp",
+  "slug": "leermangaesp",
+  "pkg": "eu.kanade.tachiyomi.extension.es.leermangaesptr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "LeerMangaEsp",
+      "lang": "es",
+      "baseUrl": "https://mangalect.org",
+      "versionId": 2
+    }
+  ]
+}

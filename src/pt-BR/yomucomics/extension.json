@@ -1,0 +1,17 @@
+{
+  "name": "Yomu Comics",
+  "slug": "yomucomics",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.yomucomicstr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Yomu Comics",
+      "lang": "pt-BR",
+      "baseUrl": "https://yomu.com.br",
+      "versionId": 2
+    }
+  ]
+}

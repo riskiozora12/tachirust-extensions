@@ -1,0 +1,17 @@
+{
+  "name": "Anikiga",
+  "slug": "anikiga",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.anikigatr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Anikiga",
+      "lang": "tr",
+      "baseUrl": "https://anikiga.com",
+      "versionId": 2
+    }
+  ]
+}

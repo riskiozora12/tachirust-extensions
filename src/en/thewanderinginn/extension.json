@@ -1,0 +1,17 @@
+{
+  "name": "The Wandering Inn",
+  "slug": "thewanderinginn",
+  "pkg": "eu.kanade.tachiyomi.extension.en.thewanderinginntr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "The Wandering Inn",
+      "lang": "en",
+      "baseUrl": "https://webcomic.wanderinginn.com",
+      "versionId": 2
+    }
+  ]
+}

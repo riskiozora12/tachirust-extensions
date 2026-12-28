@@ -1,0 +1,17 @@
+{
+  "name": "Manhwa18.cc",
+  "slug": "manhwa18cc",
+  "pkg": "eu.kanade.tachiyomi.extension.en.manhwa18cctr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Manhwa18.cc",
+      "lang": "en",
+      "baseUrl": "https://manhwa18.cc",
+      "versionId": 2
+    }
+  ]
+}

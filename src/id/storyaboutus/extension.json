@@ -1,0 +1,17 @@
+{
+  "name": "Story About Us",
+  "slug": "storyaboutus",
+  "pkg": "eu.kanade.tachiyomi.extension.id.storyaboutustr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Story About Us",
+      "lang": "id",
+      "baseUrl": "https://storyabout-us.com",
+      "versionId": 2
+    }
+  ]
+}

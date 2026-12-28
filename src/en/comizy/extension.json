@@ -1,0 +1,17 @@
+{
+  "name": "Comizy",
+  "slug": "comizy",
+  "pkg": "eu.kanade.tachiyomi.extension.en.comizytr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Comizy",
+      "lang": "en",
+      "baseUrl": "https://comizy.io",
+      "versionId": 2
+    }
+  ]
+}

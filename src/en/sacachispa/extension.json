@@ -1,0 +1,17 @@
+{
+  "name": "SACACHISPA",
+  "slug": "sacachispa",
+  "pkg": "eu.kanade.tachiyomi.extension.en.sacachispatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "SACACHISPA",
+      "lang": "en",
+      "baseUrl": "https://sacachispa.site",
+      "versionId": 2
+    }
+  ]
+}

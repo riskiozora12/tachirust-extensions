@@ -1,0 +1,17 @@
+{
+  "name": "Sinergia sin control",
+  "slug": "sinergiasincontrol",
+  "pkg": "eu.kanade.tachiyomi.extension.es.sinergiasincontroltr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Sinergia sin control",
+      "lang": "es",
+      "baseUrl": "https://sinergiasincontrol.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

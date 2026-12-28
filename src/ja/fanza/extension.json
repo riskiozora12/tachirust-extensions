@@ -1,0 +1,17 @@
+{
+  "name": "FANZA",
+  "slug": "fanza",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.fanzatr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "FANZA",
+      "lang": "ja",
+      "baseUrl": "https://book.dmm.co.jp",
+      "versionId": 2
+    }
+  ]
+}

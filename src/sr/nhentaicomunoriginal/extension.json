@@ -1,0 +1,17 @@
+{
+  "name": "nHentai.com (unoriginal)",
+  "slug": "nhentaicomunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.sr.nhentaicomunoriginaltr",
+  "lang": "sr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "nHentai.com (unoriginal)",
+      "lang": "sr",
+      "baseUrl": "https://nhentai.com",
+      "versionId": 2
+    }
+  ]
+}

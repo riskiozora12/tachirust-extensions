@@ -1,0 +1,17 @@
+{
+  "name": "GALAX Scans",
+  "slug": "galaxscans",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.galaxscanstr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "GALAX Scans",
+      "lang": "pt-BR",
+      "baseUrl": "https://galaxscanlator.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

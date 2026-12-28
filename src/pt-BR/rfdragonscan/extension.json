@@ -1,0 +1,17 @@
+{
+  "name": "RF Dragon Scan",
+  "slug": "rfdragonscan",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.rfdragonscantr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "RF Dragon Scan",
+      "lang": "pt-BR",
+      "baseUrl": "https://rfdragonscan.net",
+      "versionId": 2
+    }
+  ]
+}

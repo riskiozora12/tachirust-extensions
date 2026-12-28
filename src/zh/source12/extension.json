@@ -1,0 +1,17 @@
+{
+  "name": "\u8bfb\u6f2b\u5c4b",
+  "slug": "source12",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source12tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "\u8bfb\u6f2b\u5c4b",
+      "lang": "zh",
+      "baseUrl": "https://m.dumanwu1.com",
+      "versionId": 2
+    }
+  ]
+}

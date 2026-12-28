@@ -1,0 +1,17 @@
+{
+  "name": "Argos Comics",
+  "slug": "argoscomics",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.argoscomicstr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Argos Comics",
+      "lang": "pt-BR",
+      "baseUrl": "https://aniargos.com",
+      "versionId": 2
+    }
+  ]
+}

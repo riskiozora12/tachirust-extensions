@@ -1,0 +1,17 @@
+{
+  "name": "Hizo Manga",
+  "slug": "hizomanga",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.hizomangatr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Hizo Manga",
+      "lang": "ar",
+      "baseUrl": "https://hizomanga.net",
+      "versionId": 2
+    }
+  ]
+}

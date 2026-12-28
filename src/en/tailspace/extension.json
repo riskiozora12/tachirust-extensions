@@ -1,0 +1,17 @@
+{
+  "name": "Tailspace",
+  "slug": "tailspace",
+  "pkg": "eu.kanade.tachiyomi.extension.en.tailspacetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Tailspace",
+      "lang": "en",
+      "baseUrl": "https://tailspace.com",
+      "versionId": 2
+    }
+  ]
+}

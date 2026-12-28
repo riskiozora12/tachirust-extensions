@@ -1,0 +1,17 @@
+{
+  "name": "Manhuarm",
+  "slug": "manhuarm",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.manhuarmtr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manhuarm",
+      "lang": "ar",
+      "baseUrl": "https://manhuarmtl.com",
+      "versionId": 2
+    }
+  ]
+}

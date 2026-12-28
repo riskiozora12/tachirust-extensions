@@ -1,0 +1,17 @@
+{
+  "name": "Darths & Droids",
+  "slug": "darthsdroids",
+  "pkg": "eu.kanade.tachiyomi.extension.en.darthsdroidstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Darths & Droids",
+      "lang": "en",
+      "baseUrl": "https://www.darthsanddroids.net",
+      "versionId": 2
+    }
+  ]
+}

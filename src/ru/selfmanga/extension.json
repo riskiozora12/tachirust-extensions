@@ -1,0 +1,17 @@
+{
+  "name": "SelfManga",
+  "slug": "selfmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.selfmangatr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "SelfManga",
+      "lang": "ru",
+      "baseUrl": "https://1.selfmanga.live",
+      "versionId": 2
+    }
+  ]
+}

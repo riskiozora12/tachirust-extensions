@@ -1,0 +1,17 @@
+{
+  "name": "Solo Scanlator",
+  "slug": "soloscanlator",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.soloscanlatortr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Solo Scanlator",
+      "lang": "pt-BR",
+      "baseUrl": "https://solooscan.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

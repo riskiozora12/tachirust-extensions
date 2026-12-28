@@ -1,0 +1,17 @@
+{
+  "name": "Network Share",
+  "slug": "networkshare",
+  "pkg": "eu.kanade.tachiyomi.extension.all.networksharetr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Network Share",
+      "lang": "all",
+      "baseUrl": "https://127.0.0.1",
+      "versionId": 2
+    }
+  ]
+}

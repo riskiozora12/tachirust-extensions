@@ -1,0 +1,17 @@
+{
+  "name": "Plumics",
+  "slug": "plumics",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.plumicstr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Plumics",
+      "lang": "fr",
+      "baseUrl": "https://plumics.com",
+      "versionId": 2
+    }
+  ]
+}

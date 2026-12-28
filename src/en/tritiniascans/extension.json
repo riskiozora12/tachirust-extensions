@@ -1,0 +1,17 @@
+{
+  "name": "TritiniaScans",
+  "slug": "tritiniascans",
+  "pkg": "eu.kanade.tachiyomi.extension.en.tritiniascanstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "TritiniaScans",
+      "lang": "en",
+      "baseUrl": "https://tritinia.org",
+      "versionId": 2
+    }
+  ]
+}

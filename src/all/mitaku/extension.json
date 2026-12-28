@@ -1,0 +1,17 @@
+{
+  "name": "Mitaku",
+  "slug": "mitaku",
+  "pkg": "eu.kanade.tachiyomi.extension.all.mitakutr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Mitaku",
+      "lang": "all",
+      "baseUrl": "https://mitaku.net",
+      "versionId": 2
+    }
+  ]
+}

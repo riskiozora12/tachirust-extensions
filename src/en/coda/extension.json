@@ -1,0 +1,17 @@
+{
+  "name": "CODA",
+  "slug": "coda",
+  "pkg": "eu.kanade.tachiyomi.extension.en.codatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "CODA",
+      "lang": "en",
+      "baseUrl": "https://coda-cj.jp",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Empire Webtoon",
+  "slug": "empirewebtoon",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.empirewebtoontr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Empire Webtoon",
+      "lang": "ar",
+      "baseUrl": "https://webtoonempire-bl.com",
+      "versionId": 2
+    }
+  ]
+}

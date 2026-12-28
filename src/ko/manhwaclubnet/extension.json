@@ -1,0 +1,17 @@
+{
+  "name": "ManhwaClub.net",
+  "slug": "manhwaclubnet",
+  "pkg": "eu.kanade.tachiyomi.extension.ko.manhwaclubnettr",
+  "lang": "ko",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "ManhwaClub.net",
+      "lang": "ko",
+      "baseUrl": "https://manhwaclub.net",
+      "versionId": 2
+    }
+  ]
+}

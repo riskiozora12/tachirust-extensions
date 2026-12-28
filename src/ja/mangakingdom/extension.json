@@ -1,0 +1,17 @@
+{
+  "name": "Manga Kingdom",
+  "slug": "mangakingdom",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.mangakingdomtr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manga Kingdom",
+      "lang": "ja",
+      "baseUrl": "https://comic.k-manga.jp",
+      "versionId": 2
+    }
+  ]
+}

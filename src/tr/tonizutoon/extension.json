@@ -1,0 +1,17 @@
+{
+  "name": "TonizuToon",
+  "slug": "tonizutoon",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.tonizutoontr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "TonizuToon",
+      "lang": "tr",
+      "baseUrl": "https://tonizu.top",
+      "versionId": 2
+    }
+  ]
+}

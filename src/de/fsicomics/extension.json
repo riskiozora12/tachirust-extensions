@@ -1,0 +1,17 @@
+{
+  "name": "FSI Comics",
+  "slug": "fsicomics",
+  "pkg": "eu.kanade.tachiyomi.extension.de.fsicomicstr",
+  "lang": "de",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "FSI Comics",
+      "lang": "de",
+      "baseUrl": "https://de.fsicomics.com",
+      "versionId": 2
+    }
+  ]
+}

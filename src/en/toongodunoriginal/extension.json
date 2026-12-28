@@ -1,0 +1,17 @@
+{
+  "name": "ToonGod (Unoriginal)",
+  "slug": "toongodunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.en.toongodunoriginaltr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "ToonGod (Unoriginal)",
+      "lang": "en",
+      "baseUrl": "https://toongod.cc",
+      "versionId": 2
+    }
+  ]
+}

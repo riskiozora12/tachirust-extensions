@@ -1,0 +1,17 @@
+{
+  "name": "OnlyHaven",
+  "slug": "onlyhaven",
+  "pkg": "eu.kanade.tachiyomi.extension.all.onlyhaventr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "OnlyHaven",
+      "lang": "all",
+      "baseUrl": "https://cum.st",
+      "versionId": 2
+    }
+  ]
+}

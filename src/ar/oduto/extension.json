@@ -1,0 +1,17 @@
+{
+  "name": "Oduto",
+  "slug": "oduto",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.odutotr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Oduto",
+      "lang": "ar",
+      "baseUrl": "https://nb19u.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

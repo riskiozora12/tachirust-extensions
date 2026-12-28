@@ -1,0 +1,17 @@
+{
+  "name": "MangaKimi",
+  "slug": "mangakimi",
+  "pkg": "eu.kanade.tachiyomi.extension.th.mangakimitr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaKimi",
+      "lang": "th",
+      "baseUrl": "https://www.mangakimi.com",
+      "versionId": 2
+    }
+  ]
+}

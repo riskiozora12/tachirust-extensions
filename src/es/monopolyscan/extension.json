@@ -1,0 +1,17 @@
+{
+  "name": "Monopoly Scan",
+  "slug": "monopolyscan",
+  "pkg": "eu.kanade.tachiyomi.extension.es.monopolyscantr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Monopoly Scan",
+      "lang": "es",
+      "baseUrl": "https://monopolymanhua.com",
+      "versionId": 2
+    }
+  ]
+}

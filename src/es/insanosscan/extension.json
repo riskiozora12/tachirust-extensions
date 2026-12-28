@@ -1,0 +1,17 @@
+{
+  "name": "InsanosScan",
+  "slug": "insanosscan",
+  "pkg": "eu.kanade.tachiyomi.extension.es.insanosscantr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "InsanosScan",
+      "lang": "es",
+      "baseUrl": "https://insanoslibrary.com",
+      "versionId": 2
+    }
+  ]
+}

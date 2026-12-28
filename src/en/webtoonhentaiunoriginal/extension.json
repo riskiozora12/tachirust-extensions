@@ -1,0 +1,17 @@
+{
+  "name": "Webtoon Hentai (unoriginal)",
+  "slug": "webtoonhentaiunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.en.webtoonhentaiunoriginaltr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Webtoon Hentai (unoriginal)",
+      "lang": "en",
+      "baseUrl": "https://webtoonhentai.org",
+      "versionId": 2
+    }
+  ]
+}

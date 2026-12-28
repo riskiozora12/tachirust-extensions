@@ -1,0 +1,17 @@
+{
+  "name": "Muito Hentai",
+  "slug": "muitohentai",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.muitohentaitr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Muito Hentai",
+      "lang": "pt-BR",
+      "baseUrl": "https://www.muitohentai.com",
+      "versionId": 2
+    }
+  ]
+}

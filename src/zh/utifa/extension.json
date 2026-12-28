@@ -1,0 +1,17 @@
+{
+  "name": "Utifa",
+  "slug": "utifa",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.utifatr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Utifa",
+      "lang": "zh",
+      "baseUrl": "https://bx.yaimer.com",
+      "versionId": 2
+    }
+  ]
+}

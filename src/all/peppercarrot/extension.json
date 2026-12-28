@@ -1,0 +1,17 @@
+{
+  "name": "Pepper&Carrot",
+  "slug": "peppercarrot",
+  "pkg": "eu.kanade.tachiyomi.extension.all.peppercarrottr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Pepper&Carrot",
+      "lang": "all",
+      "baseUrl": "https://www.peppercarrot.com",
+      "versionId": 2
+    }
+  ]
+}

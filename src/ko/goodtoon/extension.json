@@ -1,0 +1,17 @@
+{
+  "name": "GoodToon",
+  "slug": "goodtoon",
+  "pkg": "eu.kanade.tachiyomi.extension.ko.goodtoontr",
+  "lang": "ko",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "GoodToon",
+      "lang": "ko",
+      "baseUrl": "https://www.goodtoon018.com",
+      "versionId": 2
+    }
+  ]
+}

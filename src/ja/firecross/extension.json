@@ -1,0 +1,17 @@
+{
+  "name": "FireCross",
+  "slug": "firecross",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.firecrosstr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "FireCross",
+      "lang": "ja",
+      "baseUrl": "https://firecross.jp",
+      "versionId": 2
+    }
+  ]
+}

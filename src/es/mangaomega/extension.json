@@ -1,0 +1,17 @@
+{
+  "name": "Manga Omega",
+  "slug": "mangaomega",
+  "pkg": "eu.kanade.tachiyomi.extension.es.mangaomegatr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Manga Omega",
+      "lang": "es",
+      "baseUrl": "https://mangaomega.com",
+      "versionId": 2
+    }
+  ]
+}

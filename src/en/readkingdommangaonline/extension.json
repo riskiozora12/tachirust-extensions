@@ -1,0 +1,17 @@
+{
+  "name": "Read Kingdom Manga Online",
+  "slug": "readkingdommangaonline",
+  "pkg": "eu.kanade.tachiyomi.extension.en.readkingdommangaonlinetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Read Kingdom Manga Online",
+      "lang": "en",
+      "baseUrl": "https://ww6.readkingdom.com",
+      "versionId": 2
+    }
+  ]
+}

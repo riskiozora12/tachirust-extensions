@@ -1,0 +1,17 @@
+{
+  "name": "Magazine Pocket",
+  "slug": "magazinepocket",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.magazinepockettr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Magazine Pocket",
+      "lang": "ja",
+      "baseUrl": "https://pocket.shonenmagazine.com",
+      "versionId": 2
+    }
+  ]
+}

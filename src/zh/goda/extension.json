@@ -1,0 +1,17 @@
+{
+  "name": "GoDa\u6f2b\u753b",
+  "slug": "goda",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.godatr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "GoDa\u6f2b\u753b",
+      "lang": "zh",
+      "baseUrl": "https://baozimh.org",
+      "versionId": 2
+    }
+  ]
+}

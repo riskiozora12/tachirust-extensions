@@ -1,0 +1,17 @@
+{
+  "name": "\u4f18\u9177\u6f2b\u753b",
+  "slug": "source28",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source28tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\u4f18\u9177\u6f2b\u753b",
+      "lang": "zh",
+      "baseUrl": "https://www.ykmh.net",
+      "versionId": 2
+    }
+  ]
+}

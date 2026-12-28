@@ -1,0 +1,17 @@
+{
+  "name": "FastScan",
+  "slug": "fastscan",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.fastscantr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "FastScan",
+      "lang": "vi",
+      "baseUrl": "https://fastscan.org",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "NTR-Manga",
+  "slug": "ntrmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.th.ntrmangatr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "NTR-Manga",
+      "lang": "th",
+      "baseUrl": "https://www.ntr-manga.net",
+      "versionId": 2
+    }
+  ]
+}

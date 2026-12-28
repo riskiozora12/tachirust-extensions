@@ -1,0 +1,17 @@
+{
+  "name": "Sushi-Scan",
+  "slug": "sushiscan",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.sushiscantr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Sushi-Scan",
+      "lang": "fr",
+      "baseUrl": "https://sushiscan.net",
+      "versionId": 2
+    }
+  ]
+}

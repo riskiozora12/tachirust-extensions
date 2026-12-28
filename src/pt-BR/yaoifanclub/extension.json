@@ -1,0 +1,17 @@
+{
+  "name": "Yaoi Fan Club",
+  "slug": "yaoifanclub",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.yaoifanclubtr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Yaoi Fan Club",
+      "lang": "pt-BR",
+      "baseUrl": "https://yaoifanclub.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "\u30e4\u30f3\u30de\u30ac\uff08\u30de\u30f3\u30ac\uff09",
+  "slug": "source7",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.source7tr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\u30e4\u30f3\u30de\u30ac\uff08\u30de\u30f3\u30ac\uff09",
+      "lang": "ja",
+      "baseUrl": "https://yanmaga.jp",
+      "versionId": 2
+    }
+  ]
+}

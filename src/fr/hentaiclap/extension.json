@@ -1,0 +1,17 @@
+{
+  "name": "HentaiClap",
+  "slug": "hentaiclap",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.hentaiclaptr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiClap",
+      "lang": "fr",
+      "baseUrl": "https://hentaiclap.com",
+      "versionId": 2
+    }
+  ]
+}

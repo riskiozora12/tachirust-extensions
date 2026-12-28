@@ -1,0 +1,17 @@
+{
+  "name": "ThaiManga",
+  "slug": "thaimanga",
+  "pkg": "eu.kanade.tachiyomi.extension.th.thaimangatr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "ThaiManga",
+      "lang": "th",
+      "baseUrl": "https://www.thaimanga.net",
+      "versionId": 2
+    }
+  ]
+}

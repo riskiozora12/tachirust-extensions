@@ -1,0 +1,17 @@
+{
+  "name": "MangaFlix",
+  "slug": "mangaflix",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.mangaflixtr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaFlix",
+      "lang": "pt-BR",
+      "baseUrl": "https://mangaflix.net",
+      "versionId": 2
+    }
+  ]
+}

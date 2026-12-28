@@ -1,0 +1,17 @@
+{
+  "name": "Averis Fansub",
+  "slug": "averisfansub",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.averisfansubtr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Averis Fansub",
+      "lang": "tr",
+      "baseUrl": "https://averisfansub.site",
+      "versionId": 2
+    }
+  ]
+}

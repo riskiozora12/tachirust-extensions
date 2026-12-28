@@ -1,0 +1,17 @@
+{
+  "name": "Oh Joy Sex Toy",
+  "slug": "ohjoysextoy",
+  "pkg": "eu.kanade.tachiyomi.extension.en.ohjoysextoytr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Oh Joy Sex Toy",
+      "lang": "en",
+      "baseUrl": "https://www.ohjoysextoy.com",
+      "versionId": 2
+    }
+  ]
+}

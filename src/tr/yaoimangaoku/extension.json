@@ -1,0 +1,17 @@
+{
+  "name": "Yaoi Manga Oku",
+  "slug": "yaoimangaoku",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.yaoimangaokutr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Yaoi Manga Oku",
+      "lang": "tr",
+      "baseUrl": "https://yaoimangaoku.net",
+      "versionId": 2
+    }
+  ]
+}

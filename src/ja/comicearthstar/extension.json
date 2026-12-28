@@ -1,0 +1,17 @@
+{
+  "name": "Comic Earth Star",
+  "slug": "comicearthstar",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.comicearthstartr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Comic Earth Star",
+      "lang": "ja",
+      "baseUrl": "https://comic-earthstar.com",
+      "versionId": 2
+    }
+  ]
+}

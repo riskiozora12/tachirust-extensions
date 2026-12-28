@@ -1,0 +1,17 @@
+{
+  "name": "HentaiRox",
+  "slug": "hentairox",
+  "pkg": "eu.kanade.tachiyomi.extension.all.hentairoxtr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiRox",
+      "lang": "all",
+      "baseUrl": "https://hentairox.com",
+      "versionId": 2
+    }
+  ]
+}

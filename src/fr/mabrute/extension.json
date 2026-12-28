@@ -1,0 +1,17 @@
+{
+  "name": "Ma Brute",
+  "slug": "mabrute",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.mabrutetr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Ma Brute",
+      "lang": "fr",
+      "baseUrl": "https://mabrute.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Hentai Comics",
+  "slug": "hentaicomics",
+  "pkg": "eu.kanade.tachiyomi.extension.pt.hentaicomicstr",
+  "lang": "pt",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hentai Comics",
+      "lang": "pt",
+      "baseUrl": "https://hentaicomics.biz",
+      "versionId": 2
+    }
+  ]
+}

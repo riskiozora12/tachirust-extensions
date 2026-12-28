@@ -1,0 +1,17 @@
+{
+  "name": "Comic Ride",
+  "slug": "comicride",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.comicridetr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Comic Ride",
+      "lang": "ja",
+      "baseUrl": "https://comicride.jp",
+      "versionId": 2
+    }
+  ]
+}

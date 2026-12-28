@@ -1,0 +1,17 @@
+{
+  "name": "Akuma",
+  "slug": "akuma",
+  "pkg": "eu.kanade.tachiyomi.extension.jv.akumatr",
+  "lang": "jv",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Akuma",
+      "lang": "jv",
+      "baseUrl": "https://akuma.moe",
+      "versionId": 2
+    }
+  ]
+}

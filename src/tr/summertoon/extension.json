@@ -1,0 +1,17 @@
+{
+  "name": "SummerToon",
+  "slug": "summertoon",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.summertoontr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "SummerToon",
+      "lang": "tr",
+      "baseUrl": "https://summertoons.xyz",
+      "versionId": 2
+    }
+  ]
+}

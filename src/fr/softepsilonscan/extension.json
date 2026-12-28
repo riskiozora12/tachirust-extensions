@@ -1,0 +1,17 @@
+{
+  "name": "Soft Epsilon Scan",
+  "slug": "softepsilonscan",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.softepsilonscantr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Soft Epsilon Scan",
+      "lang": "fr",
+      "baseUrl": "https://epsilonsoft.to",
+      "versionId": 2
+    }
+  ]
+}

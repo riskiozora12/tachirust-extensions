@@ -1,0 +1,17 @@
+{
+  "name": "GlobalComix",
+  "slug": "globalcomix",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.globalcomixtr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "GlobalComix",
+      "lang": "ar",
+      "baseUrl": "https://globalcomix.com",
+      "versionId": 2
+    }
+  ]
+}

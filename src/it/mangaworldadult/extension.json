@@ -1,0 +1,17 @@
+{
+  "name": "MangaworldAdult",
+  "slug": "mangaworldadult",
+  "pkg": "eu.kanade.tachiyomi.extension.it.mangaworldadulttr",
+  "lang": "it",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "MangaworldAdult",
+      "lang": "it",
+      "baseUrl": "https://www.mangaworldadult.org",
+      "versionId": 2
+    }
+  ]
+}

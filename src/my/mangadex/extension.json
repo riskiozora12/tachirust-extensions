@@ -1,0 +1,17 @@
+{
+  "name": "MangaDex",
+  "slug": "mangadex",
+  "pkg": "eu.kanade.tachiyomi.extension.my.mangadextr",
+  "lang": "my",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaDex",
+      "lang": "my",
+      "baseUrl": "https://mangadex.org",
+      "versionId": 2
+    }
+  ]
+}

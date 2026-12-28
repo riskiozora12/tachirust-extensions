@@ -1,0 +1,17 @@
+{
+  "name": "Yurivan",
+  "slug": "yurivan",
+  "pkg": "eu.kanade.tachiyomi.extension.en.yurivantr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Yurivan",
+      "lang": "en",
+      "baseUrl": "https://www.yurivan.com",
+      "versionId": 2
+    }
+  ]
+}

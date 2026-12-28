@@ -1,0 +1,17 @@
+{
+  "name": "Jump Toon",
+  "slug": "jumptoon",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.jumptoontr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Jump Toon",
+      "lang": "ja",
+      "baseUrl": "https://jumptoon.com",
+      "versionId": 2
+    }
+  ]
+}

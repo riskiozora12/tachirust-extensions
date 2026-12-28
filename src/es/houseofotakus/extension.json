@@ -1,0 +1,17 @@
+{
+  "name": "House Of Otakus",
+  "slug": "houseofotakus",
+  "pkg": "eu.kanade.tachiyomi.extension.es.houseofotakustr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "House Of Otakus",
+      "lang": "es",
+      "baseUrl": "https://houseofotakusv2.xyz",
+      "versionId": 2
+    }
+  ]
+}

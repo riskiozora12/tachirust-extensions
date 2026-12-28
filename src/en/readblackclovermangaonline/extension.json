@@ -1,0 +1,17 @@
+{
+  "name": "Read Black Clover Manga Online",
+  "slug": "readblackclovermangaonline",
+  "pkg": "eu.kanade.tachiyomi.extension.en.readblackclovermangaonlinetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Read Black Clover Manga Online",
+      "lang": "en",
+      "baseUrl": "https://readblackclover.com",
+      "versionId": 2
+    }
+  ]
+}

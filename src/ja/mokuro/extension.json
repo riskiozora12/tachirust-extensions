@@ -1,0 +1,17 @@
+{
+  "name": "Mokuro",
+  "slug": "mokuro",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.mokurotr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Mokuro",
+      "lang": "ja",
+      "baseUrl": "https://mokuro.moe",
+      "versionId": 2
+    }
+  ]
+}

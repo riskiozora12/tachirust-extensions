@@ -1,0 +1,17 @@
+{
+  "name": "HentaiZap",
+  "slug": "hentaizap",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.hentaizaptr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiZap",
+      "lang": "ja",
+      "baseUrl": "https://hentaizap.com",
+      "versionId": 2
+    }
+  ]
+}

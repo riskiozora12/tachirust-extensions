@@ -1,0 +1,17 @@
+{
+  "name": "\u5c0f\u9ec4\u4e66",
+  "slug": "source",
+  "pkg": "eu.kanade.tachiyomi.extension.en.sourcetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "\u5c0f\u9ec4\u4e66",
+      "lang": "en",
+      "baseUrl": "https://en.xchina.co",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Kayn Scans",
+  "slug": "kaynscans",
+  "pkg": "eu.kanade.tachiyomi.extension.en.kaynscanstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Kayn Scans",
+      "lang": "en",
+      "baseUrl": "https://kaynscans.com",
+      "versionId": 2
+    }
+  ]
+}

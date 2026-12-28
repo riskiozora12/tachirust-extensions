@@ -1,0 +1,17 @@
+{
+  "name": "\u6f2b\u756b\u72d7",
+  "slug": "source11",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source11tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\u6f2b\u756b\u72d7",
+      "lang": "zh",
+      "baseUrl": "https://dogemanga.com",
+      "versionId": 2
+    }
+  ]
+}

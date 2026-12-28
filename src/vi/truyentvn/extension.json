@@ -1,0 +1,17 @@
+{
+  "name": "TruyenTVN",
+  "slug": "truyentvn",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.truyentvntr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "TruyenTVN",
+      "lang": "vi",
+      "baseUrl": "https://truyentvn.net",
+      "versionId": 2
+    }
+  ]
+}

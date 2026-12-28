@@ -1,0 +1,17 @@
+{
+  "name": "SayManhwa",
+  "slug": "saymanhwa",
+  "pkg": "eu.kanade.tachiyomi.extension.pt.saymanhwatr",
+  "lang": "pt",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "SayManhwa",
+      "lang": "pt",
+      "baseUrl": "https://saymanhwa.net",
+      "versionId": 2
+    }
+  ]
+}

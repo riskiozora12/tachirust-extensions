@@ -1,0 +1,17 @@
+{
+  "name": "HentaiXComic",
+  "slug": "hentaixcomic",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hentaixcomictr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiXComic",
+      "lang": "en",
+      "baseUrl": "https://hentaixcomic.com",
+      "versionId": 2
+    }
+  ]
+}

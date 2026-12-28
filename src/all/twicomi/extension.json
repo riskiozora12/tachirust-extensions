@@ -1,0 +1,17 @@
+{
+  "name": "Twicomi",
+  "slug": "twicomi",
+  "pkg": "eu.kanade.tachiyomi.extension.all.twicomitr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Twicomi",
+      "lang": "all",
+      "baseUrl": "https://twicomi.com",
+      "versionId": 2
+    }
+  ]
+}

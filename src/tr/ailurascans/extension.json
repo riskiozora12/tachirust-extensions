@@ -1,0 +1,17 @@
+{
+  "name": "Ailura Scans",
+  "slug": "ailurascans",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.ailurascanstr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Ailura Scans",
+      "lang": "tr",
+      "baseUrl": "https://ailurascans.com",
+      "versionId": 2
+    }
+  ]
+}

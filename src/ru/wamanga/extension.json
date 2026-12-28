@@ -1,0 +1,17 @@
+{
+  "name": "WaManga",
+  "slug": "wamanga",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.wamangatr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "WaManga",
+      "lang": "ru",
+      "baseUrl": "https://wamanga.ru",
+      "versionId": 2
+    }
+  ]
+}

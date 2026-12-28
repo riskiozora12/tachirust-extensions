@@ -1,0 +1,17 @@
+{
+  "name": "Manga Multi",
+  "slug": "mangamulti",
+  "pkg": "eu.kanade.tachiyomi.extension.es.mangamultitr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Manga Multi",
+      "lang": "es",
+      "baseUrl": "https://www.mangamulti.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Mangarabi",
+  "slug": "mangarabi",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.mangarabitr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Mangarabi",
+      "lang": "ar",
+      "baseUrl": "https://mangarabi.com",
+      "versionId": 2
+    }
+  ]
+}

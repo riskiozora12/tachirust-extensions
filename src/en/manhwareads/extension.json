@@ -1,0 +1,17 @@
+{
+  "name": "Manhwa Reads",
+  "slug": "manhwareads",
+  "pkg": "eu.kanade.tachiyomi.extension.en.manhwareadstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manhwa Reads",
+      "lang": "en",
+      "baseUrl": "https://manhwareads.com",
+      "versionId": 2
+    }
+  ]
+}

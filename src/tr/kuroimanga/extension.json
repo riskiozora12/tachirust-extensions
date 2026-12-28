@@ -1,0 +1,17 @@
+{
+  "name": "Kuroi Manga",
+  "slug": "kuroimanga",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.kuroimangatr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Kuroi Manga",
+      "lang": "tr",
+      "baseUrl": "https://www.kuroimanga.site",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "TOPTOON\u9802\u901a",
+  "slug": "toptoon",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.toptoontr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "TOPTOON\u9802\u901a",
+      "lang": "zh",
+      "baseUrl": "https://www.toptoon.net",
+      "versionId": 2
+    }
+  ]
+}

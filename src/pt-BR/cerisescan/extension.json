@@ -1,0 +1,17 @@
+{
+  "name": "Cerise Scan",
+  "slug": "cerisescan",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.cerisescantr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Cerise Scan",
+      "lang": "pt-BR",
+      "baseUrl": "https://loverstoon.net",
+      "versionId": 2
+    }
+  ]
+}

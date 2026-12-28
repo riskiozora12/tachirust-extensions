@@ -1,0 +1,17 @@
+{
+  "name": "Ciao Plus",
+  "slug": "ciaoplus",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.ciaoplustr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Ciao Plus",
+      "lang": "ja",
+      "baseUrl": "https://ciao.shogakukan.co.jp",
+      "versionId": 2
+    }
+  ]
+}

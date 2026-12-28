@@ -1,0 +1,17 @@
+{
+  "name": "\u6f2b\u86d9",
+  "slug": "source34",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source34tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\u6f2b\u86d9",
+      "lang": "zh",
+      "baseUrl": "https://manwa.me",
+      "versionId": 2
+    }
+  ]
+}

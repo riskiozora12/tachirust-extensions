@@ -1,0 +1,17 @@
+{
+  "name": "Mangaplexe",
+  "slug": "mangaplexe",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.mangaplexetr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Mangaplexe",
+      "lang": "fr",
+      "baseUrl": "https://www.mangaplexe.com",
+      "versionId": 2
+    }
+  ]
+}

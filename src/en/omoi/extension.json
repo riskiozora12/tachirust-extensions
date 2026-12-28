@@ -1,0 +1,17 @@
+{
+  "name": "Omoi",
+  "slug": "omoi",
+  "pkg": "eu.kanade.tachiyomi.extension.en.omoitr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Omoi",
+      "lang": "en",
+      "baseUrl": "https://www.omoi.com",
+      "versionId": 2
+    }
+  ]
+}

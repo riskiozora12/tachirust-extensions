@@ -1,0 +1,17 @@
+{
+  "name": "DC Universe Infinite",
+  "slug": "dcuniverseinfinite",
+  "pkg": "eu.kanade.tachiyomi.extension.en.dcuniverseinfinitetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "DC Universe Infinite",
+      "lang": "en",
+      "baseUrl": "https://www.dcuniverseinfinite.com",
+      "versionId": 2
+    }
+  ]
+}

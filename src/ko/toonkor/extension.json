@@ -1,0 +1,17 @@
+{
+  "name": "Toonkor",
+  "slug": "toonkor",
+  "pkg": "eu.kanade.tachiyomi.extension.ko.toonkortr",
+  "lang": "ko",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Toonkor",
+      "lang": "ko",
+      "baseUrl": "https://019.toonkor.net",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Nebulosa Scan",
+  "slug": "nebulosascan",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.nebulosascantr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Nebulosa Scan",
+      "lang": "pt-BR",
+      "baseUrl": "https://nebulosascan.com",
+      "versionId": 2
+    }
+  ]
+}

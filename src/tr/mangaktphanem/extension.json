@@ -1,0 +1,17 @@
+{
+  "name": "Manga K\u00fct\u00fcphanem",
+  "slug": "mangaktphanem",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.mangaktphanemtr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Manga K\u00fct\u00fcphanem",
+      "lang": "tr",
+      "baseUrl": "https://mangakutuphanem.com",
+      "versionId": 2
+    }
+  ]
+}

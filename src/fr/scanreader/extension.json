@@ -1,0 +1,17 @@
+{
+  "name": "Scan Reader",
+  "slug": "scanreader",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.scanreadertr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Scan Reader",
+      "lang": "fr",
+      "baseUrl": "https://scanreader.net",
+      "versionId": 2
+    }
+  ]
+}

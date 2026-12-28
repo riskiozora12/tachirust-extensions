@@ -1,0 +1,17 @@
+{
+  "name": "MangaDex",
+  "slug": "mangadex",
+  "pkg": "eu.kanade.tachiyomi.extension.uk.mangadextr",
+  "lang": "uk",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaDex",
+      "lang": "uk",
+      "baseUrl": "https://mangadex.org",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "MR Tenzus",
+  "slug": "mrtenzus",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.mrtenzustr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "MR Tenzus",
+      "lang": "pt-BR",
+      "baseUrl": "https://mrtenzus.com",
+      "versionId": 2
+    }
+  ]
+}

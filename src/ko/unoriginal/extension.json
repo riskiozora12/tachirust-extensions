@@ -1,0 +1,17 @@
+{
+  "name": "\ucf54\ubbf9\ud230\ud230 (unoriginal)",
+  "slug": "unoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.ko.unoriginaltr",
+  "lang": "ko",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\ucf54\ubbf9\ud230\ud230 (unoriginal)",
+      "lang": "ko",
+      "baseUrl": "https://comictt12.com",
+      "versionId": 2
+    }
+  ]
+}

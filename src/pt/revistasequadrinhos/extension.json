@@ -1,0 +1,17 @@
+{
+  "name": "Revistas e Quadrinhos",
+  "slug": "revistasequadrinhos",
+  "pkg": "eu.kanade.tachiyomi.extension.pt.revistasequadrinhostr",
+  "lang": "pt",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Revistas e Quadrinhos",
+      "lang": "pt",
+      "baseUrl": "https://revistasequadrinhos.com",
+      "versionId": 2
+    }
+  ]
+}

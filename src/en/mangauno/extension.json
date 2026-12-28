@@ -1,0 +1,17 @@
+{
+  "name": "Manga.uno",
+  "slug": "mangauno",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangaunotr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manga.uno",
+      "lang": "en",
+      "baseUrl": "https://manga.uno",
+      "versionId": 2
+    }
+  ]
+}

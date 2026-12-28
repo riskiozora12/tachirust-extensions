@@ -1,0 +1,17 @@
+{
+  "name": "MeoSSS",
+  "slug": "meosss",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.meossstr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MeoSSS",
+      "lang": "vi",
+      "baseUrl": "https://meosss.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "PornhwaDB Reader",
+  "slug": "pornhwadbreader",
+  "pkg": "eu.kanade.tachiyomi.extension.en.pornhwadbreadertr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "PornhwaDB Reader",
+      "lang": "en",
+      "baseUrl": "https://pornhwareader.com",
+      "versionId": 2
+    }
+  ]
+}

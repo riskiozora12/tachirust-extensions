@@ -1,0 +1,17 @@
+{
+  "name": "Flash-Manga",
+  "slug": "flashmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.th.flashmangatr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Flash-Manga",
+      "lang": "th",
+      "baseUrl": "https://www.flash-manga.net",
+      "versionId": 2
+    }
+  ]
+}

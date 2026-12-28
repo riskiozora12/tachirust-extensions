@@ -1,0 +1,17 @@
+{
+  "name": "DDT Team",
+  "slug": "ddtteam",
+  "pkg": "eu.kanade.tachiyomi.extension.it.ddtteamtr",
+  "lang": "it",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "DDT Team",
+      "lang": "it",
+      "baseUrl": "https://ddt.hastateam.com",
+      "versionId": 2
+    }
+  ]
+}

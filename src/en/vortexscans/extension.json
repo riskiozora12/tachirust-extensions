@@ -1,0 +1,17 @@
+{
+  "name": "Vortex Scans",
+  "slug": "vortexscans",
+  "pkg": "eu.kanade.tachiyomi.extension.en.vortexscanstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Vortex Scans",
+      "lang": "en",
+      "baseUrl": "https://vortexscans.org",
+      "versionId": 2
+    }
+  ]
+}

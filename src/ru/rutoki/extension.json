@@ -1,0 +1,17 @@
+{
+  "name": "Rutoki",
+  "slug": "rutoki",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.rutokitr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Rutoki",
+      "lang": "ru",
+      "baseUrl": "https://rutoki.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "momon:GA",
+  "slug": "momonga",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.momongatr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "momon:GA",
+      "lang": "ja",
+      "baseUrl": "https://momon-ga.la",
+      "versionId": 2
+    }
+  ]
+}

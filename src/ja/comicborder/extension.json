@@ -1,0 +1,17 @@
+{
+  "name": "Comic Border",
+  "slug": "comicborder",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.comicbordertr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Comic Border",
+      "lang": "ja",
+      "baseUrl": "https://comicborder.com",
+      "versionId": 2
+    }
+  ]
+}

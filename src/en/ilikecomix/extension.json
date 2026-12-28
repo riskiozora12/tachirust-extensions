@@ -1,0 +1,17 @@
+{
+  "name": "ILikeComix",
+  "slug": "ilikecomix",
+  "pkg": "eu.kanade.tachiyomi.extension.en.ilikecomixtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "ILikeComix",
+      "lang": "en",
+      "baseUrl": "https://ilikecomix.com",
+      "versionId": 2
+    }
+  ]
+}

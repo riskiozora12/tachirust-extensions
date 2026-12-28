@@ -1,0 +1,17 @@
+{
+  "name": "Ragna Scans",
+  "slug": "ragnascans",
+  "pkg": "eu.kanade.tachiyomi.extension.es.ragnascanstr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Ragna Scans",
+      "lang": "es",
+      "baseUrl": "https://lector.ragnascan.xyz",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Mango Toons",
+  "slug": "mangotoons",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.mangotoonstr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Mango Toons",
+      "lang": "pt-BR",
+      "baseUrl": "https://mangotoons.com",
+      "versionId": 2
+    }
+  ]
+}

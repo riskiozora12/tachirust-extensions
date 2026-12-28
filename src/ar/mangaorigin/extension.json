@@ -1,0 +1,17 @@
+{
+  "name": "Manga Origin",
+  "slug": "mangaorigin",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.mangaorigintr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Manga Origin",
+      "lang": "ar",
+      "baseUrl": "https://teammangaorigin.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

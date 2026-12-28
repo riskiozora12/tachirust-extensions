@@ -1,0 +1,17 @@
+{
+  "name": "Aedex",
+  "slug": "aedex",
+  "pkg": "eu.kanade.tachiyomi.extension.es.aedextr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Aedex",
+      "lang": "es",
+      "baseUrl": "https://aedexnox.com",
+      "versionId": 2
+    }
+  ]
+}

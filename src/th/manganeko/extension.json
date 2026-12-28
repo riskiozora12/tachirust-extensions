@@ -1,0 +1,17 @@
+{
+  "name": "Manga-Neko",
+  "slug": "manganeko",
+  "pkg": "eu.kanade.tachiyomi.extension.th.manganekotr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manga-Neko",
+      "lang": "th",
+      "baseUrl": "https://manga-neko.com",
+      "versionId": 2
+    }
+  ]
+}

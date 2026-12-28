@@ -1,0 +1,17 @@
+{
+  "name": "The Girl from Random Chatting Manga Online",
+  "slug": "thegirlfromrandomchattingmangaonline",
+  "pkg": "eu.kanade.tachiyomi.extension.en.thegirlfromrandomchattingmangaonlinetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "The Girl from Random Chatting Manga Online",
+      "lang": "en",
+      "baseUrl": "https://thegirlfromrandomchatting.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "MangaTik",
+  "slug": "mangatik",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.mangatiktr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MangaTik",
+      "lang": "ar",
+      "baseUrl": "https://mangatik.com",
+      "versionId": 2
+    }
+  ]
+}

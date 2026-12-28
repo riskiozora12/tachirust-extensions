@@ -1,0 +1,17 @@
+{
+  "name": "QuaDaoCute",
+  "slug": "quadaocute",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.quadaocutetr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "QuaDaoCute",
+      "lang": "vi",
+      "baseUrl": "https://qadcuteo.cc",
+      "versionId": 2
+    }
+  ]
+}

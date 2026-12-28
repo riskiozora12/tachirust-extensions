@@ -1,0 +1,17 @@
+{
+  "name": "QiScans",
+  "slug": "qiscans",
+  "pkg": "eu.kanade.tachiyomi.extension.en.qiscanstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "QiScans",
+      "lang": "en",
+      "baseUrl": "https://qimanga.com",
+      "versionId": 2
+    }
+  ]
+}

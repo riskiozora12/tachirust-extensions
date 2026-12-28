@@ -1,0 +1,17 @@
+{
+  "name": "Toptoon",
+  "slug": "toptoon",
+  "pkg": "eu.kanade.tachiyomi.extension.ko.toptoontr",
+  "lang": "ko",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Toptoon",
+      "lang": "ko",
+      "baseUrl": "https://toptoon.com",
+      "versionId": 2
+    }
+  ]
+}

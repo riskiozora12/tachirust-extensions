@@ -1,0 +1,17 @@
+{
+  "name": "SoaiCaComic",
+  "slug": "soaicacomic",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.soaicacomictr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "SoaiCaComic",
+      "lang": "vi",
+      "baseUrl": "https://soaicacomic2.top",
+      "versionId": 2
+    }
+  ]
+}

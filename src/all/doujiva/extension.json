@@ -1,0 +1,17 @@
+{
+  "name": "Doujiva",
+  "slug": "doujiva",
+  "pkg": "eu.kanade.tachiyomi.extension.all.doujivatr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Doujiva",
+      "lang": "all",
+      "baseUrl": "https://doujiva.com",
+      "versionId": 2
+    }
+  ]
+}

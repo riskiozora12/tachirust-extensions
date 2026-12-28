@@ -1,0 +1,17 @@
+{
+  "name": "Mangabat",
+  "slug": "mangabat",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangabattr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Mangabat",
+      "lang": "en",
+      "baseUrl": "https://www.mangabats.com",
+      "versionId": 2
+    }
+  ]
+}

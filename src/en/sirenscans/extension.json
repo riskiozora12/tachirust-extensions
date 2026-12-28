@@ -1,0 +1,17 @@
+{
+  "name": "Siren Scans",
+  "slug": "sirenscans",
+  "pkg": "eu.kanade.tachiyomi.extension.en.sirenscanstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Siren Scans",
+      "lang": "en",
+      "baseUrl": "https://sirenscans.net",
+      "versionId": 2
+    }
+  ]
+}

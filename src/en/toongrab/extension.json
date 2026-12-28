@@ -1,0 +1,17 @@
+{
+  "name": "ToonGrab",
+  "slug": "toongrab",
+  "pkg": "eu.kanade.tachiyomi.extension.en.toongrabtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "ToonGrab",
+      "lang": "en",
+      "baseUrl": "https://toongrab.com",
+      "versionId": 2
+    }
+  ]
+}

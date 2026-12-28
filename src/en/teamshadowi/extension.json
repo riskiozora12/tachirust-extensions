@@ -1,0 +1,17 @@
+{
+  "name": "Team Shadowi",
+  "slug": "teamshadowi",
+  "pkg": "eu.kanade.tachiyomi.extension.en.teamshadowitr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Team Shadowi",
+      "lang": "en",
+      "baseUrl": "https://www.teamshadowi.org",
+      "versionId": 2
+    }
+  ]
+}

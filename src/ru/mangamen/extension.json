@@ -1,0 +1,17 @@
+{
+  "name": "MangaMen",
+  "slug": "mangamen",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.mangamentr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MangaMen",
+      "lang": "ru",
+      "baseUrl": "https://mangamen.com",
+      "versionId": 2
+    }
+  ]
+}

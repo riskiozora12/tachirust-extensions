@@ -1,0 +1,17 @@
+{
+  "name": "Manga Boomers",
+  "slug": "mangaboomers",
+  "pkg": "eu.kanade.tachiyomi.extension.cs.mangaboomerstr",
+  "lang": "cs",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manga Boomers",
+      "lang": "cs",
+      "baseUrl": "https://manga-boomers.cz",
+      "versionId": 2
+    }
+  ]
+}

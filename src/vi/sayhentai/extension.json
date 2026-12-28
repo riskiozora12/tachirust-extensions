@@ -1,0 +1,17 @@
+{
+  "name": "SayHentai",
+  "slug": "sayhentai",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.sayhentaitr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "SayHentai",
+      "lang": "vi",
+      "baseUrl": "https://sayhentai.cx",
+      "versionId": 2
+    }
+  ]
+}

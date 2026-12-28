@@ -1,0 +1,17 @@
+{
+  "name": "Pati Manga",
+  "slug": "patimanga",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.patimangatr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Pati Manga",
+      "lang": "tr",
+      "baseUrl": "https://www.patimanga.com",
+      "versionId": 2
+    }
+  ]
+}

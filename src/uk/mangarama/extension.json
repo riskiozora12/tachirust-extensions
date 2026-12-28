@@ -1,0 +1,17 @@
+{
+  "name": "Mangarama",
+  "slug": "mangarama",
+  "pkg": "eu.kanade.tachiyomi.extension.uk.mangaramatr",
+  "lang": "uk",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Mangarama",
+      "lang": "uk",
+      "baseUrl": "https://mangarama.com.ua",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Hunters Scan",
+  "slug": "huntersscan",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.huntersscantr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Hunters Scan",
+      "lang": "pt-BR",
+      "baseUrl": "https://readhunters.xyz",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Afrodit Scans",
+  "slug": "afroditscans",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.afroditscanstr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Afrodit Scans",
+      "lang": "tr",
+      "baseUrl": "https://afroditscans.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Usagi",
+  "slug": "usagi",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.usagitr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Usagi",
+      "lang": "ru",
+      "baseUrl": "https://web.usagi.one",
+      "versionId": 2
+    }
+  ]
+}

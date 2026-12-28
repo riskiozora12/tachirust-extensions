@@ -1,0 +1,17 @@
+{
+  "name": "Komix",
+  "slug": "komix",
+  "pkg": "eu.kanade.tachiyomi.extension.en.komixtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Komix",
+      "lang": "en",
+      "baseUrl": "https://komix.to",
+      "versionId": 2
+    }
+  ]
+}

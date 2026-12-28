@@ -1,0 +1,17 @@
+{
+  "name": "Ninko Comics",
+  "slug": "ninkocomics",
+  "pkg": "eu.kanade.tachiyomi.extension.en.ninkocomicstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Ninko Comics",
+      "lang": "en",
+      "baseUrl": "https://ninkocomics.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Qtoon",
+  "slug": "qtoon",
+  "pkg": "eu.kanade.tachiyomi.extension.ko.qtoontr",
+  "lang": "ko",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Qtoon",
+      "lang": "ko",
+      "baseUrl": "https://m.qtoon.co.kr",
+      "versionId": 2
+    }
+  ]
+}

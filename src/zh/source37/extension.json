@@ -1,0 +1,17 @@
+{
+  "name": "\u91ce\u86ee\u6f2b\u753b",
+  "slug": "source37",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source37tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\u91ce\u86ee\u6f2b\u753b",
+      "lang": "zh",
+      "baseUrl": "https://yemancomic.com",
+      "versionId": 2
+    }
+  ]
+}

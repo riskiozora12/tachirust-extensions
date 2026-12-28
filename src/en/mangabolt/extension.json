@@ -1,0 +1,17 @@
+{
+  "name": "MangaBolt",
+  "slug": "mangabolt",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangabolttr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MangaBolt",
+      "lang": "en",
+      "baseUrl": "https://mangabolt.com",
+      "versionId": 2
+    }
+  ]
+}

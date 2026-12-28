@@ -1,0 +1,17 @@
+{
+  "name": "TmoManhwa",
+  "slug": "tmomanhwa",
+  "pkg": "eu.kanade.tachiyomi.extension.es.tmomanhwatr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "TmoManhwa",
+      "lang": "es",
+      "baseUrl": "https://tmomanhwa.com",
+      "versionId": 2
+    }
+  ]
+}

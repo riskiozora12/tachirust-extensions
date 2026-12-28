@@ -1,0 +1,17 @@
+{
+  "name": "\u74dc\u5b50\u6f2b\u753b",
+  "slug": "source14",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source14tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "\u74dc\u5b50\u6f2b\u753b",
+      "lang": "zh",
+      "baseUrl": "https://www.guazimanhua.com",
+      "versionId": 2
+    }
+  ]
+}

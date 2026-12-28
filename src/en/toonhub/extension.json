@@ -1,0 +1,17 @@
+{
+  "name": "Toon Hub",
+  "slug": "toonhub",
+  "pkg": "eu.kanade.tachiyomi.extension.en.toonhubtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Toon Hub",
+      "lang": "en",
+      "baseUrl": "https://toon-hub.com",
+      "versionId": 2
+    }
+  ]
+}

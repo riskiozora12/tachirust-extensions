@@ -1,0 +1,17 @@
+{
+  "name": "Arc-Relight",
+  "slug": "arcrelight",
+  "pkg": "eu.kanade.tachiyomi.extension.en.arcrelighttr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Arc-Relight",
+      "lang": "en",
+      "baseUrl": "https://arc-relight.com",
+      "versionId": 2
+    }
+  ]
+}

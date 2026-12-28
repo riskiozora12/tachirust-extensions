@@ -1,0 +1,17 @@
+{
+  "name": "RichtoScan",
+  "slug": "richtoscan",
+  "pkg": "eu.kanade.tachiyomi.extension.es.richtoscantr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "RichtoScan",
+      "lang": "es",
+      "baseUrl": "https://r1.richtoon.top",
+      "versionId": 2
+    }
+  ]
+}

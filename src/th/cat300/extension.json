@@ -1,0 +1,17 @@
+{
+  "name": "Cat300",
+  "slug": "cat300",
+  "pkg": "eu.kanade.tachiyomi.extension.th.cat300tr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Cat300",
+      "lang": "th",
+      "baseUrl": "https://cat-300.com",
+      "versionId": 2
+    }
+  ]
+}

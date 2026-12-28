@@ -1,0 +1,17 @@
+{
+  "name": "LeerCapitulo",
+  "slug": "leercapitulo",
+  "pkg": "eu.kanade.tachiyomi.extension.es.leercapitulotr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "LeerCapitulo",
+      "lang": "es",
+      "baseUrl": "https://www.leercapitulo.co",
+      "versionId": 2
+    }
+  ]
+}

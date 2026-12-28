@@ -1,0 +1,17 @@
+{
+  "name": "Nekopost",
+  "slug": "nekopost",
+  "pkg": "eu.kanade.tachiyomi.extension.th.nekoposttr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Nekopost",
+      "lang": "th",
+      "baseUrl": "https://www.nekopost.net",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "KokoMangas",
+  "slug": "kokomangas",
+  "pkg": "eu.kanade.tachiyomi.extension.en.kokomangastr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "KokoMangas",
+      "lang": "en",
+      "baseUrl": "https://kokomangas.com",
+      "versionId": 2
+    }
+  ]
+}

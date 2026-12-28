@@ -1,0 +1,17 @@
+{
+  "name": "Manga-Bay",
+  "slug": "mangabay",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangabaytr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manga-Bay",
+      "lang": "en",
+      "baseUrl": "https://manga-bay.biz",
+      "versionId": 2
+    }
+  ]
+}

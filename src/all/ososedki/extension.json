@@ -1,0 +1,17 @@
+{
+  "name": "OSOSEDKI",
+  "slug": "ososedki",
+  "pkg": "eu.kanade.tachiyomi.extension.all.ososedkitr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "OSOSEDKI",
+      "lang": "all",
+      "baseUrl": "https://ososedki.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Sunday Web Every",
+  "slug": "sundaywebevery",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.sundaywebeverytr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Sunday Web Every",
+      "lang": "ja",
+      "baseUrl": "https://www.sunday-webry.com",
+      "versionId": 2
+    }
+  ]
+}

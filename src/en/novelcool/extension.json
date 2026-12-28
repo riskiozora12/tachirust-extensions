@@ -1,0 +1,17 @@
+{
+  "name": "NovelCool",
+  "slug": "novelcool",
+  "pkg": "eu.kanade.tachiyomi.extension.en.novelcooltr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "NovelCool",
+      "lang": "en",
+      "baseUrl": "https://www.novelcool.com",
+      "versionId": 2
+    }
+  ]
+}

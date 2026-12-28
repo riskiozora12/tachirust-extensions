@@ -1,0 +1,17 @@
+{
+  "name": "Xiutaku",
+  "slug": "xiutaku",
+  "pkg": "eu.kanade.tachiyomi.extension.all.xiutakutr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Xiutaku",
+      "lang": "all",
+      "baseUrl": "https://xiutaku.com",
+      "versionId": 2
+    }
+  ]
+}

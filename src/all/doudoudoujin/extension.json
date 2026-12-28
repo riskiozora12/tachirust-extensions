@@ -1,0 +1,17 @@
+{
+  "name": "DouDouDoujin",
+  "slug": "doudoudoujin",
+  "pkg": "eu.kanade.tachiyomi.extension.all.doudoudoujintr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "DouDouDoujin",
+      "lang": "all",
+      "baseUrl": "https://doudoudoujin.com",
+      "versionId": 2
+    }
+  ]
+}

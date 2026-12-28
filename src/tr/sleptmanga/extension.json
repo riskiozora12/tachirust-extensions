@@ -1,0 +1,17 @@
+{
+  "name": "Slept Manga",
+  "slug": "sleptmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.sleptmangatr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Slept Manga",
+      "lang": "tr",
+      "baseUrl": "https://sleptmanga.com.tr",
+      "versionId": 2
+    }
+  ]
+}

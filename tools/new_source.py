@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Scaffold a new English or Indonesian source module."""
+"""Scaffold a new source module (any language)."""
 import argparse, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from tools.common import ROOT
 
 ap = argparse.ArgumentParser()
-ap.add_argument("lang", choices=["en", "id"])
+ap.add_argument("lang")
 ap.add_argument("slug")
 ap.add_argument("--name", required=True)
 ap.add_argument("--base-url", required=True)

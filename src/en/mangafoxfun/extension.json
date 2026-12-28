@@ -1,0 +1,17 @@
+{
+  "name": "MangaFox.fun",
+  "slug": "mangafoxfun",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangafoxfuntr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaFox.fun",
+      "lang": "en",
+      "baseUrl": "https://mangafox.fun",
+      "versionId": 2
+    }
+  ]
+}

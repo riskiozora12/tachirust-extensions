@@ -1,0 +1,17 @@
+{
+  "name": "Scythe Scans",
+  "slug": "scythescans",
+  "pkg": "eu.kanade.tachiyomi.extension.en.scythescanstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Scythe Scans",
+      "lang": "en",
+      "baseUrl": "https://scythescans.com",
+      "versionId": 2
+    }
+  ]
+}

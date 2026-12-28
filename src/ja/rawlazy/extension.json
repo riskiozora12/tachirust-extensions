@@ -1,0 +1,17 @@
+{
+  "name": "RawLazy",
+  "slug": "rawlazy",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.rawlazytr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "RawLazy",
+      "lang": "ja",
+      "baseUrl": "https://rawlazy.io",
+      "versionId": 2
+    }
+  ]
+}

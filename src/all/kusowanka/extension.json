@@ -1,0 +1,17 @@
+{
+  "name": "Kusowanka",
+  "slug": "kusowanka",
+  "pkg": "eu.kanade.tachiyomi.extension.all.kusowankatr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Kusowanka",
+      "lang": "all",
+      "baseUrl": "https://kusowanka.com",
+      "versionId": 2
+    }
+  ]
+}

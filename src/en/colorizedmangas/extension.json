@@ -1,0 +1,17 @@
+{
+  "name": "Colorized Mangas",
+  "slug": "colorizedmangas",
+  "pkg": "eu.kanade.tachiyomi.extension.en.colorizedmangastr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Colorized Mangas",
+      "lang": "en",
+      "baseUrl": "https://colorizedmangas.com",
+      "versionId": 2
+    }
+  ]
+}

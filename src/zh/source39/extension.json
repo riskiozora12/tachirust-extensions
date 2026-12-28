@@ -1,0 +1,17 @@
+{
+  "name": "\u7c73\u5361\u63d2\u753b",
+  "slug": "source39",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source39tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\u7c73\u5361\u63d2\u753b",
+      "lang": "zh",
+      "baseUrl": "https://mikagogo.com",
+      "versionId": 2
+    }
+  ]
+}

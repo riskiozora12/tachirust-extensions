@@ -1,0 +1,17 @@
+{
+  "name": "Comikey",
+  "slug": "comikey",
+  "pkg": "eu.kanade.tachiyomi.extension.id.comikeytr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Comikey",
+      "lang": "id",
+      "baseUrl": "https://comikey.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Twatt",
+  "slug": "twatt",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.twatttr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Twatt",
+      "lang": "fr",
+      "baseUrl": "https://twatt.fr",
+      "versionId": 2
+    }
+  ]
+}

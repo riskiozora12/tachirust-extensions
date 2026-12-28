@@ -1,0 +1,17 @@
+{
+  "name": "Mr. Blue",
+  "slug": "mrblue",
+  "pkg": "eu.kanade.tachiyomi.extension.ko.mrbluetr",
+  "lang": "ko",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Mr. Blue",
+      "lang": "ko",
+      "baseUrl": "https://m.mrblue.com",
+      "versionId": 2
+    }
+  ]
+}

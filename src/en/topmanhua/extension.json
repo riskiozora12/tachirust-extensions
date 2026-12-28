@@ -1,0 +1,17 @@
+{
+  "name": "Top Manhua",
+  "slug": "topmanhua",
+  "pkg": "eu.kanade.tachiyomi.extension.en.topmanhuatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Top Manhua",
+      "lang": "en",
+      "baseUrl": "https://mangatop.org",
+      "versionId": 2
+    }
+  ]
+}

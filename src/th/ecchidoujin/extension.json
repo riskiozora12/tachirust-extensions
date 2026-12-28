@@ -1,0 +1,17 @@
+{
+  "name": "Ecchi-Doujin",
+  "slug": "ecchidoujin",
+  "pkg": "eu.kanade.tachiyomi.extension.th.ecchidoujintr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Ecchi-Doujin",
+      "lang": "th",
+      "baseUrl": "https://ecchi-doujin.com",
+      "versionId": 2
+    }
+  ]
+}

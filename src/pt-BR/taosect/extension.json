@@ -1,0 +1,17 @@
+{
+  "name": "Tao Sect",
+  "slug": "taosect",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.taosecttr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Tao Sect",
+      "lang": "pt-BR",
+      "baseUrl": "https://taosect.com",
+      "versionId": 2
+    }
+  ]
+}

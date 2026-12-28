@@ -1,0 +1,17 @@
+{
+  "name": "HQ de Sexo",
+  "slug": "hqdesexo",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.hqdesexotr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HQ de Sexo",
+      "lang": "pt-BR",
+      "baseUrl": "https://www.hqdesexo.com",
+      "versionId": 2
+    }
+  ]
+}

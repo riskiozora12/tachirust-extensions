@@ -1,0 +1,17 @@
+{
+  "name": "Comirela",
+  "slug": "comirela",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.comirelatr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Comirela",
+      "lang": "ja",
+      "baseUrl": "https://comirela.com",
+      "versionId": 2
+    }
+  ]
+}

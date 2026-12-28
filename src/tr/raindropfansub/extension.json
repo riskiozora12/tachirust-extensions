@@ -1,0 +1,17 @@
+{
+  "name": "Raindrop Fansub",
+  "slug": "raindropfansub",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.raindropfansubtr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Raindrop Fansub",
+      "lang": "tr",
+      "baseUrl": "https://www.raindropteamfan.com",
+      "versionId": 2
+    }
+  ]
+}

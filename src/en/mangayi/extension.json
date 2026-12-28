@@ -1,0 +1,17 @@
+{
+  "name": "MangaYi",
+  "slug": "mangayi",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangayitr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MangaYi",
+      "lang": "en",
+      "baseUrl": "https://mangayi.com",
+      "versionId": 2
+    }
+  ]
+}

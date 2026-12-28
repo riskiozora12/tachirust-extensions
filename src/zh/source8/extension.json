@@ -1,0 +1,17 @@
+{
+  "name": "\u7121\u9650\u52d5\u6f2b",
+  "slug": "source8",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source8tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "\u7121\u9650\u52d5\u6f2b",
+      "lang": "zh",
+      "baseUrl": "https://www.8comic.com",
+      "versionId": 2
+    }
+  ]
+}

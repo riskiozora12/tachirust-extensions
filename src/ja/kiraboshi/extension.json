@@ -1,0 +1,17 @@
+{
+  "name": "Kiraboshi",
+  "slug": "kiraboshi",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.kiraboshitr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Kiraboshi",
+      "lang": "ja",
+      "baseUrl": "https://kirapo.jp",
+      "versionId": 2
+    }
+  ]
+}

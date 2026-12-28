@@ -1,0 +1,17 @@
+{
+  "name": "NetTruyenViet (unoriginal)",
+  "slug": "nettruyenvietunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.nettruyenvietunoriginaltr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "NetTruyenViet (unoriginal)",
+      "lang": "vi",
+      "baseUrl": "https://nettruyenviet10.com",
+      "versionId": 2
+    }
+  ]
+}

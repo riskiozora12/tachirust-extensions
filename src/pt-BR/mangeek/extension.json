@@ -1,0 +1,17 @@
+{
+  "name": "ManGeek",
+  "slug": "mangeek",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.mangeektr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "ManGeek",
+      "lang": "pt-BR",
+      "baseUrl": "https://mangeek.app",
+      "versionId": 2
+    }
+  ]
+}

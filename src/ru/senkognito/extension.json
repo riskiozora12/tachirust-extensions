@@ -1,0 +1,17 @@
+{
+  "name": "Senkognito",
+  "slug": "senkognito",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.senkognitotr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Senkognito",
+      "lang": "ru",
+      "baseUrl": "https://senkuro.me",
+      "versionId": 2
+    }
+  ]
+}

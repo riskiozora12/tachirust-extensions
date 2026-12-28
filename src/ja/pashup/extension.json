@@ -1,0 +1,17 @@
+{
+  "name": "Pash Up!",
+  "slug": "pashup",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.pashuptr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Pash Up!",
+      "lang": "ja",
+      "baseUrl": "https://pash-up.jp",
+      "versionId": 2
+    }
+  ]
+}

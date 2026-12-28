@@ -1,0 +1,17 @@
+{
+  "name": "Juin Jutsu Team Reader",
+  "slug": "juinjutsuteamreader",
+  "pkg": "eu.kanade.tachiyomi.extension.it.juinjutsuteamreadertr",
+  "lang": "it",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Juin Jutsu Team Reader",
+      "lang": "it",
+      "baseUrl": "https://www.juinjutsureader.ovh",
+      "versionId": 2
+    }
+  ]
+}

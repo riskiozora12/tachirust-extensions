@@ -1,0 +1,17 @@
+{
+  "name": "Catharsis World",
+  "slug": "catharsisworld",
+  "pkg": "eu.kanade.tachiyomi.extension.es.catharsisworldtr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Catharsis World",
+      "lang": "es",
+      "baseUrl": "https://newcatharsis.dig-it.info",
+      "versionId": 2
+    }
+  ]
+}

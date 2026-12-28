@@ -1,0 +1,17 @@
+{
+  "name": "Goda",
+  "slug": "goda",
+  "pkg": "eu.kanade.tachiyomi.extension.en.godatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Goda",
+      "lang": "en",
+      "baseUrl": "https://manhuascans.org",
+      "versionId": 2
+    }
+  ]
+}

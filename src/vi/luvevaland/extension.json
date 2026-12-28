@@ -1,0 +1,17 @@
+{
+  "name": "LuvEvaLand",
+  "slug": "luvevaland",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.luvevalandtr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "LuvEvaLand",
+      "lang": "vi",
+      "baseUrl": "https://luvevalandn1.co",
+      "versionId": 2
+    }
+  ]
+}

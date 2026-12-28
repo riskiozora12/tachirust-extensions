@@ -1,0 +1,17 @@
+{
+  "name": "BokugenTranslation",
+  "slug": "bokugentranslation",
+  "pkg": "eu.kanade.tachiyomi.extension.es.bokugentranslationtr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "BokugenTranslation",
+      "lang": "es",
+      "baseUrl": "https://bokugents.com",
+      "versionId": 2
+    }
+  ]
+}

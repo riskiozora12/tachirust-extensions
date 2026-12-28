@@ -1,0 +1,17 @@
+{
+  "name": "Mangakakalot",
+  "slug": "mangakakalot",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangakakalottr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Mangakakalot",
+      "lang": "en",
+      "baseUrl": "https://www.mangagoku.com",
+      "versionId": 2
+    }
+  ]
+}

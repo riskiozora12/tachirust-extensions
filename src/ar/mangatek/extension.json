@@ -1,0 +1,17 @@
+{
+  "name": "MangaTek",
+  "slug": "mangatek",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.mangatektr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MangaTek",
+      "lang": "ar",
+      "baseUrl": "https://mangatek.com",
+      "versionId": 2
+    }
+  ]
+}

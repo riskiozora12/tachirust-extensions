@@ -1,0 +1,17 @@
+{
+  "name": "BR Yaoi",
+  "slug": "bryaoi",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.bryaoitr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "BR Yaoi",
+      "lang": "pt-BR",
+      "baseUrl": "https://bryaoi.com",
+      "versionId": 2
+    }
+  ]
+}

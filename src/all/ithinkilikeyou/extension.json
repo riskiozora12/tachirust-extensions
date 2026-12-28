@@ -1,0 +1,17 @@
+{
+  "name": "I Think I Like You",
+  "slug": "ithinkilikeyou",
+  "pkg": "eu.kanade.tachiyomi.extension.all.ithinkilikeyoutr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "I Think I Like You",
+      "lang": "all",
+      "baseUrl": "https://ithinkilikeyou.net",
+      "versionId": 2
+    }
+  ]
+}

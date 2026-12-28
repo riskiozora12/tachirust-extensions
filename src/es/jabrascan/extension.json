@@ -1,0 +1,17 @@
+{
+  "name": "JabraScan",
+  "slug": "jabrascan",
+  "pkg": "eu.kanade.tachiyomi.extension.es.jabrascantr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "JabraScan",
+      "lang": "es",
+      "baseUrl": "https://jabrascan.net",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Honto",
+  "slug": "honto",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.hontotr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Honto",
+      "lang": "ja",
+      "baseUrl": "https://honto.jp",
+      "versionId": 2
+    }
+  ]
+}

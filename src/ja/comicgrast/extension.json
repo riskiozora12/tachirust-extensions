@@ -1,0 +1,17 @@
+{
+  "name": "Comic Grast",
+  "slug": "comicgrast",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.comicgrasttr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Comic Grast",
+      "lang": "ja",
+      "baseUrl": "https://novema.jp",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Manhwalike",
+  "slug": "manhwalike",
+  "pkg": "eu.kanade.tachiyomi.extension.en.manhwaliketr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Manhwalike",
+      "lang": "en",
+      "baseUrl": "https://manhwato.com",
+      "versionId": 2
+    }
+  ]
+}

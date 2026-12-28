@@ -1,0 +1,17 @@
+{
+  "name": "MangaWOW",
+  "slug": "mangawow",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.mangawowtr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MangaWOW",
+      "lang": "tr",
+      "baseUrl": "https://mangawow.org",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Frieren Online",
+  "slug": "frierenonline",
+  "pkg": "eu.kanade.tachiyomi.extension.en.frierenonlinetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Frieren Online",
+      "lang": "en",
+      "baseUrl": "https://www.frieren.online",
+      "versionId": 2
+    }
+  ]
+}

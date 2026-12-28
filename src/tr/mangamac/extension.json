@@ -1,0 +1,17 @@
+{
+  "name": "MangaMAC",
+  "slug": "mangamac",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.mangamactr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MangaMAC",
+      "lang": "tr",
+      "baseUrl": "https://mangamac.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Yuri Moon Sub",
+  "slug": "yurimoonsub",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.yurimoonsubtr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Yuri Moon Sub",
+      "lang": "ar",
+      "baseUrl": "https://yurimoonsub.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

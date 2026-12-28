@@ -1,0 +1,17 @@
+{
+  "name": "NavyTeam",
+  "slug": "navyteam",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.navyteamtr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "NavyTeam",
+      "lang": "vi",
+      "baseUrl": "https://navyteams.com",
+      "versionId": 2
+    }
+  ]
+}

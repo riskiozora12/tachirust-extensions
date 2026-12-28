@@ -1,0 +1,17 @@
+{
+  "name": "Ameba Manga",
+  "slug": "amebamanga",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.amebamangatr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Ameba Manga",
+      "lang": "ja",
+      "baseUrl": "https://dokusho-ojikan.jp",
+      "versionId": 2
+    }
+  ]
+}

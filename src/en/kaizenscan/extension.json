@@ -1,0 +1,17 @@
+{
+  "name": "Kaizen Scan",
+  "slug": "kaizenscan",
+  "pkg": "eu.kanade.tachiyomi.extension.en.kaizenscantr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Kaizen Scan",
+      "lang": "en",
+      "baseUrl": "https://kaizenscan.com",
+      "versionId": 2
+    }
+  ]
+}

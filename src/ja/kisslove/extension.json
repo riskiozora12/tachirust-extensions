@@ -1,0 +1,17 @@
+{
+  "name": "KissLove",
+  "slug": "kisslove",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.kisslovetr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "KissLove",
+      "lang": "ja",
+      "baseUrl": "https://klz9.com",
+      "versionId": 2
+    }
+  ]
+}

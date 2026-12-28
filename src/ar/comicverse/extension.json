@@ -1,0 +1,17 @@
+{
+  "name": "Comic Verse",
+  "slug": "comicverse",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.comicversetr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Comic Verse",
+      "lang": "ar",
+      "baseUrl": "https://arcomixverse.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

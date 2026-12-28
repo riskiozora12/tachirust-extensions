@@ -1,0 +1,17 @@
+{
+  "name": "YaoiChan",
+  "slug": "yaoichan",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.yaoichantr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "YaoiChan",
+      "lang": "ru",
+      "baseUrl": "https://yaoi-chan.me",
+      "versionId": 2
+    }
+  ]
+}

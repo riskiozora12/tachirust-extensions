@@ -1,0 +1,17 @@
+{
+  "name": "Nona Fansub",
+  "slug": "nonafansub",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.nonafansubtr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Nona Fansub",
+      "lang": "tr",
+      "baseUrl": "https://nonafansub.com",
+      "versionId": 2
+    }
+  ]
+}

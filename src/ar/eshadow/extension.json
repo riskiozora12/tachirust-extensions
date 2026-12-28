@@ -1,0 +1,17 @@
+{
+  "name": "EShadow",
+  "slug": "eshadow",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.eshadowtr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "EShadow",
+      "lang": "ar",
+      "baseUrl": "https://shadowss.net",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "JJCOS",
+  "slug": "jjcos",
+  "pkg": "eu.kanade.tachiyomi.extension.all.jjcostr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "JJCOS",
+      "lang": "all",
+      "baseUrl": "https://jjcos.com",
+      "versionId": 2
+    }
+  ]
+}

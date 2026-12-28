@@ -1,0 +1,17 @@
+{
+  "name": "Niceoppai",
+  "slug": "niceoppai",
+  "pkg": "eu.kanade.tachiyomi.extension.th.niceoppaitr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Niceoppai",
+      "lang": "th",
+      "baseUrl": "https://www.niceoppai.net",
+      "versionId": 2
+    }
+  ]
+}

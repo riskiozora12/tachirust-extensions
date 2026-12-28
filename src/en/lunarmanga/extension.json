@@ -1,0 +1,17 @@
+{
+  "name": "Lunar Manga",
+  "slug": "lunarmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.en.lunarmangatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Lunar Manga",
+      "lang": "en",
+      "baseUrl": "https://lunarx.cz",
+      "versionId": 2
+    }
+  ]
+}

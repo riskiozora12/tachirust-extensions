@@ -1,0 +1,17 @@
+{
+  "name": "AP Comics",
+  "slug": "apcomics",
+  "pkg": "eu.kanade.tachiyomi.extension.en.apcomicstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "AP Comics",
+      "lang": "en",
+      "baseUrl": "https://apcomics.org",
+      "versionId": 2
+    }
+  ]
+}

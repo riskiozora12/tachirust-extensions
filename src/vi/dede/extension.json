@@ -1,0 +1,17 @@
+{
+  "name": "DeDe",
+  "slug": "dede",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.dedetr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "DeDe",
+      "lang": "vi",
+      "baseUrl": "https://www.dede.city",
+      "versionId": 2
+    }
+  ]
+}

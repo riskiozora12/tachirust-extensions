@@ -1,0 +1,17 @@
+{
+  "name": "Comici Manga",
+  "slug": "comicimanga",
+  "pkg": "eu.kanade.tachiyomi.extension.en.comicimangatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Comici Manga",
+      "lang": "en",
+      "baseUrl": "https://manga.comici.jp",
+      "versionId": 2
+    }
+  ]
+}

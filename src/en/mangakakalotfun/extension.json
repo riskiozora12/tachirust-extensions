@@ -1,0 +1,17 @@
+{
+  "name": "Mangakakalot.fun",
+  "slug": "mangakakalotfun",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangakakalotfuntr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Mangakakalot.fun",
+      "lang": "en",
+      "baseUrl": "https://mangakakalot.fun",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Hachirumi",
+  "slug": "hachirumi",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hachirumitr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Hachirumi",
+      "lang": "en",
+      "baseUrl": "https://hachirumi.com",
+      "versionId": 2
+    }
+  ]
+}

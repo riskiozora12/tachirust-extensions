@@ -1,0 +1,17 @@
+{
+  "name": "Ahri Gallery",
+  "slug": "ahrigallery",
+  "pkg": "eu.kanade.tachiyomi.extension.ko.ahrigallerytr",
+  "lang": "ko",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Ahri Gallery",
+      "lang": "ko",
+      "baseUrl": "https://ahri-gallery.com",
+      "versionId": 2
+    }
+  ]
+}

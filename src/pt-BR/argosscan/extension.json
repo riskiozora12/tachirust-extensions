@@ -1,0 +1,17 @@
+{
+  "name": "Argos Scan",
+  "slug": "argosscan",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.argosscantr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Argos Scan",
+      "lang": "pt-BR",
+      "baseUrl": "https://argoscomics.online",
+      "versionId": 2
+    }
+  ]
+}

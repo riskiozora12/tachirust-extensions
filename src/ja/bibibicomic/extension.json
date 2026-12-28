@@ -1,0 +1,17 @@
+{
+  "name": "Bibibi Comic",
+  "slug": "bibibicomic",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.bibibicomictr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Bibibi Comic",
+      "lang": "ja",
+      "baseUrl": "https://bibibi-comic.com",
+      "versionId": 2
+    }
+  ]
+}

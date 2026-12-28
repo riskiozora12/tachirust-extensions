@@ -1,0 +1,17 @@
+{
+  "name": "Mangadusleri",
+  "slug": "mangadusleri",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.mangadusleritr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Mangadusleri",
+      "lang": "tr",
+      "baseUrl": "https://mangadusleri.mom",
+      "versionId": 2
+    }
+  ]
+}

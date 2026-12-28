@@ -1,0 +1,17 @@
+{
+  "name": "HentaiKun",
+  "slug": "hentaikun",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hentaikuntr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiKun",
+      "lang": "en",
+      "baseUrl": "https://hentaikun.com",
+      "versionId": 2
+    }
+  ]
+}

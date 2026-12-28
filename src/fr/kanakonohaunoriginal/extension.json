@@ -1,0 +1,17 @@
+{
+  "name": "Kana Konoha (unoriginal)",
+  "slug": "kanakonohaunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.kanakonohaunoriginaltr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Kana Konoha (unoriginal)",
+      "lang": "fr",
+      "baseUrl": "https://kana-konoha.st",
+      "versionId": 2
+    }
+  ]
+}

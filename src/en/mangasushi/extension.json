@@ -1,0 +1,17 @@
+{
+  "name": "Mangasushi",
+  "slug": "mangasushi",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangasushitr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Mangasushi",
+      "lang": "en",
+      "baseUrl": "https://mangasushi.org",
+      "versionId": 2
+    }
+  ]
+}

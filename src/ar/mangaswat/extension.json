@@ -1,0 +1,17 @@
+{
+  "name": "MangaSwat",
+  "slug": "mangaswat",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.mangaswattr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MangaSwat",
+      "lang": "ar",
+      "baseUrl": "https://meshmanga.com",
+      "versionId": 2
+    }
+  ]
+}

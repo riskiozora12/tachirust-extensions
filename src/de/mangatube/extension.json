@@ -1,0 +1,17 @@
+{
+  "name": "Manga Tube",
+  "slug": "mangatube",
+  "pkg": "eu.kanade.tachiyomi.extension.de.mangatubetr",
+  "lang": "de",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Manga Tube",
+      "lang": "de",
+      "baseUrl": "https://manga-tube.me",
+      "versionId": 2
+    }
+  ]
+}

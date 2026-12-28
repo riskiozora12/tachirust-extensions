@@ -1,0 +1,17 @@
+{
+  "name": "Manwame",
+  "slug": "manwame",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.manwametr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manwame",
+      "lang": "zh",
+      "baseUrl": "https://manwame.com",
+      "versionId": 2
+    }
+  ]
+}

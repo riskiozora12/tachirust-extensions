@@ -1,0 +1,17 @@
+{
+  "name": "\u6742\u5fd7\u8ff7",
+  "slug": "source",
+  "pkg": "eu.kanade.tachiyomi.extension.all.sourcetr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "\u6742\u5fd7\u8ff7",
+      "lang": "all",
+      "baseUrl": "https://www.zazhimi.net",
+      "versionId": 2
+    }
+  ]
+}

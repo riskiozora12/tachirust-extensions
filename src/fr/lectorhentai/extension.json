@@ -1,0 +1,17 @@
+{
+  "name": "Lector Hentai",
+  "slug": "lectorhentai",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.lectorhentaitr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Lector Hentai",
+      "lang": "fr",
+      "baseUrl": "https://lectorhentai.com",
+      "versionId": 2
+    }
+  ]
+}

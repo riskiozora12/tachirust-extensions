@@ -1,0 +1,17 @@
+{
+  "name": "Manga SPA",
+  "slug": "mangaspa",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.mangaspatr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manga SPA",
+      "lang": "ja",
+      "baseUrl": "https://mangaspa.nikkan-spa.jp",
+      "versionId": 2
+    }
+  ]
+}

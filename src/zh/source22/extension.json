@@ -1,0 +1,17 @@
+{
+  "name": "\u6781\u901f\u6f2b\u753b",
+  "slug": "source22",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source22tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\u6781\u901f\u6f2b\u753b",
+      "lang": "zh",
+      "baseUrl": "https://www.1kkk.com",
+      "versionId": 2
+    }
+  ]
+}

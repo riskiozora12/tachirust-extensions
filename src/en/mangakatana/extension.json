@@ -1,0 +1,17 @@
+{
+  "name": "MangaKatana",
+  "slug": "mangakatana",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangakatanatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaKatana",
+      "lang": "en",
+      "baseUrl": "https://mangakatana.com",
+      "versionId": 2
+    }
+  ]
+}

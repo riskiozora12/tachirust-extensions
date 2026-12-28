@@ -1,0 +1,17 @@
+{
+  "name": "Fastest Manga",
+  "slug": "fastestmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.fastestmangatr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Fastest Manga",
+      "lang": "tr",
+      "baseUrl": "https://www.fastestmanga.com/tr",
+      "versionId": 2
+    }
+  ]
+}

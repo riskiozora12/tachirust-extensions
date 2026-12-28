@@ -1,0 +1,17 @@
+{
+  "name": "Elf Toon",
+  "slug": "elftoon",
+  "pkg": "eu.kanade.tachiyomi.extension.en.elftoontr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Elf Toon",
+      "lang": "en",
+      "baseUrl": "https://elftoon.net",
+      "versionId": 2
+    }
+  ]
+}

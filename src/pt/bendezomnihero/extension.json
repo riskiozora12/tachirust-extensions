@@ -1,0 +1,17 @@
+{
+  "name": "BenDezOmniHero",
+  "slug": "bendezomnihero",
+  "pkg": "eu.kanade.tachiyomi.extension.pt.bendezomniherotr",
+  "lang": "pt",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "BenDezOmniHero",
+      "lang": "pt",
+      "baseUrl": "https://bendezomnihero.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

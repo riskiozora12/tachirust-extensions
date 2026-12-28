@@ -1,0 +1,17 @@
+{
+  "name": "Comic Pash",
+  "slug": "comicpash",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.comicpashtr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Comic Pash",
+      "lang": "ja",
+      "baseUrl": "https://comicpash.jp",
+      "versionId": 2
+    }
+  ]
+}

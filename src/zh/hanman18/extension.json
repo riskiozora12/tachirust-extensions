@@ -1,0 +1,17 @@
+{
+  "name": "HANMAN18",
+  "slug": "hanman18",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.hanman18tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HANMAN18",
+      "lang": "zh",
+      "baseUrl": "https://hanman18.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "KuroMangas",
+  "slug": "kuromangas",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.kuromangastr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "KuroMangas",
+      "lang": "pt-BR",
+      "baseUrl": "https://kuromangas.com",
+      "versionId": 2
+    }
+  ]
+}

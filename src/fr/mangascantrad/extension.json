@@ -1,0 +1,17 @@
+{
+  "name": "Manga-Scantrad",
+  "slug": "mangascantrad",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.mangascantradtr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manga-Scantrad",
+      "lang": "fr",
+      "baseUrl": "https://manga-scantrad.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Buon Dua",
+  "slug": "buondua",
+  "pkg": "eu.kanade.tachiyomi.extension.all.buonduatr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Buon Dua",
+      "lang": "all",
+      "baseUrl": "https://buondua.com",
+      "versionId": 2
+    }
+  ]
+}

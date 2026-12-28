@@ -1,0 +1,17 @@
+{
+  "name": "HYPERCOMIC",
+  "slug": "hypercomic",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hypercomictr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "HYPERCOMIC",
+      "lang": "en",
+      "baseUrl": "https://play.hypercomic.io",
+      "versionId": 2
+    }
+  ]
+}

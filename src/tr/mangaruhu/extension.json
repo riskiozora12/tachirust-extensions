@@ -1,0 +1,17 @@
+{
+  "name": "Manga Ruhu",
+  "slug": "mangaruhu",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.mangaruhutr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Manga Ruhu",
+      "lang": "tr",
+      "baseUrl": "https://ruhmanga.net",
+      "versionId": 2
+    }
+  ]
+}

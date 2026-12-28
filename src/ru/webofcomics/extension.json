@@ -1,0 +1,17 @@
+{
+  "name": "WebOfComics",
+  "slug": "webofcomics",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.webofcomicstr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "WebOfComics",
+      "lang": "ru",
+      "baseUrl": "https://webofcomics.top",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "HOMOcdrs",
+  "slug": "homocdrs",
+  "pkg": "eu.kanade.tachiyomi.extension.es.homocdrstr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "HOMOcdrs",
+      "lang": "es",
+      "baseUrl": "https://hmcdrscan.site",
+      "versionId": 2
+    }
+  ]
+}

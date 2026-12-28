@@ -1,0 +1,17 @@
+{
+  "name": "Young Animal",
+  "slug": "younganimal",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.younganimaltr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Young Animal",
+      "lang": "ja",
+      "baseUrl": "https://younganimal.com",
+      "versionId": 2
+    }
+  ]
+}

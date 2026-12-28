@@ -1,0 +1,17 @@
+{
+  "name": "Madara Scans",
+  "slug": "madarascans",
+  "pkg": "eu.kanade.tachiyomi.extension.en.madarascanstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Madara Scans",
+      "lang": "en",
+      "baseUrl": "https://madarascans.net",
+      "versionId": 2
+    }
+  ]
+}

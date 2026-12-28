@@ -1,0 +1,17 @@
+{
+  "name": "Yaoihub",
+  "slug": "yaoihub",
+  "pkg": "eu.kanade.tachiyomi.extension.en.yaoihubtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Yaoihub",
+      "lang": "en",
+      "baseUrl": "https://yaoihub.me",
+      "versionId": 2
+    }
+  ]
+}

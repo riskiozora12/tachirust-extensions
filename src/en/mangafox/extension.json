@@ -1,0 +1,17 @@
+{
+  "name": "MangaFox",
+  "slug": "mangafox",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangafoxtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaFox",
+      "lang": "en",
+      "baseUrl": "https://fanfox.net",
+      "versionId": 2
+    }
+  ]
+}

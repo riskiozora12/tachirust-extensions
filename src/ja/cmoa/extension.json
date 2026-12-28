@@ -1,0 +1,17 @@
+{
+  "name": "C'moA",
+  "slug": "cmoa",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.cmoatr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "C'moA",
+      "lang": "ja",
+      "baseUrl": "https://www.cmoa.jp",
+      "versionId": 2
+    }
+  ]
+}

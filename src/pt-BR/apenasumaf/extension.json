@@ -1,0 +1,17 @@
+{
+  "name": "Apenas Uma F\u00e3",
+  "slug": "apenasumaf",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.apenasumaftr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Apenas Uma F\u00e3",
+      "lang": "pt-BR",
+      "baseUrl": "https://apenasuma-fa.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

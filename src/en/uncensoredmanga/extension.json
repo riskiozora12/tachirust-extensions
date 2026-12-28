@@ -1,0 +1,17 @@
+{
+  "name": "Uncensored Manga",
+  "slug": "uncensoredmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.en.uncensoredmangatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Uncensored Manga",
+      "lang": "en",
+      "baseUrl": "https://uncensoredmanga.com",
+      "versionId": 2
+    }
+  ]
+}

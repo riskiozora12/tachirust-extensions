@@ -1,0 +1,17 @@
+{
+  "name": "ReadManga",
+  "slug": "readmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.readmangatr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "ReadManga",
+      "lang": "ru",
+      "baseUrl": "https://a.zazaza.me",
+      "versionId": 2
+    }
+  ]
+}

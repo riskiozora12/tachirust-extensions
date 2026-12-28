@@ -1,0 +1,17 @@
+{
+  "name": "Luscious",
+  "slug": "luscious",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.luscioustr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Luscious",
+      "lang": "ja",
+      "baseUrl": "https://www.luscious.net",
+      "versionId": 2
+    }
+  ]
+}

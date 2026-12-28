@@ -1,0 +1,17 @@
+{
+  "name": "ViHentai",
+  "slug": "vihentai",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.vihentaitr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "ViHentai",
+      "lang": "vi",
+      "baseUrl": "https://vi-hentai.moe",
+      "versionId": 2
+    }
+  ]
+}

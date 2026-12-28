@@ -1,0 +1,17 @@
+{
+  "name": "Manga Kulesi",
+  "slug": "mangakulesi",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.mangakulesitr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Manga Kulesi",
+      "lang": "tr",
+      "baseUrl": "https://mangakulesi.com",
+      "versionId": 2
+    }
+  ]
+}

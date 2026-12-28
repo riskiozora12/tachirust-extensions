@@ -1,0 +1,17 @@
+{
+  "name": "League of Legends",
+  "slug": "leagueoflegends",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.leagueoflegendstr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "League of Legends",
+      "lang": "tr",
+      "baseUrl": "https://universe.leagueoflegends.com/tr_tr/comic",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Hentai18",
+  "slug": "hentai18",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hentai18tr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hentai18",
+      "lang": "en",
+      "baseUrl": "https://hentai18.net",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Hentai Fusion",
+  "slug": "hentaifusion",
+  "pkg": "eu.kanade.tachiyomi.extension.pt.hentaifusiontr",
+  "lang": "pt",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hentai Fusion",
+      "lang": "pt",
+      "baseUrl": "https://hentaifusion.me",
+      "versionId": 2
+    }
+  ]
+}

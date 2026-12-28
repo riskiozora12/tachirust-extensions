@@ -1,0 +1,17 @@
+{
+  "name": "Toon FR",
+  "slug": "toonfr",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.toonfrtr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Toon FR",
+      "lang": "fr",
+      "baseUrl": "https://toonfr.com",
+      "versionId": 2
+    }
+  ]
+}

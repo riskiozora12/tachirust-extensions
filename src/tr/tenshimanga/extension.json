@@ -1,0 +1,17 @@
+{
+  "name": "Tenshi Manga",
+  "slug": "tenshimanga",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.tenshimangatr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Tenshi Manga",
+      "lang": "tr",
+      "baseUrl": "https://tenshimanga.com",
+      "versionId": 2
+    }
+  ]
+}

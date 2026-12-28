@@ -1,0 +1,17 @@
+{
+  "name": "MyComic",
+  "slug": "mycomic",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.mycomictr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MyComic",
+      "lang": "zh",
+      "baseUrl": "https://mycomic.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Snafu Comics",
+  "slug": "snafucomics",
+  "pkg": "eu.kanade.tachiyomi.extension.en.snafucomicstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Snafu Comics",
+      "lang": "en",
+      "baseUrl": "https://www.snafu-comics.com",
+      "versionId": 2
+    }
+  ]
+}

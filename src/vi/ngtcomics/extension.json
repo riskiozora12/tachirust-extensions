@@ -1,0 +1,17 @@
+{
+  "name": "\u01afng T\u1ef7 Comics",
+  "slug": "ngtcomics",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.ngtcomicstr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\u01afng T\u1ef7 Comics",
+      "lang": "vi",
+      "baseUrl": "https://ungtycomics.net",
+      "versionId": 2
+    }
+  ]
+}

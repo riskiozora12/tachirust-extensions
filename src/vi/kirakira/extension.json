@@ -1,0 +1,17 @@
+{
+  "name": "KiraKira",
+  "slug": "kirakira",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.kirakiratr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "KiraKira",
+      "lang": "vi",
+      "baseUrl": "https://truyenkira.net",
+      "versionId": 2
+    }
+  ]
+}

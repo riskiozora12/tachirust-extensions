@@ -1,0 +1,17 @@
+{
+  "name": "Ragnar Scans",
+  "slug": "ragnarscans",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.ragnarscanstr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Ragnar Scans",
+      "lang": "tr",
+      "baseUrl": "https://ragnarscans2.com",
+      "versionId": 2
+    }
+  ]
+}

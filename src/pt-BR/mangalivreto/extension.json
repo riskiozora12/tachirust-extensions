@@ -1,0 +1,17 @@
+{
+  "name": "Manga Livre.to",
+  "slug": "mangalivreto",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.mangalivretotr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manga Livre.to",
+      "lang": "pt-BR",
+      "baseUrl": "https://mangalivre.to",
+      "versionId": 2
+    }
+  ]
+}

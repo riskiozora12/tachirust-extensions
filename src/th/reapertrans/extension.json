@@ -1,0 +1,17 @@
+{
+  "name": "ReaperTrans",
+  "slug": "reapertrans",
+  "pkg": "eu.kanade.tachiyomi.extension.th.reapertranstr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "ReaperTrans",
+      "lang": "th",
+      "baseUrl": "https://reapertrans.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "MeDamTruyen",
+  "slug": "medamtruyen",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.medamtruyentr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MeDamTruyen",
+      "lang": "vi",
+      "baseUrl": "https://saytongtaii.site",
+      "versionId": 2
+    }
+  ]
+}

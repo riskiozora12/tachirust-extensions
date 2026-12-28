@@ -1,0 +1,17 @@
+{
+  "name": "Playmate Hunter",
+  "slug": "playmatehunter",
+  "pkg": "eu.kanade.tachiyomi.extension.all.playmatehuntertr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Playmate Hunter",
+      "lang": "all",
+      "baseUrl": "https://pmatehunter.com",
+      "versionId": 2
+    }
+  ]
+}

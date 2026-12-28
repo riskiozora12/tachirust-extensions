@@ -1,0 +1,17 @@
+{
+  "name": "Ikigai Mangas",
+  "slug": "ikigaimangas",
+  "pkg": "eu.kanade.tachiyomi.extension.es.ikigaimangastr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Ikigai Mangas",
+      "lang": "es",
+      "baseUrl": "https://visualikigai.cmpunjabrashancard.pk",
+      "versionId": 2
+    }
+  ]
+}

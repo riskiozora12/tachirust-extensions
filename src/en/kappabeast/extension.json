@@ -1,0 +1,17 @@
+{
+  "name": "Kappa Beast",
+  "slug": "kappabeast",
+  "pkg": "eu.kanade.tachiyomi.extension.en.kappabeasttr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Kappa Beast",
+      "lang": "en",
+      "baseUrl": "https://kappabeast.com",
+      "versionId": 2
+    }
+  ]
+}

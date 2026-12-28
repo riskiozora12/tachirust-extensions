@@ -1,0 +1,17 @@
+{
+  "name": "W Porn Comics",
+  "slug": "wporncomics",
+  "pkg": "eu.kanade.tachiyomi.extension.en.wporncomicstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "W Porn Comics",
+      "lang": "en",
+      "baseUrl": "https://wporncomics.com",
+      "versionId": 2
+    }
+  ]
+}

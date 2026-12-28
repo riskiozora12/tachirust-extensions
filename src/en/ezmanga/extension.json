@@ -1,0 +1,17 @@
+{
+  "name": "EZmanga",
+  "slug": "ezmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.en.ezmangatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "EZmanga",
+      "lang": "en",
+      "baseUrl": "https://ezmanga.org",
+      "versionId": 2
+    }
+  ]
+}

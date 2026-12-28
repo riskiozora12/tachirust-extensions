@@ -1,0 +1,17 @@
+{
+  "name": "HongTraTeam",
+  "slug": "hongtrateam",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.hongtrateamtr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "HongTraTeam",
+      "lang": "vi",
+      "baseUrl": "https://hongtrateam.com",
+      "versionId": 2
+    }
+  ]
+}

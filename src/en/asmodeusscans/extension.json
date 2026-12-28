@@ -1,0 +1,17 @@
+{
+  "name": "Asmodeus Scans",
+  "slug": "asmodeusscans",
+  "pkg": "eu.kanade.tachiyomi.extension.en.asmodeusscanstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Asmodeus Scans",
+      "lang": "en",
+      "baseUrl": "https://asmotoon.com",
+      "versionId": 2
+    }
+  ]
+}

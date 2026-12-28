@@ -1,0 +1,17 @@
+{
+  "name": "The Hentai",
+  "slug": "thehentai",
+  "pkg": "eu.kanade.tachiyomi.extension.en.thehentaitr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "The Hentai",
+      "lang": "en",
+      "baseUrl": "https://en.thehentai.net",
+      "versionId": 2
+    }
+  ]
+}

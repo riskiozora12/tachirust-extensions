@@ -1,0 +1,17 @@
+{
+  "name": "TruyenHentaiz",
+  "slug": "truyenhentaiz",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.truyenhentaiztr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "TruyenHentaiz",
+      "lang": "vi",
+      "baseUrl": "https://truyenhentaiz.net",
+      "versionId": 2
+    }
+  ]
+}

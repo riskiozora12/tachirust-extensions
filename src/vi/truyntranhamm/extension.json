@@ -1,0 +1,17 @@
+{
+  "name": "Truy\u1ec7n tranh \u0111am m\u1ef9",
+  "slug": "truyntranhamm",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.truyntranhammtr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Truy\u1ec7n tranh \u0111am m\u1ef9",
+      "lang": "vi",
+      "baseUrl": "https://truyentranhdammy.site",
+      "versionId": 2
+    }
+  ]
+}

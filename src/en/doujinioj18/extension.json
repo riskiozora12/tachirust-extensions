@@ -1,0 +1,17 @@
+{
+  "name": "Doujin.io - J18",
+  "slug": "doujinioj18",
+  "pkg": "eu.kanade.tachiyomi.extension.en.doujinioj18tr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Doujin.io - J18",
+      "lang": "en",
+      "baseUrl": "https://doujin.io",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "VisorManga (unoriginal)",
+  "slug": "visormangaunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.es.visormangaunoriginaltr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "VisorManga (unoriginal)",
+      "lang": "es",
+      "baseUrl": "https://visormanga.com",
+      "versionId": 2
+    }
+  ]
+}

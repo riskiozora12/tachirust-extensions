@@ -1,0 +1,17 @@
+{
+  "name": "Manga Koma",
+  "slug": "mangakoma",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.mangakomatr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Manga Koma",
+      "lang": "ja",
+      "baseUrl": "https://mangakoma01.top",
+      "versionId": 2
+    }
+  ]
+}

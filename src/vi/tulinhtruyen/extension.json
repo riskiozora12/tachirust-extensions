@@ -1,0 +1,17 @@
+{
+  "name": "TuLinhTruyen",
+  "slug": "tulinhtruyen",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.tulinhtruyentr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "TuLinhTruyen",
+      "lang": "vi",
+      "baseUrl": "https://api.tulinh.workers.dev",
+      "versionId": 2
+    }
+  ]
+}

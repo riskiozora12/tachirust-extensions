@@ -1,0 +1,17 @@
+{
+  "name": "Vinnie Veritas - CCC",
+  "slug": "vinnieveritasccc",
+  "pkg": "eu.kanade.tachiyomi.extension.en.vinnieveritasccctr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Vinnie Veritas - CCC",
+      "lang": "en",
+      "baseUrl": "https://ccc.vinnieveritas.com",
+      "versionId": 2
+    }
+  ]
+}

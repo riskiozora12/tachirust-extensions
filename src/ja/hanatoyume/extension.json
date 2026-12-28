@@ -1,0 +1,17 @@
+{
+  "name": "Hana To Yume+",
+  "slug": "hanatoyume",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.hanatoyumetr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Hana To Yume+",
+      "lang": "ja",
+      "baseUrl": "https://hanayume.com",
+      "versionId": 2
+    }
+  ]
+}

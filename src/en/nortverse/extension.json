@@ -1,0 +1,17 @@
+{
+  "name": "Nortverse",
+  "slug": "nortverse",
+  "pkg": "eu.kanade.tachiyomi.extension.en.nortversetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Nortverse",
+      "lang": "en",
+      "baseUrl": "https://nortverse.com",
+      "versionId": 2
+    }
+  ]
+}

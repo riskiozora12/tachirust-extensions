@@ -1,0 +1,17 @@
+{
+  "name": "Feel Web",
+  "slug": "feelweb",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.feelwebtr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Feel Web",
+      "lang": "ja",
+      "baseUrl": "https://feelweb.jp",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Mangas.in",
+  "slug": "mangasin",
+  "pkg": "eu.kanade.tachiyomi.extension.es.mangasintr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Mangas.in",
+      "lang": "es",
+      "baseUrl": "https://m440.in",
+      "versionId": 2
+    }
+  ]
+}

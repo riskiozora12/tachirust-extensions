@@ -1,0 +1,17 @@
+{
+  "name": "MangaSpark",
+  "slug": "mangaspark",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.mangasparktr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MangaSpark",
+      "lang": "ar",
+      "baseUrl": "https://sparkmanga.net",
+      "versionId": 2
+    }
+  ]
+}

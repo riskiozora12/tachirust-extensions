@@ -1,0 +1,17 @@
+{
+  "name": "SinhSieuSao",
+  "slug": "sinhsieusao",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.sinhsieusaotr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "SinhSieuSao",
+      "lang": "vi",
+      "baseUrl": "https://sinhsieusao.com",
+      "versionId": 2
+    }
+  ]
+}

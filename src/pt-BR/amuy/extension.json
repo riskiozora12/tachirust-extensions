@@ -1,0 +1,17 @@
+{
+  "name": "Amuy",
+  "slug": "amuy",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.amuytr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Amuy",
+      "lang": "pt-BR",
+      "baseUrl": "https://apenasmaisumyaoi.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Honeytoon",
+  "slug": "honeytoon",
+  "pkg": "eu.kanade.tachiyomi.extension.es.honeytoontr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Honeytoon",
+      "lang": "es",
+      "baseUrl": "https://honeytoon.com",
+      "versionId": 2
+    }
+  ]
+}

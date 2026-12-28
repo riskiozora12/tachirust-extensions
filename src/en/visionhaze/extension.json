@@ -1,0 +1,17 @@
+{
+  "name": "Vision Haze",
+  "slug": "visionhaze",
+  "pkg": "eu.kanade.tachiyomi.extension.en.visionhazetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Vision Haze",
+      "lang": "en",
+      "baseUrl": "https://www.visionhaze.com",
+      "versionId": 2
+    }
+  ]
+}

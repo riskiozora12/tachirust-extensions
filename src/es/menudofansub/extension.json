@@ -1,0 +1,17 @@
+{
+  "name": "Menudo-Fansub",
+  "slug": "menudofansub",
+  "pkg": "eu.kanade.tachiyomi.extension.es.menudofansubtr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Menudo-Fansub",
+      "lang": "es",
+      "baseUrl": "https://www.menudo-fansub.com",
+      "versionId": 2
+    }
+  ]
+}

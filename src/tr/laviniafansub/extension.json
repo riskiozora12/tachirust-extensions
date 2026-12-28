@@ -1,0 +1,17 @@
+{
+  "name": "Lavinia Fansub",
+  "slug": "laviniafansub",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.laviniafansubtr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Lavinia Fansub",
+      "lang": "tr",
+      "baseUrl": "https://laviniafansub.my",
+      "versionId": 2
+    }
+  ]
+}

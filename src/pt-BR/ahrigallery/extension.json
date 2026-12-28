@@ -1,0 +1,17 @@
+{
+  "name": "Ahri Gallery",
+  "slug": "ahrigallery",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.ahrigallerytr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Ahri Gallery",
+      "lang": "pt-BR",
+      "baseUrl": "https://ahri-gallery.com",
+      "versionId": 2
+    }
+  ]
+}

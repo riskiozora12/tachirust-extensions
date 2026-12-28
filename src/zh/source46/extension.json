@@ -1,0 +1,17 @@
+{
+  "name": "\u5982\u6f2b\u753b",
+  "slug": "source46",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source46tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "\u5982\u6f2b\u753b",
+      "lang": "zh",
+      "baseUrl": "https://m.rumanhua2.com",
+      "versionId": 2
+    }
+  ]
+}

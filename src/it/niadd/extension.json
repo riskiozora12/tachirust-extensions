@@ -1,0 +1,17 @@
+{
+  "name": "Niadd",
+  "slug": "niadd",
+  "pkg": "eu.kanade.tachiyomi.extension.it.niaddtr",
+  "lang": "it",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Niadd",
+      "lang": "it",
+      "baseUrl": "https://it.niadd.com",
+      "versionId": 2
+    }
+  ]
+}

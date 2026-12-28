@@ -1,0 +1,17 @@
+{
+  "name": "3Hentai",
+  "slug": "3hentai",
+  "pkg": "eu.kanade.tachiyomi.extension.ceb.3hentaitr",
+  "lang": "ceb",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "3Hentai",
+      "lang": "ceb",
+      "baseUrl": "https://3hentai.net",
+      "versionId": 2
+    }
+  ]
+}

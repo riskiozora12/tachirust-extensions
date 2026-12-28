@@ -1,0 +1,17 @@
+{
+  "name": "Tower Of God Manga Online",
+  "slug": "towerofgodmangaonline",
+  "pkg": "eu.kanade.tachiyomi.extension.en.towerofgodmangaonlinetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Tower Of God Manga Online",
+      "lang": "en",
+      "baseUrl": "https://w85.thetowerofgod.com",
+      "versionId": 2
+    }
+  ]
+}

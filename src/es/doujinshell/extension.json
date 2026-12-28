@@ -1,0 +1,17 @@
+{
+  "name": "DoujinsHell",
+  "slug": "doujinshell",
+  "pkg": "eu.kanade.tachiyomi.extension.es.doujinshelltr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "DoujinsHell",
+      "lang": "es",
+      "baseUrl": "https://doujinshell.net",
+      "versionId": 2
+    }
+  ]
+}

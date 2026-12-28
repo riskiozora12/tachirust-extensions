@@ -1,0 +1,17 @@
+{
+  "name": "ManhwaFan",
+  "slug": "manhwafan",
+  "pkg": "eu.kanade.tachiyomi.extension.en.manhwafantr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "ManhwaFan",
+      "lang": "en",
+      "baseUrl": "https://www.manhwafan.com",
+      "versionId": 2
+    }
+  ]
+}

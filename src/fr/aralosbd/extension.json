@@ -1,0 +1,17 @@
+{
+  "name": "AralosBD",
+  "slug": "aralosbd",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.aralosbdtr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "AralosBD",
+      "lang": "fr",
+      "baseUrl": "https://aralosbd.fr",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "SpyFakku",
+  "slug": "spyfakku",
+  "pkg": "eu.kanade.tachiyomi.extension.en.spyfakkutr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "SpyFakku",
+      "lang": "en",
+      "baseUrl": "https://hentalk.pw",
+      "versionId": 2
+    }
+  ]
+}

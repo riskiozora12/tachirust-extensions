@@ -1,0 +1,17 @@
+{
+  "name": "Doujins",
+  "slug": "doujins",
+  "pkg": "eu.kanade.tachiyomi.extension.en.doujinstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Doujins",
+      "lang": "en",
+      "baseUrl": "https://doujins.com",
+      "versionId": 2
+    }
+  ]
+}

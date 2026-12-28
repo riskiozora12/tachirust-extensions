@@ -1,0 +1,17 @@
+{
+  "name": "\u304c\u3046\u304c\u3046\u30e2\u30f3\u30b9\u30bf\u30fc\uff0b",
+  "slug": "source2",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.source2tr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "\u304c\u3046\u304c\u3046\u30e2\u30f3\u30b9\u30bf\u30fc\uff0b",
+      "lang": "ja",
+      "baseUrl": "https://gaugau.futabanet.jp",
+      "versionId": 2
+    }
+  ]
+}

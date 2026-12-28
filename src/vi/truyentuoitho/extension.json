@@ -1,0 +1,17 @@
+{
+  "name": "TruyenTuoiTho",
+  "slug": "truyentuoitho",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.truyentuoithotr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "TruyenTuoiTho",
+      "lang": "vi",
+      "baseUrl": "https://truyentuoitho.com",
+      "versionId": 2
+    }
+  ]
+}

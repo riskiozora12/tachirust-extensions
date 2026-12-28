@@ -1,0 +1,17 @@
+{
+  "name": "NovelDex",
+  "slug": "noveldex",
+  "pkg": "eu.kanade.tachiyomi.extension.en.noveldextr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "NovelDex",
+      "lang": "en",
+      "baseUrl": "https://noveldex.io",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Com-X",
+  "slug": "comx",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.comxtr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Com-X",
+      "lang": "ru",
+      "baseUrl": "https://ru.com-x.life",
+      "versionId": 2
+    }
+  ]
+}

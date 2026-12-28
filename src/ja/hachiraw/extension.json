@@ -1,0 +1,17 @@
+{
+  "name": "Hachiraw",
+  "slug": "hachiraw",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.hachirawtr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Hachiraw",
+      "lang": "ja",
+      "baseUrl": "https://hachiraw.net",
+      "versionId": 2
+    }
+  ]
+}

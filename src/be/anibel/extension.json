@@ -1,0 +1,17 @@
+{
+  "name": "Anibel",
+  "slug": "anibel",
+  "pkg": "eu.kanade.tachiyomi.extension.be.anibeltr",
+  "lang": "be",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Anibel",
+      "lang": "be",
+      "baseUrl": "https://anibel.net",
+      "versionId": 2
+    }
+  ]
+}

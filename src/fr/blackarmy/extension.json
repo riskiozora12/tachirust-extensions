@@ -1,0 +1,17 @@
+{
+  "name": "Black Army",
+  "slug": "blackarmy",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.blackarmytr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Black Army",
+      "lang": "fr",
+      "baseUrl": "https://blackarmy.fr",
+      "versionId": 2
+    }
+  ]
+}

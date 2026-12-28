@@ -1,0 +1,17 @@
+{
+  "name": "Zenith Scans",
+  "slug": "zenithscans",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.zenithscanstr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Zenith Scans",
+      "lang": "tr",
+      "baseUrl": "https://zenithscans.com",
+      "versionId": 2
+    }
+  ]
+}

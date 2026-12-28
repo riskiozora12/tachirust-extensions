@@ -1,0 +1,17 @@
+{
+  "name": "ReadManga18",
+  "slug": "readmanga18",
+  "pkg": "eu.kanade.tachiyomi.extension.en.readmanga18tr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "ReadManga18",
+      "lang": "en",
+      "baseUrl": "https://readmanga18.com",
+      "versionId": 2
+    }
+  ]
+}

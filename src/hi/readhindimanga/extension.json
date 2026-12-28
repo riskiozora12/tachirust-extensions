@@ -1,0 +1,17 @@
+{
+  "name": "Read Hindi Manga",
+  "slug": "readhindimanga",
+  "pkg": "eu.kanade.tachiyomi.extension.hi.readhindimangatr",
+  "lang": "hi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Read Hindi Manga",
+      "lang": "hi",
+      "baseUrl": "https://readhindimanga.app",
+      "versionId": 2
+    }
+  ]
+}

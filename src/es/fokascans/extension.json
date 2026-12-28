@@ -1,0 +1,17 @@
+{
+  "name": "FokaScans",
+  "slug": "fokascans",
+  "pkg": "eu.kanade.tachiyomi.extension.es.fokascanstr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "FokaScans",
+      "lang": "es",
+      "baseUrl": "https://fokascans.pages.dev",
+      "versionId": 2
+    }
+  ]
+}

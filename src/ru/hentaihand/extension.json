@@ -1,0 +1,17 @@
+{
+  "name": "HentaiHand",
+  "slug": "hentaihand",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.hentaihandtr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiHand",
+      "lang": "ru",
+      "baseUrl": "https://hentaihand.com",
+      "versionId": 2
+    }
+  ]
+}

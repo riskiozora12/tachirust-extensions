@@ -1,0 +1,17 @@
+{
+  "name": "Manhwa Comics",
+  "slug": "manhwacomics",
+  "pkg": "eu.kanade.tachiyomi.extension.en.manhwacomicstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Manhwa Comics",
+      "lang": "en",
+      "baseUrl": "https://manhwacomics.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Kaiji Manga Online",
+  "slug": "kaijimangaonline",
+  "pkg": "eu.kanade.tachiyomi.extension.en.kaijimangaonlinetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Kaiji Manga Online",
+      "lang": "en",
+      "baseUrl": "https://w9.kaijimanga.com",
+      "versionId": 2
+    }
+  ]
+}

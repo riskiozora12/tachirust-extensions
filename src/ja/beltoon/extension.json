@@ -1,0 +1,17 @@
+{
+  "name": "Beltoon",
+  "slug": "beltoon",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.beltoontr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Beltoon",
+      "lang": "ja",
+      "baseUrl": "https://www.beltoon.jp",
+      "versionId": 2
+    }
+  ]
+}

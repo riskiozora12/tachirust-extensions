@@ -1,0 +1,17 @@
+{
+  "name": "Leitor Reverse",
+  "slug": "leitorreverse",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.leitorreversetr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Leitor Reverse",
+      "lang": "pt-BR",
+      "baseUrl": "https://leitorreverse.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

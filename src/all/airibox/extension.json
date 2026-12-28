@@ -1,0 +1,17 @@
+{
+  "name": "Airibox",
+  "slug": "airibox",
+  "pkg": "eu.kanade.tachiyomi.extension.all.airiboxtr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Airibox",
+      "lang": "all",
+      "baseUrl": "https://airibox.top",
+      "versionId": 2
+    }
+  ]
+}

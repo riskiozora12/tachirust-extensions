@@ -1,0 +1,17 @@
+{
+  "name": "CBHentai",
+  "slug": "cbhentai",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.cbhentaitr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "CBHentai",
+      "lang": "vi",
+      "baseUrl": "https://2tencb.pro",
+      "versionId": 2
+    }
+  ]
+}

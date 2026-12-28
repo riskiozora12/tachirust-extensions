@@ -1,0 +1,17 @@
+{
+  "name": "SingManga",
+  "slug": "singmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.th.singmangatr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "SingManga",
+      "lang": "th",
+      "baseUrl": "https://www.sing-manga.com",
+      "versionId": 2
+    }
+  ]
+}

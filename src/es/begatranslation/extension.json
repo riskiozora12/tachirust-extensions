@@ -1,0 +1,17 @@
+{
+  "name": "Bega Translation",
+  "slug": "begatranslation",
+  "pkg": "eu.kanade.tachiyomi.extension.es.begatranslationtr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Bega Translation",
+      "lang": "es",
+      "baseUrl": "https://begatranslation.com",
+      "versionId": 2
+    }
+  ]
+}

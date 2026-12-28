@@ -1,0 +1,17 @@
+{
+  "name": "Hipertoon",
+  "slug": "hipertoon",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.hipertoontr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Hipertoon",
+      "lang": "pt-BR",
+      "baseUrl": "https://hipertoon.com",
+      "versionId": 2
+    }
+  ]
+}

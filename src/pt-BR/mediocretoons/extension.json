@@ -1,0 +1,17 @@
+{
+  "name": "Mediocre Toons",
+  "slug": "mediocretoons",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.mediocretoonstr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Mediocre Toons",
+      "lang": "pt-BR",
+      "baseUrl": "https://laranjatoons.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Lelscan-VF",
+  "slug": "lelscanvf",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.lelscanvftr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Lelscan-VF",
+      "lang": "fr",
+      "baseUrl": "https://www.lelscanfr.com",
+      "versionId": 2
+    }
+  ]
+}

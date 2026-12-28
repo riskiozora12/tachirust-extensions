@@ -1,0 +1,17 @@
+{
+  "name": "Aquellos Que Traducen Scan",
+  "slug": "aquellosquetraducenscan",
+  "pkg": "eu.kanade.tachiyomi.extension.es.aquellosquetraducenscantr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Aquellos Que Traducen Scan",
+      "lang": "es",
+      "baseUrl": "https://aquellosquetraducen.com",
+      "versionId": 2
+    }
+  ]
+}

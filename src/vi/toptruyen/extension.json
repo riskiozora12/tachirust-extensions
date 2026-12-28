@@ -1,0 +1,17 @@
+{
+  "name": "Top Truyen",
+  "slug": "toptruyen",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.toptruyentr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Top Truyen",
+      "lang": "vi",
+      "baseUrl": "https://www.toptruyenzone15.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Webtoonia",
+  "slug": "webtoonia",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.webtooniatr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Webtoonia",
+      "lang": "tr",
+      "baseUrl": "https://webtoonia.fun",
+      "versionId": 2
+    }
+  ]
+}

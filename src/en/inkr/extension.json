@@ -1,0 +1,17 @@
+{
+  "name": "INKR",
+  "slug": "inkr",
+  "pkg": "eu.kanade.tachiyomi.extension.en.inkrtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "INKR",
+      "lang": "en",
+      "baseUrl": "https://comics.inkr.com",
+      "versionId": 2
+    }
+  ]
+}

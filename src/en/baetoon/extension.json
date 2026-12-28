@@ -1,0 +1,17 @@
+{
+  "name": "Baetoon",
+  "slug": "baetoon",
+  "pkg": "eu.kanade.tachiyomi.extension.en.baetoontr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Baetoon",
+      "lang": "en",
+      "baseUrl": "https://baetoon.com",
+      "versionId": 2
+    }
+  ]
+}

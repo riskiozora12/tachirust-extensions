@@ -1,0 +1,17 @@
+{
+  "name": "Up-Manga",
+  "slug": "upmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.th.upmangatr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Up-Manga",
+      "lang": "th",
+      "baseUrl": "https://www.up-manga.com",
+      "versionId": 2
+    }
+  ]
+}

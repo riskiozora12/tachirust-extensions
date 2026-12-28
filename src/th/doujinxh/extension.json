@@ -1,0 +1,17 @@
+{
+  "name": "Doujinx-H",
+  "slug": "doujinxh",
+  "pkg": "eu.kanade.tachiyomi.extension.th.doujinxhtr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Doujinx-H",
+      "lang": "th",
+      "baseUrl": "https://doujinx-h.com",
+      "versionId": 2
+    }
+  ]
+}

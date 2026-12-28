@@ -1,0 +1,17 @@
+{
+  "name": "AnimeBbg",
+  "slug": "animebbg",
+  "pkg": "eu.kanade.tachiyomi.extension.es.animebbgtr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "AnimeBbg",
+      "lang": "es",
+      "baseUrl": "https://animebbg.net",
+      "versionId": 2
+    }
+  ]
+}

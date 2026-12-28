@@ -1,0 +1,17 @@
+{
+  "name": "Aurora",
+  "slug": "aurora",
+  "pkg": "eu.kanade.tachiyomi.extension.en.auroratr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Aurora",
+      "lang": "en",
+      "baseUrl": "https://comicaurora.com",
+      "versionId": 2
+    }
+  ]
+}

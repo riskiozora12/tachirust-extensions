@@ -1,0 +1,17 @@
+{
+  "name": "JenTranslation",
+  "slug": "jentranslation",
+  "pkg": "eu.kanade.tachiyomi.extension.es.jentranslationtr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "JenTranslation",
+      "lang": "es",
+      "baseUrl": "https://jentranslation11.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

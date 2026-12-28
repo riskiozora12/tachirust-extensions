@@ -1,0 +1,17 @@
+{
+  "name": "Read Jujutsu Kaisen Manga Online",
+  "slug": "readjujutsukaisenmangaonline",
+  "pkg": "eu.kanade.tachiyomi.extension.en.readjujutsukaisenmangaonlinetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Read Jujutsu Kaisen Manga Online",
+      "lang": "en",
+      "baseUrl": "https://ww7.readjujutsukaisen.com",
+      "versionId": 2
+    }
+  ]
+}

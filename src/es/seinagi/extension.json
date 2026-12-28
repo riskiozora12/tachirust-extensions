@@ -1,0 +1,17 @@
+{
+  "name": "Seinagi",
+  "slug": "seinagi",
+  "pkg": "eu.kanade.tachiyomi.extension.es.seinagitr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Seinagi",
+      "lang": "es",
+      "baseUrl": "https://online.seinagi.org.es",
+      "versionId": 2
+    }
+  ]
+}

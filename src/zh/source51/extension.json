@@ -1,0 +1,17 @@
+{
+  "name": "\u6211\u7231\u6f2b\u753b",
+  "slug": "source51",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source51tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "\u6211\u7231\u6f2b\u753b",
+      "lang": "zh",
+      "baseUrl": "https://www.woimh.com",
+      "versionId": 2
+    }
+  ]
+}

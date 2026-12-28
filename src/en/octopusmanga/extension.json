@@ -1,0 +1,17 @@
+{
+  "name": "OctopusManga",
+  "slug": "octopusmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.en.octopusmangatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "OctopusManga",
+      "lang": "en",
+      "baseUrl": "https://octopusmanga.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Fropi",
+  "slug": "fropi",
+  "pkg": "eu.kanade.tachiyomi.extension.en.fropitr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Fropi",
+      "lang": "en",
+      "baseUrl": "https://fropi.net",
+      "versionId": 2
+    }
+  ]
+}

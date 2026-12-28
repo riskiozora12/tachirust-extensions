@@ -1,0 +1,17 @@
+{
+  "name": "\ub9dd\uac00\ud1a0\ub07c",
+  "slug": "source6",
+  "pkg": "eu.kanade.tachiyomi.extension.ko.source6tr",
+  "lang": "ko",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "\ub9dd\uac00\ud1a0\ub07c",
+      "lang": "ko",
+      "baseUrl": "https://mg.mangatoki2.com",
+      "versionId": 2
+    }
+  ]
+}

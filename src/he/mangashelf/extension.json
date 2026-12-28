@@ -1,0 +1,17 @@
+{
+  "name": "MangaShelf",
+  "slug": "mangashelf",
+  "pkg": "eu.kanade.tachiyomi.extension.he.mangashelftr",
+  "lang": "he",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MangaShelf",
+      "lang": "he",
+      "baseUrl": "https://mangashelf.co.il",
+      "versionId": 2
+    }
+  ]
+}

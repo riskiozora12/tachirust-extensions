@@ -1,0 +1,17 @@
+{
+  "name": "Manhastro",
+  "slug": "manhastro",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.manhastrotr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Manhastro",
+      "lang": "pt-BR",
+      "baseUrl": "https://manhastro.net",
+      "versionId": 2
+    }
+  ]
+}

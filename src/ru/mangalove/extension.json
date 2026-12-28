@@ -1,0 +1,17 @@
+{
+  "name": "MangaLove",
+  "slug": "mangalove",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.mangalovetr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MangaLove",
+      "lang": "ru",
+      "baseUrl": "https://mangalove.ru",
+      "versionId": 2
+    }
+  ]
+}

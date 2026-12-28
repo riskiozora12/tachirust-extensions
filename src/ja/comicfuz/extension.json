@@ -1,0 +1,17 @@
+{
+  "name": "COMIC FUZ",
+  "slug": "comicfuz",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.comicfuztr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "COMIC FUZ",
+      "lang": "ja",
+      "baseUrl": "https://comic-fuz.com",
+      "versionId": 2
+    }
+  ]
+}

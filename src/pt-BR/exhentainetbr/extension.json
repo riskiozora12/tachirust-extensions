@@ -1,0 +1,17 @@
+{
+  "name": "ExHentai.net.br",
+  "slug": "exhentainetbr",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.exhentainetbrtr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "ExHentai.net.br",
+      "lang": "pt-BR",
+      "baseUrl": "https://exhentai.net.br",
+      "versionId": 2
+    }
+  ]
+}

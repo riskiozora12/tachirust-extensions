@@ -1,0 +1,17 @@
+{
+  "name": "NexusScanlation",
+  "slug": "nexusscanlation",
+  "pkg": "eu.kanade.tachiyomi.extension.es.nexusscanlationtr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "NexusScanlation",
+      "lang": "es",
+      "baseUrl": "https://nexusscanlation.com",
+      "versionId": 2
+    }
+  ]
+}

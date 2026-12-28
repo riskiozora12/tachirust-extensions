@@ -1,0 +1,17 @@
+{
+  "name": "Dark Room Fansub",
+  "slug": "darkroomfansub",
+  "pkg": "eu.kanade.tachiyomi.extension.es.darkroomfansubtr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Dark Room Fansub",
+      "lang": "es",
+      "baseUrl": "https://lector-darkroomfansub.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "ReiManga",
+  "slug": "reimanga",
+  "pkg": "eu.kanade.tachiyomi.extension.en.reimangatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "ReiManga",
+      "lang": "en",
+      "baseUrl": "https://reimanga.net",
+      "versionId": 2
+    }
+  ]
+}

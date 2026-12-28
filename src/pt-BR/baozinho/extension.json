@@ -1,0 +1,17 @@
+{
+  "name": "Baozinho",
+  "slug": "baozinho",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.baozinhotr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Baozinho",
+      "lang": "pt-BR",
+      "baseUrl": "https://baozinho.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "vomic",
+  "slug": "vomic",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.vomictr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "vomic",
+      "lang": "zh",
+      "baseUrl": "https://vomicmh.com",
+      "versionId": 2
+    }
+  ]
+}

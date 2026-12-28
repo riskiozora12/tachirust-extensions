@@ -1,0 +1,17 @@
+{
+  "name": "SNSCOEUR",
+  "slug": "snscoeur",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.snscoeurtr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "SNSCOEUR",
+      "lang": "tr",
+      "baseUrl": "https://snscoeurturkey.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

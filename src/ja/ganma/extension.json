@@ -1,0 +1,17 @@
+{
+  "name": "GANMA!",
+  "slug": "ganma",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.ganmatr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "GANMA!",
+      "lang": "ja",
+      "baseUrl": "https://ganma.jp",
+      "versionId": 2
+    }
+  ]
+}

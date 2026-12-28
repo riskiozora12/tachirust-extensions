@@ -1,0 +1,17 @@
+{
+  "name": "ManhwaBreakup",
+  "slug": "manhwabreakup",
+  "pkg": "eu.kanade.tachiyomi.extension.th.manhwabreakuptr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "ManhwaBreakup",
+      "lang": "th",
+      "baseUrl": "https://www.manhwabreakup.com",
+      "versionId": 2
+    }
+  ]
+}

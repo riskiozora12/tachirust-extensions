@@ -1,0 +1,17 @@
+{
+  "name": "Colorcito Toons",
+  "slug": "colorcitotoons",
+  "pkg": "eu.kanade.tachiyomi.extension.es.colorcitotoonstr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Colorcito Toons",
+      "lang": "es",
+      "baseUrl": "https://colorcitotoons.site",
+      "versionId": 2
+    }
+  ]
+}

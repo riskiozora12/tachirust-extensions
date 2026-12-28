@@ -1,0 +1,17 @@
+{
+  "name": "MangaTime",
+  "slug": "mangatime",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.mangatimetr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MangaTime",
+      "lang": "ar",
+      "baseUrl": "https://mangatime.org",
+      "versionId": 2
+    }
+  ]
+}

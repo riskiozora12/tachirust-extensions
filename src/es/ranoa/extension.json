@@ -1,0 +1,17 @@
+{
+  "name": "Ranoa",
+  "slug": "ranoa",
+  "pkg": "eu.kanade.tachiyomi.extension.es.ranoatr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Ranoa",
+      "lang": "es",
+      "baseUrl": "https://www.ranoa.lat",
+      "versionId": 2
+    }
+  ]
+}

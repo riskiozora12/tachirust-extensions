@@ -1,0 +1,17 @@
+{
+  "name": "Ori Manga",
+  "slug": "orimanga",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.orimangatr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Ori Manga",
+      "lang": "tr",
+      "baseUrl": "https://orimanga.net",
+      "versionId": 2
+    }
+  ]
+}

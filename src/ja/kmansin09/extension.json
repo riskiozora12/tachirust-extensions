@@ -1,0 +1,17 @@
+{
+  "name": "Kmansin09",
+  "slug": "kmansin09",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.kmansin09tr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Kmansin09",
+      "lang": "ja",
+      "baseUrl": "https://kmansin09.top",
+      "versionId": 2
+    }
+  ]
+}

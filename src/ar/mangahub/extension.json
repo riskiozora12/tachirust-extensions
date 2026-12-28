@@ -1,0 +1,17 @@
+{
+  "name": "MangaHub",
+  "slug": "mangahub",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.mangahubtr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "MangaHub",
+      "lang": "ar",
+      "baseUrl": "https://mangaxhentai.com",
+      "versionId": 2
+    }
+  ]
+}

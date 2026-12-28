@@ -1,0 +1,17 @@
+{
+  "name": "Mangatown",
+  "slug": "mangatown",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangatowntr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Mangatown",
+      "lang": "en",
+      "baseUrl": "https://www.mangatown.com",
+      "versionId": 2
+    }
+  ]
+}

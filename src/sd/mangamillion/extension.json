@@ -1,0 +1,17 @@
+{
+  "name": "Manga Million",
+  "slug": "mangamillion",
+  "pkg": "eu.kanade.tachiyomi.extension.sd.mangamilliontr",
+  "lang": "sd",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Manga Million",
+      "lang": "sd",
+      "baseUrl": "https://mangamillion.shueisha.co.jp",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "MoeTruyen",
+  "slug": "moetruyen",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.moetruyentr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MoeTruyen",
+      "lang": "vi",
+      "baseUrl": "https://moetruyen.net",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "UAManga",
+  "slug": "uamanga",
+  "pkg": "eu.kanade.tachiyomi.extension.uk.uamangatr",
+  "lang": "uk",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "UAManga",
+      "lang": "uk",
+      "baseUrl": "https://uamanga.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Mangabz",
+  "slug": "mangabz",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.mangabztr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Mangabz",
+      "lang": "zh",
+      "baseUrl": "https://mangabz.com",
+      "versionId": 2
+    }
+  ]
+}

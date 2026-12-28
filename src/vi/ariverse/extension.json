@@ -1,0 +1,17 @@
+{
+  "name": "Ariverse",
+  "slug": "ariverse",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.ariversetr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Ariverse",
+      "lang": "vi",
+      "baseUrl": "https://arigl.xyz",
+      "versionId": 2
+    }
+  ]
+}

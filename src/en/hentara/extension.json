@@ -1,0 +1,17 @@
+{
+  "name": "Hentara",
+  "slug": "hentara",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hentaratr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hentara",
+      "lang": "en",
+      "baseUrl": "https://hentara.com",
+      "versionId": 2
+    }
+  ]
+}

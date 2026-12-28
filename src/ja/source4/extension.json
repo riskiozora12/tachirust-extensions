@@ -1,0 +1,17 @@
+{
+  "name": "\u30de\u30f3\u30ac\u307b\u3063\u3068",
+  "slug": "source4",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.source4tr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\u30de\u30f3\u30ac\u307b\u3063\u3068",
+      "lang": "ja",
+      "baseUrl": "https://web.mangahot.jp",
+      "versionId": 2
+    }
+  ]
+}

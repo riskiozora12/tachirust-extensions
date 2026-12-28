@@ -1,0 +1,17 @@
+{
+  "name": "DiamondFansub",
+  "slug": "diamondfansub",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.diamondfansubtr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "DiamondFansub",
+      "lang": "tr",
+      "baseUrl": "https://diamondfansub.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "PizzariaScan",
+  "slug": "pizzariascan",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.pizzariascantr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "PizzariaScan",
+      "lang": "pt-BR",
+      "baseUrl": "https://pizzariacomics.com",
+      "versionId": 2
+    }
+  ]
+}

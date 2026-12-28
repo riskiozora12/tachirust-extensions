@@ -1,0 +1,17 @@
+{
+  "name": "Metart Hunter",
+  "slug": "metarthunter",
+  "pkg": "eu.kanade.tachiyomi.extension.all.metarthuntertr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Metart Hunter",
+      "lang": "all",
+      "baseUrl": "https://www.metarthunter.com",
+      "versionId": 2
+    }
+  ]
+}

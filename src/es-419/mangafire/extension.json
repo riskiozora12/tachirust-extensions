@@ -1,0 +1,17 @@
+{
+  "name": "MangaFire",
+  "slug": "mangafire",
+  "pkg": "eu.kanade.tachiyomi.extension.es.mangafire2tr",
+  "lang": "es-419",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaFire",
+      "lang": "es-419",
+      "baseUrl": "https://mangafire.to",
+      "versionId": 2
+    }
+  ]
+}

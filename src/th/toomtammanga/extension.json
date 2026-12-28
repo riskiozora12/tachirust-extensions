@@ -1,0 +1,17 @@
+{
+  "name": "ToomTam-Manga",
+  "slug": "toomtammanga",
+  "pkg": "eu.kanade.tachiyomi.extension.th.toomtammangatr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "ToomTam-Manga",
+      "lang": "th",
+      "baseUrl": "https://toomtam-manga.com",
+      "versionId": 2
+    }
+  ]
+}

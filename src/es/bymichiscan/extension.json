@@ -1,0 +1,17 @@
+{
+  "name": "Bymichi Scan",
+  "slug": "bymichiscan",
+  "pkg": "eu.kanade.tachiyomi.extension.es.bymichiscantr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Bymichi Scan",
+      "lang": "es",
+      "baseUrl": "https://bymichiby.com",
+      "versionId": 2
+    }
+  ]
+}

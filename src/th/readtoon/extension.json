@@ -1,0 +1,17 @@
+{
+  "name": "ReadToon",
+  "slug": "readtoon",
+  "pkg": "eu.kanade.tachiyomi.extension.th.readtoontr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "ReadToon",
+      "lang": "th",
+      "baseUrl": "https://readtoon.com",
+      "versionId": 2
+    }
+  ]
+}

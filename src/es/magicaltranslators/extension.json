@@ -1,0 +1,17 @@
+{
+  "name": "Magical Translators",
+  "slug": "magicaltranslators",
+  "pkg": "eu.kanade.tachiyomi.extension.es.magicaltranslatorstr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Magical Translators",
+      "lang": "es",
+      "baseUrl": "https://mahoushoujobu.com",
+      "versionId": 2
+    }
+  ]
+}

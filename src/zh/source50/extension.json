@@ -1,0 +1,17 @@
+{
+  "name": "\u7d33\u58eb\u6f2b\u756b",
+  "slug": "source50",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source50tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "\u7d33\u58eb\u6f2b\u756b",
+      "lang": "zh",
+      "baseUrl": "https://www.cloudwn.shop",
+      "versionId": 2
+    }
+  ]
+}

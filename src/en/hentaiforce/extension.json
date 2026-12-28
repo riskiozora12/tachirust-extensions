@@ -1,0 +1,17 @@
+{
+  "name": "HentaiForce",
+  "slug": "hentaiforce",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hentaiforcetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiForce",
+      "lang": "en",
+      "baseUrl": "https://hentaiforce.net",
+      "versionId": 2
+    }
+  ]
+}

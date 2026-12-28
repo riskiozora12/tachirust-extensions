@@ -1,0 +1,17 @@
+{
+  "name": "MyHentaiComics",
+  "slug": "myhentaicomics",
+  "pkg": "eu.kanade.tachiyomi.extension.en.myhentaicomicstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "MyHentaiComics",
+      "lang": "en",
+      "baseUrl": "https://myhentaicomics.com",
+      "versionId": 2
+    }
+  ]
+}

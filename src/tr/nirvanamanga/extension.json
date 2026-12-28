@@ -1,0 +1,17 @@
+{
+  "name": "Nirvana Manga",
+  "slug": "nirvanamanga",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.nirvanamangatr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Nirvana Manga",
+      "lang": "tr",
+      "baseUrl": "https://nirvanamanga.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Eski Mangalar",
+  "slug": "eskimangalar",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.eskimangalartr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Eski Mangalar",
+      "lang": "tr",
+      "baseUrl": "https://eskimangalar.com",
+      "versionId": 2
+    }
+  ]
+}

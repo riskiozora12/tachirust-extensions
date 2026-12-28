@@ -1,0 +1,17 @@
+{
+  "name": "18 Porn Comic",
+  "slug": "18porncomic",
+  "pkg": "eu.kanade.tachiyomi.extension.en.18porncomictr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "18 Porn Comic",
+      "lang": "en",
+      "baseUrl": "https://18porncomic.com",
+      "versionId": 2
+    }
+  ]
+}

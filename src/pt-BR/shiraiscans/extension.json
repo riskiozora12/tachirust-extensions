@@ -1,0 +1,17 @@
+{
+  "name": "Shirai Scans",
+  "slug": "shiraiscans",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.shiraiscanstr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Shirai Scans",
+      "lang": "pt-BR",
+      "baseUrl": "https://shiraixis.space",
+      "versionId": 2
+    }
+  ]
+}

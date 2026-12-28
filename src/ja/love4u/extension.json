@@ -1,0 +1,17 @@
+{
+  "name": "Love4u",
+  "slug": "love4u",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.love4utr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Love4u",
+      "lang": "ja",
+      "baseUrl": "https://love4u.net",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "GakaMangas",
+  "slug": "gakamangas",
+  "pkg": "eu.kanade.tachiyomi.extension.en.gakamangastr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "GakaMangas",
+      "lang": "en",
+      "baseUrl": "https://gakamangas.com",
+      "versionId": 2
+    }
+  ]
+}

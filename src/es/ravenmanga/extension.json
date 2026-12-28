@@ -1,0 +1,17 @@
+{
+  "name": "RavenManga",
+  "slug": "ravenmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.es.ravenmangatr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "RavenManga",
+      "lang": "es",
+      "baseUrl": "https://raventard.xyz",
+      "versionId": 2
+    }
+  ]
+}

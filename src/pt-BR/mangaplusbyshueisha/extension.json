@@ -1,0 +1,17 @@
+{
+  "name": "MANGA Plus by SHUEISHA",
+  "slug": "mangaplusbyshueisha",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.mangaplusbyshueishatr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MANGA Plus by SHUEISHA",
+      "lang": "pt-BR",
+      "baseUrl": "https://mangaplus.shueisha.co.jp",
+      "versionId": 2
+    }
+  ]
+}

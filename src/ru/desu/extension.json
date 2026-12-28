@@ -1,0 +1,17 @@
+{
+  "name": "Desu",
+  "slug": "desu",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.desutr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Desu",
+      "lang": "ru",
+      "baseUrl": "https://desu.uno",
+      "versionId": 2
+    }
+  ]
+}

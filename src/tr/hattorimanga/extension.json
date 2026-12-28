@@ -1,0 +1,17 @@
+{
+  "name": "Hattori Manga",
+  "slug": "hattorimanga",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.hattorimangatr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hattori Manga",
+      "lang": "tr",
+      "baseUrl": "https://hattorimanga.net",
+      "versionId": 2
+    }
+  ]
+}

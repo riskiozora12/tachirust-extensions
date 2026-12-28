@@ -1,0 +1,17 @@
+{
+  "name": "Rncalation",
+  "slug": "rncalation",
+  "pkg": "eu.kanade.tachiyomi.extension.es.rncalationtr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Rncalation",
+      "lang": "es",
+      "baseUrl": "https://rncalation.online",
+      "versionId": 2
+    }
+  ]
+}

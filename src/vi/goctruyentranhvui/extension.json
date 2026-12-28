@@ -1,0 +1,17 @@
+{
+  "name": "Goc Truyen Tranh Vui",
+  "slug": "goctruyentranhvui",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.goctruyentranhvuitr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Goc Truyen Tranh Vui",
+      "lang": "vi",
+      "baseUrl": "https://goctruyentranhvui41.com",
+      "versionId": 2
+    }
+  ]
+}

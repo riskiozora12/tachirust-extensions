@@ -1,0 +1,17 @@
+{
+  "name": "Hentai Origines",
+  "slug": "hentaiorigines",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.hentaioriginestr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hentai Origines",
+      "lang": "fr",
+      "baseUrl": "https://hentai-origines.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "HentaiNexus",
+  "slug": "hentainexus",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hentainexustr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiNexus",
+      "lang": "en",
+      "baseUrl": "https://hentainexus.com",
+      "versionId": 2
+    }
+  ]
+}

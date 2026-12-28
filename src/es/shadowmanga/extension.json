@@ -1,0 +1,17 @@
+{
+  "name": "Shadow Manga",
+  "slug": "shadowmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.es.shadowmangatr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Shadow Manga",
+      "lang": "es",
+      "baseUrl": "https://shademanga.com",
+      "versionId": 2
+    }
+  ]
+}

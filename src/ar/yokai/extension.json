@@ -1,0 +1,17 @@
+{
+  "name": "Yokai",
+  "slug": "yokai",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.yokaitr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Yokai",
+      "lang": "ar",
+      "baseUrl": "https://yokai-team.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

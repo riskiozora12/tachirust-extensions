@@ -1,0 +1,17 @@
+{
+  "name": "NineGrid",
+  "slug": "ninegrid",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.ninegridtr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "NineGrid",
+      "lang": "ru",
+      "baseUrl": "https://9grid.cc",
+      "versionId": 2
+    }
+  ]
+}

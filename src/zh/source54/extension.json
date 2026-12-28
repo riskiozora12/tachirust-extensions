@@ -1,0 +1,17 @@
+{
+  "name": "\u4e00\u672c\u6f2b\u753b",
+  "slug": "source54",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source54tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "\u4e00\u672c\u6f2b\u753b",
+      "lang": "zh",
+      "baseUrl": "https://www.yibenmanhua.com",
+      "versionId": 2
+    }
+  ]
+}

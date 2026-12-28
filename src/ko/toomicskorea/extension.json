@@ -1,0 +1,17 @@
+{
+  "name": "Toomics Korea",
+  "slug": "toomicskorea",
+  "pkg": "eu.kanade.tachiyomi.extension.ko.toomicskoreatr",
+  "lang": "ko",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Toomics Korea",
+      "lang": "ko",
+      "baseUrl": "https://m.toomics.com",
+      "versionId": 2
+    }
+  ]
+}

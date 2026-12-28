@@ -1,0 +1,17 @@
+{
+  "name": "Philia Scans",
+  "slug": "philiascans",
+  "pkg": "eu.kanade.tachiyomi.extension.en.philiascanstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Philia Scans",
+      "lang": "en",
+      "baseUrl": "https://philiascans.org",
+      "versionId": 2
+    }
+  ]
+}

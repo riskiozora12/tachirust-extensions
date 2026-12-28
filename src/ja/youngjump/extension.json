@@ -1,0 +1,17 @@
+{
+  "name": "Young Jump+",
+  "slug": "youngjump",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.youngjumptr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Young Jump+",
+      "lang": "ja",
+      "baseUrl": "https://ynjn.jp",
+      "versionId": 2
+    }
+  ]
+}

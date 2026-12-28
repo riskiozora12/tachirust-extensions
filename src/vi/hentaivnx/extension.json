@@ -1,0 +1,17 @@
+{
+  "name": "HentaiVNx",
+  "slug": "hentaivnx",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.hentaivnxtr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiVNx",
+      "lang": "vi",
+      "baseUrl": "https://www.hentaivnx.com",
+      "versionId": 2
+    }
+  ]
+}

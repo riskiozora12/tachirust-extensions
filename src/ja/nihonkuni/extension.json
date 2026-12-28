@@ -1,0 +1,17 @@
+{
+  "name": "NihonKuni",
+  "slug": "nihonkuni",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.nihonkunitr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "NihonKuni",
+      "lang": "ja",
+      "baseUrl": "https://nihonkuni.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Onvatrad",
+  "slug": "onvatrad",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.onvatradtr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Onvatrad",
+      "lang": "fr",
+      "baseUrl": "https://onvatrad.net",
+      "versionId": 2
+    }
+  ]
+}

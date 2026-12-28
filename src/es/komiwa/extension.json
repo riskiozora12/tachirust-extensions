@@ -1,0 +1,17 @@
+{
+  "name": "Komiwa",
+  "slug": "komiwa",
+  "pkg": "eu.kanade.tachiyomi.extension.es.komiwatr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Komiwa",
+      "lang": "es",
+      "baseUrl": "https://www.komiwa.net",
+      "versionId": 2
+    }
+  ]
+}

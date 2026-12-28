@@ -1,0 +1,17 @@
+{
+  "name": "HariManga.co.uk",
+  "slug": "harimangacouk",
+  "pkg": "eu.kanade.tachiyomi.extension.en.harimangacouktr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "HariManga.co.uk",
+      "lang": "en",
+      "baseUrl": "https://www.harimanga.co.uk",
+      "versionId": 2
+    }
+  ]
+}

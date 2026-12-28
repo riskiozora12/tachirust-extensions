@@ -1,0 +1,17 @@
+{
+  "name": "Ichicomi",
+  "slug": "ichicomi",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.ichicomitr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Ichicomi",
+      "lang": "ja",
+      "baseUrl": "https://ichicomi.com",
+      "versionId": 2
+    }
+  ]
+}

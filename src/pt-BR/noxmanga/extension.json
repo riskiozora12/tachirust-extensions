@@ -1,0 +1,17 @@
+{
+  "name": "NoxManga",
+  "slug": "noxmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.noxmangatr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "NoxManga",
+      "lang": "pt-BR",
+      "baseUrl": "https://noxmangas.org",
+      "versionId": 2
+    }
+  ]
+}

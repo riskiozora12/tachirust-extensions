@@ -1,0 +1,17 @@
+{
+  "name": "Monte Tai",
+  "slug": "montetai",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.montetaitr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Monte Tai",
+      "lang": "pt-BR",
+      "baseUrl": "https://montetaiscanlator.xyz",
+      "versionId": 2
+    }
+  ]
+}

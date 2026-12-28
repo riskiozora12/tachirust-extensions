@@ -1,0 +1,17 @@
+{
+  "name": "Dragon Ball Multiverse",
+  "slug": "dragonballmultiverse",
+  "pkg": "eu.kanade.tachiyomi.extension.lmo.dragonballmultiversetr",
+  "lang": "lmo",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Dragon Ball Multiverse",
+      "lang": "lmo",
+      "baseUrl": "https://www.dragonball-multiverse.com",
+      "versionId": 2
+    }
+  ]
+}

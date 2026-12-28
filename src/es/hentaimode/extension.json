@@ -1,0 +1,17 @@
+{
+  "name": "HentaiMode",
+  "slug": "hentaimode",
+  "pkg": "eu.kanade.tachiyomi.extension.es.hentaimodetr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiMode",
+      "lang": "es",
+      "baseUrl": "https://hentaimode.com",
+      "versionId": 2
+    }
+  ]
+}

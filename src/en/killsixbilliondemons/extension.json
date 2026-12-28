@@ -1,0 +1,17 @@
+{
+  "name": "KillSixBillionDemons",
+  "slug": "killsixbilliondemons",
+  "pkg": "eu.kanade.tachiyomi.extension.en.killsixbilliondemonstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "KillSixBillionDemons",
+      "lang": "en",
+      "baseUrl": "https://killsixbilliondemons.com",
+      "versionId": 2
+    }
+  ]
+}

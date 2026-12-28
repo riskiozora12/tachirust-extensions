@@ -1,0 +1,17 @@
+{
+  "name": "Oblivion Scans",
+  "slug": "oblivionscans",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.oblivionscanstr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Oblivion Scans",
+      "lang": "tr",
+      "baseUrl": "https://oblivionscans.com",
+      "versionId": 2
+    }
+  ]
+}

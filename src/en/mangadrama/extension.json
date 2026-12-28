@@ -1,0 +1,17 @@
+{
+  "name": "Manga Drama",
+  "slug": "mangadrama",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangadramatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Manga Drama",
+      "lang": "en",
+      "baseUrl": "https://mangadrama.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "MangaDash",
+  "slug": "mangadash",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.mangadashtr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaDash",
+      "lang": "pt-BR",
+      "baseUrl": "https://mangadash.net",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "NetTruyenS (unoriginal)",
+  "slug": "nettruyensunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.nettruyensunoriginaltr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "NetTruyenS (unoriginal)",
+      "lang": "vi",
+      "baseUrl": "https://nettruyen17s.com",
+      "versionId": 2
+    }
+  ]
+}

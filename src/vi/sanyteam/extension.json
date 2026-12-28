@@ -1,0 +1,17 @@
+{
+  "name": "Sany Team",
+  "slug": "sanyteam",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.sanyteamtr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Sany Team",
+      "lang": "vi",
+      "baseUrl": "https://teamsany.com",
+      "versionId": 2
+    }
+  ]
+}

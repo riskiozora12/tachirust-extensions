@@ -1,0 +1,17 @@
+{
+  "name": "Piccoma",
+  "slug": "piccoma",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.piccomatr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Piccoma",
+      "lang": "ja",
+      "baseUrl": "https://piccoma.com",
+      "versionId": 2
+    }
+  ]
+}

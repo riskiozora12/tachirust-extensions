@@ -1,0 +1,17 @@
+{
+  "name": "Jump Rookie!",
+  "slug": "jumprookie",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.jumprookietr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Jump Rookie!",
+      "lang": "ja",
+      "baseUrl": "https://rookie.shonenjump.com",
+      "versionId": 2
+    }
+  ]
+}

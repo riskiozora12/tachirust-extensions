@@ -1,0 +1,17 @@
+{
+  "name": "Kami Sama Explorer",
+  "slug": "kamisamaexplorer",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.kamisamaexplorertr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Kami Sama Explorer",
+      "lang": "pt-BR",
+      "baseUrl": "https://leitor.kamisama.com.br",
+      "versionId": 2
+    }
+  ]
+}

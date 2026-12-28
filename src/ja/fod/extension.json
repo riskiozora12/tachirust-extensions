@@ -1,0 +1,17 @@
+{
+  "name": "FOD",
+  "slug": "fod",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.fodtr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "FOD",
+      "lang": "ja",
+      "baseUrl": "https://manga.fod.fujitv.co.jp",
+      "versionId": 2
+    }
+  ]
+}

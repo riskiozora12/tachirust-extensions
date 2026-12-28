@@ -1,0 +1,17 @@
+{
+  "name": "Shadow Manga (+18)",
+  "slug": "shadowmanga18",
+  "pkg": "eu.kanade.tachiyomi.extension.es.shadowmanga18tr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Shadow Manga (+18)",
+      "lang": "es",
+      "baseUrl": "https://shademanga.com",
+      "versionId": 2
+    }
+  ]
+}

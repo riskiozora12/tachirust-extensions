@@ -1,0 +1,17 @@
+{
+  "name": "HQ Now!",
+  "slug": "hqnow",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.hqnowtr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "HQ Now!",
+      "lang": "pt-BR",
+      "baseUrl": "https://www.hq-now.com",
+      "versionId": 2
+    }
+  ]
+}

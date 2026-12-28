@@ -1,0 +1,17 @@
+{
+  "name": "Read Comics Online",
+  "slug": "readcomicsonline",
+  "pkg": "eu.kanade.tachiyomi.extension.en.readcomicsonlinetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Read Comics Online",
+      "lang": "en",
+      "baseUrl": "https://readcomicsonline.ru",
+      "versionId": 2
+    }
+  ]
+}

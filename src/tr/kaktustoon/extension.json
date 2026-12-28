@@ -1,0 +1,17 @@
+{
+  "name": "Kaktustoon",
+  "slug": "kaktustoon",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.kaktustoontr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Kaktustoon",
+      "lang": "tr",
+      "baseUrl": "https://kaktustoon.com",
+      "versionId": 2
+    }
+  ]
+}

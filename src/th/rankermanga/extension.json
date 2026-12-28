@@ -1,0 +1,17 @@
+{
+  "name": "Ranker-Manga",
+  "slug": "rankermanga",
+  "pkg": "eu.kanade.tachiyomi.extension.th.rankermangatr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Ranker-Manga",
+      "lang": "th",
+      "baseUrl": "https://www.ranker-manga.com",
+      "versionId": 2
+    }
+  ]
+}

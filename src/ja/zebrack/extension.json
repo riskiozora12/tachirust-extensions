@@ -1,0 +1,17 @@
+{
+  "name": "Zebrack",
+  "slug": "zebrack",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.zebracktr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Zebrack",
+      "lang": "ja",
+      "baseUrl": "https://zebrack-comic.shueisha.co.jp",
+      "versionId": 2
+    }
+  ]
+}

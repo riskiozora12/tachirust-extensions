@@ -1,0 +1,17 @@
+{
+  "name": "ManhwaZone",
+  "slug": "manhwazone",
+  "pkg": "eu.kanade.tachiyomi.extension.en.manhwazonetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "ManhwaZone",
+      "lang": "en",
+      "baseUrl": "https://manhwazone.com",
+      "versionId": 2
+    }
+  ]
+}

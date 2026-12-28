@@ -1,0 +1,17 @@
+{
+  "name": "Nano-Manga",
+  "slug": "nanomanga",
+  "pkg": "eu.kanade.tachiyomi.extension.th.nanomangatr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Nano-Manga",
+      "lang": "th",
+      "baseUrl": "https://nano-manga.com",
+      "versionId": 2
+    }
+  ]
+}

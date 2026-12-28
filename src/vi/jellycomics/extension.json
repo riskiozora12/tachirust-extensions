@@ -1,0 +1,17 @@
+{
+  "name": "Jelly Comics",
+  "slug": "jellycomics",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.jellycomicstr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Jelly Comics",
+      "lang": "vi",
+      "baseUrl": "https://jellycomics.online",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "LuotTruyen",
+  "slug": "luottruyen",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.luottruyentr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "LuotTruyen",
+      "lang": "vi",
+      "baseUrl": "https://luottruyen999.com",
+      "versionId": 2
+    }
+  ]
+}

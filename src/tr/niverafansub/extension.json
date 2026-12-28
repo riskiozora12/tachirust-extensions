@@ -1,0 +1,17 @@
+{
+  "name": "Nivera Fansub",
+  "slug": "niverafansub",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.niverafansubtr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Nivera Fansub",
+      "lang": "tr",
+      "baseUrl": "https://niverafansub.dev",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "CrunchyScan (unoriginal)",
+  "slug": "crunchyscanunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.crunchyscanunoriginaltr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "CrunchyScan (unoriginal)",
+      "lang": "fr",
+      "baseUrl": "https://crunchyscan.st",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Yabai",
+  "slug": "yabai",
+  "pkg": "eu.kanade.tachiyomi.extension.all.yabaitr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Yabai",
+      "lang": "all",
+      "baseUrl": "https://yabai.si",
+      "versionId": 2
+    }
+  ]
+}

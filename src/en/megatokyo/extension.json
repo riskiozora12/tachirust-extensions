@@ -1,0 +1,17 @@
+{
+  "name": "Megatokyo",
+  "slug": "megatokyo",
+  "pkg": "eu.kanade.tachiyomi.extension.en.megatokyotr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Megatokyo",
+      "lang": "en",
+      "baseUrl": "https://megatokyo.com",
+      "versionId": 2
+    }
+  ]
+}

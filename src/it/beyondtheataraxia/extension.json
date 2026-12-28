@@ -1,0 +1,17 @@
+{
+  "name": "Beyond The Ataraxia",
+  "slug": "beyondtheataraxia",
+  "pkg": "eu.kanade.tachiyomi.extension.it.beyondtheataraxiatr",
+  "lang": "it",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Beyond The Ataraxia",
+      "lang": "it",
+      "baseUrl": "https://www.beyondtheataraxia.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Hentai Image",
+  "slug": "hentaiimage",
+  "pkg": "eu.kanade.tachiyomi.extension.all.hentaiimagetr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hentai Image",
+      "lang": "all",
+      "baseUrl": "https://hentai-img.com",
+      "versionId": 2
+    }
+  ]
+}

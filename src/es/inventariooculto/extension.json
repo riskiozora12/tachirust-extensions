@@ -1,0 +1,17 @@
+{
+  "name": "Inventario Oculto",
+  "slug": "inventariooculto",
+  "pkg": "eu.kanade.tachiyomi.extension.es.inventarioocultotr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Inventario Oculto",
+      "lang": "es",
+      "baseUrl": "https://inventariooculto.com",
+      "versionId": 2
+    }
+  ]
+}

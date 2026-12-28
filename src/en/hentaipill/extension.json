@@ -1,0 +1,17 @@
+{
+  "name": "HentaiPill",
+  "slug": "hentaipill",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hentaipilltr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiPill",
+      "lang": "en",
+      "baseUrl": "https://hentaipill.com",
+      "versionId": 2
+    }
+  ]
+}

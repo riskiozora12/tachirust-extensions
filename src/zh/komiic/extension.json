@@ -1,0 +1,17 @@
+{
+  "name": "Komiic",
+  "slug": "komiic",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.komiictr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Komiic",
+      "lang": "zh",
+      "baseUrl": "https://komiic.com",
+      "versionId": 2
+    }
+  ]
+}

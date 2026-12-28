@@ -1,0 +1,17 @@
+{
+  "name": "Iro Manga",
+  "slug": "iromanga",
+  "pkg": "eu.kanade.tachiyomi.extension.en.iromangatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Iro Manga",
+      "lang": "en",
+      "baseUrl": "https://iromanga.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "CosplayTele",
+  "slug": "cosplaytele",
+  "pkg": "eu.kanade.tachiyomi.extension.all.cosplayteletr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "CosplayTele",
+      "lang": "all",
+      "baseUrl": "https://cosplaytele.com",
+      "versionId": 2
+    }
+  ]
+}

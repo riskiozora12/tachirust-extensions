@@ -1,0 +1,17 @@
+{
+  "name": "JComic",
+  "slug": "jcomic",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.jcomictr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "JComic",
+      "lang": "zh",
+      "baseUrl": "https://jcomic.net",
+      "versionId": 2
+    }
+  ]
+}

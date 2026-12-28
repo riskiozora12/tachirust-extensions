@@ -1,0 +1,17 @@
+{
+  "name": "V2PH",
+  "slug": "v2ph",
+  "pkg": "eu.kanade.tachiyomi.extension.all.v2phtr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "V2PH",
+      "lang": "all",
+      "baseUrl": "https://www.v2ph.com",
+      "versionId": 2
+    }
+  ]
+}

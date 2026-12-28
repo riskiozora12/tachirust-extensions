@@ -1,0 +1,17 @@
+{
+  "name": "Syosetu (Unoriginal)",
+  "slug": "syosetuunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.syosetuunoriginaltr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Syosetu (Unoriginal)",
+      "lang": "ja",
+      "baseUrl": "https://syosetu.pink",
+      "versionId": 2
+    }
+  ]
+}

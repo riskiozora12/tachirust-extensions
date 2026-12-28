@@ -1,0 +1,17 @@
+{
+  "name": "\u6f2b\u672c",
+  "slug": "source27",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source27tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "\u6f2b\u672c",
+      "lang": "zh",
+      "baseUrl": "https://www.manben.com",
+      "versionId": 2
+    }
+  ]
+}

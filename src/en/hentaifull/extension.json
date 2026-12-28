@@ -1,0 +1,17 @@
+{
+  "name": "HentaiFull",
+  "slug": "hentaifull",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hentaifulltr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiFull",
+      "lang": "en",
+      "baseUrl": "https://hentaifull.net",
+      "versionId": 2
+    }
+  ]
+}

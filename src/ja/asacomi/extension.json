@@ -1,0 +1,17 @@
+{
+  "name": "Asacomi",
+  "slug": "asacomi",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.asacomitr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Asacomi",
+      "lang": "ja",
+      "baseUrl": "https://asacomi.jp",
+      "versionId": 2
+    }
+  ]
+}

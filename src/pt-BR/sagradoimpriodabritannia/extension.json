@@ -1,0 +1,17 @@
+{
+  "name": "Sagrado Imp\u00e9rio da Britannia",
+  "slug": "sagradoimpriodabritannia",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.sagradoimpriodabritanniatr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Sagrado Imp\u00e9rio da Britannia",
+      "lang": "pt-BR",
+      "baseUrl": "https://imperiodabritannia.net",
+      "versionId": 2
+    }
+  ]
+}

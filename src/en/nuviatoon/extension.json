@@ -1,0 +1,17 @@
+{
+  "name": "Nuvia Toon",
+  "slug": "nuviatoon",
+  "pkg": "eu.kanade.tachiyomi.extension.en.nuviatoontr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Nuvia Toon",
+      "lang": "en",
+      "baseUrl": "https://nuviatoon.org",
+      "versionId": 2
+    }
+  ]
+}

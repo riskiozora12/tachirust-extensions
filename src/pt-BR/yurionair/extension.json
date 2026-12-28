@@ -1,0 +1,17 @@
+{
+  "name": "Yuri on Air",
+  "slug": "yurionair",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.yurionairtr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Yuri on Air",
+      "lang": "pt-BR",
+      "baseUrl": "https://yurionair.top",
+      "versionId": 2
+    }
+  ]
+}

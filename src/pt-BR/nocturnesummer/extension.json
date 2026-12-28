@@ -1,0 +1,17 @@
+{
+  "name": "Nocturne Summer",
+  "slug": "nocturnesummer",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.nocturnesummertr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Nocturne Summer",
+      "lang": "pt-BR",
+      "baseUrl": "https://nocfsb.com",
+      "versionId": 2
+    }
+  ]
+}

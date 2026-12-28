@@ -1,0 +1,17 @@
+{
+  "name": "HentaiXDickgirl",
+  "slug": "hentaixdickgirl",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hentaixdickgirltr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiXDickgirl",
+      "lang": "en",
+      "baseUrl": "https://hentaixdickgirl.com",
+      "versionId": 2
+    }
+  ]
+}

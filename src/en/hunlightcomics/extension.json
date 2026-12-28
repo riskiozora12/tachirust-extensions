@@ -1,0 +1,17 @@
+{
+  "name": "Hunlight Comics",
+  "slug": "hunlightcomics",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hunlightcomicstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Hunlight Comics",
+      "lang": "en",
+      "baseUrl": "https://hunlightcomics.com",
+      "versionId": 2
+    }
+  ]
+}

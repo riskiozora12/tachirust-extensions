@@ -1,0 +1,17 @@
+{
+  "name": "The Duck Webcomics",
+  "slug": "theduckwebcomics",
+  "pkg": "eu.kanade.tachiyomi.extension.en.theduckwebcomicstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "The Duck Webcomics",
+      "lang": "en",
+      "baseUrl": "https://www.theduckwebcomics.com",
+      "versionId": 2
+    }
+  ]
+}

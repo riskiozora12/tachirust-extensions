@@ -1,0 +1,17 @@
+{
+  "name": "MangaIsekaiThai",
+  "slug": "mangaisekaithai",
+  "pkg": "eu.kanade.tachiyomi.extension.th.mangaisekaithaitr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaIsekaiThai",
+      "lang": "th",
+      "baseUrl": "https://www.mangaisekaithai.net",
+      "versionId": 2
+    }
+  ]
+}

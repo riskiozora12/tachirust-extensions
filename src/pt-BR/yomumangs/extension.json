@@ -1,0 +1,17 @@
+{
+  "name": "Yomu Mang\u00e1s",
+  "slug": "yomumangs",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.yomumangstr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Yomu Mang\u00e1s",
+      "lang": "pt-BR",
+      "baseUrl": "https://yomumangas.com",
+      "versionId": 2
+    }
+  ]
+}

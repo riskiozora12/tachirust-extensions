@@ -1,0 +1,17 @@
+{
+  "name": "Adonis Fansub",
+  "slug": "adonisfansub",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.adonisfansubtr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Adonis Fansub",
+      "lang": "tr",
+      "baseUrl": "https://manga.adonisfansub.com",
+      "versionId": 2
+    }
+  ]
+}

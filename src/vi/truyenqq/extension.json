@@ -1,0 +1,17 @@
+{
+  "name": "TruyenQQ",
+  "slug": "truyenqq",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.truyenqqtr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "TruyenQQ",
+      "lang": "vi",
+      "baseUrl": "https://truyenqqko.com",
+      "versionId": 2
+    }
+  ]
+}

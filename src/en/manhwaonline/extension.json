@@ -1,0 +1,17 @@
+{
+  "name": "ManhwaOnline",
+  "slug": "manhwaonline",
+  "pkg": "eu.kanade.tachiyomi.extension.en.manhwaonlinetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "ManhwaOnline",
+      "lang": "en",
+      "baseUrl": "https://manhwaonline.org",
+      "versionId": 2
+    }
+  ]
+}

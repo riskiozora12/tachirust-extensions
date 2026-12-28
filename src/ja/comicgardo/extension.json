@@ -1,0 +1,17 @@
+{
+  "name": "Comic Gardo",
+  "slug": "comicgardo",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.comicgardotr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Comic Gardo",
+      "lang": "ja",
+      "baseUrl": "https://comic-gardo.com",
+      "versionId": 2
+    }
+  ]
+}

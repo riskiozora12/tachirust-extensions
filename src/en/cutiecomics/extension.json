@@ -1,0 +1,17 @@
+{
+  "name": "Cutie Comics",
+  "slug": "cutiecomics",
+  "pkg": "eu.kanade.tachiyomi.extension.en.cutiecomicstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Cutie Comics",
+      "lang": "en",
+      "baseUrl": "https://cutiecomics.com",
+      "versionId": 2
+    }
+  ]
+}

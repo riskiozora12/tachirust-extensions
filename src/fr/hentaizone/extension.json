@@ -1,0 +1,17 @@
+{
+  "name": "HentaiZone",
+  "slug": "hentaizone",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.hentaizonetr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiZone",
+      "lang": "fr",
+      "baseUrl": "https://hentaizone.xyz",
+      "versionId": 2
+    }
+  ]
+}

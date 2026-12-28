@@ -1,0 +1,17 @@
+{
+  "name": "Emperor Scan",
+  "slug": "emperorscan",
+  "pkg": "eu.kanade.tachiyomi.extension.es.emperorscantr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Emperor Scan",
+      "lang": "es",
+      "baseUrl": "https://imperiomanhwa.com",
+      "versionId": 2
+    }
+  ]
+}

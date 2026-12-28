@@ -1,0 +1,17 @@
+{
+  "name": "\ub291\ub300\ub2f7\ucef4 - \ub9cc\ud654\ucc45",
+  "slug": "source10",
+  "pkg": "eu.kanade.tachiyomi.extension.ko.source10tr",
+  "lang": "ko",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\ub291\ub300\ub2f7\ucef4 - \ub9cc\ud654\ucc45",
+      "lang": "ko",
+      "baseUrl": "https://wfwf567.com",
+      "versionId": 2
+    }
+  ]
+}

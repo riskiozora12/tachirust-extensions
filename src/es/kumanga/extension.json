@@ -1,0 +1,17 @@
+{
+  "name": "Kumanga",
+  "slug": "kumanga",
+  "pkg": "eu.kanade.tachiyomi.extension.es.kumangatr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Kumanga",
+      "lang": "es",
+      "baseUrl": "https://www.kumanga.com",
+      "versionId": 2
+    }
+  ]
+}

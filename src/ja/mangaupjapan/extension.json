@@ -1,0 +1,17 @@
+{
+  "name": "Manga UP! (Japan)",
+  "slug": "mangaupjapan",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.mangaupjapantr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Manga UP! (Japan)",
+      "lang": "ja",
+      "baseUrl": "https://www.manga-up.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Goraku Web",
+  "slug": "gorakuweb",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.gorakuwebtr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Goraku Web",
+      "lang": "ja",
+      "baseUrl": "https://gorakuweb.com",
+      "versionId": 2
+    }
+  ]
+}

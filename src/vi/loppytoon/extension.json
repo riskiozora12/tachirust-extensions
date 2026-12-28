@@ -1,0 +1,17 @@
+{
+  "name": "LoppyToon",
+  "slug": "loppytoon",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.loppytoontr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "LoppyToon",
+      "lang": "vi",
+      "baseUrl": "https://loppytoonn.com",
+      "versionId": 2
+    }
+  ]
+}

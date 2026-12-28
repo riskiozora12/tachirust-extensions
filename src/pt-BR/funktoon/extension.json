@@ -1,0 +1,17 @@
+{
+  "name": "Funktoon",
+  "slug": "funktoon",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.funktoontr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Funktoon",
+      "lang": "pt-BR",
+      "baseUrl": "https://funktoon.com",
+      "versionId": 2
+    }
+  ]
+}

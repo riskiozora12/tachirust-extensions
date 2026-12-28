@@ -1,0 +1,17 @@
+{
+  "name": "Boruto Explorer",
+  "slug": "borutoexplorer",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.borutoexplorertr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Boruto Explorer",
+      "lang": "pt-BR",
+      "baseUrl": "https://leitor.borutoexplorer.com.br",
+      "versionId": 2
+    }
+  ]
+}

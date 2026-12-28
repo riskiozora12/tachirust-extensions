@@ -1,0 +1,17 @@
+{
+  "name": "PIE COMICS",
+  "slug": "piecomics",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.piecomicstr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "PIE COMICS",
+      "lang": "ja",
+      "baseUrl": "https://comics.pie.co.jp",
+      "versionId": 2
+    }
+  ]
+}

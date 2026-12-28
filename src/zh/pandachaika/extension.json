@@ -1,0 +1,17 @@
+{
+  "name": "PandaChaika",
+  "slug": "pandachaika",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.pandachaikatr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "PandaChaika",
+      "lang": "zh",
+      "baseUrl": "https://panda.chaika.moe",
+      "versionId": 2
+    }
+  ]
+}

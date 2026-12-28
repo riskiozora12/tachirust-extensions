@@ -1,0 +1,17 @@
+{
+  "name": "Comic Action",
+  "slug": "comicaction",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.comicactiontr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Comic Action",
+      "lang": "ja",
+      "baseUrl": "https://comic-action.com",
+      "versionId": 2
+    }
+  ]
+}

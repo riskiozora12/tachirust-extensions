@@ -1,0 +1,17 @@
+{
+  "name": "Yaoi.me",
+  "slug": "yaoime",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.yaoimetr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Yaoi.me",
+      "lang": "vi",
+      "baseUrl": "https://yaoi.me",
+      "versionId": 2
+    }
+  ]
+}

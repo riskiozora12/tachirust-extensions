@@ -1,0 +1,17 @@
+{
+  "name": "Luna Toons",
+  "slug": "lunatoons",
+  "pkg": "eu.kanade.tachiyomi.extension.en.lunatoonstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Luna Toons",
+      "lang": "en",
+      "baseUrl": "https://lunatoons.net",
+      "versionId": 2
+    }
+  ]
+}

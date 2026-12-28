@@ -1,0 +1,17 @@
+{
+  "name": "L'orange Team",
+  "slug": "lorangeteam",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.lorangeteamtr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "L'orange Team",
+      "lang": "vi",
+      "baseUrl": "https://lorangeteam.art",
+      "versionId": 2
+    }
+  ]
+}

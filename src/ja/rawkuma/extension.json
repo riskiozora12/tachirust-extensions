@@ -1,0 +1,17 @@
+{
+  "name": "Rawkuma",
+  "slug": "rawkuma",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.rawkumatr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Rawkuma",
+      "lang": "ja",
+      "baseUrl": "https://rawkuma.net",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Black Paradise",
+  "slug": "blackparadise",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.blackparadisetr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Black Paradise",
+      "lang": "pt-BR",
+      "baseUrl": "https://blackparadiseyaoi.com",
+      "versionId": 2
+    }
+  ]
+}

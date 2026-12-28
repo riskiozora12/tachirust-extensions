@@ -1,0 +1,17 @@
+{
+  "name": "Naver Webtoon",
+  "slug": "naverwebtoon",
+  "pkg": "eu.kanade.tachiyomi.extension.ko.naverwebtoontr",
+  "lang": "ko",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Naver Webtoon",
+      "lang": "ko",
+      "baseUrl": "https://comic.naver.com",
+      "versionId": 2
+    }
+  ]
+}

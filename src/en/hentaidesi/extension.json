@@ -1,0 +1,17 @@
+{
+  "name": "Hentai Desi",
+  "slug": "hentaidesi",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hentaidesitr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hentai Desi",
+      "lang": "en",
+      "baseUrl": "https://hentaidesi.com",
+      "versionId": 2
+    }
+  ]
+}

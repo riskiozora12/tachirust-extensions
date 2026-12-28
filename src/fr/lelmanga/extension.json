@@ -1,0 +1,17 @@
+{
+  "name": "Lelmanga",
+  "slug": "lelmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.lelmangatr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Lelmanga",
+      "lang": "fr",
+      "baseUrl": "https://www.lelmanga.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "MangaMori",
+  "slug": "mangamori",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.mangamoritr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MangaMori",
+      "lang": "vi",
+      "baseUrl": "https://mangamori.dev",
+      "versionId": 2
+    }
+  ]
+}

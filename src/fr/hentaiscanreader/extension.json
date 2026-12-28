@@ -1,0 +1,17 @@
+{
+  "name": "Hentai Scan Reader",
+  "slug": "hentaiscanreader",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.hentaiscanreadertr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hentai Scan Reader",
+      "lang": "fr",
+      "baseUrl": "https://hentai.scanreader.net",
+      "versionId": 2
+    }
+  ]
+}

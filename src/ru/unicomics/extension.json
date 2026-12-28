@@ -1,0 +1,17 @@
+{
+  "name": "UniComics",
+  "slug": "unicomics",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.unicomicstr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "UniComics",
+      "lang": "ru",
+      "baseUrl": "https://unicomics.ru",
+      "versionId": 2
+    }
+  ]
+}

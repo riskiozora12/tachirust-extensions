@@ -1,0 +1,17 @@
+{
+  "name": "MANGA Plus Creators by SHUEISHA",
+  "slug": "mangapluscreatorsbyshueisha",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangapluscreatorsbyshueishatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MANGA Plus Creators by SHUEISHA",
+      "lang": "en",
+      "baseUrl": "https://mangaplus-creators.jp",
+      "versionId": 2
+    }
+  ]
+}

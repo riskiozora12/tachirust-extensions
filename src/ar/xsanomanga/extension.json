@@ -1,0 +1,17 @@
+{
+  "name": "XSano Manga",
+  "slug": "xsanomanga",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.xsanomangatr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "XSano Manga",
+      "lang": "ar",
+      "baseUrl": "https://www.xsano-manga.com",
+      "versionId": 2
+    }
+  ]
+}

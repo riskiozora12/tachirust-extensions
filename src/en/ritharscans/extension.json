@@ -1,0 +1,17 @@
+{
+  "name": "RitharScans",
+  "slug": "ritharscans",
+  "pkg": "eu.kanade.tachiyomi.extension.en.ritharscanstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "RitharScans",
+      "lang": "en",
+      "baseUrl": "https://ritharscans.com",
+      "versionId": 2
+    }
+  ]
+}

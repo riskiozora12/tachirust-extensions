@@ -1,0 +1,17 @@
+{
+  "name": "HentaiLib",
+  "slug": "hentailib",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.hentailibtr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiLib",
+      "lang": "ru",
+      "baseUrl": "https://hentailib.me",
+      "versionId": 2
+    }
+  ]
+}

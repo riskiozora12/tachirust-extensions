@@ -1,0 +1,17 @@
+{
+  "name": "Hiveworks Comics",
+  "slug": "hiveworkscomics",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hiveworkscomicstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Hiveworks Comics",
+      "lang": "en",
+      "baseUrl": "https://hiveworkscomics.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Tarot Scans",
+  "slug": "tarotscans",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.tarotscanstr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Tarot Scans",
+      "lang": "tr",
+      "baseUrl": "https://www.tarotscans.com",
+      "versionId": 2
+    }
+  ]
+}

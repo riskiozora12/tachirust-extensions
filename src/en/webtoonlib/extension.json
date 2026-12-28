@@ -1,0 +1,17 @@
+{
+  "name": "WebtoonLib",
+  "slug": "webtoonlib",
+  "pkg": "eu.kanade.tachiyomi.extension.en.webtoonlibtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "WebtoonLib",
+      "lang": "en",
+      "baseUrl": "https://webtoonlib.to",
+      "versionId": 2
+    }
+  ]
+}

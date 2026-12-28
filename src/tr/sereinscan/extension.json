@@ -1,0 +1,17 @@
+{
+  "name": "Serein Scan",
+  "slug": "sereinscan",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.sereinscantr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Serein Scan",
+      "lang": "tr",
+      "baseUrl": "https://sereinscan.com",
+      "versionId": 2
+    }
+  ]
+}

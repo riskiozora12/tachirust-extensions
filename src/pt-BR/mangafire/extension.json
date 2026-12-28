@@ -1,0 +1,17 @@
+{
+  "name": "MangaFire",
+  "slug": "mangafire",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.mangafiretr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaFire",
+      "lang": "pt-BR",
+      "baseUrl": "https://mangafire.to",
+      "versionId": 2
+    }
+  ]
+}

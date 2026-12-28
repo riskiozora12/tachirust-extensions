@@ -1,0 +1,17 @@
+{
+  "name": "SpoilerPlus (unoriginal)",
+  "slug": "spoilerplusunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.spoilerplusunoriginaltr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "SpoilerPlus (unoriginal)",
+      "lang": "ja",
+      "baseUrl": "https://spoilerplus.ac",
+      "versionId": 2
+    }
+  ]
+}

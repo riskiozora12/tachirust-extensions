@@ -1,0 +1,17 @@
+{
+  "name": "SlashLib",
+  "slug": "slashlib",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.slashlibtr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "SlashLib",
+      "lang": "ru",
+      "baseUrl": "https://v2.shlib.life",
+      "versionId": 2
+    }
+  ]
+}

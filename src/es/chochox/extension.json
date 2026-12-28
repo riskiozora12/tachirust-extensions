@@ -1,0 +1,17 @@
+{
+  "name": "ChoChoX",
+  "slug": "chochox",
+  "pkg": "eu.kanade.tachiyomi.extension.es.chochoxtr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "ChoChoX",
+      "lang": "es",
+      "baseUrl": "https://chochox.com",
+      "versionId": 2
+    }
+  ]
+}

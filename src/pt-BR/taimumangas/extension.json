@@ -1,0 +1,17 @@
+{
+  "name": "Taimu Mangas",
+  "slug": "taimumangas",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.taimumangastr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Taimu Mangas",
+      "lang": "pt-BR",
+      "baseUrl": "https://beta.taimumangas.com",
+      "versionId": 2
+    }
+  ]
+}

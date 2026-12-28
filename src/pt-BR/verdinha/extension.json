@@ -1,0 +1,17 @@
+{
+  "name": "Verdinha",
+  "slug": "verdinha",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.verdinhatr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Verdinha",
+      "lang": "pt-BR",
+      "baseUrl": "https://verdinha.wtf",
+      "versionId": 2
+    }
+  ]
+}

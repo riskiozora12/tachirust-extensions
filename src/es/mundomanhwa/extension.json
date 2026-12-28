@@ -1,0 +1,17 @@
+{
+  "name": "Mundo Manhwa",
+  "slug": "mundomanhwa",
+  "pkg": "eu.kanade.tachiyomi.extension.es.mundomanhwatr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Mundo Manhwa",
+      "lang": "es",
+      "baseUrl": "https://mundomanhwa.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Young Champion",
+  "slug": "youngchampion",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.youngchampiontr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Young Champion",
+      "lang": "ja",
+      "baseUrl": "https://youngchampion.jp",
+      "versionId": 2
+    }
+  ]
+}

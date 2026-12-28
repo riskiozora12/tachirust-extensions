@@ -1,0 +1,17 @@
+{
+  "name": "Rawdevart.art",
+  "slug": "rawdevartart",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.rawdevartarttr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Rawdevart.art",
+      "lang": "ja",
+      "baseUrl": "https://rawdevart.art",
+      "versionId": 2
+    }
+  ]
+}

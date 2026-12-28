@@ -1,0 +1,17 @@
+{
+  "name": "Manga-shi",
+  "slug": "mangashi",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.mangashitr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manga-shi",
+      "lang": "ru",
+      "baseUrl": "https://manga-shi.org",
+      "versionId": 2
+    }
+  ]
+}

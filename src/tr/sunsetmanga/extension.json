@@ -1,0 +1,17 @@
+{
+  "name": "Sunset Manga",
+  "slug": "sunsetmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.sunsetmangatr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Sunset Manga",
+      "lang": "tr",
+      "baseUrl": "https://sunsetscans.com.tr",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "TopManhua.fan",
+  "slug": "topmanhuafan",
+  "pkg": "eu.kanade.tachiyomi.extension.en.topmanhuafantr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "TopManhua.fan",
+      "lang": "en",
+      "baseUrl": "https://www.topmanhua.fan",
+      "versionId": 2
+    }
+  ]
+}

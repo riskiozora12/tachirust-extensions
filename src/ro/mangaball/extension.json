@@ -1,0 +1,17 @@
+{
+  "name": "Manga Ball",
+  "slug": "mangaball",
+  "pkg": "eu.kanade.tachiyomi.extension.ro.mangaballtr",
+  "lang": "ro",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manga Ball",
+      "lang": "ro",
+      "baseUrl": "https://mangaball.net",
+      "versionId": 2
+    }
+  ]
+}

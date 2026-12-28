@@ -1,0 +1,17 @@
+{
+  "name": "Dashtoon",
+  "slug": "dashtoon",
+  "pkg": "eu.kanade.tachiyomi.extension.en.dashtoontr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Dashtoon",
+      "lang": "en",
+      "baseUrl": "https://dashtoon.com",
+      "versionId": 2
+    }
+  ]
+}

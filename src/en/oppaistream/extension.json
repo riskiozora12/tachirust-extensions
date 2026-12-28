@@ -1,0 +1,17 @@
+{
+  "name": "Oppai Stream",
+  "slug": "oppaistream",
+  "pkg": "eu.kanade.tachiyomi.extension.en.oppaistreamtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Oppai Stream",
+      "lang": "en",
+      "baseUrl": "https://read.oppai.stream",
+      "versionId": 2
+    }
+  ]
+}

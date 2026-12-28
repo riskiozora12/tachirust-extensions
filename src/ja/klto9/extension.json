@@ -1,0 +1,17 @@
+{
+  "name": "Klto9",
+  "slug": "klto9",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.klto9tr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Klto9",
+      "lang": "ja",
+      "baseUrl": "https://klto9.com",
+      "versionId": 2
+    }
+  ]
+}

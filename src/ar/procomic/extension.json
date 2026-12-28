@@ -1,0 +1,17 @@
+{
+  "name": "ProComic",
+  "slug": "procomic",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.procomictr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "ProComic",
+      "lang": "ar",
+      "baseUrl": "https://procomic.pro",
+      "versionId": 2
+    }
+  ]
+}

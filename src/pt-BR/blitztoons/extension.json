@@ -1,0 +1,17 @@
+{
+  "name": "Blitz Toons",
+  "slug": "blitztoons",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.blitztoonstr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Blitz Toons",
+      "lang": "pt-BR",
+      "baseUrl": "https://blitztoons.com",
+      "versionId": 2
+    }
+  ]
+}

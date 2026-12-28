@@ -1,0 +1,17 @@
+{
+  "name": "Google Drive",
+  "slug": "googledrive",
+  "pkg": "eu.kanade.tachiyomi.extension.all.googledrivetr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Google Drive",
+      "lang": "all",
+      "baseUrl": "https://drive.google.com",
+      "versionId": 2
+    }
+  ]
+}

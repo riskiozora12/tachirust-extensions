@@ -1,0 +1,17 @@
+{
+  "name": "RawSakura",
+  "slug": "rawsakura",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.rawsakuratr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "RawSakura",
+      "lang": "ja",
+      "baseUrl": "https://rawsakura.org",
+      "versionId": 2
+    }
+  ]
+}

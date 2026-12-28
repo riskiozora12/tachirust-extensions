@@ -1,0 +1,17 @@
+{
+  "name": "WebtoonXYZ",
+  "slug": "webtoonxyz",
+  "pkg": "eu.kanade.tachiyomi.extension.en.webtoonxyztr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "WebtoonXYZ",
+      "lang": "en",
+      "baseUrl": "https://www.webtoon.xyz",
+      "versionId": 2
+    }
+  ]
+}

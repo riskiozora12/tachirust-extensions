@@ -1,0 +1,17 @@
+{
+  "name": "Manga  TV",
+  "slug": "mangatv",
+  "pkg": "eu.kanade.tachiyomi.extension.es.mangatvtr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manga  TV",
+      "lang": "es",
+      "baseUrl": "https://mangatv.net",
+      "versionId": 2
+    }
+  ]
+}

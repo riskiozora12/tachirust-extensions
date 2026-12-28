@@ -1,0 +1,17 @@
+{
+  "name": "ThienThaiTruyen",
+  "slug": "thienthaitruyen",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.thienthaitruyentr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "ThienThaiTruyen",
+      "lang": "vi",
+      "baseUrl": "https://thienthaitruyen17.com",
+      "versionId": 2
+    }
+  ]
+}

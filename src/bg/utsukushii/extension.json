@@ -1,0 +1,17 @@
+{
+  "name": "Utsukushii",
+  "slug": "utsukushii",
+  "pkg": "eu.kanade.tachiyomi.extension.bg.utsukushiitr",
+  "lang": "bg",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Utsukushii",
+      "lang": "bg",
+      "baseUrl": "https://utsukushii-bg.com",
+      "versionId": 2
+    }
+  ]
+}

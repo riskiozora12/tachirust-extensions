@@ -1,0 +1,17 @@
+{
+  "name": "Asia Lotus",
+  "slug": "asialotus",
+  "pkg": "eu.kanade.tachiyomi.extension.es.asialotustr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Asia Lotus",
+      "lang": "es",
+      "baseUrl": "https://asialotuss.com",
+      "versionId": 2
+    }
+  ]
+}

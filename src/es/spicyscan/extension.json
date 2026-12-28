@@ -1,0 +1,17 @@
+{
+  "name": "Spicy Scan",
+  "slug": "spicyscan",
+  "pkg": "eu.kanade.tachiyomi.extension.es.spicyscantr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Spicy Scan",
+      "lang": "es",
+      "baseUrl": "https://spicyseries.com",
+      "versionId": 2
+    }
+  ]
+}

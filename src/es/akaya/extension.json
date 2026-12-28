@@ -1,0 +1,17 @@
+{
+  "name": "AKAYA",
+  "slug": "akaya",
+  "pkg": "eu.kanade.tachiyomi.extension.es.akayatr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "AKAYA",
+      "lang": "es",
+      "baseUrl": "https://akaya.io",
+      "versionId": 2
+    }
+  ]
+}

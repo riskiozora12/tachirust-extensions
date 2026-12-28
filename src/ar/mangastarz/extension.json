@@ -1,0 +1,17 @@
+{
+  "name": "Manga Starz",
+  "slug": "mangastarz",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.mangastarztr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Manga Starz",
+      "lang": "ar",
+      "baseUrl": "https://starzmanga.org",
+      "versionId": 2
+    }
+  ]
+}

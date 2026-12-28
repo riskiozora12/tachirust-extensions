@@ -1,0 +1,17 @@
+{
+  "name": "MyReadingManga",
+  "slug": "myreadingmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.myreadingmangatr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "MyReadingManga",
+      "lang": "zh",
+      "baseUrl": "https://myreadingmanga.info",
+      "versionId": 2
+    }
+  ]
+}

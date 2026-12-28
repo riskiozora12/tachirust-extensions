@@ -1,0 +1,17 @@
+{
+  "name": "Doro Toons",
+  "slug": "dorotoons",
+  "pkg": "eu.kanade.tachiyomi.extension.en.dorotoonstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Doro Toons",
+      "lang": "en",
+      "baseUrl": "https://dorotoons.com",
+      "versionId": 2
+    }
+  ]
+}

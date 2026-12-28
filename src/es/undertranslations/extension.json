@@ -1,0 +1,17 @@
+{
+  "name": "UnderTranslations",
+  "slug": "undertranslations",
+  "pkg": "eu.kanade.tachiyomi.extension.es.undertranslationstr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "UnderTranslations",
+      "lang": "es",
+      "baseUrl": "https://undertranslations.com",
+      "versionId": 2
+    }
+  ]
+}

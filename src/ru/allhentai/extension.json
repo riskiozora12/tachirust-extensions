@@ -1,0 +1,17 @@
+{
+  "name": "AllHentai",
+  "slug": "allhentai",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.allhentaitr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "AllHentai",
+      "lang": "ru",
+      "baseUrl": "https://20.allhen.online",
+      "versionId": 2
+    }
+  ]
+}

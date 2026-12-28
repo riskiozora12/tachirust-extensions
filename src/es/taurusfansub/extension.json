@@ -1,0 +1,17 @@
+{
+  "name": "Taurus Fansub",
+  "slug": "taurusfansub",
+  "pkg": "eu.kanade.tachiyomi.extension.es.taurusfansubtr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Taurus Fansub",
+      "lang": "es",
+      "baseUrl": "https://lectortaurus.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Sokuyomi",
+  "slug": "sokuyomi",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.sokuyomitr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Sokuyomi",
+      "lang": "ja",
+      "baseUrl": "https://sokuyomi.jp",
+      "versionId": 2
+    }
+  ]
+}

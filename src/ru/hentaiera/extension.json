@@ -1,0 +1,17 @@
+{
+  "name": "HentaiEra",
+  "slug": "hentaiera",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.hentaieratr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiEra",
+      "lang": "ru",
+      "baseUrl": "https://hentaiera.com",
+      "versionId": 2
+    }
+  ]
+}

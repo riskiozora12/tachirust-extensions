@@ -1,0 +1,17 @@
+{
+  "name": "Hakusensha e-net",
+  "slug": "hakusenshaenet",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.hakusenshaenettr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Hakusensha e-net",
+      "lang": "ja",
+      "baseUrl": "https://www.hakusensha-e.net",
+      "versionId": 2
+    }
+  ]
+}

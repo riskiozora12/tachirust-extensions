@@ -1,0 +1,17 @@
+{
+  "name": "Renta!",
+  "slug": "renta",
+  "pkg": "eu.kanade.tachiyomi.extension.zhhant.rentatr",
+  "lang": "zh-Hant",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Renta!",
+      "lang": "zh-Hant",
+      "baseUrl": "https://tw.myrenta.com",
+      "versionId": 2
+    }
+  ]
+}

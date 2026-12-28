@@ -1,0 +1,17 @@
+{
+  "name": "Japscan",
+  "slug": "japscan",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.japscantr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Japscan",
+      "lang": "fr",
+      "baseUrl": "https://www.japscan.foo",
+      "versionId": 2
+    }
+  ]
+}

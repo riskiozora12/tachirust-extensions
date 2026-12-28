@@ -1,0 +1,17 @@
+{
+  "name": "J-N Books",
+  "slug": "jnbooks",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.jnbookstr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "J-N Books",
+      "lang": "ja",
+      "baseUrl": "https://comic.j-nbooks.jp",
+      "versionId": 2
+    }
+  ]
+}

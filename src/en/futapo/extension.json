@@ -1,0 +1,17 @@
+{
+  "name": "Futapo",
+  "slug": "futapo",
+  "pkg": "eu.kanade.tachiyomi.extension.en.futapotr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Futapo",
+      "lang": "en",
+      "baseUrl": "https://futapo.com",
+      "versionId": 2
+    }
+  ]
+}

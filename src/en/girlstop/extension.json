@@ -1,0 +1,17 @@
+{
+  "name": "GirlsTop",
+  "slug": "girlstop",
+  "pkg": "eu.kanade.tachiyomi.extension.en.girlstoptr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "GirlsTop",
+      "lang": "en",
+      "baseUrl": "https://en.girlstop.info",
+      "versionId": 2
+    }
+  ]
+}

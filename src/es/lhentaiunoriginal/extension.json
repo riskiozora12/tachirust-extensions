@@ -1,0 +1,17 @@
+{
+  "name": "lHentai (unoriginal)",
+  "slug": "lhentaiunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.es.lhentaiunoriginaltr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "lHentai (unoriginal)",
+      "lang": "es",
+      "baseUrl": "https://lhentai.com",
+      "versionId": 2
+    }
+  ]
+}

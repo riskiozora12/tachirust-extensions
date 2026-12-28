@@ -1,0 +1,17 @@
+{
+  "name": "Doujin Moon",
+  "slug": "doujinmoon",
+  "pkg": "eu.kanade.tachiyomi.extension.th.doujinmoontr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Doujin Moon",
+      "lang": "th",
+      "baseUrl": "https://doujinmoon.com",
+      "versionId": 2
+    }
+  ]
+}

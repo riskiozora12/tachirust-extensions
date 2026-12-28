@@ -1,0 +1,17 @@
+{
+  "name": "Violet Scans",
+  "slug": "violetscans",
+  "pkg": "eu.kanade.tachiyomi.extension.en.violetscanstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Violet Scans",
+      "lang": "en",
+      "baseUrl": "https://violetmanga.com",
+      "versionId": 2
+    }
+  ]
+}

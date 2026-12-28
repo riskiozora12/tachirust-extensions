@@ -1,0 +1,17 @@
+{
+  "name": "MiMi",
+  "slug": "mimi",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.mimitr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "MiMi",
+      "lang": "vi",
+      "baseUrl": "https://mimihentai.moe",
+      "versionId": 2
+    }
+  ]
+}

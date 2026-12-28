@@ -1,0 +1,17 @@
+{
+  "name": "AnimeSama",
+  "slug": "animesama",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.animesamatr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "AnimeSama",
+      "lang": "fr",
+      "baseUrl": "https://anime-sama.tv",
+      "versionId": 2
+    }
+  ]
+}

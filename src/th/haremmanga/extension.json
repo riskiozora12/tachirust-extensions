@@ -1,0 +1,17 @@
+{
+  "name": "HaremManga",
+  "slug": "haremmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.th.haremmangatr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "HaremManga",
+      "lang": "th",
+      "baseUrl": "https://www.haremmanga.net",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "MangaDar",
+  "slug": "mangadar",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.mangadartr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MangaDar",
+      "lang": "ar",
+      "baseUrl": "https://mangadar.com",
+      "versionId": 2
+    }
+  ]
+}

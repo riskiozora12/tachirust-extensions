@@ -1,0 +1,17 @@
+{
+  "name": "Blue Solo",
+  "slug": "bluesolo",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.bluesolotr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Blue Solo",
+      "lang": "fr",
+      "baseUrl": "https://bluesolo.org",
+      "versionId": 2
+    }
+  ]
+}

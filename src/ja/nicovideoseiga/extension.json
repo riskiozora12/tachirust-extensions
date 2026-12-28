@@ -1,0 +1,17 @@
+{
+  "name": "Nicovideo Seiga",
+  "slug": "nicovideoseiga",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.nicovideoseigatr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Nicovideo Seiga",
+      "lang": "ja",
+      "baseUrl": "https://sp.manga.nicovideo.jp",
+      "versionId": 2
+    }
+  ]
+}

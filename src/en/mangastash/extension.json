@@ -1,0 +1,17 @@
+{
+  "name": "Mangastash",
+  "slug": "mangastash",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangastashtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Mangastash",
+      "lang": "en",
+      "baseUrl": "https://mangastash.org",
+      "versionId": 2
+    }
+  ]
+}

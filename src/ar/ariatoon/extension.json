@@ -1,0 +1,17 @@
+{
+  "name": "AriaToon",
+  "slug": "ariatoon",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.ariatoontr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "AriaToon",
+      "lang": "ar",
+      "baseUrl": "https://ariatoon.com",
+      "versionId": 2
+    }
+  ]
+}

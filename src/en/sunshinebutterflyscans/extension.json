@@ -1,0 +1,17 @@
+{
+  "name": "Sunshine Butterfly Scans",
+  "slug": "sunshinebutterflyscans",
+  "pkg": "eu.kanade.tachiyomi.extension.en.sunshinebutterflyscanstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Sunshine Butterfly Scans",
+      "lang": "en",
+      "baseUrl": "https://wings.sbs",
+      "versionId": 2
+    }
+  ]
+}

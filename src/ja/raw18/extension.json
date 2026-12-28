@@ -1,0 +1,17 @@
+{
+  "name": "Raw18",
+  "slug": "raw18",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.raw18tr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Raw18",
+      "lang": "ja",
+      "baseUrl": "https://raw18.moe",
+      "versionId": 2
+    }
+  ]
+}

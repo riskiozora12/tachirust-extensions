@@ -1,0 +1,17 @@
+{
+  "name": "Hentai Season",
+  "slug": "hentaiseason",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.hentaiseasontr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hentai Season",
+      "lang": "pt-BR",
+      "baseUrl": "https://hentaiseason.com",
+      "versionId": 2
+    }
+  ]
+}

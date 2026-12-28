@@ -1,0 +1,17 @@
+{
+  "name": "Taiy\u014d",
+  "slug": "taiy",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.taiytr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Taiy\u014d",
+      "lang": "pt-BR",
+      "baseUrl": "https://taiyo.moe",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Hentai20 (Unoriginal)",
+  "slug": "hentai20unoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hentai20unoriginaltr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hentai20 (Unoriginal)",
+      "lang": "en",
+      "baseUrl": "https://hentai20.lol",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Otakusic",
+  "slug": "otakusic",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.otakusictr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Otakusic",
+      "lang": "vi",
+      "baseUrl": "https://otakusic.com",
+      "versionId": 2
+    }
+  ]
+}

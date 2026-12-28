@@ -1,0 +1,17 @@
+{
+  "name": "Dassou Scan",
+  "slug": "dassouscan",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.dassouscantr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Dassou Scan",
+      "lang": "fr",
+      "baseUrl": "https://dassouscan.com",
+      "versionId": 2
+    }
+  ]
+}

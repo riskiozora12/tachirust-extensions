@@ -1,0 +1,17 @@
+{
+  "name": "Character Design References",
+  "slug": "characterdesignreferences",
+  "pkg": "eu.kanade.tachiyomi.extension.en.characterdesignreferencestr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Character Design References",
+      "lang": "en",
+      "baseUrl": "https://characterdesignreferences.com",
+      "versionId": 2
+    }
+  ]
+}

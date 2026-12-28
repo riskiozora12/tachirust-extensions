@@ -1,0 +1,17 @@
+{
+  "name": "Raw UwU",
+  "slug": "rawuwu",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.rawuwutr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Raw UwU",
+      "lang": "ja",
+      "baseUrl": "https://rawuwu.net",
+      "versionId": 2
+    }
+  ]
+}

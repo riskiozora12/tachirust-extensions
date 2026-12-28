@@ -1,0 +1,17 @@
+{
+  "name": "Epsilon Scan",
+  "slug": "epsilonscan",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.epsilonscantr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Epsilon Scan",
+      "lang": "fr",
+      "baseUrl": "https://epsilonscan.to",
+      "versionId": 2
+    }
+  ]
+}

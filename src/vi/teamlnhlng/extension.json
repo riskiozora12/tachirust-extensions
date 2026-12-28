@@ -1,0 +1,17 @@
+{
+  "name": "Team L\u1ea1nh L\u00f9ng",
+  "slug": "teamlnhlng",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.teamlnhlngtr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Team L\u1ea1nh L\u00f9ng",
+      "lang": "vi",
+      "baseUrl": "https://lanhlungteam3.top",
+      "versionId": 2
+    }
+  ]
+}

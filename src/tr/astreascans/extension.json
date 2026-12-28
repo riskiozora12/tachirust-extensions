@@ -1,0 +1,17 @@
+{
+  "name": "AstreaScans",
+  "slug": "astreascans",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.astreascanstr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "AstreaScans",
+      "lang": "tr",
+      "baseUrl": "https://astreascans.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Roads Team",
+  "slug": "roadsteam",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.roadsteamtr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Roads Team",
+      "lang": "vi",
+      "baseUrl": "https://nhaduong.com",
+      "versionId": 2
+    }
+  ]
+}

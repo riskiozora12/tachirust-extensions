@@ -1,0 +1,17 @@
+{
+  "name": "RoManga",
+  "slug": "romanga",
+  "pkg": "eu.kanade.tachiyomi.extension.ro.romangatr",
+  "lang": "ro",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "RoManga",
+      "lang": "ro",
+      "baseUrl": "https://reader.romanga.ro",
+      "versionId": 2
+    }
+  ]
+}

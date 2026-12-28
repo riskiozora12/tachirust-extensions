@@ -1,0 +1,17 @@
+{
+  "name": "Brasil Hentai",
+  "slug": "brasilhentai",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.brasilhentaitr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Brasil Hentai",
+      "lang": "pt-BR",
+      "baseUrl": "https://brasilhentai.com",
+      "versionId": 2
+    }
+  ]
+}

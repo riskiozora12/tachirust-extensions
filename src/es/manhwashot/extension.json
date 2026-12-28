@@ -1,0 +1,17 @@
+{
+  "name": "ManhwaShot",
+  "slug": "manhwashot",
+  "pkg": "eu.kanade.tachiyomi.extension.es.manhwashottr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "ManhwaShot",
+      "lang": "es",
+      "baseUrl": "https://manhwashot.lat",
+      "versionId": 2
+    }
+  ]
+}

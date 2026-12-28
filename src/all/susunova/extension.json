@@ -1,0 +1,17 @@
+{
+  "name": "Susunova",
+  "slug": "susunova",
+  "pkg": "eu.kanade.tachiyomi.extension.all.susunovatr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Susunova",
+      "lang": "all",
+      "baseUrl": "https://susunova.xyz",
+      "versionId": 2
+    }
+  ]
+}

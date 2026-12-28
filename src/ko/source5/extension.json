@@ -1,0 +1,17 @@
+{
+  "name": "\ub9c8\ub098\ucf54",
+  "slug": "source5",
+  "pkg": "eu.kanade.tachiyomi.extension.ko.source5tr",
+  "lang": "ko",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\ub9c8\ub098\ucf54",
+      "lang": "ko",
+      "baseUrl": "https://012.manakor.com",
+      "versionId": 2
+    }
+  ]
+}

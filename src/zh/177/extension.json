@@ -1,0 +1,17 @@
+{
+  "name": "177\u6f2b\u756b",
+  "slug": "177",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.177tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "177\u6f2b\u756b",
+      "lang": "zh",
+      "baseUrl": "https://www.177pica.com",
+      "versionId": 2
+    }
+  ]
+}

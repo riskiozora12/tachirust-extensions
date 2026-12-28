@@ -1,0 +1,17 @@
+{
+  "name": "LHTranslation",
+  "slug": "lhtranslation",
+  "pkg": "eu.kanade.tachiyomi.extension.en.lhtranslationtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "LHTranslation",
+      "lang": "en",
+      "baseUrl": "https://lhtranslation.net",
+      "versionId": 2
+    }
+  ]
+}

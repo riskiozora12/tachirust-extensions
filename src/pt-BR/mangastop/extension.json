@@ -1,0 +1,17 @@
+{
+  "name": "Manga Stop",
+  "slug": "mangastop",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.mangastoptr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manga Stop",
+      "lang": "pt-BR",
+      "baseUrl": "https://mangastop.net",
+      "versionId": 2
+    }
+  ]
+}

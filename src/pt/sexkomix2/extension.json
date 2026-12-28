@@ -1,0 +1,17 @@
+{
+  "name": "SexKomix2",
+  "slug": "sexkomix2",
+  "pkg": "eu.kanade.tachiyomi.extension.pt.sexkomix2tr",
+  "lang": "pt",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "SexKomix2",
+      "lang": "pt",
+      "baseUrl": "https://sexkomix2.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Lily Manga",
+  "slug": "lilymanga",
+  "pkg": "eu.kanade.tachiyomi.extension.en.lilymangatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Lily Manga",
+      "lang": "en",
+      "baseUrl": "https://lilymanga.net",
+      "versionId": 2
+    }
+  ]
+}

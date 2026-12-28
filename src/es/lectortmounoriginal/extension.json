@@ -1,0 +1,17 @@
+{
+  "name": "LectorTMO (unoriginal)",
+  "slug": "lectortmounoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.es.lectortmounoriginaltr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "LectorTMO (unoriginal)",
+      "lang": "es",
+      "baseUrl": "https://lectortmo.vip",
+      "versionId": 2
+    }
+  ]
+}

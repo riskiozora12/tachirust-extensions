@@ -1,0 +1,17 @@
+{
+  "name": "AstraManga",
+  "slug": "astramanga",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.astramangatr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "AstraManga",
+      "lang": "ru",
+      "baseUrl": "https://astramanga.org",
+      "versionId": 2
+    }
+  ]
+}

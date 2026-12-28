@@ -1,0 +1,17 @@
+{
+  "name": "Astratoons",
+  "slug": "astratoons",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.astratoonstr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Astratoons",
+      "lang": "pt-BR",
+      "baseUrl": "https://astratoons.com",
+      "versionId": 2
+    }
+  ]
+}

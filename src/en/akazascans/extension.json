@@ -1,0 +1,17 @@
+{
+  "name": "Akaza Scans",
+  "slug": "akazascans",
+  "pkg": "eu.kanade.tachiyomi.extension.en.akazascanstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Akaza Scans",
+      "lang": "en",
+      "baseUrl": "https://akazascans.org",
+      "versionId": 2
+    }
+  ]
+}

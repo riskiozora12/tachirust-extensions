@@ -1,0 +1,17 @@
+{
+  "name": "ACGN",
+  "slug": "acgn",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.acgntr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "ACGN",
+      "lang": "zh",
+      "baseUrl": "https://comic.acgn.cc",
+      "versionId": 2
+    }
+  ]
+}

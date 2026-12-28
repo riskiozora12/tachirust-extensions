@@ -1,0 +1,17 @@
+{
+  "name": "Luminare Translations",
+  "slug": "luminaretranslations",
+  "pkg": "eu.kanade.tachiyomi.extension.en.luminaretranslationstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Luminare Translations",
+      "lang": "en",
+      "baseUrl": "https://luminaretranslations.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "DGManga",
+  "slug": "dgmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.uk.dgmangatr",
+  "lang": "uk",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "DGManga",
+      "lang": "uk",
+      "baseUrl": "https://dgmanga.app",
+      "versionId": 2
+    }
+  ]
+}

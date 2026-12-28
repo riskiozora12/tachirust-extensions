@@ -1,0 +1,17 @@
+{
+  "name": "Swords Comic",
+  "slug": "swordscomic",
+  "pkg": "eu.kanade.tachiyomi.extension.en.swordscomictr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Swords Comic",
+      "lang": "en",
+      "baseUrl": "https://swordscomic.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Comics Tracker",
+  "slug": "comicstracker",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.comicstrackertr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Comics Tracker",
+      "lang": "fr",
+      "baseUrl": "https://comics-tracker.net",
+      "versionId": 2
+    }
+  ]
+}

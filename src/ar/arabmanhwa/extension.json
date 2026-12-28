@@ -1,0 +1,17 @@
+{
+  "name": "ArabManhwa",
+  "slug": "arabmanhwa",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.arabmanhwatr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "ArabManhwa",
+      "lang": "ar",
+      "baseUrl": "https://arabmanhwa.com",
+      "versionId": 2
+    }
+  ]
+}

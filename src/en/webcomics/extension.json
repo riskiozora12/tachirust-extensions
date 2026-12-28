@@ -1,0 +1,17 @@
+{
+  "name": "Webcomics",
+  "slug": "webcomics",
+  "pkg": "eu.kanade.tachiyomi.extension.en.webcomicstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Webcomics",
+      "lang": "en",
+      "baseUrl": "https://webcomicsapp.com",
+      "versionId": 2
+    }
+  ]
+}

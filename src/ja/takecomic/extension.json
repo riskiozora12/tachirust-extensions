@@ -1,0 +1,17 @@
+{
+  "name": "TakeComic",
+  "slug": "takecomic",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.takecomictr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "TakeComic",
+      "lang": "ja",
+      "baseUrl": "https://takecomic.jp",
+      "versionId": 2
+    }
+  ]
+}

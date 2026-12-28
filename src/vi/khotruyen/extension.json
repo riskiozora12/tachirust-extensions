@@ -1,0 +1,17 @@
+{
+  "name": "KhoTruyen",
+  "slug": "khotruyen",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.khotruyentr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "KhoTruyen",
+      "lang": "vi",
+      "baseUrl": "https://khotruyen.site",
+      "versionId": 2
+    }
+  ]
+}

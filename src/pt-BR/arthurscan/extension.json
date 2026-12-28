@@ -1,0 +1,17 @@
+{
+  "name": "Arthur Scan",
+  "slug": "arthurscan",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.arthurscantr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Arthur Scan",
+      "lang": "pt-BR",
+      "baseUrl": "https://arthurscan.xyz",
+      "versionId": 2
+    }
+  ]
+}

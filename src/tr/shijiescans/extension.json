@@ -1,0 +1,17 @@
+{
+  "name": "Shijie Scans",
+  "slug": "shijiescans",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.shijiescanstr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Shijie Scans",
+      "lang": "tr",
+      "baseUrl": "https://shijiescans.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "\u6f2b\u5c0f\u8086\u97d3\u6f2b",
+  "slug": "source19",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source19tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "\u6f2b\u5c0f\u8086\u97d3\u6f2b",
+      "lang": "zh",
+      "baseUrl": "https://ikanmh.xyz",
+      "versionId": 2
+    }
+  ]
+}

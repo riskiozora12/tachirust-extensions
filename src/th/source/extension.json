@@ -1,0 +1,17 @@
+{
+  "name": "\u0e14\u0e2d\u0e07\u0e21\u0e31\u0e07\u0e07\u0e30",
+  "slug": "source",
+  "pkg": "eu.kanade.tachiyomi.extension.th.sourcetr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "\u0e14\u0e2d\u0e07\u0e21\u0e31\u0e07\u0e07\u0e30",
+      "lang": "th",
+      "baseUrl": "https://dongmanga.com",
+      "versionId": 2
+    }
+  ]
+}

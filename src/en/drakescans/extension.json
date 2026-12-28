@@ -1,0 +1,17 @@
+{
+  "name": "Drake Scans",
+  "slug": "drakescans",
+  "pkg": "eu.kanade.tachiyomi.extension.en.drakescanstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Drake Scans",
+      "lang": "en",
+      "baseUrl": "https://drakecomic.net",
+      "versionId": 2
+    }
+  ]
+}

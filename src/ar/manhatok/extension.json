@@ -1,0 +1,17 @@
+{
+  "name": "Manhatok",
+  "slug": "manhatok",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.manhatoktr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Manhatok",
+      "lang": "ar",
+      "baseUrl": "https://manhatok.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

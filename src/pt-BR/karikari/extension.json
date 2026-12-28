@@ -1,0 +1,17 @@
+{
+  "name": "KariKari",
+  "slug": "karikari",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.karikaritr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "KariKari",
+      "lang": "pt-BR",
+      "baseUrl": "https://karikari.app",
+      "versionId": 2
+    }
+  ]
+}

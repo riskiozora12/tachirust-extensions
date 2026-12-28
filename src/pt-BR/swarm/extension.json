@@ -1,0 +1,17 @@
+{
+  "name": "Swarm",
+  "slug": "swarm",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.swarmtr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Swarm",
+      "lang": "pt-BR",
+      "baseUrl": "https://swarm.ws",
+      "versionId": 2
+    }
+  ]
+}

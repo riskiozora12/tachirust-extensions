@@ -1,0 +1,17 @@
+{
+  "name": "HoneyManga",
+  "slug": "honeymanga",
+  "pkg": "eu.kanade.tachiyomi.extension.uk.honeymangatr",
+  "lang": "uk",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "HoneyManga",
+      "lang": "uk",
+      "baseUrl": "https://honey-manga.com.ua",
+      "versionId": 2
+    }
+  ]
+}

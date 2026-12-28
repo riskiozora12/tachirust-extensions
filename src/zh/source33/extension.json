@@ -1,0 +1,17 @@
+{
+  "name": "\u6f2b\u6f2b\u6f2b\u753b",
+  "slug": "source33",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source33tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "\u6f2b\u6f2b\u6f2b\u753b",
+      "lang": "zh",
+      "baseUrl": "https://www.manmanapp.com",
+      "versionId": 2
+    }
+  ]
+}

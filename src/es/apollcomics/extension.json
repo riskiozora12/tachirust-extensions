@@ -1,0 +1,17 @@
+{
+  "name": "ApollComics",
+  "slug": "apollcomics",
+  "pkg": "eu.kanade.tachiyomi.extension.es.apollcomicstr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "ApollComics",
+      "lang": "es",
+      "baseUrl": "https://apollcomics.es",
+      "versionId": 2
+    }
+  ]
+}

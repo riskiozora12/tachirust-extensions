@@ -1,0 +1,17 @@
+{
+  "name": "S2Manga",
+  "slug": "s2manga",
+  "pkg": "eu.kanade.tachiyomi.extension.en.s2mangatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "S2Manga",
+      "lang": "en",
+      "baseUrl": "https://s2read.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Nicomanga",
+  "slug": "nicomanga",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.nicomangatr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Nicomanga",
+      "lang": "ja",
+      "baseUrl": "https://nicomanga.com",
+      "versionId": 2
+    }
+  ]
+}

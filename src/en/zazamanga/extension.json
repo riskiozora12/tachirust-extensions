@@ -1,0 +1,17 @@
+{
+  "name": "Zazamanga",
+  "slug": "zazamanga",
+  "pkg": "eu.kanade.tachiyomi.extension.en.zazamangatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Zazamanga",
+      "lang": "en",
+      "baseUrl": "https://www.zazamanga.com",
+      "versionId": 2
+    }
+  ]
+}

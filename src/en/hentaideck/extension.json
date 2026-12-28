@@ -1,0 +1,17 @@
+{
+  "name": "HentaiDeck",
+  "slug": "hentaideck",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hentaidecktr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiDeck",
+      "lang": "en",
+      "baseUrl": "https://hentaideck.com",
+      "versionId": 2
+    }
+  ]
+}

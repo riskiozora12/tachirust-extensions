@@ -1,0 +1,17 @@
+{
+  "name": "Anime GDR Club",
+  "slug": "animegdrclub",
+  "pkg": "eu.kanade.tachiyomi.extension.it.animegdrclubtr",
+  "lang": "it",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Anime GDR Club",
+      "lang": "it",
+      "baseUrl": "https://www.agcscanlation.it",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Sandra and Woo",
+  "slug": "sandraandwoo",
+  "pkg": "eu.kanade.tachiyomi.extension.en.sandraandwootr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Sandra and Woo",
+      "lang": "en",
+      "baseUrl": "https://www.sandraandwoo.com",
+      "versionId": 2
+    }
+  ]
+}

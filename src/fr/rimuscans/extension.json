@@ -1,0 +1,17 @@
+{
+  "name": "Rimu Scans",
+  "slug": "rimuscans",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.rimuscanstr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Rimu Scans",
+      "lang": "fr",
+      "baseUrl": "https://rimucomics.com",
+      "versionId": 2
+    }
+  ]
+}

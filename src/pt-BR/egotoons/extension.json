@@ -1,0 +1,17 @@
+{
+  "name": "Ego Toons",
+  "slug": "egotoons",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.egotoonstr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Ego Toons",
+      "lang": "pt-BR",
+      "baseUrl": "https://egotoons.com",
+      "versionId": 2
+    }
+  ]
+}

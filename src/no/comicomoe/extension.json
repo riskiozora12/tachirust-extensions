@@ -1,0 +1,17 @@
+{
+  "name": "Comico.moe",
+  "slug": "comicomoe",
+  "pkg": "eu.kanade.tachiyomi.extension.no.comicomoetr",
+  "lang": "no",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Comico.moe",
+      "lang": "no",
+      "baseUrl": "https://comico.moe",
+      "versionId": 2
+    }
+  ]
+}

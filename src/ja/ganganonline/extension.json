@@ -1,0 +1,17 @@
+{
+  "name": "Gangan Online",
+  "slug": "ganganonline",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.ganganonlinetr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Gangan Online",
+      "lang": "ja",
+      "baseUrl": "https://www.ganganonline.com",
+      "versionId": 2
+    }
+  ]
+}

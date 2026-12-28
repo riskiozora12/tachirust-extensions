@@ -1,0 +1,17 @@
+{
+  "name": "ReadRealm",
+  "slug": "readrealm",
+  "pkg": "eu.kanade.tachiyomi.extension.th.readrealmtr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "ReadRealm",
+      "lang": "th",
+      "baseUrl": "https://readrealm.co",
+      "versionId": 2
+    }
+  ]
+}

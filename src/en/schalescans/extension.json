@@ -1,0 +1,17 @@
+{
+  "name": "Schale Scans",
+  "slug": "schalescans",
+  "pkg": "eu.kanade.tachiyomi.extension.en.schalescanstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Schale Scans",
+      "lang": "en",
+      "baseUrl": "https://www.schalescans.com",
+      "versionId": 2
+    }
+  ]
+}

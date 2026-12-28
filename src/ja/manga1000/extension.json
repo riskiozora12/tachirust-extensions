@@ -1,0 +1,17 @@
+{
+  "name": "Manga1000",
+  "slug": "manga1000",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.manga1000tr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manga1000",
+      "lang": "ja",
+      "baseUrl": "https://hachiraw.win",
+      "versionId": 2
+    }
+  ]
+}

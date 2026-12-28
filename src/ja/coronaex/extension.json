@@ -1,0 +1,17 @@
+{
+  "name": "Corona EX",
+  "slug": "coronaex",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.coronaextr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Corona EX",
+      "lang": "ja",
+      "baseUrl": "https://to-corona-ex.com",
+      "versionId": 2
+    }
+  ]
+}

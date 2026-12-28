@@ -1,0 +1,17 @@
+{
+  "name": "Holy Scans",
+  "slug": "holyscans",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.holyscanstr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Holy Scans",
+      "lang": "tr",
+      "baseUrl": "https://holyscans.com.tr",
+      "versionId": 2
+    }
+  ]
+}

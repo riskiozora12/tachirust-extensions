@@ -1,0 +1,17 @@
+{
+  "name": "HentaiZone (Beta)",
+  "slug": "hentaizonebeta",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.hentaizonebetatr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiZone (Beta)",
+      "lang": "fr",
+      "baseUrl": "https://beta.hentaizone.xyz",
+      "versionId": 2
+    }
+  ]
+}

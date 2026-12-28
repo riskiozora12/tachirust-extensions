@@ -1,0 +1,17 @@
+{
+  "name": "Manga168",
+  "slug": "manga168",
+  "pkg": "eu.kanade.tachiyomi.extension.th.manga168tr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manga168",
+      "lang": "th",
+      "baseUrl": "https://manga168x.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "R\u00fcya Manga",
+  "slug": "ryamanga",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.ryamangatr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "R\u00fcya Manga",
+      "lang": "tr",
+      "baseUrl": "https://www.ruyamanga2.com",
+      "versionId": 2
+    }
+  ]
+}

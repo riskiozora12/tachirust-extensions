@@ -1,0 +1,17 @@
+{
+  "name": "Celestial Moon",
+  "slug": "celestialmoon",
+  "pkg": "eu.kanade.tachiyomi.extension.es.celestialmoontr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Celestial Moon",
+      "lang": "es",
+      "baseUrl": "https://lecturacelestialmoon.site",
+      "versionId": 2
+    }
+  ]
+}

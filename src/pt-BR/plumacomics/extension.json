@@ -1,0 +1,17 @@
+{
+  "name": "Pluma Comics",
+  "slug": "plumacomics",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.plumacomicstr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Pluma Comics",
+      "lang": "pt-BR",
+      "baseUrl": "https://plumacomics.cloud",
+      "versionId": 2
+    }
+  ]
+}

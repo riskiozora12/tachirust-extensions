@@ -1,0 +1,17 @@
+{
+  "name": "Novelas Chafas",
+  "slug": "novelaschafas",
+  "pkg": "eu.kanade.tachiyomi.extension.es.novelaschafastr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Novelas Chafas",
+      "lang": "es",
+      "baseUrl": "https://novelasmaschafas.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

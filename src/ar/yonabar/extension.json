@@ -1,0 +1,17 @@
+{
+  "name": "Yona Bar",
+  "slug": "yonabar",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.yonabartr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Yona Bar",
+      "lang": "ar",
+      "baseUrl": "https://yonaber.com",
+      "versionId": 2
+    }
+  ]
+}

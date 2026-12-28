@@ -1,0 +1,17 @@
+{
+  "name": "Manga District",
+  "slug": "mangadistrict",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangadistricttr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manga District",
+      "lang": "en",
+      "baseUrl": "https://mangadistrict.com",
+      "versionId": 2
+    }
+  ]
+}

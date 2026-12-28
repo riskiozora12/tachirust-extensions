@@ -1,0 +1,17 @@
+{
+  "name": "Eva Scans",
+  "slug": "evascans",
+  "pkg": "eu.kanade.tachiyomi.extension.en.evascanstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Eva Scans",
+      "lang": "en",
+      "baseUrl": "https://evascans.net",
+      "versionId": 2
+    }
+  ]
+}

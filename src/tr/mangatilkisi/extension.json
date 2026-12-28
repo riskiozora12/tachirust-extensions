@@ -1,0 +1,17 @@
+{
+  "name": "MangaTilkisi",
+  "slug": "mangatilkisi",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.mangatilkisitr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MangaTilkisi",
+      "lang": "tr",
+      "baseUrl": "https://www.tilkiscans.com",
+      "versionId": 2
+    }
+  ]
+}

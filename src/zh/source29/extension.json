@@ -1,0 +1,17 @@
+{
+  "name": "\u6f2b\u753b\u67dc",
+  "slug": "source29",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source29tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\u6f2b\u753b\u67dc",
+      "lang": "zh",
+      "baseUrl": "https://www.manhuagui.com",
+      "versionId": 2
+    }
+  ]
+}

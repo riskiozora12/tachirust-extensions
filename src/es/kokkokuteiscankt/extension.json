@@ -1,0 +1,17 @@
+{
+  "name": "Kokkokutei Scan KT",
+  "slug": "kokkokuteiscankt",
+  "pkg": "eu.kanade.tachiyomi.extension.es.kokkokuteiscankttr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Kokkokutei Scan KT",
+      "lang": "es",
+      "baseUrl": "https://kokkokuteisukyankt.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

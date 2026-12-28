@@ -1,0 +1,17 @@
+{
+  "name": "HentaiDad",
+  "slug": "hentaidad",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hentaidadtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiDad",
+      "lang": "en",
+      "baseUrl": "https://hentaidad.com",
+      "versionId": 2
+    }
+  ]
+}

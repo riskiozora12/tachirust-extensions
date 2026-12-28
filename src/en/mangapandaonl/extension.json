@@ -1,0 +1,17 @@
+{
+  "name": "MangaPanda.onl",
+  "slug": "mangapandaonl",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangapandaonltr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaPanda.onl",
+      "lang": "en",
+      "baseUrl": "https://mangapanda.onl",
+      "versionId": 2
+    }
+  ]
+}

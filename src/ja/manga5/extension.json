@@ -1,0 +1,17 @@
+{
+  "name": "Manga-5",
+  "slug": "manga5",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.manga5tr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Manga-5",
+      "lang": "ja",
+      "baseUrl": "https://manga-5.com",
+      "versionId": 2
+    }
+  ]
+}

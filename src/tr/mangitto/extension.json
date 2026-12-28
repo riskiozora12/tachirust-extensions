@@ -1,0 +1,17 @@
+{
+  "name": "Mangitto",
+  "slug": "mangitto",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.mangittotr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Mangitto",
+      "lang": "tr",
+      "baseUrl": "https://mangtto.com",
+      "versionId": 2
+    }
+  ]
+}

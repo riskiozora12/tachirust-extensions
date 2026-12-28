@@ -1,0 +1,17 @@
+{
+  "name": "SoraRaw",
+  "slug": "soraraw",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.sorarawtr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "SoraRaw",
+      "lang": "ja",
+      "baseUrl": "https://soraraw.com",
+      "versionId": 2
+    }
+  ]
+}

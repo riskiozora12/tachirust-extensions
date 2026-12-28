@@ -1,0 +1,17 @@
+{
+  "name": "Tinyview",
+  "slug": "tinyview",
+  "pkg": "eu.kanade.tachiyomi.extension.en.tinyviewtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Tinyview",
+      "lang": "en",
+      "baseUrl": "https://tinyview.com",
+      "versionId": 2
+    }
+  ]
+}

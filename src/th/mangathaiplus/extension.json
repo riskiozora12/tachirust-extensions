@@ -1,0 +1,17 @@
+{
+  "name": "MangaThaiPlus",
+  "slug": "mangathaiplus",
+  "pkg": "eu.kanade.tachiyomi.extension.th.mangathaiplustr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaThaiPlus",
+      "lang": "th",
+      "baseUrl": "https://mangathaiplus.com",
+      "versionId": 2
+    }
+  ]
+}

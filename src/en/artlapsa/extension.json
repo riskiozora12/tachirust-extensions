@@ -1,0 +1,17 @@
+{
+  "name": "Art Lapsa",
+  "slug": "artlapsa",
+  "pkg": "eu.kanade.tachiyomi.extension.en.artlapsatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Art Lapsa",
+      "lang": "en",
+      "baseUrl": "https://artlapsa.com",
+      "versionId": 2
+    }
+  ]
+}

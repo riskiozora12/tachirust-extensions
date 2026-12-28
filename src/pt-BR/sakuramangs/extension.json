@@ -1,0 +1,17 @@
+{
+  "name": "Sakura Mang\u00e1s",
+  "slug": "sakuramangs",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.sakuramangstr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Sakura Mang\u00e1s",
+      "lang": "pt-BR",
+      "baseUrl": "https://sakuramangas.org",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Manga18.me",
+  "slug": "manga18me",
+  "pkg": "eu.kanade.tachiyomi.extension.all.manga18metr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Manga18.me",
+      "lang": "all",
+      "baseUrl": "https://manga18.me",
+      "versionId": 2
+    }
+  ]
+}

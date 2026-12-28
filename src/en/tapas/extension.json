@@ -1,0 +1,17 @@
+{
+  "name": "Tapas",
+  "slug": "tapas",
+  "pkg": "eu.kanade.tachiyomi.extension.en.tapastr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Tapas",
+      "lang": "en",
+      "baseUrl": "https://tapas.io",
+      "versionId": 2
+    }
+  ]
+}

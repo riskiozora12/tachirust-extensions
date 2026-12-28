@@ -1,0 +1,17 @@
+{
+  "name": "IndianManga",
+  "slug": "indianmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.all.indianmangatr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "IndianManga",
+      "lang": "all",
+      "baseUrl": "https://indianmanga.com",
+      "versionId": 2
+    }
+  ]
+}

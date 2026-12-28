@@ -1,0 +1,17 @@
+{
+  "name": "AeroToon",
+  "slug": "aerotoon",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.aerotoontr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "AeroToon",
+      "lang": "tr",
+      "baseUrl": "https://aerotoon.vercel.app",
+      "versionId": 2
+    }
+  ]
+}

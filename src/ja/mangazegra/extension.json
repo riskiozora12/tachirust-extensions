@@ -1,0 +1,17 @@
+{
+  "name": "Manga Zegra",
+  "slug": "mangazegra",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.mangazegratr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Manga Zegra",
+      "lang": "ja",
+      "baseUrl": "https://manga-zegra.com",
+      "versionId": 2
+    }
+  ]
+}

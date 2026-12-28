@@ -1,0 +1,17 @@
+{
+  "name": "\u6765\u6f2b\u753b",
+  "slug": "source25",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source25tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "\u6765\u6f2b\u753b",
+      "lang": "zh",
+      "baseUrl": "https://www.laimanhua88.com",
+      "versionId": 2
+    }
+  ]
+}

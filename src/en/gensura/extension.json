@@ -1,0 +1,17 @@
+{
+  "name": "Gensura",
+  "slug": "gensura",
+  "pkg": "eu.kanade.tachiyomi.extension.en.gensuratr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Gensura",
+      "lang": "en",
+      "baseUrl": "https://gensura.net",
+      "versionId": 2
+    }
+  ]
+}

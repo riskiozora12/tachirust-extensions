@@ -1,0 +1,17 @@
+{
+  "name": "WhyToon",
+  "slug": "whytoon",
+  "pkg": "eu.kanade.tachiyomi.extension.th.whytoontr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "WhyToon",
+      "lang": "th",
+      "baseUrl": "https://whytoon.com",
+      "versionId": 2
+    }
+  ]
+}

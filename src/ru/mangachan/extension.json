@@ -1,0 +1,17 @@
+{
+  "name": "MangaChan",
+  "slug": "mangachan",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.mangachantr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaChan",
+      "lang": "ru",
+      "baseUrl": "https://im.manga-chan.me",
+      "versionId": 2
+    }
+  ]
+}

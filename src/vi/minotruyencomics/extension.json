@@ -1,0 +1,17 @@
+{
+  "name": "MinoTruyen Comics",
+  "slug": "minotruyencomics",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.minotruyencomicstr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MinoTruyen Comics",
+      "lang": "vi",
+      "baseUrl": "https://minotruyenv5.xyz",
+      "versionId": 2
+    }
+  ]
+}

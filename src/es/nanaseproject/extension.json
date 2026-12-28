@@ -1,0 +1,17 @@
+{
+  "name": "Nanase Project",
+  "slug": "nanaseproject",
+  "pkg": "eu.kanade.tachiyomi.extension.es.nanaseprojecttr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Nanase Project",
+      "lang": "es",
+      "baseUrl": "https://nanaseproject.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Duck Scans",
+  "slug": "duckscans",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.duckscanstr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Duck Scans",
+      "lang": "tr",
+      "baseUrl": "https://duckscans.com",
+      "versionId": 2
+    }
+  ]
+}

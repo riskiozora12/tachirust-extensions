@@ -1,0 +1,17 @@
+{
+  "name": "HentaiVNReal",
+  "slug": "hentaivnreal",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.hentaivnrealtr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiVNReal",
+      "lang": "vi",
+      "baseUrl": "https://hentaivnreal.com",
+      "versionId": 2
+    }
+  ]
+}

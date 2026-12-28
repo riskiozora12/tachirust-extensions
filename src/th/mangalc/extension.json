@@ -1,0 +1,17 @@
+{
+  "name": "Manga-Lc",
+  "slug": "mangalc",
+  "pkg": "eu.kanade.tachiyomi.extension.th.mangalctr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manga-Lc",
+      "lang": "th",
+      "baseUrl": "https://manga-lc.net",
+      "versionId": 2
+    }
+  ]
+}

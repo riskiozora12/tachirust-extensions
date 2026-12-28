@@ -1,0 +1,17 @@
+{
+  "name": "Blackout Comics",
+  "slug": "blackoutcomics",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.blackoutcomicstr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Blackout Comics",
+      "lang": "pt-BR",
+      "baseUrl": "https://blackoutcomics.com",
+      "versionId": 2
+    }
+  ]
+}

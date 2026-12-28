@@ -1,0 +1,17 @@
+{
+  "name": "Despair Manga",
+  "slug": "despairmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.despairmangatr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Despair Manga",
+      "lang": "ar",
+      "baseUrl": "https://despair-world.com",
+      "versionId": 2
+    }
+  ]
+}

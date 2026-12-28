@@ -1,0 +1,17 @@
+{
+  "name": "Faust",
+  "slug": "faust",
+  "pkg": "eu.kanade.tachiyomi.extension.uk.fausttr",
+  "lang": "uk",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Faust",
+      "lang": "uk",
+      "baseUrl": "https://faust-web.com",
+      "versionId": 2
+    }
+  ]
+}

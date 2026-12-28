@@ -1,0 +1,17 @@
+{
+  "name": "BatCave",
+  "slug": "batcave",
+  "pkg": "eu.kanade.tachiyomi.extension.en.batcavetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "BatCave",
+      "lang": "en",
+      "baseUrl": "https://batcave.biz",
+      "versionId": 2
+    }
+  ]
+}

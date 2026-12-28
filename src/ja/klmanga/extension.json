@@ -1,0 +1,17 @@
+{
+  "name": "Klmanga",
+  "slug": "klmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.klmangatr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Klmanga",
+      "lang": "ja",
+      "baseUrl": "https://klmanga.bond",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "RDManhua",
+  "slug": "rdmanhua",
+  "pkg": "eu.kanade.tachiyomi.extension.es.rdmanhuatr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "RDManhua",
+      "lang": "es",
+      "baseUrl": "https://rdmanhua.com",
+      "versionId": 2
+    }
+  ]
+}

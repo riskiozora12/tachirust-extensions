@@ -1,0 +1,17 @@
+{
+  "name": "Taddy INK (Webtoons)",
+  "slug": "taddyinkwebtoons",
+  "pkg": "eu.kanade.tachiyomi.extension.all.taddyinkwebtoonstr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Taddy INK (Webtoons)",
+      "lang": "all",
+      "baseUrl": "https://taddy.org",
+      "versionId": 2
+    }
+  ]
+}

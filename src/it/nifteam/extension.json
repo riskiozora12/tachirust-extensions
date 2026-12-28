@@ -1,0 +1,17 @@
+{
+  "name": "NIFTeam",
+  "slug": "nifteam",
+  "pkg": "eu.kanade.tachiyomi.extension.it.nifteamtr",
+  "lang": "it",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "NIFTeam",
+      "lang": "it",
+      "baseUrl": "https://read-nifteam.info",
+      "versionId": 2
+    }
+  ]
+}

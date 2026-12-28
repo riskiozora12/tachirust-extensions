@@ -1,0 +1,17 @@
+{
+  "name": "Paradise BL",
+  "slug": "paradisebl",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.paradisebltr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Paradise BL",
+      "lang": "ar",
+      "baseUrl": "https://paradise-bl.com",
+      "versionId": 2
+    }
+  ]
+}

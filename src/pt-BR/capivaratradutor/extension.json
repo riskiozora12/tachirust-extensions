@@ -1,0 +1,17 @@
+{
+  "name": "CapivaraTradutor",
+  "slug": "capivaratradutor",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.capivaratradutortr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "CapivaraTradutor",
+      "lang": "pt-BR",
+      "baseUrl": "https://capivaratradutor.com",
+      "versionId": 2
+    }
+  ]
+}

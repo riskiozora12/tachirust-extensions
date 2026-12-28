@@ -1,0 +1,17 @@
+{
+  "name": "AfterToon",
+  "slug": "aftertoon",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.aftertoontr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "AfterToon",
+      "lang": "tr",
+      "baseUrl": "https://aftertoon.com",
+      "versionId": 2
+    }
+  ]
+}

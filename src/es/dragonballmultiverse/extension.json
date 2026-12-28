@@ -1,0 +1,17 @@
+{
+  "name": "Dragon Ball Multiverse",
+  "slug": "dragonballmultiverse",
+  "pkg": "eu.kanade.tachiyomi.extension.es.dragonballmultiversetr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Dragon Ball Multiverse",
+      "lang": "es",
+      "baseUrl": "https://www.dragonball-multiverse.com",
+      "versionId": 2
+    }
+  ]
+}

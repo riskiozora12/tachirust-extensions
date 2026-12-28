@@ -1,0 +1,17 @@
+{
+  "name": "Safi \u00c7izgi",
+  "slug": "safiizgi",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.safiizgitr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Safi \u00c7izgi",
+      "lang": "tr",
+      "baseUrl": "https://saficizgi.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Dongman Manhua",
+  "slug": "dongmanmanhua",
+  "pkg": "eu.kanade.tachiyomi.extension.zhhans.dongmanmanhuatr",
+  "lang": "zh-Hans",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Dongman Manhua",
+      "lang": "zh-Hans",
+      "baseUrl": "https://www.dongmanmanhua.cn",
+      "versionId": 2
+    }
+  ]
+}

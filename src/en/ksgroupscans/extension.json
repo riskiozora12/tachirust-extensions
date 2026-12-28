@@ -1,0 +1,17 @@
+{
+  "name": "KSGroupScans",
+  "slug": "ksgroupscans",
+  "pkg": "eu.kanade.tachiyomi.extension.en.ksgroupscanstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "KSGroupScans",
+      "lang": "en",
+      "baseUrl": "https://ksgroupscans.com",
+      "versionId": 2
+    }
+  ]
+}

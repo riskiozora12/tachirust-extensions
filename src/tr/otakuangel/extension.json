@@ -1,0 +1,17 @@
+{
+  "name": "OtakuAngel",
+  "slug": "otakuangel",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.otakuangeltr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "OtakuAngel",
+      "lang": "tr",
+      "baseUrl": "https://otakuangel.com",
+      "versionId": 2
+    }
+  ]
+}

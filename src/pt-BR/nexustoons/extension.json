@@ -1,0 +1,17 @@
+{
+  "name": "Nexus Toons",
+  "slug": "nexustoons",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.nexustoonstr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Nexus Toons",
+      "lang": "pt-BR",
+      "baseUrl": "https://nexustoons.com",
+      "versionId": 2
+    }
+  ]
+}

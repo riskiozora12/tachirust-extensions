@@ -1,0 +1,17 @@
+{
+  "name": "MangaToday",
+  "slug": "mangatoday",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangatodaytr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaToday",
+      "lang": "en",
+      "baseUrl": "https://mangatoday.fun",
+      "versionId": 2
+    }
+  ]
+}

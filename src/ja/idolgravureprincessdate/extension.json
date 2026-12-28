@@ -1,0 +1,17 @@
+{
+  "name": "Idol. gravureprincess .date",
+  "slug": "idolgravureprincessdate",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.idolgravureprincessdatetr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Idol. gravureprincess .date",
+      "lang": "ja",
+      "baseUrl": "https://idol.gravureprincess.date",
+      "versionId": 2
+    }
+  ]
+}

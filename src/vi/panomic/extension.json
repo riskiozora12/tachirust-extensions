@@ -1,0 +1,17 @@
+{
+  "name": "Panomic",
+  "slug": "panomic",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.panomictr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Panomic",
+      "lang": "vi",
+      "baseUrl": "https://panomic.online",
+      "versionId": 2
+    }
+  ]
+}

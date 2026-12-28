@@ -1,0 +1,17 @@
+{
+  "name": "Flores Scans",
+  "slug": "floresscans",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.floresscanstr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Flores Scans",
+      "lang": "tr",
+      "baseUrl": "https://floresscans.com",
+      "versionId": 2
+    }
+  ]
+}

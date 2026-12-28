@@ -1,0 +1,17 @@
+{
+  "name": "Arcura Fansub",
+  "slug": "arcurafansub",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.arcurafansubtr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Arcura Fansub",
+      "lang": "tr",
+      "baseUrl": "https://arcurafansub.com",
+      "versionId": 2
+    }
+  ]
+}

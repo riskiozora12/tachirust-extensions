@@ -1,0 +1,17 @@
+{
+  "name": "Hyakuro Translations",
+  "slug": "hyakurotranslations",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hyakurotranslationstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Hyakuro Translations",
+      "lang": "en",
+      "baseUrl": "https://hyakuro.net",
+      "versionId": 2
+    }
+  ]
+}

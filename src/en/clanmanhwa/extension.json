@@ -1,0 +1,17 @@
+{
+  "name": "ClanManhwa",
+  "slug": "clanmanhwa",
+  "pkg": "eu.kanade.tachiyomi.extension.en.clanmanhwatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "ClanManhwa",
+      "lang": "en",
+      "baseUrl": "https://www.clanmanhwa.com",
+      "versionId": 2
+    }
+  ]
+}

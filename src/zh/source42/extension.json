@@ -1,0 +1,17 @@
+{
+  "name": "\u54d4\u5494\u6f2b\u753b",
+  "slug": "source42",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source42tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "\u54d4\u5494\u6f2b\u753b",
+      "lang": "zh",
+      "baseUrl": "https://manhuabika.com",
+      "versionId": 2
+    }
+  ]
+}

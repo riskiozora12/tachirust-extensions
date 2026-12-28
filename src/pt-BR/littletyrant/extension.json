@@ -1,0 +1,17 @@
+{
+  "name": "Little Tyrant",
+  "slug": "littletyrant",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.littletyranttr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Little Tyrant",
+      "lang": "pt-BR",
+      "baseUrl": "https://tiraninha.world",
+      "versionId": 2
+    }
+  ]
+}

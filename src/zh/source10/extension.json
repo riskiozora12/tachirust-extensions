@@ -1,0 +1,17 @@
+{
+  "name": "\u52a8\u6f2b\u5c4b",
+  "slug": "source10",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source10tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\u52a8\u6f2b\u5c4b",
+      "lang": "zh",
+      "baseUrl": "https://www.dm5.com",
+      "versionId": 2
+    }
+  ]
+}

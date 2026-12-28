@@ -1,0 +1,17 @@
+{
+  "name": "MangaTuk",
+  "slug": "mangatuk",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.mangatuktr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaTuk",
+      "lang": "ar",
+      "baseUrl": "https://mangatuk.com",
+      "versionId": 2
+    }
+  ]
+}

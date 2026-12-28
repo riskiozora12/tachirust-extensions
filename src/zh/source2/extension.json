@@ -1,0 +1,17 @@
+{
+  "name": "\u5df4\u5361\u6f2b\u753b",
+  "slug": "source2",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source2tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "\u5df4\u5361\u6f2b\u753b",
+      "lang": "zh",
+      "baseUrl": "https://miwumh.com",
+      "versionId": 2
+    }
+  ]
+}

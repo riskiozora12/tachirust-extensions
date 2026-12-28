@@ -1,0 +1,17 @@
+{
+  "name": "CapybaraTranslator",
+  "slug": "capybaratranslator",
+  "pkg": "eu.kanade.tachiyomi.extension.en.capybaratranslatortr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "CapybaraTranslator",
+      "lang": "en",
+      "baseUrl": "https://capybaratranslator.com",
+      "versionId": 2
+    }
+  ]
+}

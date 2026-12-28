@@ -1,0 +1,17 @@
+{
+  "name": "Toonaki",
+  "slug": "toonaki",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.toonakitr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Toonaki",
+      "lang": "fr",
+      "baseUrl": "https://toonaki.com",
+      "versionId": 2
+    }
+  ]
+}

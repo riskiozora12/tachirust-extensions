@@ -1,0 +1,17 @@
+{
+  "name": "Hot Cabaret Scan",
+  "slug": "hotcabaretscan",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.hotcabaretscantr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Hot Cabaret Scan",
+      "lang": "pt-BR",
+      "baseUrl": "https://hotcabaretscan.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Tomilo-lib",
+  "slug": "tomilolib",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.tomilolibtr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Tomilo-lib",
+      "lang": "ru",
+      "baseUrl": "https://tomilo-lib.ru",
+      "versionId": 2
+    }
+  ]
+}

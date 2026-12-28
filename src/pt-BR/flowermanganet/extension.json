@@ -1,0 +1,17 @@
+{
+  "name": "FlowerManga.net",
+  "slug": "flowermanganet",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.flowermanganettr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "FlowerManga.net",
+      "lang": "pt-BR",
+      "baseUrl": "https://flowermangas.net",
+      "versionId": 2
+    }
+  ]
+}

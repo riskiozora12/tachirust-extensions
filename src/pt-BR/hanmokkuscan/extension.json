@@ -1,0 +1,17 @@
+{
+  "name": "Hanmokku Scan",
+  "slug": "hanmokkuscan",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.hanmokkuscantr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Hanmokku Scan",
+      "lang": "pt-BR",
+      "baseUrl": "https://hanmokkuscan.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

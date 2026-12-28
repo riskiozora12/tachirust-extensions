@@ -1,0 +1,17 @@
+{
+  "name": "MangaToon (Limited)",
+  "slug": "mangatoonlimited",
+  "pkg": "eu.kanade.tachiyomi.extension.th.mangatoonlimitedtr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MangaToon (Limited)",
+      "lang": "th",
+      "baseUrl": "https://mangatoon.mobi",
+      "versionId": 2
+    }
+  ]
+}

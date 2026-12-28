@@ -1,0 +1,17 @@
+{
+  "name": "ToonLivre",
+  "slug": "toonlivre",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.toonlivretr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "ToonLivre",
+      "lang": "pt-BR",
+      "baseUrl": "https://toonlivre.net",
+      "versionId": 2
+    }
+  ]
+}

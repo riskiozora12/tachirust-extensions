@@ -1,0 +1,17 @@
+{
+  "name": "Limon Manga",
+  "slug": "limonmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.limonmangatr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Limon Manga",
+      "lang": "tr",
+      "baseUrl": "https://limonmanga.com",
+      "versionId": 2
+    }
+  ]
+}

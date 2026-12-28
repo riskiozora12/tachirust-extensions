@@ -1,0 +1,17 @@
+{
+  "name": "Cocomic",
+  "slug": "cocomic",
+  "pkg": "eu.kanade.tachiyomi.extension.en.cocomictr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Cocomic",
+      "lang": "en",
+      "baseUrl": "https://cocomic.co",
+      "versionId": 2
+    }
+  ]
+}

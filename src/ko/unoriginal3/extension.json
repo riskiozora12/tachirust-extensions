@@ -1,0 +1,17 @@
+{
+  "name": "\ub274\ud230 (unoriginal)",
+  "slug": "unoriginal3",
+  "pkg": "eu.kanade.tachiyomi.extension.ko.unoriginal3tr",
+  "lang": "ko",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\ub274\ud230 (unoriginal)",
+      "lang": "ko",
+      "baseUrl": "https://newtoon336.asia",
+      "versionId": 2
+    }
+  ]
+}

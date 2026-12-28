@@ -1,0 +1,17 @@
+{
+  "name": "Blossom Scans",
+  "slug": "blossomscans",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.blossomscanstr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Blossom Scans",
+      "lang": "fr",
+      "baseUrl": "https://blossom-scans.fr",
+      "versionId": 2
+    }
+  ]
+}

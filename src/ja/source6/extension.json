@@ -1,0 +1,17 @@
+{
+  "name": "\u30ef\u30f3\u30d1\u30f3\u30de\u30f3",
+  "slug": "source6",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.source6tr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "\u30ef\u30f3\u30d1\u30f3\u30de\u30f3",
+      "lang": "ja",
+      "baseUrl": "https://galaxyheavyblow.web.fc2.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Music Book Japan",
+  "slug": "musicbookjapan",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.musicbookjapantr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Music Book Japan",
+      "lang": "ja",
+      "baseUrl": "https://music-book.jp",
+      "versionId": 2
+    }
+  ]
+}

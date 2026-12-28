@@ -1,0 +1,17 @@
+{
+  "name": "Banchan Scan",
+  "slug": "banchanscan",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.banchanscantr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Banchan Scan",
+      "lang": "fr",
+      "baseUrl": "https://banchanscan.fr",
+      "versionId": 2
+    }
+  ]
+}

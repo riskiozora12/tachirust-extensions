@@ -1,0 +1,17 @@
+{
+  "name": "Evil production",
+  "slug": "evilproduction",
+  "pkg": "eu.kanade.tachiyomi.extension.cs.evilproductiontr",
+  "lang": "cs",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Evil production",
+      "lang": "cs",
+      "baseUrl": "https://evil-manga.eu",
+      "versionId": 2
+    }
+  ]
+}

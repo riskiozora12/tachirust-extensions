@@ -1,0 +1,17 @@
+{
+  "name": "MangaSuper",
+  "slug": "mangasuper",
+  "pkg": "eu.kanade.tachiyomi.extension.th.mangasupertr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaSuper",
+      "lang": "th",
+      "baseUrl": "https://mangasuper.com",
+      "versionId": 2
+    }
+  ]
+}

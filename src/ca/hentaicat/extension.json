@@ -1,0 +1,17 @@
+{
+  "name": "Hentai.cat",
+  "slug": "hentaicat",
+  "pkg": "eu.kanade.tachiyomi.extension.ca.hentaicattr",
+  "lang": "ca",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hentai.cat",
+      "lang": "ca",
+      "baseUrl": "https://manga.hentai.cat",
+      "versionId": 2
+    }
+  ]
+}

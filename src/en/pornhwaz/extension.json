@@ -1,0 +1,17 @@
+{
+  "name": "Pornhwaz",
+  "slug": "pornhwaz",
+  "pkg": "eu.kanade.tachiyomi.extension.en.pornhwaztr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Pornhwaz",
+      "lang": "en",
+      "baseUrl": "https://www.pornhwaz.com",
+      "versionId": 2
+    }
+  ]
+}

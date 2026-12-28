@@ -1,0 +1,17 @@
+{
+  "name": "CCC\u8ffd\u6f2b\u53f0",
+  "slug": "ccc",
+  "pkg": "eu.kanade.tachiyomi.extension.zhhant.ccctr",
+  "lang": "zh-Hant",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "CCC\u8ffd\u6f2b\u53f0",
+      "lang": "zh-Hant",
+      "baseUrl": "https://www.creative-comic.tw",
+      "versionId": 2
+    }
+  ]
+}

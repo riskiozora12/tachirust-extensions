@@ -1,0 +1,17 @@
+{
+  "name": "SuperHQ",
+  "slug": "superhq",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.superhqtr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "SuperHQ",
+      "lang": "pt-BR",
+      "baseUrl": "https://www.superhq.net",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "K Manga",
+  "slug": "kmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.en.kmangatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "K Manga",
+      "lang": "en",
+      "baseUrl": "https://kmanga.kodansha.com",
+      "versionId": 2
+    }
+  ]
+}

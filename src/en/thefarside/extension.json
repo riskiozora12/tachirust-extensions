@@ -1,0 +1,17 @@
+{
+  "name": "The Far Side",
+  "slug": "thefarside",
+  "pkg": "eu.kanade.tachiyomi.extension.en.thefarsidetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "The Far Side",
+      "lang": "en",
+      "baseUrl": "https://www.thefarside.com",
+      "versionId": 2
+    }
+  ]
+}

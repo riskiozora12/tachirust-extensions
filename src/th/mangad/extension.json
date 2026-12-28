@@ -1,0 +1,17 @@
+{
+  "name": "MANGA-D",
+  "slug": "mangad",
+  "pkg": "eu.kanade.tachiyomi.extension.th.mangadtr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MANGA-D",
+      "lang": "th",
+      "baseUrl": "https://manga-d.com",
+      "versionId": 2
+    }
+  ]
+}

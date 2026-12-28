@@ -1,0 +1,17 @@
+{
+  "name": "NexComic",
+  "slug": "nexcomic",
+  "pkg": "eu.kanade.tachiyomi.extension.en.nexcomictr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "NexComic",
+      "lang": "en",
+      "baseUrl": "https://nexcomic.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "DoujinZa",
+  "slug": "doujinza",
+  "pkg": "eu.kanade.tachiyomi.extension.th.doujinzatr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "DoujinZa",
+      "lang": "th",
+      "baseUrl": "https://doujinza.com",
+      "versionId": 2
+    }
+  ]
+}

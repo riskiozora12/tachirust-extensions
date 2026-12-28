@@ -1,0 +1,17 @@
+{
+  "name": "Paradox Scans",
+  "slug": "paradoxscans",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.paradoxscanstr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Paradox Scans",
+      "lang": "tr",
+      "baseUrl": "https://paradoxscans.com",
+      "versionId": 2
+    }
+  ]
+}

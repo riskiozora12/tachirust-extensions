@@ -1,0 +1,17 @@
+{
+  "name": "MangaVault",
+  "slug": "mangavault",
+  "pkg": "eu.kanade.tachiyomi.extension.es.mangavaulttr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaVault",
+      "lang": "es",
+      "baseUrl": "https://mangavault.lat",
+      "versionId": 2
+    }
+  ]
+}

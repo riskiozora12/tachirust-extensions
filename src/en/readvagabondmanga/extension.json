@@ -1,0 +1,17 @@
+{
+  "name": "Read Vagabond Manga",
+  "slug": "readvagabondmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.en.readvagabondmangatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Read Vagabond Manga",
+      "lang": "en",
+      "baseUrl": "https://readbagabondo.com",
+      "versionId": 2
+    }
+  ]
+}

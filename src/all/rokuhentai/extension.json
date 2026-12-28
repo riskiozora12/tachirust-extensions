@@ -1,0 +1,17 @@
+{
+  "name": "Roku Hentai",
+  "slug": "rokuhentai",
+  "pkg": "eu.kanade.tachiyomi.extension.all.rokuhentaitr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Roku Hentai",
+      "lang": "all",
+      "baseUrl": "https://rokuhentai.com",
+      "versionId": 2
+    }
+  ]
+}

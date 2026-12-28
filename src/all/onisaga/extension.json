@@ -1,0 +1,17 @@
+{
+  "name": "OniSaga",
+  "slug": "onisaga",
+  "pkg": "eu.kanade.tachiyomi.extension.all.onisagatr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "OniSaga",
+      "lang": "all",
+      "baseUrl": "https://onisaga.com",
+      "versionId": 2
+    }
+  ]
+}

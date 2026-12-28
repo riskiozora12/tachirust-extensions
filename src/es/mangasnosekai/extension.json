@@ -1,0 +1,17 @@
+{
+  "name": "Mangas No Sekai",
+  "slug": "mangasnosekai",
+  "pkg": "eu.kanade.tachiyomi.extension.es.mangasnosekaitr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Mangas No Sekai",
+      "lang": "es",
+      "baseUrl": "https://mangasnosekai.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Cyrisia",
+  "slug": "cyrisia",
+  "pkg": "eu.kanade.tachiyomi.extension.en.cyrisiatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Cyrisia",
+      "lang": "en",
+      "baseUrl": "https://cyrisia.com",
+      "versionId": 2
+    }
+  ]
+}

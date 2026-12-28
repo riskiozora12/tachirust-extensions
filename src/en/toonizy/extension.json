@@ -1,0 +1,17 @@
+{
+  "name": "Toonizy",
+  "slug": "toonizy",
+  "pkg": "eu.kanade.tachiyomi.extension.en.toonizytr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Toonizy",
+      "lang": "en",
+      "baseUrl": "https://toonizy.com",
+      "versionId": 2
+    }
+  ]
+}
