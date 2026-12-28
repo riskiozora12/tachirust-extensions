@@ -316,7 +316,6 @@ its respective owners; takedown requests via GitHub issues.
 | Hiperdex | English | MIXED | https://hiperdex.tv |
 | Hitomi | English | NSFW | https://hitomi.la |
 | Hive Scans | English | SAFE | https://hivetoons.org |
-| Hiveworks Comics | English | SAFE | https://hiveworkscomics.com |
 | HM2D | English | NSFW | https://doujindistrict.com |
 | HOLONOMETRIA | English | SAFE | https://holoearth.com |
 | Honeytoon | English | MIXED | https://honeytoon.com |
