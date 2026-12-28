@@ -349,11 +349,9 @@ its respective owners; takedown requests via GitHub issues.
 | MangaHere.onl | English | MIXED | https://mangahere.onl |
 | MangaHome | English | MIXED | https://www.mangahome.com |
 | MangaHub | English | MIXED | https://mangahub.io |
-| MangaK | English | MIXED | https://mangak.io |
 | Mangakakalot | English | MIXED | https://www.mangagoku.com |
 | Mangakakalot.fun | English | MIXED | https://mangakakalot.fun |
 | MangaKatana | English | MIXED | https://mangakatana.com |
-| MangaLix | English | MIXED | https://mangalix.com |
 | MangaMachina | English | MIXED | https://mangamachina.com |
 | MangaManiacs | English | NSFW | https://mangamaniacs.org |
 | MangaMelon | English | MIXED | https://mangamelon.com |
