@@ -1788,5 +1788,38 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("lib-multisrc:hentaihand", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
+    def test_hentaiimage_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshots): Hentai Image
+        # Terbaru = CloudflareException challenge, while the same
+        # site opens fine in WebView. Installed 1.6.1 is the old
+        # generic engine: it probes Madara/MangaThemesia URLs in a
+        # burst (none exist on this gallery site) and predates the
+        # UA fix, so WebView clearance is rejected. Markup verified
+        # live via impit_tls: latest = /search/[/page/N/], popular
+        # = /ranking/[/page/N/], 32 .image-list-item cards linking
+        # /image/<slug>/, search = POST keyword to
+        # /default/images/process-search/ (the site's own form),
+        # detail h2 + #detail_tag a + og:image, reader
+        # a[data-modal-gallery-image-item] full-size hrefs, album
+        # split over /image/<slug>/page/N/ (100 images/page).
+        src = self.read(
+            "lib-multisrc/hentaiimage/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/hentaiimage/HentaiImageSource.kt")
+        for needle in ("HostLock.verify()", ".image-list-item",
+                       "/search/", "/ranking/",
+                       "/default/images/process-search/",
+                       "#detail_tag", "data-modal-gallery-image-item",
+                       "Album ("):
+            self.assertIn(needle, src)
+        self.assertNotIn("m_orderby", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "hentaiimage"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/all/hentaiimage/build.gradle.kts")
+        self.assertIn("lib-multisrc:hentaiimage", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,7 +1,9 @@
 package eu.kanade.tachiyomi.extension.all.hentaiimagetr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.hentaiimage.HentaiImageSource
 
-/** Hentai Image (all): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Hentaiimage : GenericEnSource("Hentai Image", "https://hentai-img.com", "all")
+/** Hentai Image (all): dedicated parser since 1.6.2 (28 Dec 2026,
+ * user screenshot: Cloudflare challenge in Terbaru while WebView
+ * opened the site -- old generic engine probing + pre-UA-fix).
+ * Own icon, host-locked. */
+class Hentaiimage : HentaiImageSource()
