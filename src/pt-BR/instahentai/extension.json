@@ -1,0 +1,17 @@
+{
+  "name": "Instahentai",
+  "slug": "instahentai",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.instahentaitr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Instahentai",
+      "lang": "pt-BR",
+      "baseUrl": "https://instahentai.com",
+      "versionId": 2
+    }
+  ]
+}

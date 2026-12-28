@@ -1,0 +1,17 @@
+{
+  "name": "Acervo Hentai",
+  "slug": "acervohentai",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.acervohentaitr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Acervo Hentai",
+      "lang": "pt-BR",
+      "baseUrl": "https://acervohentai.com",
+      "versionId": 2
+    }
+  ]
+}

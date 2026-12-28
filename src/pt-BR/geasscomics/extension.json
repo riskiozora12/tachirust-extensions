@@ -1,0 +1,17 @@
+{
+  "name": "Geass Comics",
+  "slug": "geasscomics",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.geasscomicstr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Geass Comics",
+      "lang": "pt-BR",
+      "baseUrl": "https://geasscomics.xyz",
+      "versionId": 2
+    }
+  ]
+}

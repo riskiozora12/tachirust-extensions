@@ -1,0 +1,17 @@
+{
+  "name": "MangaDot",
+  "slug": "mangadot",
+  "pkg": "eu.kanade.tachiyomi.extension.pl.mangadottr",
+  "lang": "pl",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaDot",
+      "lang": "pl",
+      "baseUrl": "https://mangadot.to",
+      "versionId": 2
+    }
+  ]
+}

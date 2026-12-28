@@ -1,0 +1,17 @@
+{
+  "name": "Ler 999",
+  "slug": "ler999",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.ler999tr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Ler 999",
+      "lang": "pt-BR",
+      "baseUrl": "https://ler999.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

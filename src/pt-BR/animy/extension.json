@@ -1,0 +1,17 @@
+{
+  "name": "Animy",
+  "slug": "animy",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.animytr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Animy",
+      "lang": "pt-BR",
+      "baseUrl": "https://animy.net",
+      "versionId": 2
+    }
+  ]
+}

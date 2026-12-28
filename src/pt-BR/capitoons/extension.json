@@ -1,0 +1,17 @@
+{
+  "name": "Capitoons",
+  "slug": "capitoons",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.capitoonstr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Capitoons",
+      "lang": "pt-BR",
+      "baseUrl": "https://capitoons.com",
+      "versionId": 2
+    }
+  ]
+}

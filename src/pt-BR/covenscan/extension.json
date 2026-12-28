@@ -1,0 +1,17 @@
+{
+  "name": "Coven Scan",
+  "slug": "covenscan",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.covenscantr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Coven Scan",
+      "lang": "pt-BR",
+      "baseUrl": "https://covendasbruxonas.com",
+      "versionId": 2
+    }
+  ]
+}

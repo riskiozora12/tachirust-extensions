@@ -1,0 +1,17 @@
+{
+  "name": "Fleur Blanche",
+  "slug": "fleurblanche",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.fleurblanchetr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Fleur Blanche",
+      "lang": "pt-BR",
+      "baseUrl": "https://squadxfbs.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Euphoria Scan",
+  "slug": "euphoriascan",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.euphoriascantr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Euphoria Scan",
+      "lang": "pt-BR",
+      "baseUrl": "https://euphoriascan.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Bakai",
+  "slug": "bakai",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.bakaitr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Bakai",
+      "lang": "pt-BR",
+      "baseUrl": "https://bakai.org",
+      "versionId": 2
+    }
+  ]
+}

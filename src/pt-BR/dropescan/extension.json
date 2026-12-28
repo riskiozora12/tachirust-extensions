@@ -1,0 +1,17 @@
+{
+  "name": "Drope Scan",
+  "slug": "dropescan",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.dropescantr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Drope Scan",
+      "lang": "pt-BR",
+      "baseUrl": "https://beta.dropescan.com",
+      "versionId": 2
+    }
+  ]
+}

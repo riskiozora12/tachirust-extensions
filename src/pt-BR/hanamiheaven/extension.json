@@ -1,0 +1,17 @@
+{
+  "name": "Hanami Heaven",
+  "slug": "hanamiheaven",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.hanamiheaventr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hanami Heaven",
+      "lang": "pt-BR",
+      "baseUrl": "https://hanamiheaven.org",
+      "versionId": 2
+    }
+  ]
+}

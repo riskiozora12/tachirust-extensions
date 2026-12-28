@@ -1,0 +1,17 @@
+{
+  "name": "Gibiverso",
+  "slug": "gibiverso",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.gibiversotr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Gibiverso",
+      "lang": "pt-BR",
+      "baseUrl": "https://gibiverso.com",
+      "versionId": 2
+    }
+  ]
+}

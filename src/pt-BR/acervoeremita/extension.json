@@ -1,0 +1,17 @@
+{
+  "name": "AcervoEremita",
+  "slug": "acervoeremita",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.acervoeremitatr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "AcervoEremita",
+      "lang": "pt-BR",
+      "baseUrl": "https://acervoeremita.com",
+      "versionId": 2
+    }
+  ]
+}

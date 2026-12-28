@@ -1,0 +1,17 @@
+{
+  "name": "Inkapk",
+  "slug": "inkapk",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.inkapktr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Inkapk",
+      "lang": "pt-BR",
+      "baseUrl": "https://inka.noveltraduz.com",
+      "versionId": 2
+    }
+  ]
+}

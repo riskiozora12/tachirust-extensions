@@ -1,0 +1,17 @@
+{
+  "name": "Hora Hentai",
+  "slug": "horahentai",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.horahentaitr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hora Hentai",
+      "lang": "pt-BR",
+      "baseUrl": "https://horahentai.com",
+      "versionId": 2
+    }
+  ]
+}

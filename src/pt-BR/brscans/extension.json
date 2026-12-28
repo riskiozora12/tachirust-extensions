@@ -1,0 +1,17 @@
+{
+  "name": "BRScans",
+  "slug": "brscans",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.brscanstr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "BRScans",
+      "lang": "pt-BR",
+      "baseUrl": "https://brscans.vercel.app",
+      "versionId": 2
+    }
+  ]
+}

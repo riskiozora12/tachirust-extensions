@@ -1,0 +1,17 @@
+{
+  "name": "Fliptru",
+  "slug": "fliptru",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.fliptrutr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Fliptru",
+      "lang": "pt-BR",
+      "baseUrl": "https://fliptru.com.br",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Comikey Brasil",
+  "slug": "comikeybrasil",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.comikeybrasiltr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Comikey Brasil",
+      "lang": "pt-BR",
+      "baseUrl": "https://br.comikey.com",
+      "versionId": 2
+    }
+  ]
+}

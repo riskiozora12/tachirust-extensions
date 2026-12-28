@@ -1,0 +1,17 @@
+{
+  "name": "Duo Scans",
+  "slug": "duoscans",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.duoscanstr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Duo Scans",
+      "lang": "pt-BR",
+      "baseUrl": "https://duoscanlators.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

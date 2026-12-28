@@ -1,0 +1,17 @@
+{
+  "name": "Leitura Mang\u00e1",
+  "slug": "leituramang",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.leituramangtr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Leitura Mang\u00e1",
+      "lang": "pt-BR",
+      "baseUrl": "https://leituramanga.net",
+      "versionId": 2
+    }
+  ]
+}

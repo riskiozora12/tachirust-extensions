@@ -1,0 +1,17 @@
+{
+  "name": "Hentai da Tia",
+  "slug": "hentaidatia",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.hentaidatiatr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hentai da Tia",
+      "lang": "pt-BR",
+      "baseUrl": "https://hentaidatia.com",
+      "versionId": 2
+    }
+  ]
+}

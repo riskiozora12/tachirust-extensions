@@ -1,0 +1,17 @@
+{
+  "name": "Akaito Mang\u00e1s",
+  "slug": "akaitomangs",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.akaitomangstr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Akaito Mang\u00e1s",
+      "lang": "pt-BR",
+      "baseUrl": "https://akaitomangas.com",
+      "versionId": 2
+    }
+  ]
+}

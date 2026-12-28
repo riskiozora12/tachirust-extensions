@@ -1,0 +1,17 @@
+{
+  "name": "Hentai Tokyo",
+  "slug": "hentaitokyo",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.hentaitokyotr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hentai Tokyo",
+      "lang": "pt-BR",
+      "baseUrl": "https://hentaitokyo.net",
+      "versionId": 2
+    }
+  ]
+}
