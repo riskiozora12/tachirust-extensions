@@ -1,0 +1,17 @@
+{
+  "name": "XoManga",
+  "slug": "xomanga",
+  "pkg": "eu.kanade.tachiyomi.extension.en.xomangatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "XoManga",
+      "lang": "en",
+      "baseUrl": "https://www.xomanga.site",
+      "versionId": 2
+    }
+  ]
+}

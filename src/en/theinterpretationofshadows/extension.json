@@ -1,0 +1,17 @@
+{
+  "name": "The Interpretation of Shadows",
+  "slug": "theinterpretationofshadows",
+  "pkg": "eu.kanade.tachiyomi.extension.en.theinterpretationofshadowstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "The Interpretation of Shadows",
+      "lang": "en",
+      "baseUrl": "https://tioscomic.com",
+      "versionId": 2
+    }
+  ]
+}

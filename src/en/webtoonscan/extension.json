@@ -1,0 +1,17 @@
+{
+  "name": "WebtoonScan",
+  "slug": "webtoonscan",
+  "pkg": "eu.kanade.tachiyomi.extension.en.webtoonscantr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "WebtoonScan",
+      "lang": "en",
+      "baseUrl": "https://webtoonscan.org",
+      "versionId": 2
+    }
+  ]
+}

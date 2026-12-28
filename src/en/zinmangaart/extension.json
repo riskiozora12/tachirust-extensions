@@ -1,0 +1,17 @@
+{
+  "name": "ZinManga.art",
+  "slug": "zinmangaart",
+  "pkg": "eu.kanade.tachiyomi.extension.en.zinmangaarttr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "ZinManga.art",
+      "lang": "en",
+      "baseUrl": "https://www.zinmanga.art",
+      "versionId": 2
+    }
+  ]
+}

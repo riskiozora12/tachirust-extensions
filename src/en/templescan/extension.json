@@ -1,0 +1,17 @@
+{
+  "name": "Temple Scan",
+  "slug": "templescan",
+  "pkg": "eu.kanade.tachiyomi.extension.en.templescantr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Temple Scan",
+      "lang": "en",
+      "baseUrl": "https://templecomic.com",
+      "versionId": 2
+    }
+  ]
+}

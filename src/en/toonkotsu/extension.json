@@ -1,0 +1,17 @@
+{
+  "name": "Toonkotsu",
+  "slug": "toonkotsu",
+  "pkg": "eu.kanade.tachiyomi.extension.en.toonkotsutr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Toonkotsu",
+      "lang": "en",
+      "baseUrl": "https://toonkotsu.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "ToonLook",
+  "slug": "toonlook",
+  "pkg": "eu.kanade.tachiyomi.extension.en.toonlooktr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "ToonLook",
+      "lang": "en",
+      "baseUrl": "https://toonlook.com",
+      "versionId": 2
+    }
+  ]
+}

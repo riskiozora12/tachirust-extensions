@@ -1,0 +1,17 @@
+{
+  "name": "SwordMangas",
+  "slug": "swordmangas",
+  "pkg": "eu.kanade.tachiyomi.extension.en.swordmangastr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "SwordMangas",
+      "lang": "en",
+      "baseUrl": "https://swordmangas.com",
+      "versionId": 2
+    }
+  ]
+}

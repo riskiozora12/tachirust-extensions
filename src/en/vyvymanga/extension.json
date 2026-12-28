@@ -1,0 +1,17 @@
+{
+  "name": "VyvyManga",
+  "slug": "vyvymanga",
+  "pkg": "eu.kanade.tachiyomi.extension.en.vyvymangatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "VyvyManga",
+      "lang": "en",
+      "baseUrl": "https://mangavyvy.net",
+      "versionId": 2
+    }
+  ]
+}

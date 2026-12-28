@@ -1,0 +1,17 @@
+{
+  "name": "The Property of Hate",
+  "slug": "thepropertyofhate",
+  "pkg": "eu.kanade.tachiyomi.extension.en.thepropertyofhatetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "The Property of Hate",
+      "lang": "en",
+      "baseUrl": "https://jolleycomics.com",
+      "versionId": 2
+    }
+  ]
+}

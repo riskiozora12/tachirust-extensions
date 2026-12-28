@@ -1,0 +1,17 @@
+{
+  "name": "Valir Scans",
+  "slug": "valirscans",
+  "pkg": "eu.kanade.tachiyomi.extension.en.valirscanstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Valir Scans",
+      "lang": "en",
+      "baseUrl": "https://valirscans.org",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Webnex",
+  "slug": "webnex",
+  "pkg": "eu.kanade.tachiyomi.extension.en.webnextr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Webnex",
+      "lang": "en",
+      "baseUrl": "https://webnex.cc",
+      "versionId": 2
+    }
+  ]
+}

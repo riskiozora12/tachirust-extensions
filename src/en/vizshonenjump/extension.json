@@ -1,0 +1,17 @@
+{
+  "name": "VIZ Shonen Jump",
+  "slug": "vizshonenjump",
+  "pkg": "eu.kanade.tachiyomi.extension.en.vizshonenjumptr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "VIZ Shonen Jump",
+      "lang": "en",
+      "baseUrl": "https://www.viz.com",
+      "versionId": 2
+    }
+  ]
+}

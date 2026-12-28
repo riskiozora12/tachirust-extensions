@@ -1,0 +1,17 @@
+{
+  "name": "XOXO Comics",
+  "slug": "xoxocomics",
+  "pkg": "eu.kanade.tachiyomi.extension.en.xoxocomicstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "XOXO Comics",
+      "lang": "en",
+      "baseUrl": "https://xoxocomic.com",
+      "versionId": 2
+    }
+  ]
+}

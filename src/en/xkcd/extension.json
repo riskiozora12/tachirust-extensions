@@ -1,0 +1,17 @@
+{
+  "name": "xkcd",
+  "slug": "xkcd",
+  "pkg": "eu.kanade.tachiyomi.extension.en.xkcdtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "xkcd",
+      "lang": "en",
+      "baseUrl": "https://xkcd.com",
+      "versionId": 2
+    }
+  ]
+}

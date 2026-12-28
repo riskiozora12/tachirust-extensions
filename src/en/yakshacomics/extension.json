@@ -1,0 +1,17 @@
+{
+  "name": "YakshaComics",
+  "slug": "yakshacomics",
+  "pkg": "eu.kanade.tachiyomi.extension.en.yakshacomicstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "YakshaComics",
+      "lang": "en",
+      "baseUrl": "https://yakshacomics.com",
+      "versionId": 2
+    }
+  ]
+}

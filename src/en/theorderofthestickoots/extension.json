@@ -1,0 +1,17 @@
+{
+  "name": "The Order Of The Stick (OOTS)",
+  "slug": "theorderofthestickoots",
+  "pkg": "eu.kanade.tachiyomi.extension.en.theorderofthestickootstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "The Order Of The Stick (OOTS)",
+      "lang": "en",
+      "baseUrl": "https://www.giantitp.com",
+      "versionId": 2
+    }
+  ]
+}

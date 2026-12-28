@@ -1,0 +1,17 @@
+{
+  "name": "YSK Comics",
+  "slug": "yskcomics",
+  "pkg": "eu.kanade.tachiyomi.extension.en.yskcomicstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "YSK Comics",
+      "lang": "en",
+      "baseUrl": "https://www.ysk-comics.com",
+      "versionId": 2
+    }
+  ]
+}

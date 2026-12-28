@@ -1,0 +1,17 @@
+{
+  "name": "XYZ Comics",
+  "slug": "xyzcomics",
+  "pkg": "eu.kanade.tachiyomi.extension.en.xyzcomicstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "XYZ Comics",
+      "lang": "en",
+      "baseUrl": "https://xyzcomics.com",
+      "versionId": 2
+    }
+  ]
+}

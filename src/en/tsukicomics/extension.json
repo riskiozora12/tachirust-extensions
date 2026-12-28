@@ -1,0 +1,17 @@
+{
+  "name": "Tsuki Comics",
+  "slug": "tsukicomics",
+  "pkg": "eu.kanade.tachiyomi.extension.en.tsukicomicstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Tsuki Comics",
+      "lang": "en",
+      "baseUrl": "https://tsukicomics.com",
+      "versionId": 2
+    }
+  ]
+}

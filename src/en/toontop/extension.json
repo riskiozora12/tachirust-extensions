@@ -1,0 +1,17 @@
+{
+  "name": "ToonTop",
+  "slug": "toontop",
+  "pkg": "eu.kanade.tachiyomi.extension.en.toontoptr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "ToonTop",
+      "lang": "en",
+      "baseUrl": "https://toontop.io",
+      "versionId": 2
+    }
+  ]
+}

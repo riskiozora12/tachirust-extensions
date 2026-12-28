@@ -1,0 +1,17 @@
+{
+  "name": "Wildtoon",
+  "slug": "wildtoon",
+  "pkg": "eu.kanade.tachiyomi.extension.en.wildtoontr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Wildtoon",
+      "lang": "en",
+      "baseUrl": "https://wildtoon.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Webdex Scans",
+  "slug": "webdexscans",
+  "pkg": "eu.kanade.tachiyomi.extension.en.webdexscanstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Webdex Scans",
+      "lang": "en",
+      "baseUrl": "https://webdexscans.com",
+      "versionId": 2
+    }
+  ]
+}

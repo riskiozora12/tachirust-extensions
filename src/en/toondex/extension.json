@@ -1,0 +1,17 @@
+{
+  "name": "Toondex",
+  "slug": "toondex",
+  "pkg": "eu.kanade.tachiyomi.extension.en.toondextr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Toondex",
+      "lang": "en",
+      "baseUrl": "https://toondex.xyz",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "ZipComic",
+  "slug": "zipcomic",
+  "pkg": "eu.kanade.tachiyomi.extension.en.zipcomictr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "ZipComic",
+      "lang": "en",
+      "baseUrl": "https://www.zipcomic.com",
+      "versionId": 2
+    }
+  ]
+}

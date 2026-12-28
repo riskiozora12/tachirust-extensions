@@ -1,0 +1,17 @@
+{
+  "name": "YaoiScan (Unoriginal)",
+  "slug": "yaoiscanunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.en.yaoiscanunoriginaltr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "YaoiScan (Unoriginal)",
+      "lang": "en",
+      "baseUrl": "https://yaoiscan.me",
+      "versionId": 2
+    }
+  ]
+}

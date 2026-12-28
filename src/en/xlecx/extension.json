@@ -1,0 +1,17 @@
+{
+  "name": "XlecX",
+  "slug": "xlecx",
+  "pkg": "eu.kanade.tachiyomi.extension.en.xlecxtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "XlecX",
+      "lang": "en",
+      "baseUrl": "https://xlecx.one",
+      "versionId": 2
+    }
+  ]
+}

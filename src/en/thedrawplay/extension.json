@@ -1,0 +1,17 @@
+{
+  "name": "The Draw Play",
+  "slug": "thedrawplay",
+  "pkg": "eu.kanade.tachiyomi.extension.en.thedrawplaytr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "The Draw Play",
+      "lang": "en",
+      "baseUrl": "https://www.thedrawplay.com",
+      "versionId": 2
+    }
+  ]
+}

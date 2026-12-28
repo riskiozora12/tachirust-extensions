@@ -1,0 +1,17 @@
+{
+  "name": "VIZ Manga",
+  "slug": "vizmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.en.vizmangatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "VIZ Manga",
+      "lang": "en",
+      "baseUrl": "https://www.viz.com",
+      "versionId": 2
+    }
+  ]
+}

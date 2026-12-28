@@ -1,0 +1,17 @@
+{
+  "name": "The Blank",
+  "slug": "theblank",
+  "pkg": "eu.kanade.tachiyomi.extension.en.theblanktr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "The Blank",
+      "lang": "en",
+      "baseUrl": "https://theblank.net",
+      "versionId": 2
+    }
+  ]
+}
