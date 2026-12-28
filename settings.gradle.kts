@@ -2531,3 +2531,4 @@ include(":lib-multisrc:onisaga")
 include(":lib-multisrc:kiutaku")
 
 include(":lib-multisrc:joymiihub")
+include(":lib-multisrc:naisho")

@@ -1,7 +1,9 @@
 package eu.kanade.tachiyomi.extension.all.naishotr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.naisho.NaishoSource
 
-/** Naisho (all): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Naisho : GenericEnSource("Naisho", "https://naisho.moe", "all")
+/** Naisho (all): dedicated Livewire parser lib-multisrc/naisho
+ * since 28 Dec 2026 (generic engine false-positived the
+ * Cloudflare JSD beacon and cannot parse lazy Livewire cards).
+ * Own icon. */
+class Naisho : NaishoSource()

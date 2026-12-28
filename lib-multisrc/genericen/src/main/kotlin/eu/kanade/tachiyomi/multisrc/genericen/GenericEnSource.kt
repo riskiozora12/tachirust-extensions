@@ -133,10 +133,20 @@ abstract class GenericEnSource(
 
     private fun isCloudflareChallenge(html: String): Boolean {
         val head = html.take(20_000)
-        return head.contains("Just a moment", ignoreCase = true) ||
+        if (head.contains("Just a moment", ignoreCase = true) ||
             head.contains("cf-challenge", ignoreCase = true) ||
-            head.contains("Attention Required", ignoreCase = true) ||
-            head.contains("challenge-platform", ignoreCase = true)
+            head.contains("Attention Required", ignoreCase = true)
+        ) {
+            return true
+        }
+        // Normal pages behind Cloudflare carry the JSD beacon
+        // (/cdn-cgi/challenge-platform/scripts/jsd/main.js); that
+        // alone is not a challenge (Naisho, 28 Dec 2026: every
+        // page false-positived even after WebView clearance).
+        val withoutJsd = head.replace(
+            "challenge-platform/scripts/jsd", "", ignoreCase = true,
+        )
+        return withoutJsd.contains("challenge-platform", ignoreCase = true)
     }
 
     private suspend fun fetchDocument(url: String): Document =
