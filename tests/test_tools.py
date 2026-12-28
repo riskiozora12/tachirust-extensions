@@ -2806,34 +2806,6 @@ class MegaUpdate20261228Test(unittest.TestCase):
 
 
 
-    def test_pawchive_dedicated_parser_20261228(self):
-        # Regression 28 Dec 2026 (user screenshot): Pawchive Terbaru
-        # "no titles parsed" -- the module used the generic engine,
-        # but pawchive.pw is an SPA backed by its own JSON API
-        # (Kemono-family). Verified live via proxy HP: bare-array
-        # /api/v1/posts?o= + ?q=, /api/v1/{service}/user/{id}/profile
-        # + /posts?o= + /post/{id} (file/attachments carry server +
-        # path), icons at pawchive.pw/icons/{service}/{id}, all
-        # needing the "Accept: text/css" header. No popular endpoint
-        # (404), so Popular = Latest. Creator = manga, post =
-        # chapter. The 5.6 MB /api/v1/creators list is NOT used.
-        src = self.read(
-            "lib-multisrc/pawchive/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/pawchive/PawchiveSource.kt")
-        for needle in ("HostLock.verify()", "Accept", "text/css",
-                       "/api/v1/posts?o=", "/api/v1/posts?q=",
-                       "/profile", "/posts?o=", "/post/",
-                       "$baseUrl/icons"):
-            self.assertIn(needle, src)
-        self.assertNotIn("/api/v1/creators", src)
-        self.assertNotIn("/api/v1/posts/popular", src)
-        metas = [m for m in find_extensions() if m["slug"] == "pawchive"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 2)
-        gradle = self.read("src/all/pawchive/build.gradle.kts")
-        self.assertIn("lib-multisrc:pawchive", gradle)
-        self.assertNotIn("lib-multisrc:genericen", gradle)
-
     def test_onlyhaven_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): OnlyHaven
         # Terbaru "no titles parsed", last error HTTP 404
@@ -2860,35 +2832,6 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertGreaterEqual(metas[0]["versionCode"], 2)
         gradle = self.read("src/all/onlyhaven/build.gradle.kts")
         self.assertIn("lib-multisrc:onlyhaven", gradle)
-        self.assertNotIn("lib-multisrc:genericen", gradle)
-
-
-    def test_pawchive_dedicated_parser_20261228(self):
-        # Regression 28 Dec 2026 (user screenshot): Pawchive Terbaru
-        # "no titles parsed" -- the module used the generic engine,
-        # but pawchive.pw is an SPA backed by its own JSON API
-        # (Kemono-family). Verified live via proxy HP: bare-array
-        # /api/v1/posts?o= + ?q=, /api/v1/{service}/user/{id}/profile
-        # + /posts?o= + /post/{id} (file/attachments carry server +
-        # path), icons at pawchive.pw/icons/{service}/{id}, all
-        # needing the "Accept: text/css" header. No popular endpoint
-        # (404), so Popular = Latest. Creator = manga, post =
-        # chapter. The 5.6 MB /api/v1/creators list is NOT used.
-        src = self.read(
-            "lib-multisrc/pawchive/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/pawchive/PawchiveSource.kt")
-        for needle in ("HostLock.verify()", "Accept", "text/css",
-                       "/api/v1/posts?o=", "/api/v1/posts?q=",
-                       "/profile", "/posts?o=", "/post/",
-                       "$baseUrl/icons"):
-            self.assertIn(needle, src)
-        self.assertNotIn("/api/v1/creators", src)
-        self.assertNotIn("/api/v1/posts/popular", src)
-        metas = [m for m in find_extensions() if m["slug"] == "pawchive"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 2)
-        gradle = self.read("src/all/pawchive/build.gradle.kts")
-        self.assertIn("lib-multisrc:pawchive", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
@@ -3604,35 +3547,6 @@ class MegaUpdate20261228Test(unittest.TestCase):
             self.assertIn("lib-multisrc:onisaga", gradle)
             self.assertNotIn("lib-multisrc:genericen", gradle)
 
-
-
-    def test_pawchive_dedicated_parser_20261228(self):
-        # Regression 28 Dec 2026 (user screenshot): Pawchive Terbaru
-        # "no titles parsed" -- the module used the generic engine,
-        # but pawchive.pw is an SPA backed by its own JSON API
-        # (Kemono-family). Verified live via proxy HP: bare-array
-        # /api/v1/posts?o= + ?q=, /api/v1/{service}/user/{id}/profile
-        # + /posts?o= + /post/{id} (file/attachments carry server +
-        # path), icons at pawchive.pw/icons/{service}/{id}, all
-        # needing the "Accept: text/css" header. No popular endpoint
-        # (404), so Popular = Latest. Creator = manga, post =
-        # chapter. The 5.6 MB /api/v1/creators list is NOT used.
-        src = self.read(
-            "lib-multisrc/pawchive/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/pawchive/PawchiveSource.kt")
-        for needle in ("HostLock.verify()", "Accept", "text/css",
-                       "/api/v1/posts?o=", "/api/v1/posts?q=",
-                       "/profile", "/posts?o=", "/post/",
-                       "$baseUrl/icons"):
-            self.assertIn(needle, src)
-        self.assertNotIn("/api/v1/creators", src)
-        self.assertNotIn("/api/v1/posts/popular", src)
-        metas = [m for m in find_extensions() if m["slug"] == "pawchive"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 2)
-        gradle = self.read("src/all/pawchive/build.gradle.kts")
-        self.assertIn("lib-multisrc:pawchive", gradle)
-        self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
     def test_rokuhentai_dedicated_parser_20261228(self):

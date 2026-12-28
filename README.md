@@ -631,7 +631,6 @@ its respective owners; takedown requests via GitHub issues.
 | OnlyHaven | all | NSFW | https://cum.st |
 | OSOSEDKI | all | NSFW | https://ososedki.com |
 | PandaChaika | all | NSFW | https://panda.chaika.moe |
-| Pawchive | all | NSFW | https://pawchive.pw |
 | Photos18 | all | NSFW | https://www.photos18.com |
 | PornSticky | all | NSFW | https://pornsticky.com |
 | Project Suki | all | SAFE | https://projectsuki.com |
