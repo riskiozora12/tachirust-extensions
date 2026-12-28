@@ -314,7 +314,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaCloud | English | SAFE | https://mangacloud.org |
 | MangaDE | English | MIXED | https://mangade.io |
 | MangaDNA | English | MIXED | https://mangadna.com |
-| MangaDot | English | MIXED | https://mangadot.to |
 | MangaFast | English | NSFW | https://mangafast.to |
 | MangaFire | English | MIXED | https://mangafire.to |
 | Mangaforfree.com | English | NSFW | https://mangaforfree.com |
@@ -545,9 +544,7 @@ its respective owners; takedown requests via GitHub issues.
 
 | Source | Language | Content | Site |
 |---|---|---|---|
-| MangaDot | ab | MIXED | https://mangadot.to |
 | MangaDex | af | MIXED | https://mangadex.org |
-| MangaDot | af | MIXED | https://mangadot.to |
 | XCOMIC | af | MIXED | https://xcomic.me |
 | 3Hentai | all | NSFW | https://3hentai.net |
 | 4KHD | all | NSFW | https://www.4khd.com |
@@ -623,7 +620,6 @@ its respective owners; takedown requests via GitHub issues.
 | XCOMIC | all | MIXED | https://xcomic.me |
 | Xiutaku | all | NSFW | https://xiutaku.com |
 | Yabai | all | NSFW | https://yabai.si |
-| MangaDot | am | MIXED | https://mangadot.to |
 | 3Hentai | ar | NSFW | https://3hentai.net |
 | Akuma | ar | NSFW | https://akuma.moe |
 | Alkhariqun | ar | SAFE | https://skrolls.alkhariqun.com |
@@ -661,7 +657,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaCloud | ar | SAFE | https://mangacloud.online |
 | MangaDar | ar | SAFE | https://mangadar.com |
 | MangaDex | ar | MIXED | https://mangadex.org |
-| MangaDot | ar | MIXED | https://mangadot.to |
 | MangaHub | ar | NSFW | https://mangaxhentai.com |
 | MangaLionz | ar | SAFE | https://manga-lionz.org |
 | Mangarabi | ar | SAFE | https://mangarabi.com |
@@ -705,11 +700,9 @@ its respective owners; takedown requests via GitHub issues.
 | هنتاي سلاير | ar | NSFW | https://hentaislayer.net |
 | هنتاي ليك | ar | NSFW | https://hentailek.com |
 | MangaDex | az | MIXED | https://mangadex.org |
-| MangaDot | az | MIXED | https://mangadot.to |
 | XCOMIC | az | MIXED | https://xcomic.me |
 | Anibel | be | SAFE | https://anibel.net |
 | MangaDex | be | MIXED | https://mangadex.org |
-| MangaDot | be | MIXED | https://mangadot.to |
 | XCOMIC | be | MIXED | https://xcomic.me |
 | 3Hentai | bg | NSFW | https://3hentai.net |
 | Comico.moe | bg | MIXED | https://comico.moe |
@@ -717,7 +710,6 @@ its respective owners; takedown requests via GitHub issues.
 | HentaiHand | bg | NSFW | https://hentaihand.com |
 | Manga Ball | bg | MIXED | https://mangaball.net |
 | MangaDex | bg | MIXED | https://mangadex.org |
-| MangaDot | bg | MIXED | https://mangadot.to |
 | NamiComi | bg | SAFE | https://namicomi.com |
 | nHentai.com (unoriginal) | bg | NSFW | https://nhentai.com |
 | Utsukushii | bg | SAFE | https://utsukushii-bg.com |
@@ -727,9 +719,7 @@ its respective owners; takedown requests via GitHub issues.
 | GlobalComix | bn | MIXED | https://globalcomix.com |
 | Manga Ball | bn | MIXED | https://mangaball.net |
 | MangaDex | bn | MIXED | https://mangadex.org |
-| MangaDot | bn | MIXED | https://mangadot.to |
 | XCOMIC | bn | MIXED | https://xcomic.me |
-| MangaDot | bs | MIXED | https://mangadot.to |
 | Akuma | ca | NSFW | https://akuma.moe |
 | Comico.moe | ca | MIXED | https://comico.moe |
 | Fansubs.cat | ca | SAFE | https://manga.fansubs.cat |
@@ -737,14 +727,12 @@ its respective owners; takedown requests via GitHub issues.
 | Hitomi | ca | NSFW | https://hitomi.la |
 | Manga Ball | ca | MIXED | https://mangaball.net |
 | MangaDex | ca | MIXED | https://mangadex.org |
-| MangaDot | ca | MIXED | https://mangadot.to |
 | NamiComi | ca | SAFE | https://namicomi.com |
 | XCOMIC | ca | MIXED | https://xcomic.me |
 | 3Hentai | ceb | NSFW | https://3hentai.net |
 | Akuma | ceb | NSFW | https://akuma.moe |
 | HentaiHand | ceb | NSFW | https://hentaihand.com |
 | Hitomi | ceb | NSFW | https://hitomi.la |
-| MangaDot | ceb | MIXED | https://mangadot.to |
 | nHentai.com (unoriginal) | ceb | NSFW | https://nhentai.com |
 | XCOMIC | ceb | MIXED | https://xcomic.me |
 | 3Hentai | cs | NSFW | https://3hentai.net |
@@ -757,12 +745,10 @@ its respective owners; takedown requests via GitHub issues.
 | Manga Ball | cs | MIXED | https://mangaball.net |
 | Manga Boomers | cs | MIXED | https://manga-boomers.cz |
 | MangaDex | cs | MIXED | https://mangadex.org |
-| MangaDot | cs | MIXED | https://mangadot.to |
 | NamiComi | cs | SAFE | https://namicomi.com |
 | nHentai.com (unoriginal) | cs | NSFW | https://nhentai.com |
 | XCOMIC | cs | MIXED | https://xcomic.me |
 | MangaDex | cv | MIXED | https://mangadex.org |
-| MangaDot | cv | MIXED | https://mangadot.to |
 | XCOMIC | cv | MIXED | https://xcomic.me |
 | Akuma | da | NSFW | https://akuma.moe |
 | Comico.moe | da | MIXED | https://comico.moe |
@@ -770,7 +756,6 @@ its respective owners; takedown requests via GitHub issues.
 | Hitomi | da | NSFW | https://hitomi.la |
 | Manga Ball | da | MIXED | https://mangaball.net |
 | MangaDex | da | MIXED | https://mangadex.org |
-| MangaDot | da | MIXED | https://mangadot.to |
 | NamiComi | da | SAFE | https://namicomi.com |
 | XCOMIC | da | MIXED | https://xcomic.me |
 | 3Hentai | de | NSFW | https://3hentai.net |
@@ -796,7 +781,6 @@ its respective owners; takedown requests via GitHub issues.
 | Manga Club | de | SAFE | https://www.mangaclub.net |
 | Manga Tube | de | SAFE | https://manga-tube.me |
 | MangaDex | de | MIXED | https://mangadex.org |
-| MangaDot | de | MIXED | https://mangadot.to |
 | MyReadingManga | de | NSFW | https://myreadingmanga.info |
 | NamiComi | de | SAFE | https://namicomi.com |
 | Niadd | de | MIXED | https://de.niadd.com |
@@ -817,14 +801,12 @@ its respective owners; takedown requests via GitHub issues.
 | HentaiHand | el | NSFW | https://hentaihand.com |
 | Manga Ball | el | MIXED | https://mangaball.net |
 | MangaDex | el | MIXED | https://mangadex.org |
-| MangaDot | el | MIXED | https://mangadot.to |
 | nHentai.com (unoriginal) | el | NSFW | https://nhentai.com |
 | XCOMIC | el | MIXED | https://xcomic.me |
 | Akuma | eo | NSFW | https://akuma.moe |
 | HentaiHand | eo | NSFW | https://hentaihand.com |
 | Hitomi | eo | NSFW | https://hitomi.la |
 | MangaDex | eo | MIXED | https://mangadex.org |
-| MangaDot | eo | MIXED | https://mangadot.to |
 | nHentai.com (unoriginal) | eo | NSFW | https://nhentai.com |
 | XCOMIC | eo | MIXED | https://xcomic.me |
 | 3Hentai | es | NSFW | https://3hentai.net |
@@ -927,7 +909,6 @@ its respective owners; takedown requests via GitHub issues.
 | Manga Mukai | es | MIXED | https://mangamukai.com |
 | Manga Omega | es | SAFE | https://mangaomega.com |
 | MangaDex | es | MIXED | https://mangadex.org |
-| MangaDot | es | MIXED | https://mangadot.to |
 | MangaFire | es | MIXED | https://mangafire.to |
 | MangaKo | es | MIXED | https://mangako.xyz |
 | MangaMachina | es | MIXED | https://mangamachina.com |
@@ -1020,7 +1001,6 @@ its respective owners; takedown requests via GitHub issues.
 | Zonatmo.to (unoriginal) | es | MIXED | https://zonatmo.to |
 | Comico.moe | es-419 | MIXED | https://comico.moe |
 | MangaDex | es-419 | MIXED | https://mangadex.org |
-| MangaDot | es-419 | MIXED | https://mangadot.to |
 | MangaFire | es-419 | MIXED | https://mangafire.to |
 | NamiComi | es-419 | SAFE | https://namicomi.com |
 | OniSaga | es-419 | MIXED | https://onisaga.com |
@@ -1029,23 +1009,19 @@ its respective owners; takedown requests via GitHub issues.
 | Akuma | et | NSFW | https://akuma.moe |
 | Hitomi | et | NSFW | https://hitomi.la |
 | MangaDex | et | MIXED | https://mangadex.org |
-| MangaDot | et | MIXED | https://mangadot.to |
 | XCOMIC | et | MIXED | https://xcomic.me |
 | MangaDex | eu | MIXED | https://mangadex.org |
-| MangaDot | eu | MIXED | https://mangadot.to |
 | XCOMIC | eu | MIXED | https://xcomic.me |
 | Comico.moe | fa | MIXED | https://comico.moe |
 | GlobalComix | fa | MIXED | https://globalcomix.com |
 | Manga Ball | fa | MIXED | https://mangaball.net |
 | MangaDex | fa | MIXED | https://mangadex.org |
-| MangaDot | fa | MIXED | https://mangadot.to |
 | XCOMIC | fa | MIXED | https://xcomic.me |
 | Comico.moe | fi | MIXED | https://comico.moe |
 | GlobalComix | fi | MIXED | https://globalcomix.com |
 | HentaiHand | fi | NSFW | https://hentaihand.com |
 | Manga Ball | fi | MIXED | https://mangaball.net |
 | MangaDex | fi | MIXED | https://mangadex.org |
-| MangaDot | fi | MIXED | https://mangadot.to |
 | XCOMIC | fi | MIXED | https://xcomic.me |
 | Comico.moe | fil | MIXED | https://comico.moe |
 | GlobalComix | fil | MIXED | https://globalcomix.com |
@@ -1053,7 +1029,6 @@ its respective owners; takedown requests via GitHub issues.
 | NamiComi | fil | SAFE | https://namicomi.com |
 | SayManhwa | fil | MIXED | https://saymanhwa.net |
 | XCOMIC | fil | MIXED | https://xcomic.me |
-| MangaDot | fo | MIXED | https://mangadot.to |
 | 3Hentai | fr | NSFW | https://3hentai.net |
 | Ahri Gallery | fr | NSFW | https://ahri-gallery.com |
 | Akuma | fr | NSFW | https://akuma.moe |
@@ -1111,7 +1086,6 @@ its respective owners; takedown requests via GitHub issues.
 | Manga-Corporation | fr | SAFE | https://manga-corporation.com |
 | Manga-Scantrad | fr | MIXED | https://manga-scantrad.com |
 | MangaDex | fr | MIXED | https://mangadex.org |
-| MangaDot | fr | MIXED | https://mangadot.to |
 | MangaFire | fr | MIXED | https://mangafire.to |
 | MangaHub.fr | fr | MIXED | https://mangahub.fr |
 | Mangakawaii | fr | SAFE | https://www.mangakawaii.fr |
@@ -1161,19 +1135,13 @@ its respective owners; takedown requests via GitHub issues.
 | XCOMIC | fr | MIXED | https://xcomic.me |
 | Yurei Scan | fr | MIXED | https://yurei-scan.fr |
 | MangaDex | ga | MIXED | https://mangadex.org |
-| MangaDot | ga | MIXED | https://mangadot.to |
 | XCOMIC | ga | MIXED | https://xcomic.me |
-| MangaDot | gl | MIXED | https://mangadot.to |
 | XCOMIC | gl | MIXED | https://xcomic.me |
-| MangaDot | gn | MIXED | https://mangadot.to |
-| MangaDot | gu | MIXED | https://mangadot.to |
 | XCOMIC | gu | MIXED | https://xcomic.me |
-| MangaDot | ha | MIXED | https://mangadot.to |
 | Comico.moe | he | MIXED | https://comico.moe |
 | GlobalComix | he | MIXED | https://globalcomix.com |
 | Manga Ball | he | MIXED | https://mangaball.net |
 | MangaDex | he | MIXED | https://mangadex.org |
-| MangaDot | he | MIXED | https://mangadot.to |
 | MangaShelf | he | SAFE | https://mangashelf.co.il |
 | NamiComi | he | SAFE | https://namicomi.com |
 | XCOMIC | he | MIXED | https://xcomic.me |
@@ -1185,13 +1153,10 @@ its respective owners; takedown requests via GitHub issues.
 | IndiManga | hi | MIXED | https://indimanga.in |
 | Manga Ball | hi | MIXED | https://mangaball.net |
 | MangaDex | hi | MIXED | https://mangadex.org |
-| MangaDot | hi | MIXED | https://mangadot.to |
 | NamiComi | hi | SAFE | https://namicomi.com |
 | XCOMIC | hi | MIXED | https://xcomic.me |
 | MangaDex | hr | MIXED | https://mangadex.org |
-| MangaDot | hr | MIXED | https://mangadot.to |
 | XCOMIC | hr | MIXED | https://xcomic.me |
-| MangaDot | ht | MIXED | https://mangadot.to |
 | 3Hentai | hu | NSFW | https://3hentai.net |
 | Ahri Gallery | hu | NSFW | https://ahri-gallery.com |
 | Akuma | hu | NSFW | https://akuma.moe |
@@ -1202,10 +1167,8 @@ its respective owners; takedown requests via GitHub issues.
 | Hitomi | hu | NSFW | https://hitomi.la |
 | Manga Ball | hu | MIXED | https://mangaball.net |
 | MangaDex | hu | MIXED | https://mangadex.org |
-| MangaDot | hu | MIXED | https://mangadot.to |
 | NamiComi | hu | SAFE | https://namicomi.com |
 | XCOMIC | hu | MIXED | https://xcomic.me |
-| MangaDot | hy | MIXED | https://mangadot.to |
 | 3Hentai | id | NSFW | https://3hentai.net |
 | Akuma | id | NSFW | https://akuma.moe |
 | Comico.moe | id | MIXED | https://comico.moe |
@@ -1217,7 +1180,6 @@ its respective owners; takedown requests via GitHub issues.
 | Manga Ball | id | MIXED | https://mangaball.net |
 | Manga Club | id | SAFE | https://www.mangaclub.net |
 | MangaDex | id | MIXED | https://mangadex.org |
-| MangaDot | id | MIXED | https://mangadot.to |
 | Manhuarm | id | MIXED | https://manhuarmtl.com |
 | ManhwaLand.baby (unoriginal) | id | NSFW | https://www.manhwaland.baby |
 | MyReadingManga | id | NSFW | https://myreadingmanga.info |
@@ -1227,10 +1189,8 @@ its respective owners; takedown requests via GitHub issues.
 | SayManhwa | id | MIXED | https://saymanhwa.net |
 | Webcomics | id | SAFE | https://webcomicsapp.com |
 | XCOMIC | id | MIXED | https://xcomic.me |
-| MangaDot | ig | MIXED | https://mangadot.to |
 | 3Hentai | is | NSFW | https://3hentai.net |
 | Manga Ball | is | MIXED | https://mangaball.net |
-| MangaDot | is | MIXED | https://mangadot.to |
 | XCOMIC | is | MIXED | https://xcomic.me |
 | 3Hentai | it | NSFW | https://3hentai.net |
 | Ahri Gallery | it | NSFW | https://ahri-gallery.com |
@@ -1257,7 +1217,6 @@ its respective owners; takedown requests via GitHub issues.
 | Luscious | it | NSFW | https://www.luscious.net |
 | Manga Ball | it | MIXED | https://mangaball.net |
 | MangaDex | it | MIXED | https://mangadex.org |
-| MangaDot | it | MIXED | https://mangadot.to |
 | Mangaworld | it | SAFE | https://www.mangaworld.me |
 | MangaworldAdult | it | NSFW | https://www.mangaworldadult.org |
 | Manhuarm | it | MIXED | https://manhuarmtl.com |
@@ -1391,7 +1350,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaBox | ja | MIXED | https://www.mangabox.me |
 | MangaBu | ja | SAFE | https://mangabu.jp |
 | MangaDex | ja | MIXED | https://mangadex.org |
-| MangaDot | ja | MIXED | https://mangadot.to |
 | MangaFire | ja | MIXED | https://mangafire.to |
 | MangaKuro | ja | MIXED | https://mangakuro.net |
 | Mangalt | ja | SAFE | https://mangalt.jp |
@@ -1488,20 +1446,15 @@ its respective owners; takedown requests via GitHub issues.
 | HentaiHand | jv | NSFW | https://hentaihand.com |
 | Hitomi | jv | NSFW | https://hitomi.la |
 | MangaDex | jv | MIXED | https://mangadex.org |
-| MangaDot | jv | MIXED | https://mangadot.to |
 | nHentai.com (unoriginal) | jv | NSFW | https://nhentai.com |
 | XCOMIC | jv | MIXED | https://xcomic.me |
 | MangaDex | ka | MIXED | https://mangadex.org |
-| MangaDot | ka | MIXED | https://mangadot.to |
 | Manraku | ka | MIXED | https://manraku.ge |
 | XCOMIC | ka | MIXED | https://xcomic.me |
 | MangaDex | kk | MIXED | https://mangadex.org |
-| MangaDot | kk | MIXED | https://mangadot.to |
 | XCOMIC | kk | MIXED | https://xcomic.me |
-| MangaDot | km | MIXED | https://mangadot.to |
 | XCOMIC | km | MIXED | https://xcomic.me |
 | Manga Ball | kn | MIXED | https://mangaball.net |
-| MangaDot | kn | MIXED | https://mangadot.to |
 | 11toon | ko | MIXED | https://www.11toon.com |
 | 3Hentai | ko | NSFW | https://3hentai.net |
 | Ahri Gallery | ko | NSFW | https://ahri-gallery.com |
@@ -1528,7 +1481,6 @@ its respective owners; takedown requests via GitHub issues.
 | Luscious | ko | NSFW | https://www.luscious.net |
 | Manga Ball | ko | MIXED | https://mangaball.net |
 | MangaDex | ko | MIXED | https://mangadex.org |
-| MangaDot | ko | MIXED | https://mangadot.to |
 | MangaForFree.net | ko | NSFW | https://mangaforfree.net |
 | Manhwa18.cc | ko | NSFW | https://manhwa18.cc |
 | ManhwaClub.net | ko | NSFW | https://manhwaclub.net |
@@ -1567,53 +1519,35 @@ its respective owners; takedown requests via GitHub issues.
 | 블랙툰 | ko | MIXED | https://001.blacktoon573.com |
 | 짭툰 | ko | MIXED | https://www.jjaptoon011.com |
 | 코믹툰툰 (unoriginal) | ko | MIXED | https://comictt12.com |
-| MangaDot | ku | MIXED | https://mangadot.to |
-| MangaDot | ky | MIXED | https://mangadot.to |
 | 3Hentai | la | NSFW | https://3hentai.net |
 | HentaiHand | la | NSFW | https://hentaihand.com |
 | MangaDex | la | MIXED | https://mangadex.org |
-| MangaDot | la | MIXED | https://mangadot.to |
 | nHentai.com (unoriginal) | la | NSFW | https://nhentai.com |
 | XCOMIC | la | MIXED | https://xcomic.me |
-| MangaDot | lb | MIXED | https://mangadot.to |
-| MangaDot | lo | MIXED | https://mangadot.to |
 | Comico.moe | lt | MIXED | https://comico.moe |
 | MangaDex | lt | MIXED | https://mangadex.org |
-| MangaDot | lt | MIXED | https://mangadot.to |
 | XCOMIC | lt | MIXED | https://xcomic.me |
-| MangaDot | lv | MIXED | https://mangadot.to |
 | XCOMIC | lv | MIXED | https://xcomic.me |
-| MangaDot | mg | MIXED | https://mangadot.to |
-| MangaDot | mi | MIXED | https://mangadot.to |
-| MangaDot | mk | MIXED | https://mangadot.to |
 | Manga Ball | ml | MIXED | https://mangaball.net |
-| MangaDot | ml | MIXED | https://mangadot.to |
 | XCOMIC | ml | MIXED | https://xcomic.me |
 | HentaiHand | mn | NSFW | https://hentaihand.com |
 | MangaDex | mn | MIXED | https://mangadex.org |
-| MangaDot | mn | MIXED | https://mangadot.to |
 | nHentai.com (unoriginal) | mn | NSFW | https://nhentai.com |
 | XCOMIC | mn | MIXED | https://xcomic.me |
-| MangaDot | mo | MIXED | https://mangadot.to |
 | XCOMIC | mo | MIXED | https://xcomic.me |
-| MangaDot | mr | MIXED | https://mangadot.to |
 | XCOMIC | mr | MIXED | https://xcomic.me |
 | Comico.moe | ms | MIXED | https://comico.moe |
 | GlobalComix | ms | MIXED | https://globalcomix.com |
 | Manga Ball | ms | MIXED | https://mangaball.net |
 | MangaDex | ms | MIXED | https://mangadex.org |
-| MangaDot | ms | MIXED | https://mangadot.to |
 | NamiComi | ms | SAFE | https://namicomi.com |
 | XCOMIC | ms | MIXED | https://xcomic.me |
-| MangaDot | mt | MIXED | https://mangadot.to |
 | 3Hentai | my | NSFW | https://3hentai.net |
 | Comico.moe | my | MIXED | https://comico.moe |
 | MangaDex | my | MIXED | https://mangadex.org |
-| MangaDot | my | MIXED | https://mangadot.to |
 | XCOMIC | my | MIXED | https://xcomic.me |
 | Manga Ball | ne | MIXED | https://mangaball.net |
 | MangaDex | ne | MIXED | https://mangadex.org |
-| MangaDot | ne | MIXED | https://mangadot.to |
 | XCOMIC | ne | MIXED | https://xcomic.me |
 | 3Hentai | nl | NSFW | https://3hentai.net |
 | Ahri Gallery | nl | NSFW | https://ahri-gallery.com |
@@ -1624,15 +1558,12 @@ its respective owners; takedown requests via GitHub issues.
 | HentaiHand | nl | NSFW | https://hentaihand.com |
 | Manga Ball | nl | MIXED | https://mangaball.net |
 | MangaDex | nl | MIXED | https://mangadex.org |
-| MangaDot | nl | MIXED | https://mangadot.to |
 | XCOMIC | nl | MIXED | https://xcomic.me |
 | Comico.moe | no | MIXED | https://comico.moe |
 | Manga Ball | no | MIXED | https://mangaball.net |
 | MangaDex | no | MIXED | https://mangadex.org |
-| MangaDot | no | MIXED | https://mangadot.to |
 | XCOMIC | no | MIXED | https://xcomic.me |
 | E-Hentai | none | NSFW | https://e-hentai.org |
-| MangaDot | ny | MIXED | https://mangadot.to |
 | E-Hentai | other | NSFW | https://e-hentai.org |
 | HentaiHand | other | NSFW | https://hentaihand.com |
 | Luscious | other | NSFW | https://www.luscious.net |
@@ -1648,11 +1579,9 @@ its respective owners; takedown requests via GitHub issues.
 | Hitomi | pl | NSFW | https://hitomi.la |
 | Manga Ball | pl | MIXED | https://mangaball.net |
 | MangaDex | pl | MIXED | https://mangadex.org |
-| MangaDot | pl | MIXED | https://mangadot.to |
 | NamiComi | pl | SAFE | https://namicomi.com |
 | Simply Hentai | pl | NSFW | https://www.simply-hentai.com |
 | XCOMIC | pl | MIXED | https://xcomic.me |
-| MangaDot | ps | MIXED | https://mangadot.to |
 | 3Hentai | pt | NSFW | https://3hentai.net |
 | Akuma | pt | NSFW | https://akuma.moe |
 | BenDezOmniHero | pt | SAFE | https://bendezomnihero.blogspot.com |
@@ -1663,7 +1592,6 @@ its respective owners; takedown requests via GitHub issues.
 | Hentai Kai | pt | NSFW | https://hentaikai.com |
 | Hitomi | pt | NSFW | https://hitomi.la |
 | MangaDex | pt | MIXED | https://mangadex.org |
-| MangaDot | pt | MIXED | https://mangadot.to |
 | MangaFire | pt | MIXED | https://mangafire.to |
 | NamiComi | pt | SAFE | https://namicomi.com |
 | OniSaga | pt | MIXED | https://onisaga.com |
@@ -1754,7 +1682,6 @@ its respective owners; takedown requests via GitHub issues.
 | Manga Stop | pt-BR | MIXED | https://mangastop.net |
 | MangaDash | pt-BR | MIXED | https://mangadash.net |
 | MangaDex | pt-BR | MIXED | https://mangadex.org |
-| MangaDot | pt-BR | MIXED | https://mangadot.to |
 | MangaFire | pt-BR | MIXED | https://mangafire.to |
 | MangaFlix | pt-BR | MIXED | https://mangaflix.net |
 | Mangas Brasuka | pt-BR | MIXED | https://mangasbrasuka.org |
@@ -1824,12 +1751,10 @@ its respective owners; takedown requests via GitHub issues.
 | Yomu Mangás | pt-BR | MIXED | https://yomumangas.com |
 | Yuri on Air | pt-BR | MIXED | https://yurionair.top |
 | ZettaHQ | pt-BR | NSFW | https://zettahq.com |
-| MangaDot | rm | MIXED | https://mangadot.to |
 | Comico.moe | ro | MIXED | https://comico.moe |
 | GlobalComix | ro | MIXED | https://globalcomix.com |
 | Manga Ball | ro | MIXED | https://mangaball.net |
 | MangaDex | ro | MIXED | https://mangadex.org |
-| MangaDot | ro | MIXED | https://mangadot.to |
 | RoManga | ro | MIXED | https://reader.romanga.ro |
 | XCOMIC | ro | MIXED | https://xcomic.me |
 | 3Hentai | ru | NSFW | https://3hentai.net |
@@ -1861,7 +1786,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaBuff | ru | MIXED | https://mangabuff.ru |
 | MangaChan | ru | MIXED | https://im.manga-chan.me |
 | MangaDex | ru | MIXED | https://mangadex.org |
-| MangaDot | ru | MIXED | https://mangadot.to |
 | Mangahub | ru | MIXED | https://mangahub.ru |
 | MangaLib | ru | MIXED | https://mangalib.me |
 | MangaLove | ru | SAFE | https://mangalove.ru |
@@ -1893,55 +1817,38 @@ its respective owners; takedown requests via GitHub issues.
 | WebOfComics | ru | MIXED | https://webofcomics.top |
 | XCOMIC | ru | MIXED | https://xcomic.me |
 | YagamiProject | ru | SAFE | https://read.yagami.me |
-| MangaDot | sd | MIXED | https://mangadot.to |
-| MangaDot | sh | MIXED | https://mangadot.to |
 | XCOMIC | sh | MIXED | https://xcomic.me |
-| MangaDot | si | MIXED | https://mangadot.to |
 | XCOMIC | si | MIXED | https://xcomic.me |
 | HentaiHand | sk | NSFW | https://hentaihand.com |
 | Manga Ball | sk | MIXED | https://mangaball.net |
 | MangaDex | sk | MIXED | https://mangadex.org |
-| MangaDot | sk | MIXED | https://mangadot.to |
 | nHentai.com (unoriginal) | sk | NSFW | https://nhentai.com |
 | XCOMIC | sk | MIXED | https://xcomic.me |
 | GlobalComix | sl | MIXED | https://globalcomix.com |
 | Manga Ball | sl | MIXED | https://mangaball.net |
-| MangaDot | sl | MIXED | https://mangadot.to |
 | XCOMIC | sl | MIXED | https://xcomic.me |
-| MangaDot | sm | MIXED | https://mangadot.to |
-| MangaDot | sn | MIXED | https://mangadot.to |
-| MangaDot | so | MIXED | https://mangadot.to |
 | GlobalComix | sq | MIXED | https://globalcomix.com |
 | Manga Ball | sq | MIXED | https://mangaball.net |
 | MangaDex | sq | MIXED | https://mangadex.org |
-| MangaDot | sq | MIXED | https://mangadot.to |
 | XCOMIC | sq | MIXED | https://xcomic.me |
 | Comico.moe | sr | MIXED | https://comico.moe |
 | HentaiHand | sr | NSFW | https://hentaihand.com |
 | Manga Ball | sr | MIXED | https://mangaball.net |
 | MangaDex | sr | MIXED | https://mangadex.org |
-| MangaDot | sr | MIXED | https://mangadot.to |
 | nHentai.com (unoriginal) | sr | NSFW | https://nhentai.com |
 | XCOMIC | sr | MIXED | https://xcomic.me |
-| MangaDot | ss | MIXED | https://mangadot.to |
 | XCOMIC | ss | MIXED | https://xcomic.me |
-| MangaDot | st | MIXED | https://mangadot.to |
 | Comico.moe | sv | MIXED | https://comico.moe |
 | GlobalComix | sv | MIXED | https://globalcomix.com |
 | Manga Ball | sv | MIXED | https://mangaball.net |
 | MangaDex | sv | MIXED | https://mangadex.org |
-| MangaDot | sv | MIXED | https://mangadot.to |
 | XCOMIC | sv | MIXED | https://xcomic.me |
-| MangaDot | sw | MIXED | https://mangadot.to |
 | GlobalComix | ta | MIXED | https://globalcomix.com |
 | Manga Ball | ta | MIXED | https://mangaball.net |
 | MangaDex | ta | MIXED | https://mangadex.org |
-| MangaDot | ta | MIXED | https://mangadot.to |
 | XCOMIC | ta | MIXED | https://xcomic.me |
 | MangaDex | te | MIXED | https://mangadex.org |
-| MangaDot | te | MIXED | https://mangadot.to |
 | XCOMIC | te | MIXED | https://xcomic.me |
-| MangaDot | tg | MIXED | https://mangadot.to |
 | 108Read | th | NSFW | https://www.108read.com |
 | 1668Manga | th | MIXED | https://1668manga.com |
 | 3Hentai | th | NSFW | https://3hentai.net |
@@ -1983,7 +1890,6 @@ its respective owners; takedown requests via GitHub issues.
 | Manga168 | th | MIXED | https://manga168x.com |
 | MangaBlackCat | th | MIXED | https://mangablackcat.com |
 | MangaDex | th | MIXED | https://mangadex.org |
-| MangaDot | th | MIXED | https://mangadot.to |
 | MangaIsekaiThai | th | MIXED | https://www.mangaisekaithai.net |
 | MangaKimi | th | MIXED | https://www.mangakimi.com |
 | Mangastep | th | MIXED | https://mangastep.com |
@@ -2020,13 +1926,9 @@ its respective owners; takedown requests via GitHub issues.
 | XCOMIC | th | MIXED | https://xcomic.me |
 | ดองมังงะ | th | SAFE | https://dongmanga.com |
 | สดใสเมะ | th | MIXED | https://www.xn--l3c0azab5a2gta.com |
-| MangaDot | ti | MIXED | https://mangadot.to |
-| MangaDot | tk | MIXED | https://mangadot.to |
 | 3Hentai | tl | NSFW | https://3hentai.net |
 | HentaiHand | tl | NSFW | https://hentaihand.com |
-| MangaDot | tl | MIXED | https://mangadot.to |
 | nHentai.com (unoriginal) | tl | NSFW | https://nhentai.com |
-| MangaDot | to | MIXED | https://mangadot.to |
 | 3Hentai | tr | NSFW | https://3hentai.net |
 | Adonis Fansub | tr | SAFE | https://manga.adonisfansub.com |
 | AeroToon | tr | SAFE | https://aerotoon.vercel.app |
@@ -2083,7 +1985,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaciX | tr | MIXED | https://mangacix.net |
 | MangaDenizi | tr | MIXED | https://mangadenizi.net |
 | MangaDex | tr | MIXED | https://mangadex.org |
-| MangaDot | tr | MIXED | https://mangadot.to |
 | Mangadusleri | tr | NSFW | https://mangadusleri.mom |
 | MangaMAC | tr | SAFE | https://mangamac.com |
 | MangaTilkisi | tr | SAFE | https://www.tilkiscans.com |
@@ -2164,7 +2065,6 @@ its respective owners; takedown requests via GitHub issues.
 | Manga Ball | uk | MIXED | https://mangaball.net |
 | MANGA/in/UA | uk | MIXED | https://manga.in.ua |
 | MangaDex | uk | MIXED | https://mangadex.org |
-| MangaDot | uk | MIXED | https://mangadot.to |
 | Mangarama | uk | SAFE | https://mangarama.com.ua |
 | MangaShelter | uk | NSFW | https://mangashelter.com |
 | NamiComi | uk | SAFE | https://namicomi.com |
@@ -2175,10 +2075,8 @@ its respective owners; takedown requests via GitHub issues.
 | Zenko | uk | MIXED | https://zenko.online |
 | GlobalComix | ur | MIXED | https://globalcomix.com |
 | MangaDex | ur | MIXED | https://mangadex.org |
-| MangaDot | ur | MIXED | https://mangadot.to |
 | XCOMIC | ur | MIXED | https://xcomic.me |
 | MangaDex | uz | MIXED | https://mangadex.org |
-| MangaDot | uz | MIXED | https://mangadot.to |
 | XCOMIC | uz | MIXED | https://xcomic.me |
 | 3Hentai | vi | NSFW | https://3hentai.net |
 | Ahri Gallery | vi | NSFW | https://ahri-gallery.com |
@@ -2221,7 +2119,6 @@ its respective owners; takedown requests via GitHub issues.
 | LxManga.org (unoriginal) | vi | NSFW | https://lxmanga.org |
 | Manga Ball | vi | MIXED | https://mangaball.net |
 | MangaDex | vi | MIXED | https://mangadex.org |
-| MangaDot | vi | MIXED | https://mangadot.to |
 | MangaMori | vi | SAFE | https://mangamori.dev |
 | ManhuaVN | vi | SAFE | https://manhuavn2.com |
 | MeDamTruyen | vi | MIXED | https://saytongtaii.site |
@@ -2284,7 +2181,6 @@ its respective owners; takedown requests via GitHub issues.
 | YuriNeko | vi | MIXED | https://yurinekoz.com |
 | ZetTruyen | vi | MIXED | https://www.zettruyen6.com |
 | Ưng Tỷ Comics | vi | MIXED | https://ungtycomics.net |
-| MangaDot | yo | MIXED | https://mangadot.to |
 | 177漫畫 | zh | NSFW | https://www.177pica.com |
 | 18漫画 | zh | MIXED | https://18mh.org |
 | 3Hentai | zh | NSFW | https://3hentai.net |
@@ -2314,7 +2210,6 @@ its respective owners; takedown requests via GitHub issues.
 | Manga Ball | zh | MIXED | https://mangaball.net |
 | Manga Xiao Si | zh | NSFW | https://www.jjmhw2.top |
 | Mangabz | zh | SAFE | https://mangabz.com |
-| MangaDot | zh | MIXED | https://mangadot.to |
 | Manwame | zh | MIXED | https://manwame.com |
 | MOJOIN | zh | MIXED | https://mojoin.com |
 | MyComic | zh | MIXED | https://mycomic.com |
@@ -2413,7 +2308,6 @@ its respective owners; takedown requests via GitHub issues.
 | CCC追漫台 | zh-Hant | SAFE | https://www.creative-comic.tw |
 | Comico.moe | zh-Hant | MIXED | https://comico.moe |
 | MangaDex | zh-Hant | MIXED | https://mangadex.org |
-| MangaDot | zh-Hant | MIXED | https://mangadot.to |
 | NamiComi | zh-Hant | SAFE | https://namicomi.com |
 | NoyAcg | zh-Hant | MIXED | https://api.noyteam.online |
 | Renta! | zh-Hant | MIXED | https://tw.myrenta.com |
@@ -2422,9 +2316,7 @@ its respective owners; takedown requests via GitHub issues.
 | Webtoons.com | zh-Hant | SAFE | https://www.webtoons.com |
 | XCOMIC | zh-Hant | MIXED | https://xcomic.me |
 | 咕咚漫畫 | zh-Hant | MIXED | https://www.kutoon.com |
-| MangaDot | zh-tw | MIXED | https://mangadot.to |
 | Pixiv | zh-tw | MIXED | https://www.pixiv.net |
-| MangaDot | zu | MIXED | https://mangadot.to |
 | XCOMIC | zu | MIXED | https://xcomic.me |
 | IndoManhwa | Indonesia | MIXED | https://indomanhwa.com |
 | Indokomik | Indonesia | NSFW | https://indokomik.com |
