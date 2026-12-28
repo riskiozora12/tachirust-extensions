@@ -3938,6 +3938,37 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertEqual(len(metas), 1)
         self.assertGreaterEqual(metas[0]["versionCode"], 3)
 
+    def test_18porncomic_new_badge_not_title_20261229(self):
+        # Regression 29 Dec 2026 (user screenshot): Populer every
+        # title "New", cover red NEW placeholder. Homepage cards
+        # (.story_item) carry a badge <img alt="New" src=/new.gif>
+        # inside .mg_chapter; the generic engine took the badge as
+        # title+cover. Dedicated parser: title .mg_name a, cover
+        # .story_images img, badge rejected. Live via impit_tls:
+        # popular /list-manga?order_by=views, latest
+        # order_by=lastest (site typo), search ?search=<q>,
+        # /list-manga/<page> pagination, 20 cards/page; detail
+        # .detail_name h1 + .chapter_box a.chapter_num; reader
+        # slides_p_path base64 page URLs.
+        src = self.read(
+            "lib-multisrc/18porncomic/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/s18porncomic/PornComic18Source.kt")
+        for needle in ("HostLock.verify()", ".story_item",
+                       ".mg_name a", ".story_images img",
+                       "new.gif", "order_by=views",
+                       "order_by=lastest", "search=",
+                       "/list-manga", ".detail_name h1",
+                       "a.chapter_num", "slides_p_path"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "18porncomic"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/18porncomic/build.gradle.kts")
+        self.assertIn("lib-multisrc:18porncomic", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
 def test_ahrigallery_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Ahri Gallery
         # Terbaru "no titles parsed", last error HTTP 404
