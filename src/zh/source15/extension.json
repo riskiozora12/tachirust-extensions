@@ -1,0 +1,17 @@
+{
+  "name": "\u56fd\u6f2b\u5427",
+  "slug": "source15",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source15tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\u56fd\u6f2b\u5427",
+      "lang": "zh",
+      "baseUrl": "https://www.guoman8.cc",
+      "versionId": 2
+    }
+  ]
+}

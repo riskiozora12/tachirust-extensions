@@ -1,0 +1,17 @@
+{
+  "name": "Hanime1.me",
+  "slug": "hanime1me",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.hanime1metr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hanime1.me",
+      "lang": "zh",
+      "baseUrl": "https://hanimeone.me",
+      "versionId": 2
+    }
+  ]
+}

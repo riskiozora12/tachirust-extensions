@@ -1,0 +1,17 @@
+{
+  "name": "\u6f2b\u795e",
+  "slug": "source36",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source36tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\u6f2b\u795e",
+      "lang": "zh",
+      "baseUrl": "https://manshen.mikeno.xyz",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "\u6771\u7acb",
+  "slug": "source49",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source49tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\u6771\u7acb",
+      "lang": "zh",
+      "baseUrl": "https://ebook.tongli.com.tw",
+      "versionId": 2
+    }
+  ]
+}

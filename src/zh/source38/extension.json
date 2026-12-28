@@ -1,0 +1,17 @@
+{
+  "name": "\u55b5\u8da3\u6f2b\u753b",
+  "slug": "source38",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source38tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "\u55b5\u8da3\u6f2b\u753b",
+      "lang": "zh",
+      "baseUrl": "https://www.miaoqumh.org",
+      "versionId": 2
+    }
+  ]
+}

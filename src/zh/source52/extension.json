@@ -1,0 +1,17 @@
+{
+  "name": "\u5b09\u76ae\u6f2b\u756b",
+  "slug": "source52",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source52tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\u5b09\u76ae\u6f2b\u756b",
+      "lang": "zh",
+      "baseUrl": "https://m.hipmh.com",
+      "versionId": 2
+    }
+  ]
+}

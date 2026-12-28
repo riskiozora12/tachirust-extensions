@@ -1,0 +1,17 @@
+{
+  "name": "\u770b\u6f2b\u753b",
+  "slug": "source23",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source23tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "\u770b\u6f2b\u753b",
+      "lang": "zh",
+      "baseUrl": "https://www.kanman.com",
+      "versionId": 2
+    }
+  ]
+}

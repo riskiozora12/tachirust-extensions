@@ -1,0 +1,17 @@
+{
+  "name": "\u82b1\u706b\u6f2b\u753b",
+  "slug": "source16",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source16tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\u82b1\u706b\u6f2b\u753b",
+      "lang": "zh",
+      "baseUrl": "https://uhkvqrxmcapgtpspglrp.moedot.net",
+      "versionId": 2
+    }
+  ]
+}

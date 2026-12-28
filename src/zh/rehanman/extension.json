@@ -1,0 +1,17 @@
+{
+  "name": "Rehanman",
+  "slug": "rehanman",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.rehanmantr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Rehanman",
+      "lang": "zh",
+      "baseUrl": "https://rehanman.com",
+      "versionId": 2
+    }
+  ]
+}

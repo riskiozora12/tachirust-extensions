@@ -1,0 +1,17 @@
+{
+  "name": "\u71b1\u8fa3\u6f2b\u756b",
+  "slug": "source44",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source44tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\u71b1\u8fa3\u6f2b\u756b",
+      "lang": "zh",
+      "baseUrl": "https://m.2024manga.com",
+      "versionId": 2
+    }
+  ]
+}

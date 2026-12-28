@@ -1,0 +1,17 @@
+{
+  "name": "\u7ec5\u58eb\u4f1a\u6240",
+  "slug": "source17",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source17tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\u7ec5\u58eb\u4f1a\u6240",
+      "lang": "zh",
+      "baseUrl": "https://www.hentaiclub.net",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "\u6f2b\u753b\u793e",
+  "slug": "source31",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source31tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\u6f2b\u753b\u793e",
+      "lang": "zh",
+      "baseUrl": "https://www.311s.com",
+      "versionId": 2
+    }
+  ]
+}

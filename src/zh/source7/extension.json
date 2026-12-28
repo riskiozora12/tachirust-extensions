@@ -1,0 +1,17 @@
+{
+  "name": "\u5e03\u4e01\u6f2b\u753b",
+  "slug": "source7",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source7tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\u5e03\u4e01\u6f2b\u753b",
+      "lang": "zh",
+      "baseUrl": "https://hxy4.com",
+      "versionId": 2
+    }
+  ]
+}

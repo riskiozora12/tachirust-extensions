@@ -1,0 +1,17 @@
+{
+  "name": "\u54d4\u54e9\u54d4\u54e9\u6f2b\u753b",
+  "slug": "source4",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source4tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "\u54d4\u54e9\u54d4\u54e9\u6f2b\u753b",
+      "lang": "zh",
+      "baseUrl": "https://manga.bilibili.com",
+      "versionId": 2
+    }
+  ]
+}

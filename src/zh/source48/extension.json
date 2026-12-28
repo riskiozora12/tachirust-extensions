@@ -1,0 +1,17 @@
+{
+  "name": "\u6cf0\u62c9\u8bb0\u4e8b\u793e",
+  "slug": "source48",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source48tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "\u6cf0\u62c9\u8bb0\u4e8b\u793e",
+      "lang": "zh",
+      "baseUrl": "https://comic.hypergryph.com",
+      "versionId": 2
+    }
+  ]
+}

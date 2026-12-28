@@ -1,0 +1,17 @@
+{
+  "name": "\u9999\u9999\u8150\u5b85",
+  "slug": "source6",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source6tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "\u9999\u9999\u8150\u5b85",
+      "lang": "zh",
+      "baseUrl": "https://boylove.cc",
+      "versionId": 2
+    }
+  ]
+}

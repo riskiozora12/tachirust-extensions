@@ -1,0 +1,17 @@
+{
+  "name": "\u7981\u6f2b\u5929\u5802",
+  "slug": "source21",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source21tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "\u7981\u6f2b\u5929\u5802",
+      "lang": "zh",
+      "baseUrl": "https://18comic.vip",
+      "versionId": 2
+    }
+  ]
+}

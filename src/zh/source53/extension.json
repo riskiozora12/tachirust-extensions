@@ -1,0 +1,17 @@
+{
+  "name": "\u79c0\u8272\u5973\u795e",
+  "slug": "source53",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source53tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "\u79c0\u8272\u5973\u795e",
+      "lang": "zh",
+      "baseUrl": "https://m.xsnvshen.com",
+      "versionId": 2
+    }
+  ]
+}

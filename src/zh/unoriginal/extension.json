@@ -1,0 +1,17 @@
+{
+  "name": "\u54d4\u5494\u6f2b\u753b (unoriginal)",
+  "slug": "unoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.unoriginaltr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "\u54d4\u5494\u6f2b\u753b (unoriginal)",
+      "lang": "zh",
+      "baseUrl": "https://m.bikamanhua.com",
+      "versionId": 2
+    }
+  ]
+}

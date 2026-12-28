@@ -1,0 +1,17 @@
+{
+  "name": "\u62f7\u8c9d\u6f2b\u756b",
+  "slug": "source24",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source24tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\u62f7\u8c9d\u6f2b\u756b",
+      "lang": "zh",
+      "baseUrl": "https://www.mangacopy.com",
+      "versionId": 2
+    }
+  ]
+}

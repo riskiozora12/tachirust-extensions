@@ -1,0 +1,17 @@
+{
+  "name": "\u5982\u6f2b\u753b (unoriginal)",
+  "slug": "unoriginal2",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.unoriginal2tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "\u5982\u6f2b\u753b (unoriginal)",
+      "lang": "zh",
+      "baseUrl": "https://m.rumanhua.org",
+      "versionId": 2
+    }
+  ]
+}

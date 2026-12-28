@@ -1,0 +1,17 @@
+{
+  "name": "MOJOIN",
+  "slug": "mojoin",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.mojointr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MOJOIN",
+      "lang": "zh",
+      "baseUrl": "https://mojoin.com",
+      "versionId": 2
+    }
+  ]
+}

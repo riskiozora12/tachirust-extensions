@@ -1,0 +1,17 @@
+{
+  "name": "\u516d\u6f2b\u753b",
+  "slug": "source47",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.source47tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\u516d\u6f2b\u753b",
+      "lang": "zh",
+      "baseUrl": "https://www.liumanhua.com",
+      "versionId": 2
+    }
+  ]
+}
