@@ -1,0 +1,17 @@
+{
+  "name": "HenChan",
+  "slug": "henchan",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.henchantr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HenChan",
+      "lang": "ru",
+      "baseUrl": "https://xxl.hentaichan.live",
+      "versionId": 2
+    }
+  ]
+}

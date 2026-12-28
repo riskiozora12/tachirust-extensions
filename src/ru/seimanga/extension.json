@@ -1,0 +1,17 @@
+{
+  "name": "SeiManga",
+  "slug": "seimanga",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.seimangatr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "SeiManga",
+      "lang": "ru",
+      "baseUrl": "https://1.seimanga.me",
+      "versionId": 2
+    }
+  ]
+}

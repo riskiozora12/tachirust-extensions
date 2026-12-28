@@ -1,0 +1,17 @@
+{
+  "name": "MintManga",
+  "slug": "mintmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.mintmangatr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MintManga",
+      "lang": "ru",
+      "baseUrl": "https://2.mintmanga.one",
+      "versionId": 2
+    }
+  ]
+}

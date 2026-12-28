@@ -1,0 +1,17 @@
+{
+  "name": "PureManga",
+  "slug": "puremanga",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.puremangatr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "PureManga",
+      "lang": "ru",
+      "baseUrl": "https://v1.puremanga.me",
+      "versionId": 2
+    }
+  ]
+}

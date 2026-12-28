@@ -1,0 +1,17 @@
+{
+  "name": "IMHentai",
+  "slug": "imhentai",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.imhentaitr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "IMHentai",
+      "lang": "ru",
+      "baseUrl": "https://imhentai.xxx",
+      "versionId": 2
+    }
+  ]
+}

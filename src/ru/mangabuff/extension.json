@@ -1,0 +1,17 @@
+{
+  "name": "MangaBuff",
+  "slug": "mangabuff",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.mangabufftr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaBuff",
+      "lang": "ru",
+      "baseUrl": "https://mangabuff.ru",
+      "versionId": 2
+    }
+  ]
+}

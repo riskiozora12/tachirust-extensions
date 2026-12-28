@@ -1,0 +1,17 @@
+{
+  "name": "E-Hentai",
+  "slug": "ehentai",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.ehentaitr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "E-Hentai",
+      "lang": "ru",
+      "baseUrl": "https://e-hentai.org",
+      "versionId": 2
+    }
+  ]
+}

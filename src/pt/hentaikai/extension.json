@@ -1,0 +1,17 @@
+{
+  "name": "Hentai Kai",
+  "slug": "hentaikai",
+  "pkg": "eu.kanade.tachiyomi.extension.pt.hentaikaitr",
+  "lang": "pt",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hentai Kai",
+      "lang": "pt",
+      "baseUrl": "https://hentaikai.com",
+      "versionId": 2
+    }
+  ]
+}

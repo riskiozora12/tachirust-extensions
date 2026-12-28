@@ -1,0 +1,17 @@
+{
+  "name": "InkStory",
+  "slug": "inkstory",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.inkstorytr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "InkStory",
+      "lang": "ru",
+      "baseUrl": "https://inkstory.net",
+      "versionId": 2
+    }
+  ]
+}

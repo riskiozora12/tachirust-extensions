@@ -1,0 +1,17 @@
+{
+  "name": "MangaPoisk",
+  "slug": "mangapoisk",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.mangapoisktr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaPoisk",
+      "lang": "ru",
+      "baseUrl": "https://mangapoisk.dev",
+      "versionId": 2
+    }
+  ]
+}

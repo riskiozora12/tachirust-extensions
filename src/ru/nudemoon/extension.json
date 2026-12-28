@@ -1,0 +1,17 @@
+{
+  "name": "Nude-Moon",
+  "slug": "nudemoon",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.nudemoontr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Nude-Moon",
+      "lang": "ru",
+      "baseUrl": "https://nude-moon.org",
+      "versionId": 2
+    }
+  ]
+}

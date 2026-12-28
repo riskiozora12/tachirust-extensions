@@ -1,0 +1,17 @@
+{
+  "name": "ToonSpace",
+  "slug": "toonspace",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.toonspacetr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "ToonSpace",
+      "lang": "ru",
+      "baseUrl": "https://toon.space",
+      "versionId": 2
+    }
+  ]
+}

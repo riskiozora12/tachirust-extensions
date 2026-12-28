@@ -1,0 +1,17 @@
+{
+  "name": "MangaLib",
+  "slug": "mangalib",
+  "pkg": "eu.kanade.tachiyomi.extension.ru.mangalibtr",
+  "lang": "ru",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaLib",
+      "lang": "ru",
+      "baseUrl": "https://mangalib.me",
+      "versionId": 2
+    }
+  ]
+}
