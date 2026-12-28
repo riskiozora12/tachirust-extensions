@@ -8,7 +8,11 @@ permissions:
   contents: write
 concurrency:
   group: publish-catalog
-  cancel-in-progress: true
+  # 28 Dec 2026: cancel-in-progress meant a burst of owner-ordered
+  # deletion pushes cancelled every publish before it landed, so
+  # the live catalog never updated. Queue instead: the running
+  # publish finishes, only the newest pending run is kept.
+  cancel-in-progress: false
 jobs:
   validate:
     runs-on: ubuntu-latest
