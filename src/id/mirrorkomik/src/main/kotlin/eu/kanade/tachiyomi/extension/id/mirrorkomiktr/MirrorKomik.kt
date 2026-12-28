@@ -46,6 +46,20 @@ import java.util.Locale
  *    image URLs with ad entries mixed in. Live-proven 27 Dec 2026
  *    (Genius Blinker ch.1/5/108): numbered page files, ads are
  *    bookmark-dulu / pasang-iklan / random png without page numbers.
+ *  - Maintenance redirect (28 Dec 2026 08:36 WITA, user
+ *    screenshots Agen Rahasia Kelas SSS Xv1 ch.1 + Tokyo Kinoko
+ *    ch.1, toast "Tidak ada halaman gambar (listchap)"): the site
+ *    now 302-redirects every non-homepage path (detail, chapter,
+ *    list-update, cari, genre, listchap) to the mirrorkomik.id
+ *    "Pusat Link Alternatif" landing page. Reproduced live from
+ *    VM egress, phone-proxy residential IP and a real browser;
+ *    both alternative mirrors (mirrorinkomik.my.id,
+ *    mirrorku.my.id) redirect the same way, homepage/login/static
+ *    still 200. OkHttp follows the redirect, so the reader parsed
+ *    the landing page, found no #thisch token and reported empty
+ *    pages. Detect the landing page and error honestly as site
+ *    maintenance instead; pages return by themselves once the
+ *    site stops redirecting.
  * Icon: site favicon (MK logo). versionId = 2.
  */
 class MirrorKomik : HttpSource() {
@@ -293,6 +307,7 @@ class MirrorKomik : HttpSource() {
                 throw IOException("HTTP gagal / request failed: ${e2.message} — listchap", e2)
             }
         }
+        if (isLandingBody(body)) throw IOException(maintenanceMessage(chapterUrl))
         val array = try {
             JSONArray(body)
         } catch (e: Exception) {
@@ -363,18 +378,41 @@ class MirrorKomik : HttpSource() {
         // (resource limit; homepage/list/genre all seen flapping
         // 28 Dec 2026 while the same URL works seconds later).
         // One retry after a pause instead of an instant error.
-        val body = try {
-            client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
-        } catch (e: Exception) {
+        var doc = Jsoup.parse(fetchBody(url), url)
+        if (isLandingPage(doc)) {
+            // 302 to the mirrorkomik.id link-alternative landing
+            // page (site maintenance, 28 Dec 2026): OkHttp follows
+            // it and returns 200, so without this check the reader
+            // parsed the landing page and reported empty pages.
+            // Retry once in case the redirect is flapping, then
+            // error honestly instead of "no page images".
             delay(3_000)
-            try {
-                client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
-            } catch (e2: Exception) {
-                throw IOException("HTTP gagal / request failed: ${e2.message} — $url", e2)
-            }
+            doc = Jsoup.parse(fetchBody(url), url)
+            if (isLandingPage(doc)) throw IOException(maintenanceMessage(url))
         }
-        return Jsoup.parse(body, url)
+        return doc
     }
+
+    private suspend fun fetchBody(url: String): String = try {
+        client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
+    } catch (e: Exception) {
+        delay(3_000)
+        try {
+            client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
+        } catch (e2: Exception) {
+            throw IOException("HTTP gagal / request failed: ${e2.message} — $url", e2)
+        }
+    }
+
+    private fun isLandingPage(doc: Document): Boolean =
+        doc.title().contains("Pusat Link Alternatif", ignoreCase = true)
+
+    private fun isLandingBody(body: String): Boolean =
+        body.contains("Pusat Link Alternatif", ignoreCase = true)
+
+    private fun maintenanceMessage(url: String): String =
+        "Situs MirrorKomik sedang maintenance / site is redirecting " +
+            "to its link-alternative page (mirrorkomik.id) — coba lagi nanti — $url"
 
     private fun pathOf(href: String): String =
         href.removePrefix(baseUrl).ifBlank { "/" }.let { if (it.startsWith("/")) it else "/$it" }

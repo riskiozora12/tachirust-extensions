@@ -965,5 +965,28 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertGreaterEqual(meta["versionCode"], 6)
 
 
+
+    def test_mirrorkomik_maintenance_landing_20261228(self):
+        # Regression 28 Dec 2026 08:36 WITA (user screenshots, Agen
+        # Rahasia Kelas SSS Xv1 ch.1 + Tokyo Kinoko ch.1): reader
+        # toast "Tidak ada halaman gambar (listchap)". Live proof:
+        # mirrorkomik.info 302-redirects every non-homepage path
+        # (detail/chapter/list-update/cari/genre/listchap) to the
+        # mirrorkomik.id "Pusat Link Alternatif" landing page, from
+        # VM egress, phone-proxy residential IP and a real browser;
+        # mirrorinkomik.my.id + mirrorku.my.id redirect the same.
+        # OkHttp follows the redirect (200), so the reader parsed
+        # the landing page, found no #thisch token and reported
+        # empty pages. fetchDocument/listchap must detect the
+        # landing page and error honestly as site maintenance.
+        src = self.read("src/id/mirrorkomik/src/main/kotlin/eu/kanade/"
+                        "tachiyomi/extension/id/mirrorkomiktr/MirrorKomik.kt")
+        self.assertIn("Pusat Link Alternatif", src)
+        self.assertIn("isLandingPage", src)
+        self.assertIn("isLandingBody", src)
+        self.assertIn("sedang maintenance", src)
+        meta = [m for m in find_extensions() if m["slug"] == "mirrorkomik"][0]
+        self.assertGreaterEqual(meta["versionCode"], 10)
+
 if __name__ == "__main__":
     unittest.main()
