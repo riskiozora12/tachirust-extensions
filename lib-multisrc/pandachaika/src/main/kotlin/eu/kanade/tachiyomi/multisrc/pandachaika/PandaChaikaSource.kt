@@ -13,6 +13,8 @@ import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import eu.kanade.tachiyomi.source.online.HttpSource
 import okhttp3.Headers
+import okhttp3.Interceptor
+import okhttp3.OkHttpClient
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.Protocol
 import okhttp3.Request
@@ -59,7 +61,7 @@ import java.util.zip.InflaterInputStream
  *    Range (accept-ranges: bytes, 206 verified; entries stored
  *    method 0 in the checked archive). getPageList reads the
  *    zip central directory from the tail range and maps each
- *    image entry; getImage range-fetches exactly one entry
+ *    image entry; an image interceptor range-fetches exactly one entry
  *    (inflating method 8), so the whole archive is never
  *    downloaded to read one page. ZIP64 archives are refused
  *    with an honest error.
@@ -80,6 +82,16 @@ abstract class PandaChaikaSource(
 
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Referer", "$baseUrl/")
+
+    // Page image URLs carry a fragment pc1:<offset>:<size>:<method>
+    // pointing into the archive zip; the interceptor below turns
+    // the app's image request into one HTTP Range fetch of that
+    // single zip entry. The extensions API has no getImage()
+    // override, so this is the supported hook (same pattern as
+    // ToonLook's descramble interceptor).
+    override val client: OkHttpClient by lazy {
+        super.client.newBuilder().addInterceptor(::imageInterceptor).build()
+    }
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         listPage(page, sort = "rating", titleQuery = null)
@@ -265,22 +277,20 @@ abstract class PandaChaikaSource(
             Page(
                 index,
                 chapter.url,
-                "$downloadUrl#${entry.localHeaderOffset}:" +
+                "$downloadUrl#pc1:${entry.localHeaderOffset}:" +
                     "${entry.compressedSize}:${entry.method}",
             )
         }
     }
 
-    override suspend fun getImage(page: Page): Response {
-        val imageUrl = page.imageUrl
-            ?: throw IOException("URL halaman kosong / empty page url")
-        val fragment = imageUrl.substringAfter('#', "")
-        val parts = fragment.split(':')
-        if (parts.size != 3) {
-            // Not one of our zip-entry URLs; fall back to the
-            // default image fetch.
-            return super.getImage(page)
+    private fun imageInterceptor(chain: Interceptor.Chain): Response {
+        val request = chain.request()
+        val fragment = request.url.fragment
+        if (fragment == null || !fragment.startsWith("pc1:")) {
+            return chain.proceed(request)
         }
+        val parts = fragment.removePrefix("pc1:").split(':')
+        if (parts.size != 3) return chain.proceed(request)
         val localHeaderOffset = parts[0].toLongOrNull()
             ?: throw IOException("Offset halaman rusak / bad page offset")
         val compressedSize = parts[1].toLongOrNull()
@@ -290,16 +300,28 @@ abstract class PandaChaikaSource(
         if (compressedSize <= 0 || compressedSize > MAX_PAGE_BYTES) {
             throw IOException("Halaman terlalu besar / page too large: $compressedSize")
         }
-        val downloadUrl = imageUrl.substringBefore('#')
+        val downloadUrl = request.url.newBuilder().fragment(null).build()
         // One range request covering the local header plus the
         // entry data, with slack for the file name + extra field.
-        val request = rangeRequest(
-            downloadUrl,
+        fun rangeCall(start: Long, end: Long): Response {
+            val rangeRequest = request.newBuilder()
+                .url(downloadUrl)
+                .header("Range", "bytes=$start-$end")
+                .build()
+            val response = chain.proceed(rangeRequest)
+            if (response.code != 206) {
+                response.close()
+                throw IOException(
+                    "Server menolak Range / range refused: HTTP ${response.code}",
+                )
+            }
+            return response
+        }
+        val compressed = rangeCall(
             localHeaderOffset,
             localHeaderOffset + LOCAL_HEADER_BYTES + HEADER_SLACK +
                 compressedSize - 1,
-        )
-        val compressed = client.newCall(request).awaitSuccessRetry().use { response ->
+        ).use { response ->
             val stream = response.body.byteStream()
             val header = stream.readExact(LOCAL_HEADER_BYTES)
             if (!header.startsWith(ZIP_LOCAL_SIGNATURE)) {
@@ -314,11 +336,8 @@ abstract class PandaChaikaSource(
             } else {
                 // Long name/extra: fetch the entry data exactly.
                 val dataStart = localHeaderOffset + LOCAL_HEADER_BYTES + skip
-                fetchRange(
-                    downloadUrl,
-                    dataStart,
-                    dataStart + compressedSize - 1,
-                )
+                rangeCall(dataStart, dataStart + compressedSize - 1)
+                    .use { it.body.bytes() }
             }
         }
         val bytes = when (method) {
@@ -336,6 +355,7 @@ abstract class PandaChaikaSource(
             .protocol(Protocol.HTTP_1_1)
             .code(200)
             .message("OK")
+            .header("Content-Length", bytes.size.toString())
             .body(bytes.toResponseBody("image/jpeg".toMediaTypeOrNull()))
             .build()
     }

@@ -3166,8 +3166,10 @@ class MegaUpdate20261228Test(unittest.TestCase):
         # (title/filecount/tags). Reader: archive-images API is
         # auth-only, so pages come from the public zip download
         # via HTTP Range: central directory maps entries
-        # (stored, method 0 verified), getImage range-fetches
-        # one entry and inflates method 8.
+        # (stored, method 0 verified), an image interceptor
+        # range-fetches one entry and inflates method 8. The
+        # extensions API has no getImage() override (compile
+        # error in Publish run 52302484716), so never re-add it.
         src = self.read(
             "lib-multisrc/pandachaika/src/main/kotlin/eu/kanade/"
             "tachiyomi/multisrc/pandachaika/PandaChaikaSource.kt")
@@ -3176,7 +3178,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        "sort=public_date", "sort=rating",
                        "language:english", "/api/?archive=",
                        "/download/", "Range", "Gallery (",
-                       "getImage"):
+                       "imageInterceptor", "pc1:"):
             self.assertIn(needle, src)
         self.assertNotIn("/series/", src)
         metas = [m for m in find_extensions()
@@ -3936,8 +3938,10 @@ class MegaUpdate20261228Test(unittest.TestCase):
         # (title/filecount/tags). Reader: archive-images API is
         # auth-only, so pages come from the public zip download
         # via HTTP Range: central directory maps entries
-        # (stored, method 0 verified), getImage range-fetches
-        # one entry and inflates method 8.
+        # (stored, method 0 verified), an image interceptor
+        # range-fetches one entry and inflates method 8. The
+        # extensions API has no getImage() override (compile
+        # error in Publish run 52302484716), so never re-add it.
         src = self.read(
             "lib-multisrc/pandachaika/src/main/kotlin/eu/kanade/"
             "tachiyomi/multisrc/pandachaika/PandaChaikaSource.kt")
@@ -3946,7 +3950,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        "sort=public_date", "sort=rating",
                        "language:english", "/api/?archive=",
                        "/download/", "Range", "Gallery (",
-                       "getImage"):
+                       "imageInterceptor", "pc1:"):
             self.assertIn(needle, src)
         self.assertNotIn("/series/", src)
         metas = [m for m in find_extensions()
