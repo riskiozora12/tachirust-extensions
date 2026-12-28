@@ -139,7 +139,6 @@ its respective owners; takedown requests via GitHub issues.
 | 4PornComic | English | NSFW | https://4porncomic.com |
 | 8Muses (unoriginal) | English | NSFW | https://8muses.xxx |
 | AchyManga | English | MIXED | https://achymanga.online |
-| Aethon Webcomics | English | SAFE | https://aethonwebcomics.com |
 | Ahri Gallery | English | NSFW | https://ahri-gallery.com |
 | Akaza Scans | English | SAFE | https://akazascans.org |
 | Akuma | English | NSFW | https://akuma.moe |
