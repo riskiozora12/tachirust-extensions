@@ -1764,37 +1764,6 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("lib-multisrc:kiutaku", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
-    def test_junmeitu_dedicated_parser_20261228(self):
-        # Regression 28 Dec 2026 (user screenshot): Junmeitu Terbaru
-        # "no titles parsed", last error HTTP 404
-        # /latest-updates?page=1. meijuntu.com is a photo-album
-        # site, not a manga theme: cards .pic-list li a
-        # href=/beauty/<slug>.html + cover img alt=title, latest =
-        # /beauty/ + /beauty/index-N.html, popular =
-        # /beauty/hot-N.html, search = /search/<q>-N.html; detail
-        # h1.title + .picture-details (model/agency/date), one
-        # album = one chapter; reader .content .pictures img, one
-        # photo per sub-page <slug>-N.html linked from .pages
-        # (52 photos sampled), sub-pages merged in parallel.
-        src = self.read(
-            "lib-multisrc/junmeitu/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/junmeitu/JunmeituSource.kt")
-        for needle in ("HostLock.verify()", ".pic-list",
-                       "/beauty/index-", "/beauty/hot-", "/search/",
-                       "h1.title", ".picture-details",
-                       ".content .pictures img", ".pages", "Album"):
-            self.assertIn(needle, src)
-        self.assertNotIn("/series/", src)
-        self.assertNotIn("latest-updates", src)
-        metas = [m for m in find_extensions()
-                 if m["slug"] == "junmeitu"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 2)
-        gradle = self.read("src/all/junmeitu/build.gradle.kts")
-        self.assertIn("lib-multisrc:junmeitu", gradle)
-        self.assertNotIn("lib-multisrc:genericen", gradle)
-
-
     def test_hentaihand_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): HentaiHand
         # detail loads (title/cover/description) but "0 bab".
@@ -2463,37 +2432,6 @@ class MegaUpdate20261228Test(unittest.TestCase):
         gradle = self.read("src/all/kiutaku/build.gradle.kts")
         self.assertIn("lib-multisrc:kiutaku", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
-
-    def test_junmeitu_dedicated_parser_20261228(self):
-        # Regression 28 Dec 2026 (user screenshot): Junmeitu Terbaru
-        # "no titles parsed", last error HTTP 404
-        # /latest-updates?page=1. meijuntu.com is a photo-album
-        # site, not a manga theme: cards .pic-list li a
-        # href=/beauty/<slug>.html + cover img alt=title, latest =
-        # /beauty/ + /beauty/index-N.html, popular =
-        # /beauty/hot-N.html, search = /search/<q>-N.html; detail
-        # h1.title + .picture-details (model/agency/date), one
-        # album = one chapter; reader .content .pictures img, one
-        # photo per sub-page <slug>-N.html linked from .pages
-        # (52 photos sampled), sub-pages merged in parallel.
-        src = self.read(
-            "lib-multisrc/junmeitu/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/junmeitu/JunmeituSource.kt")
-        for needle in ("HostLock.verify()", ".pic-list",
-                       "/beauty/index-", "/beauty/hot-", "/search/",
-                       "h1.title", ".picture-details",
-                       ".content .pictures img", ".pages", "Album"):
-            self.assertIn(needle, src)
-        self.assertNotIn("/series/", src)
-        self.assertNotIn("latest-updates", src)
-        metas = [m for m in find_extensions()
-                 if m["slug"] == "junmeitu"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 2)
-        gradle = self.read("src/all/junmeitu/build.gradle.kts")
-        self.assertIn("lib-multisrc:junmeitu", gradle)
-        self.assertNotIn("lib-multisrc:genericen", gradle)
-
 
     def test_joymiihub_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Joymii Hub

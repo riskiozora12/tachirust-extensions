@@ -606,7 +606,6 @@ its respective owners; takedown requests via GitHub issues.
 | IMHentai | all | NSFW | https://imhentai.xxx |
 | JJCOS | all | NSFW | https://jjcos.com |
 | Joymii Hub | all | NSFW | https://www.joymiihub.com |
-| Junmeitu | all | NSFW | https://meijuntu.com |
 | Kiutaku | all | NSFW | https://kiutaku.com |
 | Koakuma | all | NSFW | https://koakuma.moe |
 | Luscious | all | NSFW | https://www.luscious.net |
