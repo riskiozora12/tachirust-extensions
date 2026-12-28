@@ -1,0 +1,17 @@
+{
+  "name": "Webtoons.com",
+  "slug": "webtoonscom",
+  "pkg": "eu.kanade.tachiyomi.extension.zhhant.webtoonscomtr",
+  "lang": "zh-Hant",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Webtoons.com",
+      "lang": "zh-Hant",
+      "baseUrl": "https://www.webtoons.com",
+      "versionId": 2
+    }
+  ]
+}

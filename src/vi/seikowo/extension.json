@@ -1,0 +1,17 @@
+{
+  "name": "Seikowo",
+  "slug": "seikowo",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.seikowotr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Seikowo",
+      "lang": "vi",
+      "baseUrl": "https://seikowo-app.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

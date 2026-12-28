@@ -1,0 +1,17 @@
+{
+  "name": "YuriGarden",
+  "slug": "yurigarden",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.yurigardentr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "YuriGarden",
+      "lang": "vi",
+      "baseUrl": "https://yurigarden.moe",
+      "versionId": 2
+    }
+  ]
+}

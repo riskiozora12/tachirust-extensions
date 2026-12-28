@@ -1,0 +1,17 @@
+{
+  "name": "VietManhwa",
+  "slug": "vietmanhwa",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.vietmanhwatr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "VietManhwa",
+      "lang": "vi",
+      "baseUrl": "https://vietmanhwa.org",
+      "versionId": 2
+    }
+  ]
+}

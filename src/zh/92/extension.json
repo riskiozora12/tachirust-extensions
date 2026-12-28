@@ -1,0 +1,17 @@
+{
+  "name": "92\u6f2b\u753b",
+  "slug": "92",
+  "pkg": "eu.kanade.tachiyomi.extension.zh.92tr",
+  "lang": "zh",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "92\u6f2b\u753b",
+      "lang": "zh",
+      "baseUrl": "https://www.92mh.com",
+      "versionId": 2
+    }
+  ]
+}

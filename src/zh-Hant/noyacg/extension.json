@@ -1,0 +1,17 @@
+{
+  "name": "NoyAcg",
+  "slug": "noyacg",
+  "pkg": "eu.kanade.tachiyomi.extension.zhhant.noyacgtr",
+  "lang": "zh-Hant",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "NoyAcg",
+      "lang": "zh-Hant",
+      "baseUrl": "https://api.noyteam.online",
+      "versionId": 2
+    }
+  ]
+}

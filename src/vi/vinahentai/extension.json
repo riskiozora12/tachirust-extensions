@@ -1,0 +1,17 @@
+{
+  "name": "VinaHentai",
+  "slug": "vinahentai",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.vinahentaitr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "VinaHentai",
+      "lang": "vi",
+      "baseUrl": "https://vinahentai.love",
+      "versionId": 2
+    }
+  ]
+}

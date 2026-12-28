@@ -1,0 +1,17 @@
+{
+  "name": "Comico.moe",
+  "slug": "comicomoe",
+  "pkg": "eu.kanade.tachiyomi.extension.zhhans.comicomoetr",
+  "lang": "zh-Hans",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Comico.moe",
+      "lang": "zh-Hans",
+      "baseUrl": "https://comico.moe",
+      "versionId": 2
+    }
+  ]
+}

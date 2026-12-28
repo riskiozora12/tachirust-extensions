@@ -1,0 +1,17 @@
+{
+  "name": "TuiTruyen",
+  "slug": "tuitruyen",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.tuitruyentr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "TuiTruyen",
+      "lang": "vi",
+      "baseUrl": "https://tuitruyen.top",
+      "versionId": 2
+    }
+  ]
+}

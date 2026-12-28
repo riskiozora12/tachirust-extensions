@@ -1,0 +1,17 @@
+{
+  "name": "ViViComi",
+  "slug": "vivicomi",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.vivicomitr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "ViViComi",
+      "lang": "vi",
+      "baseUrl": "https://vivicomi21.info",
+      "versionId": 2
+    }
+  ]
+}

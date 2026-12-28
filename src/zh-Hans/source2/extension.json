@@ -1,0 +1,17 @@
+{
+  "name": "\u7231\u5947\u827a\u53ed\u55d2",
+  "slug": "source2",
+  "pkg": "eu.kanade.tachiyomi.extension.zhhans.source2tr",
+  "lang": "zh-Hans",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "\u7231\u5947\u827a\u53ed\u55d2",
+      "lang": "zh-Hans",
+      "baseUrl": "https://bud.m.iqiyi.com",
+      "versionId": 2
+    }
+  ]
+}

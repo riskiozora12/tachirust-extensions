@@ -1,0 +1,17 @@
+{
+  "name": "ZetTruyen",
+  "slug": "zettruyen",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.zettruyentr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "ZetTruyen",
+      "lang": "vi",
+      "baseUrl": "https://www.zettruyen6.com",
+      "versionId": 2
+    }
+  ]
+}

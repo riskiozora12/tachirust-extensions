@@ -1,0 +1,17 @@
+{
+  "name": "TuSachXinhXinh",
+  "slug": "tusachxinhxinh",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.tusachxinhxinhtr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "TuSachXinhXinh",
+      "lang": "vi",
+      "baseUrl": "https://tusachxinhxinh12.online",
+      "versionId": 2
+    }
+  ]
+}

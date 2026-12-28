@@ -1,0 +1,17 @@
+{
+  "name": "TeleTruyen",
+  "slug": "teletruyen",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.teletruyentr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "TeleTruyen",
+      "lang": "vi",
+      "baseUrl": "https://teletruyen.com",
+      "versionId": 2
+    }
+  ]
+}

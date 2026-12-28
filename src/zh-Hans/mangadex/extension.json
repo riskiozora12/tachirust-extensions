@@ -1,0 +1,17 @@
+{
+  "name": "MangaDex",
+  "slug": "mangadex",
+  "pkg": "eu.kanade.tachiyomi.extension.zhhans.mangadextr",
+  "lang": "zh-Hans",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaDex",
+      "lang": "zh-Hans",
+      "baseUrl": "https://mangadex.org",
+      "versionId": 2
+    }
+  ]
+}

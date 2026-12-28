@@ -1,0 +1,17 @@
+{
+  "name": "NamiComi",
+  "slug": "namicomi",
+  "pkg": "eu.kanade.tachiyomi.extension.zhhant.namicomitr",
+  "lang": "zh-Hant",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "NamiComi",
+      "lang": "zh-Hant",
+      "baseUrl": "https://namicomi.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "YuriNeko",
+  "slug": "yurineko",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.yurinekotr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "YuriNeko",
+      "lang": "vi",
+      "baseUrl": "https://yurinekoz.com",
+      "versionId": 2
+    }
+  ]
+}

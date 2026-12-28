@@ -1,0 +1,17 @@
+{
+  "name": "SuicaoDex",
+  "slug": "suicaodex",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.suicaodextr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "SuicaoDex",
+      "lang": "vi",
+      "baseUrl": "https://suicaodex.com",
+      "versionId": 2
+    }
+  ]
+}

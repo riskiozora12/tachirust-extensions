@@ -1,0 +1,17 @@
+{
+  "name": "TheGioiTruyen",
+  "slug": "thegioitruyen",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.thegioitruyentr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "TheGioiTruyen",
+      "lang": "vi",
+      "baseUrl": "https://thegioitruyen.vn",
+      "versionId": 2
+    }
+  ]
+}

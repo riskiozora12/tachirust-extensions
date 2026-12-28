@@ -1,0 +1,17 @@
+{
+  "name": "TruyenGGVN",
+  "slug": "truyenggvn",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.truyenggvntr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "TruyenGGVN",
+      "lang": "vi",
+      "baseUrl": "https://truyenggvn.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "ViTruyen",
+  "slug": "vitruyen",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.vitruyentr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "ViTruyen",
+      "lang": "vi",
+      "baseUrl": "https://vitruyen1.com",
+      "versionId": 2
+    }
+  ]
+}

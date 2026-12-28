@@ -1,0 +1,17 @@
+{
+  "name": "BookWalker Taiwan",
+  "slug": "bookwalkertaiwan",
+  "pkg": "eu.kanade.tachiyomi.extension.zhhant.bookwalkertaiwantr",
+  "lang": "zh-Hant",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "BookWalker Taiwan",
+      "lang": "zh-Hant",
+      "baseUrl": "https://www.bookwalker.com.tw",
+      "versionId": 2
+    }
+  ]
+}

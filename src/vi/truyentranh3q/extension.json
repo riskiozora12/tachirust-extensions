@@ -1,0 +1,17 @@
+{
+  "name": "TruyenTranh3Q",
+  "slug": "truyentranh3q",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.truyentranh3qtr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "TruyenTranh3Q",
+      "lang": "vi",
+      "baseUrl": "https://truyentranh3q.org",
+      "versionId": 2
+    }
+  ]
+}

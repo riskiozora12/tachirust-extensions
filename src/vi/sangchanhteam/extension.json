@@ -1,0 +1,17 @@
+{
+  "name": "SangChanhTeam",
+  "slug": "sangchanhteam",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.sangchanhteamtr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "SangChanhTeam",
+      "lang": "vi",
+      "baseUrl": "https://sangchanhteam.com",
+      "versionId": 2
+    }
+  ]
+}

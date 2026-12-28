@@ -1,0 +1,17 @@
+{
+  "name": "Say Comics",
+  "slug": "saycomics",
+  "pkg": "eu.kanade.tachiyomi.extension.zhhans.saycomicstr",
+  "lang": "zh-Hans",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Say Comics",
+      "lang": "zh-Hans",
+      "baseUrl": "https://saycomic.com",
+      "versionId": 2
+    }
+  ]
+}
