@@ -642,7 +642,6 @@ its respective owners; takedown requests via GitHub issues.
 | XCOMIC | all | MIXED | https://xcomic.me |
 | Xiutaku | all | NSFW | https://xiutaku.com |
 | Yabai | all | NSFW | https://yabai.si |
-| YesPornPics | all | NSFW | https://yespornpics.com |
 | MangaDot | am | MIXED | https://mangadot.to |
 | 3Hentai | ar | NSFW | https://3hentai.net |
 | Akuma | ar | NSFW | https://akuma.moe |

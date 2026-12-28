@@ -4058,29 +4058,6 @@ def test_sxypix_dedicated_parser_20261228(self):
         self.assertIn("lib-multisrc:sxypix", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
-def test_yespornpics_dedicated_parser_20261228(self):
-        # Regression 28 Dec 2026 (user screenshot): YesPornPics
-        # Terbaru "no titles parsed". yespornpics.com is a photo
-        # gallery, not a manga theme: cards div.gallery
-        # a[href=/sex/<slug>] (180/page) on / + /sex/N, popular
-        # models /hot/pornstar[/N], search slug /sex/<slug>[/N]
-        # (the site search.php?model= redirects there), detail
-        # h5 model + h6 tags, reader div.jpeg a full image.
-        src = self.read(
-            "lib-multisrc/yespornpics/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/yespornpics/YesPornPicsSource.kt")
-        for needle in ("HostLock.verify()", "div.gallery",
-                       "/hot/pornstar", "div.jpeg", "/sex/"):
-            self.assertIn(needle, src)
-        self.assertNotIn("/series/", src)
-        metas = [m for m in find_extensions()
-                 if m["slug"] == "yespornpics"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 2)
-        gradle = self.read("src/all/yespornpics/build.gradle.kts")
-        self.assertIn("lib-multisrc:yespornpics", gradle)
-        self.assertNotIn("lib-multisrc:genericen", gradle)
-
 def test_metarthunter_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Metart Hunter
         # Terbaru "no titles parsed", last error HTTP 404
