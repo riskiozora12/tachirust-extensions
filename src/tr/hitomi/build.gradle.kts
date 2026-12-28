@@ -71,8 +71,8 @@ tasks.withType<KotlinCompile>().configureEach {
 // Icon generated at build time from icon.png (all-languages batch).
 val generateIcon = tasks.register<Copy>("generateIcon") {
     from("icon.png")
-    into(layout.buildDirectory.dir("generated/iconRes/mipmap-xxxhdpi"))
+    into(file("build/generated/iconRes/mipmap-xxxhdpi"))
     rename { "ic_launcher.png" }
 }
-android.sourceSets.getByName("main").res.srcDir(layout.buildDirectory.dir("generated/iconRes"))
+android.sourceSets.getByName("main").res.srcDir(file("build/generated/iconRes"))
 tasks.named("preBuild") { dependsOn(generateIcon) }
