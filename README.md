@@ -365,10 +365,7 @@ its respective owners; takedown requests via GitHub issues.
 | MangaReader.site | English | MIXED | https://mangareader.site |
 | Mangastash | English | MIXED | https://mangastash.org |
 | Mangasushi | English | SAFE | https://mangasushi.org |
-| MangaTaro | English | MIXED | https://mangataro.org |
-| Mangatellers | English | SAFE | https://reader.mangatellers.gr |
 | MangaToday | English | MIXED | https://mangatoday.fun |
-| MangaToon (Limited) | English | SAFE | https://mangatoon.mobi |
 | Mangatown | English | MIXED | https://www.mangatown.com |
 | Mango | English | SAFE | https://127.0.0.1:9000 |
 | Manhua Plus | English | SAFE | https://manhuaplus.com |
@@ -753,7 +750,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaTek | ar | SAFE | https://mangatek.com |
 | MangaTik | ar | SAFE | https://mangatik.com |
 | MangaTime | ar | SAFE | https://mangatime.org |
-| MangaToon (Limited) | ar | SAFE | https://ar.mangatoon.mobi |
 | MangaTuk | ar | MIXED | https://mangatuk.com |
 | Manhatok | ar | SAFE | https://manhatok.blogspot.com |
 | Manhuarm | ar | MIXED | https://manhuarmtl.com |
@@ -884,7 +880,6 @@ its respective owners; takedown requests via GitHub issues.
 | Manga Tube | de | SAFE | https://manga-tube.me |
 | MangaDex | de | MIXED | https://mangadex.org |
 | MangaDot | de | MIXED | https://mangadot.to |
-| MangaToon (Limited) | de | SAFE | https://de.mangatoon.mobi |
 | MyReadingManga | de | NSFW | https://myreadingmanga.info |
 | NamiComi | de | SAFE | https://namicomi.com |
 | Niadd | de | MIXED | https://de.niadd.com |
@@ -1026,7 +1021,6 @@ its respective owners; takedown requests via GitHub issues.
 | Mangas No Sekai | es | SAFE | https://mangasnosekai.com |
 | Mangas Sin Censura | es | NSFW | https://mangasincensura.com |
 | Mangas.in | es | MIXED | https://m440.in |
-| MangaToon (Limited) | es | SAFE | https://mangatoon.mobi |
 | MangaVault | es | MIXED | https://mangavault.lat |
 | MangoLibreria | es | MIXED | https://lectorfenix.com |
 | Manhuarm | es | MIXED | https://manhuarmtl.com |
@@ -1224,7 +1218,6 @@ its respective owners; takedown requests via GitHub issues.
 | Mangaplexe | fr | NSFW | https://www.mangaplexe.com |
 | Mangas Kaï | fr | SAFE | https://mangaskai.com |
 | Mangas Origines (unoriginal) | fr | MIXED | https://mangas-origines.st |
-| MangaToon (Limited) | fr | SAFE | https://fr.mangatoon.mobi |
 | Manhuarm | fr | MIXED | https://manhuarmtl.com |
 | Mugiwara-no Streaming | fr | MIXED | https://www.mugiwara-no-streaming.com |
 | NamiComi | fr | SAFE | https://namicomi.com |
@@ -1335,7 +1328,6 @@ its respective owners; takedown requests via GitHub issues.
 | Manga Club | id | SAFE | https://www.mangaclub.net |
 | MangaDex | id | MIXED | https://mangadex.org |
 | MangaDot | id | MIXED | https://mangadot.to |
-| MangaToon (Limited) | id | SAFE | https://mangatoon.mobi |
 | Manhuarm | id | MIXED | https://manhuarmtl.com |
 | ManhwaLand.baby (unoriginal) | id | NSFW | https://www.manhwaland.baby |
 | MyReadingManga | id | NSFW | https://myreadingmanga.info |
@@ -1382,8 +1374,6 @@ its respective owners; takedown requests via GitHub issues.
 | Manga Ball | it | MIXED | https://mangaball.net |
 | MangaDex | it | MIXED | https://mangadex.org |
 | MangaDot | it | MIXED | https://mangadot.to |
-| MangaTaro | it | MIXED | https://mangataro.org |
-| MangaToon (Limited) | it | SAFE | https://it.mangatoon.mobi |
 | Mangaworld | it | SAFE | https://www.mangaworld.me |
 | MangaworldAdult | it | NSFW | https://www.mangaworldadult.org |
 | Manhuarm | it | MIXED | https://manhuarmtl.com |
@@ -1898,8 +1888,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaFire | pt-BR | MIXED | https://mangafire.to |
 | MangaFlix | pt-BR | MIXED | https://mangaflix.net |
 | Mangas Brasuka | pt-BR | MIXED | https://mangasbrasuka.org |
-| MangaTaro | pt-BR | MIXED | https://mangataro.org |
-| MangaToon (Limited) | pt-BR | SAFE | https://mangatoon.mobi |
 | ManGeek | pt-BR | MIXED | https://mangeek.app |
 | Mango Toons | pt-BR | SAFE | https://mangotoons.com |
 | Manhastro | pt-BR | NSFW | https://manhastro.net |
@@ -2137,7 +2125,6 @@ its respective owners; takedown requests via GitHub issues.
 | Mangastep | th | MIXED | https://mangastep.com |
 | MangaSuper | th | MIXED | https://mangasuper.com |
 | MangaThaiPlus | th | MIXED | https://mangathaiplus.com |
-| MangaToon (Limited) | th | SAFE | https://mangatoon.mobi |
 | ManhuaBug | th | SAFE | https://www.manhuabug.com |
 | ManhuaThai | th | SAFE | https://www.manhuathai.com |
 | ManhwaBreakup | th | SAFE | https://www.manhwabreakup.com |
@@ -2375,7 +2362,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaDex | vi | MIXED | https://mangadex.org |
 | MangaDot | vi | MIXED | https://mangadot.to |
 | MangaMori | vi | SAFE | https://mangamori.dev |
-| MangaToon (Limited) | vi | SAFE | https://mangatoon.mobi |
 | ManhuaVN | vi | SAFE | https://manhuavn2.com |
 | MeDamTruyen | vi | MIXED | https://saytongtaii.site |
 | MeHentai | vi | NSFW | https://mehentai.live |
@@ -2470,7 +2456,6 @@ its respective owners; takedown requests via GitHub issues.
 | Manga Xiao Si | zh | NSFW | https://www.jjmhw2.top |
 | Mangabz | zh | SAFE | https://mangabz.com |
 | MangaDot | zh | MIXED | https://mangadot.to |
-| MangaToon (Limited) | zh | SAFE | https://mangatoon.mobi |
 | Manwame | zh | MIXED | https://manwame.com |
 | MOJOIN | zh | MIXED | https://mojoin.com |
 | MyComic | zh | MIXED | https://mycomic.com |
