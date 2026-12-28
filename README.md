@@ -432,8 +432,6 @@ its respective owners; takedown requests via GitHub issues.
 | Nyrax Manga | English | SAFE | https://nyraxmanga.com |
 | Nyx Scans | English | SAFE | https://nyxscans.com |
 | O Translations | English | SAFE | https://otl.moe |
-| OceComic | English | MIXED | https://ocecomic.com |
-| OctopusManga | English | NSFW | https://octopusmanga.com |
 | Oglaf | English | NSFW | https://www.oglaf.com |
 | Oh Joy Sex Toy | English | NSFW | https://www.ohjoysextoy.com |
 | Omega Scans | English | NSFW | https://omegascans.org |
