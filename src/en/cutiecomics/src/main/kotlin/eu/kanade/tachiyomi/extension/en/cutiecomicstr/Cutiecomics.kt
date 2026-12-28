@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.en.cutiecomicstr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.cutiecomics.CutieComicsSource
 
-/** Cutie Comics: English source added 28 Dec 2026 from the Keiyoushi catalog
- * (user order: all English sources). Generic multi-theme engine; own icon. */
-class Cutiecomics : GenericEnSource("Cutie Comics", "https://cutiecomics.com")
+/** Cutie Comics: dedicated DataLife Engine parser
+ * (lib-multisrc/cutiecomics), 29 Dec 2026. Generic engine
+ * probed Madara/MangaThemesia routes and showed empty Terbaru. */
+class Cutiecomics : CutieComicsSource()
