@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.en.galaxydegenscanstr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.galaxydegenscans.GalaxyDegenScansSource
 
-/** GalaxyDegenScans: English source added 28 Dec 2026 from the Keiyoushi catalog
- * (user order: all English sources). Generic multi-theme engine; own icon. */
-class Galaxydegenscans : GenericEnSource("GalaxyDegenScans", "https://gdscans.com")
+/** GalaxyDegenScans: dedicated Madara parser (29 Dec 2026 fix:
+ * generic engine showed only the first/last read buttons as
+ * chapters). Own icon, host-locked. */
+class Galaxydegenscans : GalaxyDegenScansSource()

@@ -4880,6 +4880,35 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("lib-multisrc:indokomik", gradle)
         self.assertNotIn("lib-multisrc:arsipbab", gradle)
 
+    def test_galaxydegenscans_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 06:18 WITA (user screenshot):
+        # detail showed only 2 chapters "Read First/Read Last",
+        # 38 missing. Generic engine took the Madara first/last
+        # buttons as chapters. Dedicated Madara parser: chapters
+        # only from POST <manga>/ajax/chapters/ li.wp-manga-chapter
+        # under the manga's own slug, reader ?style=list
+        # img.wp-manga-chapter-img. Verified live 29 Dec 2026 via
+        # impit_tls + phone proxy: rhxs 45 chapters, ch-41 reader
+        # 38 pages, listing 10 cards/page.
+        src = self.read(
+            "lib-multisrc/galaxydegenscans/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/galaxydegenscans/"
+            "GalaxyDegenScansSource.kt")
+        for needle in ("HostLock.verify()", "ajax/chapters/",
+                       "li.wp-manga-chapter", "style=list",
+                       "img.wp-manga-chapter-img", ".page-item-detail",
+                       "m_orderby=views", "m_orderby=latest",
+                       "post_type=wp-manga", "gdscans.com"):
+            self.assertIn(needle, src)
+        self.assertNotIn("Read First", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "galaxydegenscans"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/galaxydegenscans/build.gradle.kts")
+        self.assertIn("lib-multisrc:galaxydegenscans", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
 
 if __name__ == "__main__":
     unittest.main()
