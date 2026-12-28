@@ -39,7 +39,7 @@ import java.util.Locale
  *    thumbnails carry other classes and stay out).
  * versionId = 2, host-locked, own icon.
  */
-class CosplayTeleSource : HttpSource() {
+abstract class CosplayTeleSource : HttpSource() {
     init { HostLock.verify() }
 
     override val name = "CosplayTele"

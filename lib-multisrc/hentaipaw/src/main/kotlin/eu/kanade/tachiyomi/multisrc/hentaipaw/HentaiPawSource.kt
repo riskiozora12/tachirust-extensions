@@ -50,7 +50,7 @@ import java.net.URLEncoder
  * any Cloudflare clearance from WebView remains valid.
  * versionId = 2, host-locked, own icon.
  */
-class HentaiPawSource : HttpSource() {
+abstract class HentaiPawSource : HttpSource() {
     init { HostLock.verify() }
 
     override val name = "HentaiPaw"
