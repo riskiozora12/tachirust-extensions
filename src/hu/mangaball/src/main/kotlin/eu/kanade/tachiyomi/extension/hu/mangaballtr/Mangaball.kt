@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.hu.mangaballtr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.mangaball.MangaBallSource
 
-/** Manga Ball (hu): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Mangaball : GenericEnSource("Manga Ball", "https://mangaball.net", "hu")
+/** Manga Ball (hu): dedicated JSON API parser
+ * (lib-multisrc/mangaball), 29 Dec 2026. Generic engine showed
+ * empty Terbaru (probed a WordPress route -> 404). */
+class Mangaball : MangaBallSource("hu")

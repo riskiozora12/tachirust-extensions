@@ -4121,6 +4121,44 @@ class MegaUpdate20261228Test(unittest.TestCase):
 
 
 
+    def test_mangaball_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 06:23 WITA (user screenshot):
+        # Manga Ball Terbaru empty, generic engine probed
+        # /series/?page=1 -> 404 on mangaball.net (Next.js, own
+        # JSON API). Dedicated parser adapted from upstream
+        # Keiyoushi Manga Ball (Apache-2.0): search-advanced
+        # sort_by=lastupdate/views + chapterLanguage per module,
+        # title/detail/<id>, POST chapter-listing-by-title-id
+        # (bare application/json body), chapter-detail pages.
+        # Live via impit_tls + phone proxy 29 Dec 2026: latest/
+        # popular 24 cards, search "reborn rich" 3, detail
+        # Reborn Rich ongoing, 497 en chapters of 1784, reader
+        # 95 pages, cover HTTP 200.
+        src = self.read(
+            "lib-multisrc/mangaball/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/mangaball/MangaBallSource.kt")
+        for needle in ("HostLock.verify()",
+                       "/api/v1/title/search-advanced",
+                       "sort_by=", '"lastupdate"', '"views"',
+                       "chapterLanguage=", "keyword=",
+                       "/api/v1/title/detail/",
+                       "/api/v1/chapter/chapter-listing-by-title-id",
+                       "/api/v1/chapter-detail?chapter_id=",
+                       "encodeToByteArray().toRequestBody",
+                       "bulbasaur.poke-black-and-white.net/covers/",
+                       "siteLangs"):
+            self.assertIn(needle, src)
+        self.assertNotIn("/series/?page=", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "mangaball"]
+        self.assertEqual(len(metas), 42)
+        for meta in metas:
+            self.assertGreaterEqual(meta["versionCode"], 2)
+            gradle = self.read(
+                f"src/{meta['lang']}/mangaball/build.gradle.kts")
+            self.assertIn("lib-multisrc:mangaball", gradle)
+            self.assertNotIn("lib-multisrc:genericen", gradle)
+
 def test_ahrigallery_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Ahri Gallery
         # Terbaru "no titles parsed", last error HTTP 404
