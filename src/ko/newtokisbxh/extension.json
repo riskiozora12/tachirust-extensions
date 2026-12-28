@@ -1,0 +1,17 @@
+{
+  "name": "Newtoki (SBXH)",
+  "slug": "newtokisbxh",
+  "pkg": "eu.kanade.tachiyomi.extension.ko.newtokisbxhtr",
+  "lang": "ko",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Newtoki (SBXH)",
+      "lang": "ko",
+      "baseUrl": "https://sbxh9.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "RidiBooks",
+  "slug": "ridibooks",
+  "pkg": "eu.kanade.tachiyomi.extension.ko.ridibookstr",
+  "lang": "ko",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "RidiBooks",
+      "lang": "ko",
+      "baseUrl": "https://ridibooks.com",
+      "versionId": 2
+    }
+  ]
+}

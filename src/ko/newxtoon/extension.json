@@ -1,0 +1,17 @@
+{
+  "name": "NewXToon",
+  "slug": "newxtoon",
+  "pkg": "eu.kanade.tachiyomi.extension.ko.newxtoontr",
+  "lang": "ko",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "NewXToon",
+      "lang": "ko",
+      "baseUrl": "https://newxtoon5.com",
+      "versionId": 2
+    }
+  ]
+}

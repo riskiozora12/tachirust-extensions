@@ -1,0 +1,17 @@
+{
+  "name": "\ub9c8\ub8e8\ub9c8\ub8e8",
+  "slug": "source7",
+  "pkg": "eu.kanade.tachiyomi.extension.ko.source7tr",
+  "lang": "ko",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\ub9c8\ub8e8\ub9c8\ub8e8",
+      "lang": "ko",
+      "baseUrl": "https://marumaru112.com",
+      "versionId": 2
+    }
+  ]
+}

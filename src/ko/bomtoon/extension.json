@@ -1,0 +1,17 @@
+{
+  "name": "Bomtoon",
+  "slug": "bomtoon",
+  "pkg": "eu.kanade.tachiyomi.extension.ko.bomtoontr",
+  "lang": "ko",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Bomtoon",
+      "lang": "ko",
+      "baseUrl": "https://www.bomtoon.com",
+      "versionId": 2
+    }
+  ]
+}

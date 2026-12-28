@@ -1,0 +1,17 @@
+{
+  "name": "Naver Webtoon Best Challenge",
+  "slug": "naverwebtoonbestchallenge",
+  "pkg": "eu.kanade.tachiyomi.extension.ko.naverwebtoonbestchallengetr",
+  "lang": "ko",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Naver Webtoon Best Challenge",
+      "lang": "ko",
+      "baseUrl": "https://comic.naver.com",
+      "versionId": 2
+    }
+  ]
+}

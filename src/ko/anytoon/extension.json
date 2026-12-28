@@ -1,0 +1,17 @@
+{
+  "name": "Anytoon",
+  "slug": "anytoon",
+  "pkg": "eu.kanade.tachiyomi.extension.ko.anytoontr",
+  "lang": "ko",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Anytoon",
+      "lang": "ko",
+      "baseUrl": "https://m.anytoon.co.kr",
+      "versionId": 2
+    }
+  ]
+}

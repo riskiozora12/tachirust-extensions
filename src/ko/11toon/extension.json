@@ -1,0 +1,17 @@
+{
+  "name": "11toon",
+  "slug": "11toon",
+  "pkg": "eu.kanade.tachiyomi.extension.ko.11toontr",
+  "lang": "ko",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "11toon",
+      "lang": "ko",
+      "baseUrl": "https://www.11toon.com",
+      "versionId": 2
+    }
+  ]
+}

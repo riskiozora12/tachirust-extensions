@@ -1,0 +1,17 @@
+{
+  "name": "PandaToons",
+  "slug": "pandatoons",
+  "pkg": "eu.kanade.tachiyomi.extension.ko.pandatoonstr",
+  "lang": "ko",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "PandaToons",
+      "lang": "ko",
+      "baseUrl": "https://pandatoons.com",
+      "versionId": 2
+    }
+  ]
+}

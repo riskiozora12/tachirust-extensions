@@ -1,0 +1,17 @@
+{
+  "name": "MangaForFree.net",
+  "slug": "mangaforfreenet",
+  "pkg": "eu.kanade.tachiyomi.extension.ko.mangaforfreenettr",
+  "lang": "ko",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "MangaForFree.net",
+      "lang": "ko",
+      "baseUrl": "https://mangaforfree.net",
+      "versionId": 2
+    }
+  ]
+}

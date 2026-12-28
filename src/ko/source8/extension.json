@@ -1,0 +1,17 @@
+{
+  "name": "\ub098\ubbf8\ud230",
+  "slug": "source8",
+  "pkg": "eu.kanade.tachiyomi.extension.ko.source8tr",
+  "lang": "ko",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\ub098\ubbf8\ud230",
+      "lang": "ko",
+      "baseUrl": "https://namee134.asia",
+      "versionId": 2
+    }
+  ]
+}

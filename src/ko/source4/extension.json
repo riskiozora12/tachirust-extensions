@@ -1,0 +1,17 @@
+{
+  "name": "\uc9ed\ud230",
+  "slug": "source4",
+  "pkg": "eu.kanade.tachiyomi.extension.ko.source4tr",
+  "lang": "ko",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "\uc9ed\ud230",
+      "lang": "ko",
+      "baseUrl": "https://www.jjaptoon011.com",
+      "versionId": 2
+    }
+  ]
+}

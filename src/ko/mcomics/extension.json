@@ -1,0 +1,17 @@
+{
+  "name": "Mcomics",
+  "slug": "mcomics",
+  "pkg": "eu.kanade.tachiyomi.extension.ko.mcomicstr",
+  "lang": "ko",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Mcomics",
+      "lang": "ko",
+      "baseUrl": "https://www.mcomics.co.kr",
+      "versionId": 2
+    }
+  ]
+}

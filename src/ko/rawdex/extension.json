@@ -1,0 +1,17 @@
+{
+  "name": "RawDEX",
+  "slug": "rawdex",
+  "pkg": "eu.kanade.tachiyomi.extension.ko.rawdextr",
+  "lang": "ko",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "RawDEX",
+      "lang": "ko",
+      "baseUrl": "https://rawdex.net",
+      "versionId": 2
+    }
+  ]
+}
