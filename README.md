@@ -725,9 +725,6 @@ its respective owners; takedown requests via GitHub issues.
 | Hitomi | all | NSFW | https://hitomi.la |
 | Hotleak | all | NSFW | https://hotleak.vip |
 | IMHentai | all | NSFW | https://imhentai.xxx |
-| IndianManga | all | MIXED | https://indianmanga.com |
-| Internet Archive | all | MIXED | https://archive.org |
-| Jellyfin | all | SAFE | https://127.0.0.1:8096 |
 | JJCOS | all | NSFW | https://jjcos.com |
 | Joymii Hub | all | NSFW | https://www.joymiihub.com |
 | Junmeitu | all | NSFW | https://meijuntu.com |
