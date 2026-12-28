@@ -1,0 +1,17 @@
+{
+  "name": "Manga NXY",
+  "slug": "manganxy",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.manganxytr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manga NXY",
+      "lang": "pt-BR",
+      "baseUrl": "https://manganyx.com",
+      "versionId": 2
+    }
+  ]
+}

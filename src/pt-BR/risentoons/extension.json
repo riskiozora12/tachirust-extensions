@@ -1,0 +1,17 @@
+{
+  "name": "Risentoons",
+  "slug": "risentoons",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.risentoonstr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Risentoons",
+      "lang": "pt-BR",
+      "baseUrl": "https://risentoons.xyz",
+      "versionId": 2
+    }
+  ]
+}

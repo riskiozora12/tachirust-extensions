@@ -1,0 +1,17 @@
+{
+  "name": "Maid Scan",
+  "slug": "maidscan",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.maidscantr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Maid Scan",
+      "lang": "pt-BR",
+      "baseUrl": "https://empreguetes.wtf",
+      "versionId": 2
+    }
+  ]
+}

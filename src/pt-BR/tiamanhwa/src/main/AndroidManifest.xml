@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-feature android:name="tachiyomi.extension" />
+    <application
+        android:label="Tia Manhwa pt-BR"
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false">
+        <meta-data android:name="tachiyomi.extension.class" android:value=".Tiamanhwa" />
+        <meta-data android:name="tachiyomix.name" android:value="Tia Manhwa" />
+        <meta-data android:name="tachiyomix.extensionLib" android:value="1.6" />
+        <meta-data android:name="tachiyomix.contentWarning" android:value="2" />
+    </application>
+</manifest>

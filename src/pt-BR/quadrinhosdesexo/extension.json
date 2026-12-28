@@ -1,0 +1,17 @@
+{
+  "name": "Quadrinhos de Sexo",
+  "slug": "quadrinhosdesexo",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.quadrinhosdesexotr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Quadrinhos de Sexo",
+      "lang": "pt-BR",
+      "baseUrl": "https://www.quadrinhosdesexo.com",
+      "versionId": 2
+    }
+  ]
+}

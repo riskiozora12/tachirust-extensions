@@ -1,0 +1,17 @@
+{
+  "name": "Super Hentai",
+  "slug": "superhentai",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.superhentaitr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Super Hentai",
+      "lang": "pt-BR",
+      "baseUrl": "https://superhentai.blog",
+      "versionId": 2
+    }
+  ]
+}

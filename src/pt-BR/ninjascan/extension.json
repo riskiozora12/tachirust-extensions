@@ -1,0 +1,17 @@
+{
+  "name": "Ninja Scan",
+  "slug": "ninjascan",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.ninjascantr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Ninja Scan",
+      "lang": "pt-BR",
+      "baseUrl": "https://ninjacomics.xyz",
+      "versionId": 2
+    }
+  ]
+}

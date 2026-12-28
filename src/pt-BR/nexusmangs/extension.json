@@ -1,0 +1,17 @@
+{
+  "name": "Nexus Mang\u00e1s",
+  "slug": "nexusmangs",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.nexusmangstr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Nexus Mang\u00e1s",
+      "lang": "pt-BR",
+      "baseUrl": "https://www.nexusmangas.com",
+      "versionId": 2
+    }
+  ]
+}

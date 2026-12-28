@@ -1,0 +1,17 @@
+{
+  "name": "Manga Online",
+  "slug": "mangaonline",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.mangaonlinetr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manga Online",
+      "lang": "pt-BR",
+      "baseUrl": "https://mangabr.blog",
+      "versionId": 2
+    }
+  ]
+}

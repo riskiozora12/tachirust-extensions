@@ -1,0 +1,17 @@
+{
+  "name": "Saikai Scan",
+  "slug": "saikaiscan",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.saikaiscantr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Saikai Scan",
+      "lang": "pt-BR",
+      "baseUrl": "https://housesaikai.net",
+      "versionId": 2
+    }
+  ]
+}

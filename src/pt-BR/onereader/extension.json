@@ -1,0 +1,17 @@
+{
+  "name": "OneReader",
+  "slug": "onereader",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.onereadertr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "OneReader",
+      "lang": "pt-BR",
+      "baseUrl": "https://onereader.net",
+      "versionId": 2
+    }
+  ]
+}

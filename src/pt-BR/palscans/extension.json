@@ -1,0 +1,17 @@
+{
+  "name": "PALScans",
+  "slug": "palscans",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.palscanstr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "PALScans",
+      "lang": "pt-BR",
+      "baseUrl": "https://palscans.org",
+      "versionId": 2
+    }
+  ]
+}

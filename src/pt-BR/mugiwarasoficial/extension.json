@@ -1,0 +1,17 @@
+{
+  "name": "Mugiwaras Oficial",
+  "slug": "mugiwarasoficial",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.mugiwarasoficialtr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Mugiwaras Oficial",
+      "lang": "pt-BR",
+      "baseUrl": "https://mugiwarasoficial.org",
+      "versionId": 2
+    }
+  ]
+}

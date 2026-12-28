@@ -1,0 +1,17 @@
+{
+  "name": "ZettaHQ",
+  "slug": "zettahq",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.zettahqtr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "ZettaHQ",
+      "lang": "pt-BR",
+      "baseUrl": "https://zettahq.com",
+      "versionId": 2
+    }
+  ]
+}

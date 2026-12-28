@@ -1,0 +1,17 @@
+{
+  "name": "Vegitoons",
+  "slug": "vegitoons",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.vegitoonstr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Vegitoons",
+      "lang": "pt-BR",
+      "baseUrl": "https://vegitoons.black",
+      "versionId": 2
+    }
+  ]
+}

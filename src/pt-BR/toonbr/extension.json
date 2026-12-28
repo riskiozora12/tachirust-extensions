@@ -1,0 +1,17 @@
+{
+  "name": "ToonBr",
+  "slug": "toonbr",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.toonbrtr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "ToonBr",
+      "lang": "pt-BR",
+      "baseUrl": "https://beta.toonbr.com",
+      "versionId": 2
+    }
+  ]
+}

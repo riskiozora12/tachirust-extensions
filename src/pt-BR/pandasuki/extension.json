@@ -1,0 +1,17 @@
+{
+  "name": "Panda Suki",
+  "slug": "pandasuki",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.pandasukitr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Panda Suki",
+      "lang": "pt-BR",
+      "baseUrl": "https://pandasuki.net",
+      "versionId": 2
+    }
+  ]
+}

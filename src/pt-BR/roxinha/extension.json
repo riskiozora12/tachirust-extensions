@@ -1,0 +1,17 @@
+{
+  "name": "Roxinha",
+  "slug": "roxinha",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.roxinhatr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Roxinha",
+      "lang": "pt-BR",
+      "baseUrl": "https://roxinha.online",
+      "versionId": 2
+    }
+  ]
+}

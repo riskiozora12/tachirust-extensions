@@ -1,0 +1,17 @@
+{
+  "name": "MiniTwo Scan",
+  "slug": "minitwoscan",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.minitwoscantr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MiniTwo Scan",
+      "lang": "pt-BR",
+      "baseUrl": "https://minitwoscan.com",
+      "versionId": 2
+    }
+  ]
+}

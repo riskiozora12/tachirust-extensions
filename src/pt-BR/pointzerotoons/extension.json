@@ -1,0 +1,17 @@
+{
+  "name": "Point Zero Toons",
+  "slug": "pointzerotoons",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.pointzerotoonstr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Point Zero Toons",
+      "lang": "pt-BR",
+      "baseUrl": "https://kitsuneyako.com",
+      "versionId": 2
+    }
+  ]
+}

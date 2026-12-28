@@ -1,0 +1,17 @@
+{
+  "name": "Temaki mang\u00e1s",
+  "slug": "temakimangs",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.temakimangstr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Temaki mang\u00e1s",
+      "lang": "pt-BR",
+      "baseUrl": "https://temakimangas.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

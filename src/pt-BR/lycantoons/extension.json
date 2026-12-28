@@ -1,0 +1,17 @@
+{
+  "name": "Lycan Toons",
+  "slug": "lycantoons",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.lycantoonstr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Lycan Toons",
+      "lang": "pt-BR",
+      "baseUrl": "https://lycantoons.com",
+      "versionId": 2
+    }
+  ]
+}

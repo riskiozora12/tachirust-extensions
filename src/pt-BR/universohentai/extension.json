@@ -1,0 +1,17 @@
+{
+  "name": "Universo Hentai",
+  "slug": "universohentai",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.universohentaitr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Universo Hentai",
+      "lang": "pt-BR",
+      "baseUrl": "https://universohentai.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "MegaHentai",
+  "slug": "megahentai",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.megahentaitr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "MegaHentai",
+      "lang": "pt-BR",
+      "baseUrl": "https://megahentai.biz",
+      "versionId": 2
+    }
+  ]
+}

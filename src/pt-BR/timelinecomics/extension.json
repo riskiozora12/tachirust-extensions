@@ -1,0 +1,17 @@
+{
+  "name": "Timeline Comics",
+  "slug": "timelinecomics",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.timelinecomicstr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Timeline Comics",
+      "lang": "pt-BR",
+      "baseUrl": "https://timelinecomics.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

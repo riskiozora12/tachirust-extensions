@@ -1,0 +1,17 @@
+{
+  "name": "SpectralX",
+  "slug": "spectralx",
+  "pkg": "eu.kanade.tachiyomi.extension.ptbr.spectralxtr",
+  "lang": "pt-BR",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "SpectralX",
+      "lang": "pt-BR",
+      "baseUrl": "https://spectralx.site",
+      "versionId": 2
+    }
+  ]
+}
