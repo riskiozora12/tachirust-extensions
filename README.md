@@ -544,7 +544,6 @@ its respective owners; takedown requests via GitHub issues.
 | TritiniaScans | English | SAFE | https://tritinia.org |
 | Tsuki Comics | English | SAFE | https://tsukicomics.com |
 | Uncensored Manga | English | NSFW | https://uncensoredmanga.com |
-| Valir Scans | English | SAFE | https://valirscans.org |
 | Violet Scans | English | SAFE | https://violetmanga.com |
 | W Porn Comics | English | NSFW | https://wporncomics.com |
 | Webcomics | English | SAFE | https://webcomicsapp.com |
