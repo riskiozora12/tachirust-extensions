@@ -8,11 +8,7 @@ permissions:
   contents: write
 concurrency:
   group: publish-catalog
-  # 28 Dec 2026: cancel-in-progress meant a burst of owner-ordered
-  # deletion pushes cancelled every publish before it landed, so
-  # the live catalog never updated. Queue instead: the running
-  # publish finishes, only the newest pending run is kept.
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -26,7 +22,7 @@ jobs:
     needs: validate
     runs-on: ubuntu-latest
     strategy:
-      fail-fast: true
+      fail-fast: false # 28 Dec 2026: fail-fast hid compile errors in other shards; one publish run must reveal all of them
       matrix:
         shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     steps:
