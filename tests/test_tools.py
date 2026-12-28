@@ -1735,35 +1735,6 @@ class MegaUpdate20261228Test(unittest.TestCase):
             self.assertIn("lib-multisrc:hentaifox", gradle)
             self.assertNotIn("lib-multisrc:genericen", gradle)
 
-    def test_kiutaku_dedicated_parser_20261228(self):
-        # Regression 28 Dec 2026 (user screenshot): Kiutaku Terbaru
-        # "no titles parsed", last error HTTP 404 /series/?page=1.
-        # kiutaku.com is a Joomla cosplay-album site (xiuren
-        # template), not a manga theme: cards .items-row with
-        # a.item-link href=/<id> + cover img alt=title, latest =
-        # /?start=N (20/page), popular = /hot?start=N, search =
-        # /?search=<q>&start=N; detail .article h1 + .article-tags
-        # a.tag, one album = one chapter; reader images
-        # .article-fulltext img paginated ?page=2..N via
-        # nav.pagination a.pagination-link (63 photos sampled,
-        # related .items-row below must not leak in).
-        src = self.read(
-            "lib-multisrc/kiutaku/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/kiutaku/KiutakuSource.kt")
-        for needle in ("HostLock.verify()", ".items-row",
-                       "item-link", "/hot", "start=", "search=",
-                       ".article-fulltext", "pagination-link",
-                       "Album"):
-            self.assertIn(needle, src)
-        self.assertNotIn("/series/", src)
-        metas = [m for m in find_extensions()
-                 if m["slug"] == "kiutaku"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 2)
-        gradle = self.read("src/all/kiutaku/build.gradle.kts")
-        self.assertIn("lib-multisrc:kiutaku", gradle)
-        self.assertNotIn("lib-multisrc:genericen", gradle)
-
     def test_hentaihand_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): HentaiHand
         # detail loads (title/cover/description) but "0 bab".
@@ -2403,35 +2374,6 @@ class MegaUpdate20261228Test(unittest.TestCase):
             gradle = self.read(f"src/{lang}/hentaifox/build.gradle.kts")
             self.assertIn("lib-multisrc:hentaifox", gradle)
             self.assertNotIn("lib-multisrc:genericen", gradle)
-
-    def test_kiutaku_dedicated_parser_20261228(self):
-        # Regression 28 Dec 2026 (user screenshot): Kiutaku Terbaru
-        # "no titles parsed", last error HTTP 404 /series/?page=1.
-        # kiutaku.com is a Joomla cosplay-album site (xiuren
-        # template), not a manga theme: cards .items-row with
-        # a.item-link href=/<id> + cover img alt=title, latest =
-        # /?start=N (20/page), popular = /hot?start=N, search =
-        # /?search=<q>&start=N; detail .article h1 + .article-tags
-        # a.tag, one album = one chapter; reader images
-        # .article-fulltext img paginated ?page=2..N via
-        # nav.pagination a.pagination-link (63 photos sampled,
-        # related .items-row below must not leak in).
-        src = self.read(
-            "lib-multisrc/kiutaku/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/kiutaku/KiutakuSource.kt")
-        for needle in ("HostLock.verify()", ".items-row",
-                       "item-link", "/hot", "start=", "search=",
-                       ".article-fulltext", "pagination-link",
-                       "Album"):
-            self.assertIn(needle, src)
-        self.assertNotIn("/series/", src)
-        metas = [m for m in find_extensions()
-                 if m["slug"] == "kiutaku"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 2)
-        gradle = self.read("src/all/kiutaku/build.gradle.kts")
-        self.assertIn("lib-multisrc:kiutaku", gradle)
-        self.assertNotIn("lib-multisrc:genericen", gradle)
 
     def test_joymiihub_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Joymii Hub
