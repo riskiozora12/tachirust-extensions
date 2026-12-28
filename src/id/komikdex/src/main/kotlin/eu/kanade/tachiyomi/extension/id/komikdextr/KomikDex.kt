@@ -1,9 +1,10 @@
 package eu.kanade.tachiyomi.extension.id.komikdextr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -86,18 +87,18 @@ class KomikDex : HttpSource() {
     }
 
     private fun parseManga(item: JSONObject): SManga? {
-        val id = item.optString("id")
-        val title = item.optString("title")
+        val id = item.optText("id").orEmpty()
+        val title = item.optText("title").orEmpty()
         if (id.isBlank() || title.isBlank()) return null
         return SManga.create().apply {
             url = "/manga/$id"
             this.title = title
-            thumbnail_url = item.optJSONArray("covers")?.optString(0)
+            thumbnail_url = item.optJSONArray("covers")?.optText(0).orEmpty()
                 ?.ifBlank { null }?.let { cdn(it) }
-            author = item.optJSONObject("author")?.optString("name")?.ifBlank { null }
+            author = item.optJSONObject("author")?.optText("name").orEmpty()?.ifBlank { null }
             genre = jsonArrayStrings(item.optJSONArray("genres")).joinToString()
                 .ifBlank { null }
-            status = parseStatus(item.optString("status"))
+            status = parseStatus(item.optText("status").orEmpty())
         }
     }
 
@@ -116,7 +117,7 @@ class KomikDex : HttpSource() {
 
     private fun jsonArrayStrings(array: JSONArray?): List<String> {
         if (array == null) return emptyList()
-        return (0 until array.length()).mapNotNull { array.optString(it).ifBlank { null } }
+        return (0 until array.length()).mapNotNull { array.optText(it).orEmpty().ifBlank { null } }
     }
 
     override suspend fun getMangaUpdate(
@@ -132,19 +133,19 @@ class KomikDex : HttpSource() {
         val details = if (fetchDetails) {
             SManga.create().apply {
                 url = manga.url
-                title = data.optString("title").ifBlank { manga.title }
-                thumbnail_url = data.optJSONArray("covers")?.optString(0)
+                title = data.optText("title").orEmpty().ifBlank { manga.title }
+                thumbnail_url = data.optJSONArray("covers")?.optText(0).orEmpty()
                     ?.ifBlank { null }?.let { cdn(it) } ?: manga.thumbnail_url
-                author = data.optJSONObject("author")?.optString("name")?.ifBlank { null }
+                author = data.optJSONObject("author")?.optText("name").orEmpty()?.ifBlank { null }
                 description = listOfNotNull(
-                    data.optString("description").ifBlank { null },
+                    data.optText("description").orEmpty().ifBlank { null },
                     jsonArrayStrings(data.optJSONArray("alternativeTitles"))
                         .joinToString().ifBlank { null }
                         ?.let { "Judul alternatif: $it" },
                 ).joinToString("\n\n").ifBlank { null }
                 genre = jsonArrayStrings(data.optJSONArray("genres")).joinToString()
                     .ifBlank { null }
-                status = parseStatus(data.optString("status"))
+                status = parseStatus(data.optText("status").orEmpty())
                 initialized = true
             }
         } else {
@@ -154,17 +155,17 @@ class KomikDex : HttpSource() {
             val array = data.optJSONArray("chapters") ?: JSONArray()
             (0 until array.length()).mapNotNull { i ->
                 val ch = array.optJSONObject(i) ?: return@mapNotNull null
-                val chapterId = ch.optString("id")
+                val chapterId = ch.optText("id").orEmpty()
                 if (chapterId.isBlank()) return@mapNotNull null
                 val number = ch.optDouble("number", -1.0).toFloat()
                 SChapter.create().apply {
                     url = "/manga/$id/chapter-" + chapterId.removePrefix("ch-")
-                    name = ch.optString("title").ifBlank {
+                    name = ch.optText("title").orEmpty().ifBlank {
                         "Chapter " + trimNumber(number)
                     }
                     chapter_number = number
-                    date_upload = parseIsoDate(ch.optString("createdAt"))
-                    scanlator = ch.optJSONObject("group")?.optString("name")
+                    date_upload = parseIsoDate(ch.optText("createdAt").orEmpty())
+                    scanlator = ch.optJSONObject("group")?.optText("name").orEmpty()
                         ?.ifBlank { null }
                 }
             }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
@@ -198,7 +199,7 @@ class KomikDex : HttpSource() {
 
     private suspend fun apiGet(url: String): JSONObject {
         val body = try {
-            client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+            client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
         } catch (e: Exception) {
             throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
         }

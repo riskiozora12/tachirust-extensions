@@ -1,9 +1,10 @@
 package eu.kanade.tachiyomi.extension.id.shinigamitr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -97,20 +98,20 @@ class Shinigami : HttpSource() {
     private fun taxonomyNames(item: JSONObject, type: String): List<String> {
         val array = item.optJSONObject("taxonomy")?.optJSONArray(type) ?: return emptyList()
         return (0 until array.length()).mapNotNull {
-            array.optJSONObject(it)?.optString("name")?.ifBlank { null }
+            array.optJSONObject(it)?.optText("name").orEmpty()?.ifBlank { null }
         }
     }
 
     private fun parseManga(item: JSONObject?): SManga? {
         if (item == null) return null
-        val id = item.optString("manga_id")
-        val title = item.optString("title")
+        val id = item.optText("manga_id").orEmpty()
+        val title = item.optText("title").orEmpty()
         if (id.isBlank() || title.isBlank()) return null
         return SManga.create().also { created ->
             created.url = "/series/$id"
             created.title = title
-            created.thumbnail_url = item.optString("cover_portrait_url")
-                .ifBlank { item.optString("cover_image_url") }.ifBlank { null }
+            created.thumbnail_url = item.optText("cover_portrait_url").orEmpty()
+                .ifBlank { item.optText("cover_image_url").orEmpty() }.ifBlank { null }
             created.author = taxonomyNames(item, "Author").joinToString().ifBlank { null }
             created.artist = taxonomyNames(item, "Artist").joinToString().ifBlank { null }
             created.genre = (taxonomyNames(item, "Genre") + taxonomyNames(item, "Format"))
@@ -136,8 +137,8 @@ class Shinigami : HttpSource() {
                 ?: throw IOException("Detail tidak ditemukan / not found — ${manga.url}")
             (parseManga(data) ?: manga).apply {
                 description = listOfNotNull(
-                    data.optString("description").ifBlank { null },
-                    data.optString("alternative_title").ifBlank { null }
+                    data.optText("description").orEmpty().ifBlank { null },
+                    data.optText("alternative_title").orEmpty().ifBlank { null }
                         ?.let { "Judul alternatif: $it" },
                 ).joinToString("\n\n").ifBlank { null }
                 initialized = true
@@ -157,18 +158,18 @@ class Shinigami : HttpSource() {
                 val data = json.optJSONArray("data") ?: JSONArray()
                 for (i in 0 until data.length()) {
                     val ch = data.optJSONObject(i) ?: continue
-                    val chapterId = ch.optString("chapter_id")
+                    val chapterId = ch.optText("chapter_id").orEmpty()
                     if (chapterId.isBlank()) continue
-                    val number = ch.optString("chapter_number")
+                    val number = ch.optText("chapter_number").orEmpty()
                     all += SChapter.create().also { created ->
                         created.url = "/chapter/$chapterId"
-                        created.name = ch.optString("chapter_title").ifBlank { "Chapter $number" }
+                        created.name = ch.optText("chapter_title").orEmpty().ifBlank { "Chapter $number" }
                         created.chapter_number = number.toFloatOrNull() ?: -1f
-                        created.date_upload = parseIsoDate(ch.optString("release_date"))
+                        created.date_upload = parseIsoDate(ch.optText("release_date").orEmpty())
                     }
                 }
                 val meta = json.optJSONObject("meta")
-                cursor = meta?.optString("next_cursor")?.ifBlank { null }
+                cursor = meta?.optText("next_cursor").orEmpty()?.ifBlank { null }
                 if (meta?.optBoolean("has_next") != true || cursor == null) break
             }
             all.distinctBy { it.url }.sortedByDescending { it.chapter_number }
@@ -185,13 +186,13 @@ class Shinigami : HttpSource() {
         val chapterId = chapter.url.trimEnd('/').substringAfterLast('/')
         val data = apiGet("$apiUrl/chapter/detail/$chapterId").optJSONObject("data")
             ?: throw IOException("Chapter tidak ditemukan / not found — ${chapter.url}")
-        val base = data.optString("base_url").trimEnd('/')
+        val base = data.optText("base_url").orEmpty().trimEnd('/')
         val chapterObj = data.optJSONObject("chapter")
             ?: throw IOException("Tidak ada halaman gambar / no page images — ${chapter.url}")
-        val path = chapterObj.optString("path")
+        val path = chapterObj.optText("path").orEmpty()
         val files = chapterObj.optJSONArray("data") ?: JSONArray()
         val images = (0 until files.length()).mapNotNull { i ->
-            val file = files.optString(i)
+            val file = files.optText(i).orEmpty()
             if (file.isBlank()) null else base + path + file
         }
         if (images.isEmpty()) {
@@ -207,7 +208,7 @@ class Shinigami : HttpSource() {
 
     private suspend fun apiGet(url: String): JSONObject {
         val body = try {
-            client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+            client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
         } catch (e: Exception) {
             throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
         }

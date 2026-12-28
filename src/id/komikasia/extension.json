@@ -1,0 +1,17 @@
+{
+  "name": "KomikAsia (TachiRust)",
+  "slug": "komikasia",
+  "pkg": "eu.kanade.tachiyomi.extension.id.komikasiatr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "KomikAsia",
+      "lang": "id",
+      "baseUrl": "https://komikasia.com",
+      "versionId": 2
+    }
+  ]
+}

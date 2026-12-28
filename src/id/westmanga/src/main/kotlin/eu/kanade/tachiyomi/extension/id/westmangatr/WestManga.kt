@@ -1,9 +1,10 @@
 package eu.kanade.tachiyomi.extension.id.westmangatr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -199,16 +200,16 @@ class WestManga : HttpSource() {
     }
 
     private fun parseManga(item: JSONObject): SManga? {
-        val slug = item.optString("slug")
-        val title = item.optString("title")
+        val slug = item.optText("slug").orEmpty()
+        val title = item.optText("title").orEmpty()
         if (slug.isBlank() || title.isBlank()) return null
         return SManga.create().apply {
             url = "/comic/$slug"
             this.title = title
-            thumbnail_url = absolute(item.optString("cover"))
-            status = parseStatus(item.optString("status"))
+            thumbnail_url = absolute(item.optText("cover").orEmpty())
+            status = parseStatus(item.optText("status").orEmpty())
             genre = listOfNotNull(
-                countryName(item.optString("country_id")),
+                countryName(item.optText("country_id").orEmpty()),
                 if (item.optBoolean("color")) "Berwarna" else null,
                 if (item.optBoolean("hot")) "Hot" else null,
             ).joinToString().ifBlank { null }
@@ -257,22 +258,22 @@ class WestManga : HttpSource() {
         val details = if (fetchDetails) {
             SManga.create().apply {
                 url = manga.url
-                title = data.optString("title").ifBlank { manga.title }
-                thumbnail_url = absolute(data.optString("cover")) ?: manga.thumbnail_url
-                author = data.optString("author").ifBlank { null }
+                title = data.optText("title").orEmpty().ifBlank { manga.title }
+                thumbnail_url = absolute(data.optText("cover").orEmpty()) ?: manga.thumbnail_url
+                author = data.optText("author").orEmpty().ifBlank { null }
                 description = listOfNotNull(
-                    data.optString("sinopsis").ifBlank { null },
-                    data.optString("alternative_name").ifBlank { null }
+                    data.optText("sinopsis").orEmpty().ifBlank { null },
+                    data.optText("alternative_name").orEmpty().ifBlank { null }
                         ?.let { "Judul alternatif: $it" },
                     data.optDouble("rating", 0.0).takeIf { it > 0 }
                         ?.let { "Rating: $it" },
                 ).joinToString("\n\n").ifBlank { null }
                 val genres = data.optJSONArray("genres") ?: JSONArray()
                 genre = (0 until genres.length()).mapNotNull { i ->
-                    genres.optJSONObject(i)?.optString("name")?.ifBlank { null }
-                }.plus(listOfNotNull(countryName(data.optString("country_id"))))
+                    genres.optJSONObject(i)?.optText("name").orEmpty()?.ifBlank { null }
+                }.plus(listOfNotNull(countryName(data.optText("country_id").orEmpty())))
                     .distinct().joinToString().ifBlank { null }
-                status = parseStatus(data.optString("status"))
+                status = parseStatus(data.optText("status").orEmpty())
                 initialized = true
             }
         } else {
@@ -282,12 +283,12 @@ class WestManga : HttpSource() {
             val array = data.optJSONArray("chapters") ?: JSONArray()
             (0 until array.length()).mapNotNull { i ->
                 val ch = array.optJSONObject(i) ?: return@mapNotNull null
-                val chapterSlug = ch.optString("slug")
+                val chapterSlug = ch.optText("slug").orEmpty()
                 if (chapterSlug.isBlank()) return@mapNotNull null
-                val number = ch.optString("number")
+                val number = ch.optText("number").orEmpty()
                 SChapter.create().apply {
                     url = "/view/$chapterSlug"
-                    name = ch.optString("title").ifBlank {
+                    name = ch.optText("title").orEmpty().ifBlank {
                         if (number.isNotBlank()) "Chapter $number" else chapterSlug
                     }
                     chapter_number = number.toFloatOrNull() ?: -1f
@@ -318,7 +319,7 @@ class WestManga : HttpSource() {
         val json = apiGet("$baseUrl/api/v/$chapterSlug")
         val images = json.optJSONObject("data")?.optJSONArray("images") ?: JSONArray()
         val urls = (0 until images.length()).mapNotNull { i ->
-            absolute(images.optString(i))
+            absolute(images.optText(i).orEmpty())
         }
         if (urls.isEmpty()) {
             throw IOException("Tidak ada halaman gambar / no page images — ${chapter.url}")
@@ -344,9 +345,9 @@ class WestManga : HttpSource() {
 
     private suspend fun fetchVisitToken(): String {
         val body = client.newCall(GET("$baseUrl/api/visit-token", headers))
-            .awaitSuccess().use { it.body.string() }
+            .awaitSuccessRetry().use { it.body.string() }
         val json = JSONObject(body)
-        val token = json.optString("token")
+        val token = json.optText("token").orEmpty()
         if (token.isBlank()) throw IOException("Token kunjungan kosong / empty visit token")
         visitToken = token
         visitTokenExpiresAt = json.optLong("expires_at", 0L)
@@ -371,7 +372,7 @@ class WestManga : HttpSource() {
                     .set("X-WM-Visit", token)
                     .build()
                 val body = client.newCall(GET(url, requestHeaders))
-                    .awaitSuccess().use { it.body.string() }
+                    .awaitSuccessRetry().use { it.body.string() }
                 return try {
                     JSONObject(body)
                 } catch (e: Exception) {

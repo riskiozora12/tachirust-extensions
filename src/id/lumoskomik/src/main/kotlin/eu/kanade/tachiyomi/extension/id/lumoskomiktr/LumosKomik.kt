@@ -1,9 +1,9 @@
 package eu.kanade.tachiyomi.extension.id.lumoskomiktr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -36,7 +36,8 @@ class LumosKomik : HttpSource() {
     override val supportsLatest = true
     override val versionId = 2
 
-    @Volatile private var popularMode = false
+    // No mutable mode flag (race between tabs, audit EXT-B1-005
+    // pattern, 28 Dec 2026); mode is a parameter where it matters.
 
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Referer", "$baseUrl/")
@@ -49,17 +50,14 @@ class LumosKomik : HttpSource() {
     override fun getFilterList(): FilterList = FilterList(GenreFilter())
 
     override suspend fun getPopularManga(page: Int): MangasPage {
-        popularMode = true
         return browse(page, "", "")
     }
 
     override suspend fun getLatestUpdates(page: Int): MangasPage {
-        popularMode = false
         return browse(page, "", "")
     }
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        popularMode = false
         var genre = ""
         filters.forEach { if (it is GenreFilter) genre = it.value }
         return browse(page, query, genre)
@@ -219,7 +217,7 @@ class LumosKomik : HttpSource() {
 
     private suspend fun fetchDocument(url: String): Document {
         val body = try {
-            client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+            client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
         } catch (e: Exception) {
             throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
         }

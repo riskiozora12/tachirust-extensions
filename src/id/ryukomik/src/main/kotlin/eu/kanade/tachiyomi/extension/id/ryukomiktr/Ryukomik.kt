@@ -1,9 +1,10 @@
 package eu.kanade.tachiyomi.extension.id.ryukomiktr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -79,13 +80,13 @@ class Ryukomik : HttpSource() {
         val data = apiGet(url).optJSONArray("data") ?: JSONArray()
         val mangas = (0 until data.length()).mapNotNull { i ->
             val item = data.optJSONObject(i) ?: return@mapNotNull null
-            val title = item.optString("title")
-            val slug = item.optString("detail_link").trimEnd('/').substringAfterLast('/')
+            val title = item.optText("title").orEmpty()
+            val slug = item.optText("detail_link").orEmpty().trimEnd('/').substringAfterLast('/')
             if (title.isBlank() || slug.isBlank()) return@mapNotNull null
             SManga.create().also { created ->
                 created.url = "/komik/kiryuu/$slug"
                 created.title = title
-                created.thumbnail_url = item.optString("image").ifBlank { null }
+                created.thumbnail_url = item.optText("image").orEmpty().ifBlank { null }
             }
         }.distinctBy { it.url }
         if (mangas.isEmpty()) throw IOException("Tidak ada hasil / no results — $query")
@@ -183,7 +184,7 @@ class Ryukomik : HttpSource() {
     override fun getChapterUrl(chapter: SChapter): String = baseUrl + chapter.url
 
     private suspend fun fetchString(url: String): String = try {
-        client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+        client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
     } catch (e: Exception) {
         throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
     }

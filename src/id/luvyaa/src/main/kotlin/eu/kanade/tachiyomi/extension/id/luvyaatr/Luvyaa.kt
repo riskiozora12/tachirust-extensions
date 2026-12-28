@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.id.luvyaatr
 
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
+
 import android.util.Base64
 import eu.kanade.tachiyomi.multisrc.mangathemesia.MangaThemesiaSource
 import eu.kanade.tachiyomi.source.model.FilterList
@@ -50,7 +52,7 @@ class Luvyaa : MangaThemesiaSource("Luvyaa", "https://v6.luvyaa.co") {
             for (i in 0 until sources.length()) {
                 val arr = sources.optJSONObject(i)?.optJSONArray("images") ?: continue
                 for (j in 0 until arr.length()) {
-                    arr.optString(j).trim().takeIf { it.startsWith("http") }?.let { images += it }
+                    arr.optText(j).orEmpty().trim().takeIf { it.startsWith("http") }?.let { images += it }
                 }
                 if (images.isNotEmpty()) break
             }

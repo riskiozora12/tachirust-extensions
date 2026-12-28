@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.multisrc.zeistmanga
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
@@ -117,7 +118,7 @@ abstract class ZeistMangaSource(
         } catch (e: Exception) {
             throw IOException("$name: feed Blogger tidak valid di $url (${e.message})", e)
         }
-        val total = feed.optJSONObject("openSearch\$totalResults")?.optString("\$t")?.toIntOrNull() ?: 0
+        val total = feed.optJSONObject("openSearch\$totalResults")?.optText("\$t").orEmpty()?.toIntOrNull() ?: 0
         val entries = feed.optJSONArray("entry") ?: JSONArray()
         val out = mutableListOf<Entry>()
         for (i in 0 until entries.length()) {
@@ -126,21 +127,21 @@ abstract class ZeistMangaSource(
             var link: String? = null
             for (j in 0 until links.length()) {
                 val l = links.getJSONObject(j)
-                if (l.optString("rel") == "alternate") link = l.optString("href")
+                if (l.optText("rel").orEmpty() == "alternate") link = l.optText("href").orEmpty()
             }
             if (link.isNullOrBlank()) continue
             val cats = e.optJSONArray("category")?.let { arr ->
-                (0 until arr.length()).map { arr.getJSONObject(it).optString("term") }
+                (0 until arr.length()).map { arr.getJSONObject(it).optText("term").orEmpty() }
             } ?: emptyList()
-            val thumb = e.optJSONObject("media\$thumbnail")?.optString("url")
+            val thumb = e.optJSONObject("media\$thumbnail")?.optText("url").orEmpty()
                 ?.takeIf { it.isNotBlank() }
                 ?.replace(Regex("""/s\d+(-c)?/"""), "/w400/")
             out += Entry(
-                title = e.optJSONObject("title")?.optString("\$t").orEmpty(),
+                title = e.optJSONObject("title")?.optText("\$t").orEmpty().orEmpty(),
                 path = toPath(link),
                 cats = cats,
                 cover = thumb,
-                published = e.optJSONObject("published")?.optString("\$t"),
+                published = e.optJSONObject("published")?.optText("\$t").orEmpty(),
             )
         }
         return out to total

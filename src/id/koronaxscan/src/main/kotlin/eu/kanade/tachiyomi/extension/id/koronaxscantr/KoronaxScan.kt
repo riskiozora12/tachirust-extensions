@@ -1,9 +1,9 @@
 package eu.kanade.tachiyomi.extension.id.koronaxscantr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -36,7 +36,9 @@ class KoronaxScan : HttpSource() {
     override val supportsLatest = true
     override val versionId = 2
 
-    @Volatile private var popularMode = false
+    // No mutable mode flag: popular/latest/search run on concurrent
+    // coroutines and a shared var raced between tabs (audit
+    // EXT-B1-005, 28 Dec 2026). Mode is a plain parameter now.
 
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Referer", "$baseUrl/")
@@ -48,32 +50,27 @@ class KoronaxScan : HttpSource() {
 
     override fun getFilterList(): FilterList = FilterList(GenreFilter())
 
-    override suspend fun getPopularManga(page: Int): MangasPage {
-        popularMode = true
-        return browse(page, "", "")
-    }
+    override suspend fun getPopularManga(page: Int): MangasPage =
+        browse(page, "", "", popular = true)
 
-    override suspend fun getLatestUpdates(page: Int): MangasPage {
-        popularMode = false
-        return browse(page, "", "")
-    }
+    override suspend fun getLatestUpdates(page: Int): MangasPage =
+        browse(page, "", "", popular = false)
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        popularMode = false
         var genre = ""
         filters.forEach { if (it is GenreFilter) genre = it.value }
-        return browse(page, query, genre)
+        return browse(page, query, genre, popular = false)
     }
 
-    private fun listUrl(page: Int, query: String, genre: String): String = when {
+    private fun listUrl(query: String, genre: String, popular: Boolean): String = when {
         genre.isNotBlank() -> "$baseUrl/tag?tag=" + enc(genre)
         query.isNotBlank() -> "$baseUrl/search?q=" + enc(query)
-        popularMode -> "$baseUrl/populer"
+        popular -> "$baseUrl/populer"
         else -> "$baseUrl/update"
     }
 
-    private suspend fun browse(page: Int, query: String, genre: String): MangasPage {
-        val doc = fetchDocument(listUrl(page, query, genre))
+    private suspend fun browse(page: Int, query: String, genre: String, popular: Boolean): MangasPage {
+        val doc = fetchDocument(listUrl(query, genre, popular))
         val mangas = parseCards(doc)
         if (mangas.isEmpty() && page == 1) {
             throw IOException("Tidak ada komik ditemukan / no manga found — $name")
@@ -219,7 +216,7 @@ class KoronaxScan : HttpSource() {
 
     private suspend fun fetchDocument(url: String): Document {
         val body = try {
-            client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+            client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
         } catch (e: Exception) {
             throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
         }

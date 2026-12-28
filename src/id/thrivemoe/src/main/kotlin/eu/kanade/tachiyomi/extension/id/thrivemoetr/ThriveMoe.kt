@@ -1,9 +1,10 @@
 package eu.kanade.tachiyomi.extension.id.thrivemoetr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -154,17 +155,17 @@ class ThriveMoe : HttpSource() {
         if (array == null) return emptyList()
         return (0 until array.length()).mapNotNull { i ->
             val item = array.optJSONObject(i) ?: return@mapNotNull null
-            val id = item.optString("id").ifBlank { item.optString("manga_id") }
-            val title = item.optString("title")
+            val id = item.optText("id").orEmpty().ifBlank { item.optText("manga_id").orEmpty() }
+            val title = item.optText("title").orEmpty()
             if (id.isBlank() || title.isBlank()) return@mapNotNull null
             SManga.create().also { created ->
                 created.url = "/title/$id"
                 created.title = title
-                created.thumbnail_url = coverUrl(item.optString("cover"))
+                created.thumbnail_url = coverUrl(item.optText("cover").orEmpty())
                 val tags = item.optJSONArray("tags")
                 if (tags != null) {
                     created.genre = (0 until tags.length()).mapNotNull { j ->
-                        tags.optString(j).ifBlank { null }
+                        tags.optText(j).orEmpty().ifBlank { null }
                     }.joinToString().ifBlank { null }
                 }
             }
@@ -179,28 +180,28 @@ class ThriveMoe : HttpSource() {
     ): SMangaUpdate {
         if (!fetchDetails && !fetchChapters) return SMangaUpdate(manga, chapters)
         val props = nextData(baseUrl + manga.url)
-        if (props.optString("title").isBlank()) {
+        if (props.optText("title").orEmpty().isBlank()) {
             throw IOException("Detail tidak ditemukan / series not found — ${manga.url}")
         }
         val details = if (fetchDetails) {
             SManga.create().also { created ->
                 created.url = manga.url
-                created.title = props.optString("title").ifBlank { manga.title }
-                created.thumbnail_url = coverUrl(props.optString("image"), ".512.jpg")
+                created.title = props.optText("title").orEmpty().ifBlank { manga.title }
+                created.thumbnail_url = coverUrl(props.optText("image").orEmpty(), ".512.jpg")
                     ?: manga.thumbnail_url
                 created.author = joinArray(props.optJSONArray("author"))
                 created.artist = joinArray(props.optJSONArray("artist"))
                 created.description = listOfNotNull(
-                    props.optString("desc_ID").ifBlank { null },
-                    props.optString("alt_title").ifBlank { null }
+                    props.optText("desc_ID").orEmpty().ifBlank { null },
+                    props.optText("alt_title").orEmpty().ifBlank { null }
                         ?.let { "Judul alternatif: $it" },
                 ).joinToString("\n\n").ifBlank { null }
                 created.genre = listOfNotNull(
                     joinArray(props.optJSONArray("tags")),
-                    props.optString("demographic").ifBlank { null }
+                    props.optText("demographic").orEmpty().ifBlank { null }
                         ?.replaceFirstChar { it.uppercase() },
                 ).joinToString().ifBlank { null }
-                created.status = parseStatus(props.optString("status"))
+                created.status = parseStatus(props.optText("status").orEmpty())
             }
         } else {
             manga
@@ -209,17 +210,17 @@ class ThriveMoe : HttpSource() {
             val array = props.optJSONArray("chapterlist") ?: JSONArray()
             (0 until array.length()).mapNotNull { i ->
                 val ch = array.optJSONObject(i) ?: return@mapNotNull null
-                val chapterId = ch.optString("chapter_id")
+                val chapterId = ch.optText("chapter_id").orEmpty()
                 if (chapterId.isBlank()) return@mapNotNull null
-                val number = ch.optString("chapter_number")
+                val number = ch.optText("chapter_number").orEmpty()
                 SChapter.create().also { created ->
                     created.url = "/read/$chapterId"
                     created.name = listOf(
                         "Chapter ${number.ifBlank { "?" }}",
-                        ch.optString("chapter_title"),
+                        ch.optText("chapter_title").orEmpty(),
                     ).filter { it.isNotBlank() }.joinToString(" - ")
                     created.chapter_number = number.toFloatOrNull() ?: -1f
-                    created.date_upload = parseIsoDate(ch.optString("created_at"))
+                    created.date_upload = parseIsoDate(ch.optText("created_at").orEmpty())
                 }
             }.distinctBy { it.url }
         } else {
@@ -234,7 +235,7 @@ class ThriveMoe : HttpSource() {
     private fun joinArray(array: JSONArray?): String? {
         if (array == null) return null
         return (0 until array.length()).mapNotNull { i ->
-            array.optString(i).ifBlank { null }
+            array.optText(i).orEmpty().ifBlank { null }
         }.joinToString().ifBlank { null }
     }
 
@@ -248,10 +249,10 @@ class ThriveMoe : HttpSource() {
 
     override suspend fun getPageList(chapter: SChapter): List<Page> {
         val props = nextData(baseUrl + chapter.url)
-        val prefix = props.optString("prefix")
+        val prefix = props.optText("prefix").orEmpty()
         val images = props.optJSONArray("image") ?: JSONArray()
         val urls = (0 until images.length()).mapNotNull { i ->
-            val file = images.optString(i)
+            val file = images.optText(i).orEmpty()
             when {
                 file.isBlank() -> null
                 file.startsWith("http") -> file
@@ -280,7 +281,7 @@ class ThriveMoe : HttpSource() {
     }
 
     private suspend fun fetchDocument(url: String) = try {
-        val body = client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+        val body = client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
         Jsoup.parse(body, url)
     } catch (e: Exception) {
         throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)

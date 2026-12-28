@@ -1,9 +1,9 @@
 package eu.kanade.tachiyomi.extension.id.themangatr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -277,7 +277,7 @@ class TheManga : HttpSource() {
         if (chapter.url.startsWith("http")) chapter.url else baseUrl + chapter.url
 
     private suspend fun fetchDocument(url: String): Document = try {
-        val body = client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+        val body = client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
         if (body.contains("Just a moment") && body.contains("challenges.cloudflare.com")) {
             throw IOException(
                 "Cloudflare challenge — buka WebView untuk verifikasi / " +

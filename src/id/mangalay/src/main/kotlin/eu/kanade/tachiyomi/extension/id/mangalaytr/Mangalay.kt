@@ -1,9 +1,10 @@
 package eu.kanade.tachiyomi.extension.id.mangalaytr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -117,13 +118,13 @@ class Mangalay : HttpSource() {
     }
 
     private fun parsePost(entry: JSONObject): Post? {
-        val title = entry.optJSONObject("title")?.optString("\$t")?.trim().orEmpty()
+        val title = entry.optJSONObject("title")?.optText("\$t").orEmpty()?.trim().orEmpty()
         if (title.isBlank() || title.startsWith("List Baca", true)) return null
         val links = entry.optJSONArray("link") ?: return null
         var href = ""
         for (j in 0 until links.length()) {
             val link = links.optJSONObject(j) ?: continue
-            if (link.optString("rel") == "alternate") href = link.optString("href")
+            if (link.optText("rel").orEmpty() == "alternate") href = link.optText("href").orEmpty()
         }
         if (href.isBlank()) return null
         val match = CHAPTER_REGEX.find(title)
@@ -142,14 +143,14 @@ class Mangalay : HttpSource() {
         val part = PART_REGEX.find(href)?.groupValues?.get(1)?.toIntOrNull()
             ?: PART_REGEX.find(title)?.groupValues?.get(1)?.toIntOrNull()
             ?: 0
-        val thumbnail = entry.optJSONObject("media\$thumbnail")?.optString("url")
+        val thumbnail = entry.optJSONObject("media\$thumbnail")?.optText("url").orEmpty()
             ?.replace("/s72-c/", "/s400/")?.ifBlank { null }
         return Post(
             series = series,
             number = number,
             part = part,
             url = href,
-            published = parseIsoDate(entry.optJSONObject("published")?.optString("\$t").orEmpty()),
+            published = parseIsoDate(entry.optJSONObject("published")?.optText("\$t").orEmpty().orEmpty()),
             thumbnail = thumbnail,
         )
     }
@@ -232,7 +233,7 @@ class Mangalay : HttpSource() {
         name.lowercase(Locale.ROOT).replace(Regex("[^a-z0-9]+"), "-").trim('-')
 
     private suspend fun fetchText(url: String): String = try {
-        client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+        client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
     } catch (e: Exception) {
         throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
     }

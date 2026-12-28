@@ -1,9 +1,9 @@
 package eu.kanade.tachiyomi.extension.id.komikzoidtr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -66,7 +66,7 @@ class Komikzoid : HttpSource() {
 
     private suspend fun fetchDocument(url: String): Document {
         val response = try {
-            client.newCall(GET(url, headers)).awaitSuccess()
+            client.newCall(GET(url, headers)).awaitSuccessRetry()
         } catch (e: Exception) {
             throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
         }

@@ -1,9 +1,10 @@
 package eu.kanade.tachiyomi.extension.id.komikavtr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -48,7 +49,7 @@ class KomikAv : HttpSource() {
 
     private suspend fun fetchDocument(url: String): Document {
         val response = try {
-            client.newCall(GET(url, headers)).awaitSuccess()
+            client.newCall(GET(url, headers)).awaitSuccessRetry()
         } catch (e: Exception) {
             throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
         }
@@ -70,7 +71,7 @@ class KomikAv : HttpSource() {
 
     private suspend fun fetchJson(url: String): JSONObject {
         val response = try {
-            client.newCall(GET(url, headers)).awaitSuccess()
+            client.newCall(GET(url, headers)).awaitSuccessRetry()
         } catch (e: Exception) {
             throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
         }
@@ -178,7 +179,7 @@ class KomikAv : HttpSource() {
             .set("Referer", "https://s1.shinigami.mx/")
             .set("Accept", "application/json")
             .build()
-        val response = client.newCall(GET(url, fallbackHeaders)).awaitSuccess()
+        val response = client.newCall(GET(url, fallbackHeaders)).awaitSuccessRetry()
         response.use {
             if (!it.isSuccessful) return@use null
             val data = JSONObject(it.body.string()).optJSONArray("data")
@@ -186,11 +187,11 @@ class KomikAv : HttpSource() {
             val wanted = normalizeTitle(title)
             for (i in 0 until data.length()) {
                 val item = data.optJSONObject(i) ?: continue
-                val titles = listOf(item.optString("title")) +
-                    item.optString("alternative_title").split("|")
+                val titles = listOf(item.optText("title").orEmpty()) +
+                    item.optText("alternative_title").orEmpty().split("|")
                 if (titles.any { candidate -> normalizeTitle(candidate) == wanted }) {
-                    return@use item.optString("cover_portrait_url").trim()
-                        .ifBlank { item.optString("cover_image_url").trim() }
+                    return@use item.optText("cover_portrait_url").orEmpty().trim()
+                        .ifBlank { item.optText("cover_image_url").orEmpty().trim() }
                         .takeIf { cover -> cover.startsWith("http") }
                 }
             }
@@ -222,13 +223,13 @@ class KomikAv : HttpSource() {
         if (data != null) {
             for (i in 0 until data.length()) {
                 val obj = data.optJSONObject(i) ?: continue
-                val slug = obj.optString("slug").trim()
-                val title = obj.optString("title").trim()
+                val slug = obj.optText("slug").orEmpty().trim()
+                val title = obj.optText("title").orEmpty().trim()
                 if (slug.isBlank() || title.isBlank()) continue
                 items += SManga.create().apply {
                     url = "/comic/$slug"
                     this.title = title
-                    thumbnail_url = obj.optString("poster_image_url").trim()
+                    thumbnail_url = obj.optText("poster_image_url").orEmpty().trim()
                         .takeIf { it.startsWith("http") }
                     initialized = false
                 }

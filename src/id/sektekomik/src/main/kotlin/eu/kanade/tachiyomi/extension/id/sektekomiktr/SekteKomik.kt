@@ -1,9 +1,10 @@
 package eu.kanade.tachiyomi.extension.id.sektekomiktr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -109,17 +110,17 @@ class SekteKomik : HttpSource() {
 
     private fun parseApiManga(item: JSONObject?): SManga? {
         if (item == null) return null
-        val slug = item.optString("slug")
-        val title = item.optString("title")
+        val slug = item.optText("slug").orEmpty()
+        val title = item.optText("title").orEmpty()
         if (slug.isBlank() || title.isBlank()) return null
         return SManga.create().also { created ->
             created.url = "/manga/$slug"
             created.title = title
-            created.thumbnail_url = absolute(item.optString("cover_image"))
-            created.author = item.optString("author").ifBlank { null }
-            created.genre = listOf(item.optString("genres"), item.optString("type"))
+            created.thumbnail_url = absolute(item.optText("cover_image").orEmpty())
+            created.author = item.optText("author").orEmpty().ifBlank { null }
+            created.genre = listOf(item.optText("genres").orEmpty(), item.optText("type").orEmpty())
                 .filter { it.isNotBlank() }.joinToString().ifBlank { null }
-            created.status = parseStatus(item.optString("status"))
+            created.status = parseStatus(item.optText("status").orEmpty())
         }
     }
 
@@ -160,8 +161,8 @@ class SekteKomik : HttpSource() {
         if (apiSeries != null) {
             val details = if (fetchDetails) {
                 (parseApiManga(apiSeries) ?: manga).apply {
-                    description = apiSeries.optString("synopsis").ifBlank { null }
-                    artist = apiSeries.optString("artist").ifBlank { null }
+                    description = apiSeries.optText("synopsis").orEmpty().ifBlank { null }
+                    artist = apiSeries.optText("artist").orEmpty().ifBlank { null }
                     initialized = true
                 }
             } else {
@@ -172,13 +173,13 @@ class SekteKomik : HttpSource() {
                     .getOrNull()?.optJSONArray("chapters") ?: JSONArray()
                 (0 until array.length()).mapNotNull { i ->
                     val ch = array.optJSONObject(i) ?: return@mapNotNull null
-                    val number = ch.optString("chapter_number")
+                    val number = ch.optText("chapter_number").orEmpty()
                     if (number.isBlank()) return@mapNotNull null
                     SChapter.create().also { created ->
                         created.url = "/manga/$slug/chapter-$number"
-                        created.name = ch.optString("title").ifBlank { "Chapter $number" }
+                        created.name = ch.optText("title").orEmpty().ifBlank { "Chapter $number" }
                         created.chapter_number = number.toFloatOrNull() ?: -1f
-                        created.date_upload = parseIsoDate(ch.optString("published_at"))
+                        created.date_upload = parseIsoDate(ch.optText("published_at").orEmpty())
                     }
                 }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
             } else {
@@ -234,7 +235,7 @@ class SekteKomik : HttpSource() {
             val images = runCatching {
                 val json = apiGet("$baseUrl/api/read/$slug/$number")
                 val array = json.optJSONObject("chapter")?.optJSONArray("images") ?: JSONArray()
-                (0 until array.length()).mapNotNull { absolute(array.optString(it)) }
+                (0 until array.length()).mapNotNull { absolute(array.optText(it).orEmpty()) }
             }.getOrDefault(emptyList())
             if (images.isNotEmpty()) {
                 return images.mapIndexed { index, imageUrl ->
@@ -273,7 +274,7 @@ class SekteKomik : HttpSource() {
     }
 
     private suspend fun fetchString(url: String): String = try {
-        client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+        client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
     } catch (e: Exception) {
         throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
     }

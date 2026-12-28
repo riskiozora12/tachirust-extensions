@@ -1,9 +1,9 @@
 package eu.kanade.tachiyomi.extension.id.yukomiktr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -296,7 +296,7 @@ class YuKomik : HttpSource() {
     override fun getChapterUrl(chapter: SChapter): String = baseUrl + chapter.url
 
     private suspend fun fetchDocument(url: String): Document = try {
-        val body = client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+        val body = client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
         Jsoup.parse(body, url)
     } catch (e: Exception) {
         throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)

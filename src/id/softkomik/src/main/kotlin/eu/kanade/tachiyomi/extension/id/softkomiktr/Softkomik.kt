@@ -1,10 +1,11 @@
 package eu.kanade.tachiyomi.extension.id.softkomiktr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import android.util.Base64
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -184,7 +185,7 @@ class Softkomik : HttpSource() {
         val stk = NEXT_DATA_REGEX.find(html)?.groupValues?.get(1)
             ?.let { runCatching { JSONObject(it) }.getOrNull() }
             ?.optJSONObject("props")?.optJSONObject("pageProps")
-            ?.optString("_stk")?.ifBlank { null }
+            ?.optText("_stk").orEmpty()?.ifBlank { null }
             ?: throw IOException("Reader terenkripsi tidak lengkap / encrypted reader missing — $url")
         val payload = try {
             JSONObject(decryptCryptoJs(stk, PASSPHRASE))
@@ -200,7 +201,7 @@ class Softkomik : HttpSource() {
             "https://psy1.komik.im"
         }
         val images = (0 until imgList.length()).mapNotNull { i ->
-            val path = imgList.optString(i)
+            val path = imgList.optText(i).orEmpty()
             when {
                 path.isBlank() -> null
                 path.startsWith("http") -> path
@@ -246,7 +247,7 @@ class Softkomik : HttpSource() {
     override fun getChapterUrl(chapter: SChapter): String = baseUrl + chapter.url
 
     private suspend fun fetchString(url: String): String = try {
-        client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+        client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
     } catch (e: Exception) {
         throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
     }

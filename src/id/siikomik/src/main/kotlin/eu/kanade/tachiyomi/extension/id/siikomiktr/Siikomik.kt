@@ -1,9 +1,9 @@
 package eu.kanade.tachiyomi.extension.id.siikomiktr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -166,7 +166,7 @@ class Siikomik : HttpSource() {
     override fun getChapterUrl(chapter: SChapter): String = baseUrl + chapter.url
 
     private suspend fun fetchString(url: String): String = try {
-        client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+        client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
     } catch (e: Exception) {
         throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
     }

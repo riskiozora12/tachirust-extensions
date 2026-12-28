@@ -1,9 +1,10 @@
 package eu.kanade.tachiyomi.extension.id.voratoontr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -167,31 +168,31 @@ class VoraToon : HttpSource() {
 
     private fun parseSeries(item: JSONObject): SManga? {
         val data = item.optJSONObject("data") ?: return null
-        val title = data.optString("title")
-        val slug = data.optString("slug").ifBlank { item.optInt("id").toString() }
+        val title = data.optText("title").orEmpty()
+        val slug = data.optText("slug").orEmpty().ifBlank { item.optInt("id").toString() }
         if (title.isBlank() || slug.isBlank() || slug == "0") return null
         val genres = data.optJSONArray("genres")?.let { arr ->
             (0 until arr.length()).mapNotNull { i ->
-                arr.optJSONObject(i)?.optJSONObject("data")?.optString("name")
+                arr.optJSONObject(i)?.optJSONObject("data")?.optText("name").orEmpty()
                     ?.takeIf { it.isNotBlank() }
             }
         }.orEmpty()
         return SManga.create().apply {
             url = "/series/$slug"
             this.title = title
-            thumbnail_url = data.optString("coverImage").ifBlank { null }
-            author = data.optString("author").ifBlank { null }
+            thumbnail_url = data.optText("coverImage").orEmpty().ifBlank { null }
+            author = data.optText("author").orEmpty().ifBlank { null }
             description = listOfNotNull(
-                data.optString("synopsis").ifBlank { null },
-                data.optString("nativeTitle").ifBlank { null }
+                data.optText("synopsis").orEmpty().ifBlank { null },
+                data.optText("nativeTitle").orEmpty().ifBlank { null }
                     ?.takeIf { it != title }
                     ?.let { "Judul alternatif: $it" },
             ).joinToString("\n\n").ifBlank { null }
             genre = (genres + listOfNotNull(
-                data.optString("format").ifBlank { null },
-                data.optString("type").ifBlank { null },
+                data.optText("format").orEmpty().ifBlank { null },
+                data.optText("type").orEmpty().ifBlank { null },
             )).distinct().joinToString().ifBlank { null }
-            status = parseStatus(data.optString("status"))
+            status = parseStatus(data.optText("status").orEmpty())
             initialized = true
         }
     }
@@ -231,7 +232,7 @@ class VoraToon : HttpSource() {
                     ?: ch.optDouble("chapterIndex").takeIf { !it.isNaN() }
                     ?: return@mapNotNull null
                 val formatted = index.toFloat().toString().removeSuffix(".0")
-                val chTitle = chData?.optString("title").orEmpty()
+                val chTitle = chData?.optText("title").orEmpty().orEmpty()
                 SChapter.create().apply {
                     url = "/series/$slug/chapter/$formatted"
                     name = if (chTitle.isBlank()) {
@@ -241,7 +242,7 @@ class VoraToon : HttpSource() {
                     }
                     chapter_number = index.toFloat()
                     date_upload = parseIsoDate(
-                        ch.optString("createdAt").ifBlank { ch.optString("updatedAt") },
+                        ch.optText("createdAt").orEmpty().ifBlank { ch.optText("updatedAt").orEmpty() },
                     )
                 }
             }.distinctBy { it.url }
@@ -268,7 +269,7 @@ class VoraToon : HttpSource() {
             emptyList()
         } else {
             (0 until images.length())
-                .map { images.optString(it).trim() }
+                .map { images.optText(it).orEmpty().trim() }
                 .filter { it.startsWith("http") }
                 .distinct()
         }
@@ -290,7 +291,7 @@ class VoraToon : HttpSource() {
 
     private suspend fun initialData(url: String): JSONObject {
         val body = try {
-            client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+            client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
         } catch (e: Exception) {
             throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
         }

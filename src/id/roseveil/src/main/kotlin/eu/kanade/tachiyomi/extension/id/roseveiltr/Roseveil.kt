@@ -1,9 +1,10 @@
 package eu.kanade.tachiyomi.extension.id.roseveiltr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -97,24 +98,24 @@ class Roseveil : HttpSource() {
 
     private fun parseManga(item: JSONObject?): SManga? {
         if (item == null) return null
-        val slug = item.optString("slug")
-        val title = item.optString("title")
+        val slug = item.optText("slug").orEmpty()
+        val title = item.optText("title").orEmpty()
         if (slug.isBlank() || title.isBlank()) return null
         return SManga.create().also { created ->
             created.url = "/comic/$slug"
             created.title = title
             created.thumbnail_url = absolute(
-                item.optString("poster_image_url").ifBlank { item.optString("banner_image_url") },
+                item.optText("poster_image_url").orEmpty().ifBlank { item.optText("banner_image_url").orEmpty() },
             )
-            created.author = item.optString("author_name").ifBlank { null }
-            created.artist = item.optString("artist_name").ifBlank { null }
+            created.author = item.optText("author_name").orEmpty().ifBlank { null }
+            created.artist = item.optText("artist_name").orEmpty().ifBlank { null }
             created.genre = listOf(
-                item.optString("primary_genre"),
-                item.optString("comic_subtype"),
-                item.optString("release_year"),
+                item.optText("primary_genre").orEmpty(),
+                item.optText("comic_subtype").orEmpty(),
+                item.optText("release_year").orEmpty(),
             ).filter { it.isNotBlank() && it != "0" }.joinToString().ifBlank { null }
             created.status = parseStatus(
-                item.optString("comic_status").ifBlank { item.optString("series_status") },
+                item.optText("comic_status").orEmpty().ifBlank { item.optText("series_status").orEmpty() },
             )
         }
     }
@@ -135,16 +136,16 @@ class Roseveil : HttpSource() {
     ): SMangaUpdate {
         val slug = manga.url.trimEnd('/').substringAfterLast('/')
         val series = apiGet("$apiUrl/series/comic/$slug")
-        if (series.optString("slug").isBlank()) {
+        if (series.optText("slug").orEmpty().isBlank()) {
             throw IOException("Detail tidak ditemukan / not found — ${manga.url}")
         }
         val details = if (fetchDetails) {
             (parseManga(series) ?: manga).apply {
-                description = series.optString("synopsis").ifBlank { null }
+                description = series.optText("synopsis").orEmpty().ifBlank { null }
                 val genres = series.optJSONArray("genres")
                 if (genres != null) {
                     genre = (0 until genres.length()).mapNotNull {
-                        genres.optJSONObject(it)?.optString("name")?.ifBlank { null }
+                        genres.optJSONObject(it)?.optText("name").orEmpty()?.ifBlank { null }
                     }.joinToString().ifBlank { genre }
                 }
                 initialized = true
@@ -157,14 +158,14 @@ class Roseveil : HttpSource() {
             (0 until units.length()).mapNotNull { i ->
                 val unit = units.optJSONObject(i) ?: return@mapNotNull null
                 if (unit.optBoolean("is_locked")) return@mapNotNull null
-                val chapterSlug = unit.optString("slug")
+                val chapterSlug = unit.optText("slug").orEmpty()
                 if (chapterSlug.isBlank()) return@mapNotNull null
-                val number = unit.optString("number")
+                val number = unit.optText("number").orEmpty()
                 SChapter.create().also { created ->
                     created.url = "/comic/$slug/chapter/$chapterSlug"
-                    created.name = unit.optString("title").ifBlank { "Chapter $number" }
+                    created.name = unit.optText("title").orEmpty().ifBlank { "Chapter $number" }
                     created.chapter_number = number.toFloatOrNull() ?: -1f
-                    created.date_upload = parseIsoDate(unit.optString("created_at"))
+                    created.date_upload = parseIsoDate(unit.optText("created_at").orEmpty())
                 }
             }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
         } else {
@@ -184,7 +185,7 @@ class Roseveil : HttpSource() {
         val pages = json.optJSONObject("chapter")?.optJSONArray("pages") ?: JSONArray()
         val images = (0 until pages.length()).mapNotNull { i ->
             val page = pages.optJSONObject(i) ?: return@mapNotNull null
-            val imageUrl = page.optString("image_url").ifBlank { null } ?: return@mapNotNull null
+            val imageUrl = page.optText("image_url").orEmpty().ifBlank { null } ?: return@mapNotNull null
             page.optInt("page_number", i + 1) to imageUrl
         }.sortedBy { it.first }.map { it.second }
         if (images.isEmpty()) {
@@ -207,7 +208,7 @@ class Roseveil : HttpSource() {
 
     private suspend fun apiGet(url: String): JSONObject {
         val body = try {
-            client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+            client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
         } catch (e: Exception) {
             throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
         }

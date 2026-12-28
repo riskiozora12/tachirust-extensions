@@ -1,9 +1,10 @@
 package eu.kanade.tachiyomi.extension.id.komiknextgonlinetr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -74,8 +75,8 @@ class KomikNextGOnline : HttpSource() {
         }
         val mangas = (0 until array.length()).mapNotNull { i ->
             val item = array.optJSONObject(i) ?: return@mapNotNull null
-            val slug = item.optString("slug")
-            val title = item.optJSONObject("title")?.optString("rendered")
+            val slug = item.optText("slug").orEmpty()
+            val title = item.optJSONObject("title")?.optText("rendered").orEmpty()
                 ?.let { Jsoup.parse(it).text() }.orEmpty()
             if (slug.isBlank() || title.isBlank()) return@mapNotNull null
             SManga.create().apply {
@@ -83,7 +84,7 @@ class KomikNextGOnline : HttpSource() {
                 this.title = title
                 thumbnail_url = item.optJSONObject("_embedded")
                     ?.optJSONArray("wp:featuredmedia")?.optJSONObject(0)
-                    ?.optString("source_url")?.ifBlank { null }
+                    ?.optText("source_url").orEmpty()?.ifBlank { null }
                 status = SManga.COMPLETED
             }
         }
@@ -158,7 +159,7 @@ class KomikNextGOnline : HttpSource() {
     override fun getChapterUrl(chapter: SChapter): String = baseUrl + chapter.url
 
     private suspend fun fetchBody(url: String): String = try {
-        client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+        client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
     } catch (e: Exception) {
         throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
     }

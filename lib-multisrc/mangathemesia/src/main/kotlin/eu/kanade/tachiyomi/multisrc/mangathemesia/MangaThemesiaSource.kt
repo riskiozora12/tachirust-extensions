@@ -1,11 +1,12 @@
 package eu.kanade.tachiyomi.multisrc.mangathemesia
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import android.util.Base64
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.POST
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -36,7 +37,7 @@ import java.util.Locale
  *  - Browse:   GET /manga/?genre[]=<site value>&status=&type=&order=
  *    (genre values are site-specific numeric IDs there, resolved from the
  *    site's own filter form; see Filters.kt)
- *  - Search:   GET /?s=<query>&post_type=manga&page=N (the theme's search
+ *  - Search:   GET /?s=<query>&post_type=manga&paged=N (the theme's search
  *    form; Cloudflare challenged this path from the test network, so it is
  *    form-proven but not response-proven there)
  *  - Detail:   h1.entry-title, .thumb img, .imptdt (Status/Tipe),
@@ -88,7 +89,7 @@ abstract class MangaThemesiaSource(
 
     protected suspend fun fetchDocument(url: String): Document {
         val response = try {
-            client.newCall(GET(url, headers)).awaitSuccess()
+            client.newCall(GET(url, headers)).awaitSuccessRetry()
         } catch (e: Exception) {
             // awaitSuccess throws with the HTTP code in its message; always
             // attach the URL so the user sees what actually failed.
@@ -126,7 +127,10 @@ abstract class MangaThemesiaSource(
             val url = "$baseUrl/".toHttpUrl().newBuilder()
                 .addQueryParameter("s", query)
                 .addQueryParameter("post_type", "manga")
-                .addQueryParameter("page", page.toString())
+                // WordPress search paginates with "paged", not "page"
+                // (audit EXT-B1-001, 28 Dec 2026): "page" was ignored,
+                // so search page 2+ repeated page 1 on all 26 sources.
+                .addQueryParameter("paged", page.toString())
                 .build().toString()
             // Zero results is a legitimate search outcome, not an error.
             return fetchMangaPage(url, page, emptyIsError = false)
@@ -438,7 +442,7 @@ abstract class MangaThemesiaSource(
             .build()
         val html = try {
             client.newCall(POST("$baseUrl/wp-admin/admin-ajax.php", headers, body))
-                .awaitSuccess()
+                .awaitSuccessRetry()
                 .use { it.body.string() }
         } catch (e: Exception) {
             throw IOException("Chapter AJAX gagal / chapter AJAX failed: ${e.message} — $mangaUrl", e)
@@ -583,9 +587,9 @@ abstract class MangaThemesiaSource(
                 // Entries are usually plain URL strings; some
                 // variants wrap them as {"url": ...} / {"src": ...}.
                 val obj = images.optJSONObject(idx)
-                (obj?.optString("url")?.ifBlank { null }
-                    ?: obj?.optString("src")?.ifBlank { null }
-                    ?: images.optString(idx)).trim()
+                (obj?.optText("url").orEmpty()?.ifBlank { null }
+                    ?: obj?.optText("src").orEmpty()?.ifBlank { null }
+                    ?: images.optText(idx).orEmpty()).trim()
             }
             .mapNotNull { resolveImageUrl(it) }
             .distinct()

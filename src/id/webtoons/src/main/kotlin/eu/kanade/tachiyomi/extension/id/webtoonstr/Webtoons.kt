@@ -1,9 +1,10 @@
 package eu.kanade.tachiyomi.extension.id.webtoonstr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -47,7 +48,7 @@ class Webtoons : HttpSource() {
 
     private suspend fun fetchBody(url: String): String {
         val response = try {
-            client.newCall(GET(url, headers)).awaitSuccess()
+            client.newCall(GET(url, headers)).awaitSuccessRetry()
         } catch (e: Exception) {
             throw IOException("HTTP gagal: ${e.message} — $url", e)
         }
@@ -196,14 +197,14 @@ class Webtoons : HttpSource() {
             ?: throw IOException("Daftar episode tidak ditemukan — ${manga.url}")
         val list = (0 until episodes.length()).mapNotNull { i ->
             val ep = episodes.optJSONObject(i) ?: return@mapNotNull null
-            val viewerLink = ep.optString("viewerLink")
+            val viewerLink = ep.optText("viewerLink").orEmpty()
             val episodeNo = ep.optInt("episodeNo", -1)
             if (viewerLink.isBlank() || episodeNo < 0) return@mapNotNull null
             SChapter.create().apply {
                 url = pathOf(
                     if (viewerLink.startsWith("http")) viewerLink else baseUrl + viewerLink,
                 )
-                val epTitle = ep.optString("episodeTitle").trim()
+                val epTitle = ep.optText("episodeTitle").orEmpty().trim()
                 name = if (epTitle.isNotBlank()) "#$episodeNo $epTitle" else "Episode $episodeNo"
                 chapter_number = episodeNo.toFloat()
                 date_upload = ep.optLong("exposureDateMillis", 0L)

@@ -1,10 +1,11 @@
 package eu.kanade.tachiyomi.extension.id.holotoontr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.POST
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -68,7 +69,7 @@ class Holotoon : HttpSource() {
 
     private suspend fun fetchDocument(url: String, ageConsentDone: Boolean = false): Document {
         val response = try {
-            client.newCall(GET(url, headers)).awaitSuccess()
+            client.newCall(GET(url, headers)).awaitSuccessRetry()
         } catch (e: Exception) {
             throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
         }
@@ -109,7 +110,7 @@ class Holotoon : HttpSource() {
             .build()
         try {
             client.newCall(POST("$baseUrl/api/age-consent", consentHeaders, body))
-                .awaitSuccess().close()
+                .awaitSuccessRetry().close()
         } catch (e: Exception) {
             throw IOException(
                 "Age gate Holotoon gagal / age consent failed: ${e.message} — $redirectUrl",
@@ -120,7 +121,7 @@ class Holotoon : HttpSource() {
 
     private suspend fun fetchJson(url: String): JSONObject {
         val response = try {
-            client.newCall(GET(url, headers)).awaitSuccess()
+            client.newCall(GET(url, headers)).awaitSuccessRetry()
         } catch (e: Exception) {
             throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
         }
@@ -204,13 +205,13 @@ class Holotoon : HttpSource() {
         if (data != null) {
             for (i in 0 until data.length()) {
                 val obj = data.optJSONObject(i) ?: continue
-                val slug = obj.optString("slug").trim()
-                val title = obj.optString("title").trim()
+                val slug = obj.optText("slug").orEmpty().trim()
+                val title = obj.optText("title").orEmpty().trim()
                 if (slug.isBlank() || title.isBlank()) continue
                 items += SManga.create().apply {
                     url = "/comic/$slug"
                     this.title = title
-                    thumbnail_url = obj.optString("poster_image_url").trim()
+                    thumbnail_url = obj.optText("poster_image_url").orEmpty().trim()
                         .takeIf { it.startsWith("http") }
                     initialized = false
                 }
@@ -445,7 +446,7 @@ class Holotoon : HttpSource() {
         var consentDone = false
         while (true) {
             val (code, body) = try {
-                client.newCall(GET(apiUrl, headers)).awaitSuccess().use {
+                client.newCall(GET(apiUrl, headers)).awaitSuccessRetry().use {
                     it.code to it.body.string()
                 }
             } catch (e: Exception) {
@@ -458,7 +459,7 @@ class Holotoon : HttpSource() {
                             ?: return null
                         (0 until array.length()).mapNotNull { i ->
                             val obj = array.optJSONObject(i) ?: return@mapNotNull null
-                            val path = obj.optString("imagePath").trim()
+                            val path = obj.optText("imagePath").orEmpty().trim()
                             if (path.isBlank()) return@mapNotNull null
                             obj.optInt("pageNumber", i + 1) to when {
                                 path.startsWith("http") -> path

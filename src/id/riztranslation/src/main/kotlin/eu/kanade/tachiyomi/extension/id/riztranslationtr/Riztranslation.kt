@@ -1,9 +1,10 @@
 package eu.kanade.tachiyomi.extension.id.riztranslationtr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -81,8 +82,8 @@ class Riztranslation : HttpSource() {
         if (query.isBlank() && included.isEmpty() && excluded.isEmpty()) return browse(1)
         val all = fetchBooks(1, 200)
         val mangas = all.mapNotNull { book ->
-            val title = book.optString("judul")
-            val alt = book.optString("alt_judul")
+            val title = book.optText("judul").orEmpty()
+            val alt = book.optText("alt_judul").orEmpty()
             if (query.isNotBlank() &&
                 !title.contains(query, true) && !alt.contains(query, true)
             ) {
@@ -106,23 +107,23 @@ class Riztranslation : HttpSource() {
     private fun genreNames(book: JSONObject): List<String> {
         val genres = book.optJSONArray("genres") ?: return emptyList()
         return (0 until genres.length()).mapNotNull {
-            genres.optJSONObject(it)?.optString("nama")?.ifBlank { null }
+            genres.optJSONObject(it)?.optText("nama").orEmpty()?.ifBlank { null }
         }
     }
 
     private fun parseBook(book: JSONObject): SManga? {
         val id = book.optInt("id", -1)
-        val title = book.optString("judul")
+        val title = book.optText("judul").orEmpty()
         if (id < 0 || title.isBlank()) return null
         return SManga.create().also { created ->
             created.url = "/detail/$id"
             created.title = title
-            created.thumbnail_url = book.optString("cover").ifBlank { null }
-            created.author = book.optString("author").ifBlank { null }
-            created.artist = book.optString("artist").ifBlank { null }
-            created.genre = (genreNames(book) + listOfNotNull(book.optString("type").ifBlank { null }))
+            created.thumbnail_url = book.optText("cover").orEmpty().ifBlank { null }
+            created.author = book.optText("author").orEmpty().ifBlank { null }
+            created.artist = book.optText("artist").orEmpty().ifBlank { null }
+            created.genre = (genreNames(book) + listOfNotNull(book.optText("type").orEmpty().ifBlank { null }))
                 .joinToString().ifBlank { null }
-            created.status = parseStatus(book.optString("status"))
+            created.status = parseStatus(book.optText("status").orEmpty())
         }
     }
 
@@ -145,8 +146,8 @@ class Riztranslation : HttpSource() {
         val details = if (fetchDetails) {
             (parseBook(book) ?: manga).apply {
                 description = listOfNotNull(
-                    book.optString("synopsis").ifBlank { null },
-                    book.optString("alt_judul").ifBlank { null }
+                    book.optText("synopsis").orEmpty().ifBlank { null },
+                    book.optText("alt_judul").orEmpty().ifBlank { null }
                         ?.let { "Judul alternatif: $it" },
                 ).joinToString("\n\n").ifBlank { null }
                 initialized = true
@@ -163,11 +164,11 @@ class Riztranslation : HttpSource() {
                 val number = ch.optDouble("chapter", -1.0)
                 SChapter.create().also { created ->
                     created.url = "/view/$id/$chapterId"
-                    created.name = ch.optString("nama").ifBlank {
+                    created.name = ch.optText("nama").orEmpty().ifBlank {
                         "Chapter ${trimNumber(number)}"
                     }
                     created.chapter_number = number.toFloat()
-                    created.date_upload = parseIsoDate(ch.optString("created_at"))
+                    created.date_upload = parseIsoDate(ch.optText("created_at").orEmpty())
                 }
             }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
         } else {
@@ -186,10 +187,10 @@ class Riztranslation : HttpSource() {
         val data = apiGet("$apiUrl/chapters/${parts[2]}?bookId=${parts[1]}")
             .optJSONObject("data")
             ?: throw IOException("Chapter tidak ditemukan / not found — ${chapter.url}")
-        val raw = data.optString("isigambar")
+        val raw = data.optText("isigambar").orEmpty()
         val images = runCatching {
             val array = JSONArray(raw)
-            (0 until array.length()).mapNotNull { array.optString(it).ifBlank { null } }
+            (0 until array.length()).mapNotNull { array.optText(it).orEmpty().ifBlank { null } }
         }.getOrDefault(emptyList())
         if (images.isEmpty()) {
             throw IOException("Tidak ada halaman gambar / no page images — ${chapter.url}")
@@ -204,7 +205,7 @@ class Riztranslation : HttpSource() {
 
     private suspend fun apiGet(url: String): JSONObject {
         val body = try {
-            client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+            client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
         } catch (e: Exception) {
             throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
         }

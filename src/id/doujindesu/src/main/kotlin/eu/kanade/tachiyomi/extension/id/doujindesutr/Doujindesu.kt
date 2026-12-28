@@ -1,9 +1,10 @@
 package eu.kanade.tachiyomi.extension.id.doujindesutr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -162,7 +163,7 @@ class Doujindesu : HttpSource() {
         }
         val mangas = (0 until data.length()).mapNotNull { i ->
             val item = data.optJSONObject(i) ?: return@mapNotNull null
-            val slug = item.optString("slug")
+            val slug = item.optText("slug").orEmpty()
             if (slug.isBlank()) return@mapNotNull null
             if (excluded.isNotEmpty() &&
                 genreSlugs(item).any { it in excluded }
@@ -171,10 +172,10 @@ class Doujindesu : HttpSource() {
             }
             SManga.create().apply {
                 this.url = "/manga/$slug"
-                title = item.optString("title").ifBlank { slug }
+                title = item.optText("title").orEmpty().ifBlank { slug }
                 thumbnail_url = absoluteUrl(
                     listOf("cover_url", "cover_image", "cover", "thumbnail", "image")
-                        .firstNotNullOfOrNull { item.optString(it).ifBlank { null } },
+                        .firstNotNullOfOrNull { item.optText(it).orEmpty().ifBlank { null } },
                 )
                 genre = genreNames(item).joinToString(", ").ifBlank { null }
             }
@@ -203,22 +204,22 @@ class Doujindesu : HttpSource() {
         val details = if (fetchDetails) {
             SManga.create().apply {
                 url = manga.url
-                title = item.optString("title").ifBlank { manga.title }
+                title = item.optText("title").orEmpty().ifBlank { manga.title }
                 thumbnail_url = absoluteUrl(
                     listOf("cover_url", "cover_image", "cover", "thumbnail", "image")
-                        .firstNotNullOfOrNull { item.optString(it).ifBlank { null } },
+                        .firstNotNullOfOrNull { item.optText(it).orEmpty().ifBlank { null } },
                 ) ?: manga.thumbnail_url
-                author = item.optString("author").ifBlank { null }
-                artist = item.optString("artist").ifBlank { null }
+                author = item.optText("author").orEmpty().ifBlank { null }
+                artist = item.optText("artist").orEmpty().ifBlank { null }
                 description = stripHtml(
-                    item.optString("description")
-                        .ifBlank { item.optString("synopsis") },
+                    item.optText("description").orEmpty()
+                        .ifBlank { item.optText("synopsis").orEmpty() },
                 ).ifBlank { null }
                 genre = (genreNames(item) + listOfNotNull(
-                    item.optString("type").ifBlank { null }
+                    item.optText("type").orEmpty().ifBlank { null }
                         ?.replaceFirstChar { it.uppercase() },
                 )).distinct().joinToString(", ").ifBlank { null }
-                status = parseStatus(item.optString("status"))
+                status = parseStatus(item.optText("status").orEmpty())
                 initialized = true
             }
         } else {
@@ -228,12 +229,12 @@ class Doujindesu : HttpSource() {
             val array = item.optJSONArray("chapters") ?: JSONArray()
             (0 until array.length()).mapNotNull { i ->
                 val ch = array.optJSONObject(i) ?: return@mapNotNull null
-                val id = ch.optString("id").ifBlank { ch.optString("slug") }
+                val id = ch.optText("id").orEmpty().ifBlank { ch.optText("slug").orEmpty() }
                 if (id.isBlank()) return@mapNotNull null
                 val number = ch.optDouble("chapter_number", Double.NaN)
                 SChapter.create().apply {
                     url = "/reader/$id"
-                    name = ch.optString("title").ifBlank {
+                    name = ch.optText("title").orEmpty().ifBlank {
                         if (number.isNaN()) {
                             "Chapter"
                         } else {
@@ -241,7 +242,7 @@ class Doujindesu : HttpSource() {
                         }
                     }
                     chapter_number = if (number.isNaN()) -1f else number.toFloat()
-                    date_upload = parseIsoDate(ch.optString("created_at"))
+                    date_upload = parseIsoDate(ch.optText("created_at").orEmpty())
                 }
             }.distinctBy { it.url }
         } else {
@@ -264,8 +265,8 @@ class Doujindesu : HttpSource() {
             ?: item.optJSONArray("images")
             ?: item.optJSONArray("pages") ?: JSONArray()
         val urls = (0 until images.length()).mapNotNull { i ->
-            val value = images.optString(i).ifBlank {
-                images.optJSONObject(i)?.optString("image_url") ?: ""
+            val value = images.optText(i).orEmpty().ifBlank {
+                images.optJSONObject(i)?.optText("image_url").orEmpty() ?: ""
             }
             absoluteUrl(value.ifBlank { null })
         }
@@ -287,7 +288,7 @@ class Doujindesu : HttpSource() {
     /** Returns the decrypted payload and the x-total-count, if sent. */
     private suspend fun apiGet(url: String): Pair<Any, Int?> {
         val (body, total) = try {
-            client.newCall(GET(url, headers)).awaitSuccess().use { response ->
+            client.newCall(GET(url, headers)).awaitSuccessRetry().use { response ->
                 response.body.string() to
                     response.header("x-total-count")?.toIntOrNull()
             }
@@ -303,7 +304,7 @@ class Doujindesu : HttpSource() {
         } catch (e: Exception) {
             throw IOException("Respons bukan JSON / not JSON — $url", e)
         }
-        val encrypted = json.optString("_enc_resp_")
+        val encrypted = json.optText("_enc_resp_").orEmpty()
         if (encrypted.isBlank()) return json to total
         return decryptEncResp(encrypted, url) to total
     }
@@ -382,10 +383,10 @@ class Doujindesu : HttpSource() {
     }
 
     private fun genreNames(item: JSONObject): List<String> =
-        genreEntries(item).mapNotNull { it.optString("name").ifBlank { null } }
+        genreEntries(item).mapNotNull { it.optText("name").orEmpty().ifBlank { null } }
 
     private fun genreSlugs(item: JSONObject): List<String> =
-        genreEntries(item).mapNotNull { it.optString("slug").ifBlank { null } }
+        genreEntries(item).mapNotNull { it.optText("slug").orEmpty().ifBlank { null } }
 
     private fun parseStatus(text: String): Int = when {
         text.contains("ongoing", true) || text.contains("publishing", true) ->

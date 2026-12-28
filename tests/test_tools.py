@@ -695,8 +695,12 @@ class ToolsTest(unittest.TestCase):
         root = os.path.join(os.path.dirname(__file__), "..")
         src = open(os.path.join(root, "src/id/cosmicscans/src/main/kotlin/"
             "eu/kanade/tachiyomi/extension/id/cosmicscanstr/CosmicScans.kt")).read()
-        self.assertIn("fun JSONObject.optText", src)
-        self.assertIn("isNull(key)", src)
+        # 28 Dec 2026 mega update: optText moved to the shared hostlock
+        # helper (JsonText.kt) so all 41 optString files get the guard.
+        helper = open(os.path.join(root, "lib-multisrc/hostlock/src/main/kotlin/"
+            "eu/kanade/tachiyomi/multisrc/hostlock/JsonText.kt")).read()
+        self.assertIn("fun JSONObject.optText", helper)
+        self.assertIn("isNull(key)", helper)
         self.assertNotIn('optString("redirect_link")', src)
         self.assertIn('optText("redirect_link")', src)
         meta = [m for m in find_extensions() if m["slug"] == "cosmicscans"][0]
@@ -767,6 +771,160 @@ class ToolsTest(unittest.TestCase):
         self.assertIn("apiPageList(chapter, url)", src)
         meta = [m for m in find_extensions() if m["slug"] == "holotoon"][0]
         self.assertGreaterEqual(meta["versionCode"], 7)
+
+class MegaUpdate20261228Test(unittest.TestCase):
+    """Mega update 28 Dec 2026 (audit tiga laporan §2/§5).
+
+    Seam: tools.validate()/health_check.classify() behaviour plus the
+    same source-grep regression style the rest of this file uses for
+    Kotlin that only compiles in CI.
+    """
+
+    ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+    def read(self, rel):
+        return open(os.path.join(self.ROOT, rel), encoding="utf-8").read()
+
+    def kt_files(self):
+        import glob as _glob
+        return (_glob.glob(os.path.join(self.ROOT, "src/**/*.kt"), recursive=True)
+                + _glob.glob(os.path.join(self.ROOT, "lib-multisrc/**/*.kt"), recursive=True))
+
+    def test_mangathemesia_search_uses_paged(self):
+        # EXT-B1-001: WordPress search paginates with "paged"; "page"
+        # made search page 2+ repeat page 1 on all 26 themesia sources.
+        src = self.read("lib-multisrc/mangathemesia/src/main/kotlin/eu/kanade/"
+                        "tachiyomi/multisrc/mangathemesia/MangaThemesiaSource.kt")
+        search = src.split("getSearchManga")[1].split("browseUrl")[0]
+        self.assertIn('addQueryParameter("paged"', search)
+        self.assertNotIn('addQueryParameter("page"', search)
+
+    def test_shared_opttext_no_raw_optstring(self):
+        # optString on explicit JSON null yields the text "null" on the
+        # owner's Android 11 (CosmicScans 0-chapter bug). One shared
+        # optText in the hostlock lib (every extension bundles it);
+        # raw optString anywhere else is banned by the validator.
+        helper = self.read("lib-multisrc/hostlock/src/main/kotlin/eu/kanade/"
+                           "tachiyomi/multisrc/hostlock/JsonText.kt")
+        self.assertIn("fun JSONObject.optText", helper)
+        self.assertIn("isNull(key)", helper)
+        self.assertIn('!= "null"', helper)
+        for kt in self.kt_files():
+            if kt.endswith("hostlock/JsonText.kt"):
+                continue
+            self.assertNotIn(".optString(", self.read(os.path.relpath(kt, self.ROOT)), kt)
+
+    def test_scaffold_version_id_2(self):
+        self.assertIn('"versionId": 2', self.read("tools/new_source.py"))
+
+    def test_koronax_no_popular_mode_race(self):
+        src = self.read("src/id/koronaxscan/src/main/kotlin/eu/kanade/"
+                        "tachiyomi/extension/id/koronaxscantr/KoronaxScan.kt")
+        self.assertNotIn("popularMode", src)
+
+    def test_shared_retry_5xx_429(self):
+        helper = self.read("lib-multisrc/hostlock/src/main/kotlin/eu/kanade/"
+                           "tachiyomi/multisrc/hostlock/HttpRetry.kt")
+        self.assertIn("awaitSuccessRetry", helper)
+        self.assertIn("Retry-After", helper)
+        for code in ("429", "500", "502", "503", "504"):
+            self.assertIn(code, helper)
+        # Only idempotent reads retry; a POST must never be replayed.
+        self.assertIn('"GET"', helper)
+        for kt in self.kt_files():
+            if "/hostlock/" in kt:
+                continue
+            self.assertNotIn(".awaitSuccess()", self.read(os.path.relpath(kt, self.ROOT)), kt)
+
+    def test_health_check_reads_content(self):
+        from tools.health_check import classify
+        # A 200 that is a Cloudflare challenge / parked page is not OK.
+        self.assertEqual(classify(200, "<title>Just a moment...</title>"), "WARN")
+        self.assertEqual(classify(200, "cf-challenge"), "WARN")
+        self.assertEqual(classify(200, ""), "FAIL")
+        self.assertEqual(classify(200, "<html><body>komik</body></html>"), "OK")
+        self.assertEqual(classify(403, "blocked"), "WARN")
+        self.assertEqual(classify(429, "slow down"), "WARN")
+        self.assertEqual(classify(503, "down"), "FAIL")
+        self.assertEqual(classify(404, "gone"), "FAIL")
+
+    def _fixture(self, td, kt_body, settings=True, gradle_extra=""):
+        """Minimal one-extension repo that validate(root) can judge."""
+        import struct as _struct
+        mod = os.path.join(td, "src", "id", "fixture")
+        os.makedirs(os.path.join(mod, "src/main/kotlin/eu/kanade/tachiyomi/extension/id/fixturetr"))
+        for dpi in ("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"):
+            os.makedirs(os.path.join(mod, "src/main/res", f"mipmap-{dpi}"))
+            open(os.path.join(mod, "src/main/res", f"mipmap-{dpi}", "ic_launcher.png"), "wb").write(b"x")
+        png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 8 + _struct.pack(">II", 256, 256) + b"\x00" * 32
+        open(os.path.join(mod, "icon.png"), "wb").write(png)
+        json.dump({"name": "Fixture", "slug": "fixture",
+                   "pkg": "eu.kanade.tachiyomi.extension.id.fixturetr",
+                   "lang": "id", "versionCode": 1, "libVersion": "1.6",
+                   "contentWarning": "SAFE",
+                   "sources": [{"name": "Fixture", "lang": "id",
+                                "baseUrl": "https://example.com", "versionId": 2}]},
+                  open(os.path.join(mod, "extension.json"), "w"))
+        open(os.path.join(mod, "build.gradle.kts"), "w").write(
+            'dependencies { implementation(project(":lib-multisrc:hostlock")) }\n' + gradle_extra)
+        open(os.path.join(mod, "src/main/AndroidManifest.xml"), "w").write(
+            '<manifest><uses-feature android:name="tachiyomi.extension" />'
+            '<meta-data android:name="tachiyomi.extension.class" android:value=".Fixture" />'
+            '<meta-data android:name="tachiyomix.extensionLib" android:value="1.6" /></manifest>')
+        open(os.path.join(mod, "src/main/kotlin/eu/kanade/tachiyomi/extension/id/fixturetr/Fixture.kt"), "w").write(
+            "package eu.kanade.tachiyomi.extension.id.fixturetr\n" + kt_body)
+        if settings:
+            open(os.path.join(td, "settings.gradle.kts"), "w").write(
+                'include(":lib-multisrc:hostlock")\ninclude(":src:id:fixture")\n')
+        lib = os.path.join(td, "lib-multisrc/hostlock")
+        os.makedirs(lib, exist_ok=True)
+        return td
+
+    def test_validator_hostlock_not_comment_grep(self):
+        # EXT-B1-007: "// HostLock.verify()" in a comment must not pass,
+        # and a module missing from settings.gradle.kts must fail
+        # (EXT-B1-009) instead of silently never building.
+        with tempfile.TemporaryDirectory() as td:
+            self._fixture(td, "class Fixture { init { HostLock.verify() } }\n")
+            self.assertEqual(validate(td), [])
+        with tempfile.TemporaryDirectory() as td:
+            self._fixture(td, "// HostLock.verify()\nclass Fixture\n")
+            self.assertTrue(any("host lock" in e for e in validate(td)), validate(td))
+        with tempfile.TemporaryDirectory() as td:
+            self._fixture(td, "class Fixture { init { HostLock.verify() } }\n",
+                          settings=False)
+            open(os.path.join(td, "settings.gradle.kts"), "w").write(
+                'include(":lib-multisrc:hostlock")\n')
+            self.assertTrue(any("settings" in e for e in validate(td)), validate(td))
+        with tempfile.TemporaryDirectory() as td:
+            # Raw optString in code fails; mentioning it in a comment is fine.
+            self._fixture(td, "class Fixture { init { HostLock.verify() } "
+                              "fun f(o: org.json.JSONObject) = o.optString(\"x\") }\n")
+            self.assertTrue(any("optString" in e for e in validate(td)), validate(td))
+        with tempfile.TemporaryDirectory() as td:
+            self._fixture(td, "// never use optString here\n"
+                              "class Fixture { init { HostLock.verify() } }\n")
+            self.assertEqual(validate(td), [])
+
+    def test_komikasia_source_20261228(self):
+        # Verified live 28 Dec 2026 (impit, VM egress): SSR cards
+        # .kn-card, /komik/populer/, /komik/?sort=latest, search
+        # /cari/?q=&page=N, filters ?genre=a,b&status=&format=&sort=,
+        # detail .ep-grid chapters, reader img.page on its own CDN.
+        # Chapter text is Indonesian (visual check); CDN/pipeline is
+        # distinct from bacamanga.io (different host, slicing, and
+        # KomikAsia was a chapter ahead) and from ManhwaIndo.
+        meta = [m for m in find_extensions() if m["slug"] == "komikasia"]
+        self.assertEqual(len(meta), 1)
+        meta = meta[0]
+        self.assertEqual(meta["sources"][0]["versionId"], 2)
+        self.assertEqual(meta["sources"][0]["baseUrl"], "https://komikasia.com")
+        src = self.read("src/id/komikasia/src/main/kotlin/eu/kanade/"
+                        "tachiyomi/extension/id/komikasiatr/KomikAsia.kt")
+        for needle in ("HostLock.verify()", "kn-card", "ep-grid", "/cari/",
+                       "genre", "awaitSuccessRetry"):
+            self.assertIn(needle, src)
+        self.assertGreaterEqual(src.count('Genre("'), 100)
 
 
 if __name__ == "__main__":

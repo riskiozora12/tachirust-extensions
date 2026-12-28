@@ -1,9 +1,10 @@
 package eu.kanade.tachiyomi.extension.id.komikucomtr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -97,19 +98,19 @@ class KomikuCom : HttpSource() {
         }
 
     private fun parseManga(item: JSONObject): SManga? {
-        val slug = item.optString("slug")
-        val title = item.optString("title")
+        val slug = item.optText("slug").orEmpty()
+        val title = item.optText("title").orEmpty()
         if (slug.isBlank() || title.isBlank()) return null
         return SManga.create().apply {
             url = "/manga/$slug"
             this.title = title
-            thumbnail_url = item.optString("coverUrl").ifBlank { null }
-            author = item.optString("author").ifBlank { null }
-            artist = item.optString("artist").ifBlank { null }
+            thumbnail_url = item.optText("coverUrl").orEmpty().ifBlank { null }
+            author = item.optText("author").orEmpty().ifBlank { null }
+            artist = item.optText("artist").orEmpty().ifBlank { null }
             genre = (jsonArrayStrings(item.optJSONArray("genres")) +
-                listOfNotNull(item.optString("type").ifBlank { null }))
+                listOfNotNull(item.optText("type").orEmpty().ifBlank { null }))
                 .joinToString().ifBlank { null }
-            status = parseStatus(item.optString("status"))
+            status = parseStatus(item.optText("status").orEmpty())
         }
     }
 
@@ -123,7 +124,7 @@ class KomikuCom : HttpSource() {
 
     private fun jsonArrayStrings(array: JSONArray?): List<String> {
         if (array == null) return emptyList()
-        return (0 until array.length()).mapNotNull { array.optString(it).ifBlank { null } }
+        return (0 until array.length()).mapNotNull { array.optText(it).orEmpty().ifBlank { null } }
     }
 
     override suspend fun getMangaUpdate(
@@ -139,20 +140,20 @@ class KomikuCom : HttpSource() {
         val details = if (fetchDetails) {
             SManga.create().apply {
                 url = manga.url
-                title = data.optString("title").ifBlank { manga.title }
-                thumbnail_url = data.optString("coverUrl").ifBlank { null }
+                title = data.optText("title").orEmpty().ifBlank { manga.title }
+                thumbnail_url = data.optText("coverUrl").orEmpty().ifBlank { null }
                     ?: manga.thumbnail_url
-                author = data.optString("author").ifBlank { null }
-                artist = data.optString("artist").ifBlank { null }
+                author = data.optText("author").orEmpty().ifBlank { null }
+                artist = data.optText("artist").orEmpty().ifBlank { null }
                 description = listOfNotNull(
-                    data.optString("synopsis").ifBlank { null },
-                    data.optString("alt").ifBlank { null }
+                    data.optText("synopsis").orEmpty().ifBlank { null },
+                    data.optText("alt").orEmpty().ifBlank { null }
                         ?.let { "Judul alternatif: $it" },
                 ).joinToString("\n\n").ifBlank { null }
                 genre = (jsonArrayStrings(data.optJSONArray("genres")) +
-                    listOfNotNull(data.optString("type").ifBlank { null }))
+                    listOfNotNull(data.optText("type").orEmpty().ifBlank { null }))
                     .joinToString().ifBlank { null }
-                status = parseStatus(data.optString("status"))
+                status = parseStatus(data.optText("status").orEmpty())
                 initialized = true
             }
         } else {
@@ -168,7 +169,7 @@ class KomikuCom : HttpSource() {
                 val number = ch.optDouble("n", -1.0).toFloat()
                 SChapter.create().apply {
                     url = "/read/id/$slug/ch${trimNumber(number)}-$chapterId"
-                    name = ch.optString("title").ifBlank { "Chapter ${trimNumber(number)}" }
+                    name = ch.optText("title").orEmpty().ifBlank { "Chapter ${trimNumber(number)}" }
                     chapter_number = number
                     date_upload = ch.optLong("releasedAt", 0L)
                 }
@@ -197,7 +198,7 @@ class KomikuCom : HttpSource() {
         val data = apiGet("$baseUrl/api/v2/comics/$comicId/chapters/id/$chapterId")
         val pages = data.optJSONArray("pages") ?: JSONArray()
         val urls = (0 until pages.length()).mapNotNull { i ->
-            pages.optJSONObject(i)?.optString("url")?.ifBlank { null }
+            pages.optJSONObject(i)?.optText("url").orEmpty()?.ifBlank { null }
         }
         if (urls.isEmpty()) {
             throw IOException("Tidak ada halaman gambar / no page images — ${chapter.url}")
@@ -229,7 +230,7 @@ class KomikuCom : HttpSource() {
     }
 
     private suspend fun fetchBody(url: String): String = try {
-        client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+        client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
     } catch (e: Exception) {
         throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
     }

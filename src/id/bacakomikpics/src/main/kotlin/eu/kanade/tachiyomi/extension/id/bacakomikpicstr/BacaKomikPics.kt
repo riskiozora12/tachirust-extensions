@@ -1,9 +1,10 @@
 package eu.kanade.tachiyomi.extension.id.bacakomikpicstr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -79,11 +80,11 @@ class BacaKomikPics : HttpSource() {
         val array = JSONArray(fetchText(url))
         val mangas = (0 until array.length()).mapNotNull { i ->
             val item = array.optJSONObject(i) ?: return@mapNotNull null
-            val slug = item.optString("slug")
+            val slug = item.optText("slug").orEmpty()
             if (slug.isBlank()) return@mapNotNull null
             SManga.create().apply {
                 this.url = "/series/$slug/"
-                title = Jsoup.parse(item.optJSONObject("title")?.optString("rendered") ?: slug)
+                title = Jsoup.parse(item.optJSONObject("title")?.optText("rendered").orEmpty() ?: slug)
                     .text().trim()
                 thumbnail_url = featuredImage(item)
             }
@@ -97,7 +98,7 @@ class BacaKomikPics : HttpSource() {
     private fun featuredImage(item: JSONObject): String? {
         val media = item.optJSONObject("_embedded")
             ?.optJSONArray("wp:featuredmedia")?.optJSONObject(0) ?: return null
-        return media.optString("source_url").ifBlank { null }
+        return media.optText("source_url").orEmpty().ifBlank { null }
     }
 
     override suspend fun getMangaUpdate(
@@ -114,9 +115,9 @@ class BacaKomikPics : HttpSource() {
             .build().toString()
         val item = JSONArray(fetchText(url)).optJSONObject(0)
             ?: throw IOException("Detail tidak ditemukan / not found — ${manga.url}")
-        val title = Jsoup.parse(item.optJSONObject("title")?.optString("rendered") ?: manga.title)
+        val title = Jsoup.parse(item.optJSONObject("title")?.optText("rendered").orEmpty() ?: manga.title)
             .text().trim()
-        val content = Jsoup.parse(item.optJSONObject("content")?.optString("rendered") ?: "")
+        val content = Jsoup.parse(item.optJSONObject("content")?.optText("rendered").orEmpty() ?: "")
             .text()
         fun field(label: String): String? =
             Regex("""$label\s*:\s*(.+?)(?=(?:Alternatif|Author|Status|Sinopsis)\s*:|$)""")
@@ -133,7 +134,7 @@ class BacaKomikPics : HttpSource() {
                 ).joinToString("\n\n").ifBlank { null }
                 val classes = item.optJSONArray("class_list") ?: JSONArray()
                 genre = (0 until classes.length()).mapNotNull { i ->
-                    classes.optString(i).takeIf { it.startsWith("genre-") }
+                    classes.optText(i).orEmpty().takeIf { it.startsWith("genre-") }
                         ?.removePrefix("genre-")?.replace('-', ' ')
                         ?.replaceFirstChar { it.uppercase() }
                 }.joinToString().ifBlank { null }
@@ -153,15 +154,15 @@ class BacaKomikPics : HttpSource() {
             val array = JSONArray(fetchText(searchUrl))
             (0 until array.length()).mapNotNull { i ->
                 val ch = array.optJSONObject(i) ?: return@mapNotNull null
-                val chapterSlug = ch.optString("slug")
+                val chapterSlug = ch.optText("slug").orEmpty()
                 if (!chapterSlug.startsWith("$slug-chapter")) return@mapNotNull null
                 SChapter.create().apply {
                     this.url = "/chapter/$chapterSlug/"
-                    name = Jsoup.parse(ch.optJSONObject("title")?.optString("rendered") ?: "")
+                    name = Jsoup.parse(ch.optJSONObject("title")?.optText("rendered").orEmpty() ?: "")
                         .text().trim().ifBlank { "Chapter" }
                     chapter_number = Regex("""chapter-(\d+(?:\.\d+)?)""")
                         .find(chapterSlug)?.groupValues?.get(1)?.toFloatOrNull() ?: -1f
-                    date_upload = parseDate(ch.optString("date"))
+                    date_upload = parseDate(ch.optText("date").orEmpty())
                 }
             }.distinctBy { it.url }
         } else {
@@ -180,7 +181,7 @@ class BacaKomikPics : HttpSource() {
             .build().toString()
         val item = JSONArray(fetchText(url)).optJSONObject(0)
             ?: throw IOException("Chapter tidak ditemukan / not found — ${chapter.url}")
-        val html = item.optJSONObject("content")?.optString("rendered") ?: ""
+        val html = item.optJSONObject("content")?.optText("rendered").orEmpty() ?: ""
         val urls = Jsoup.parse(html).select("img").mapNotNull { img ->
             img.attr("data-src").ifBlank { img.attr("src") }.ifBlank { null }
         }.distinct()
@@ -192,7 +193,7 @@ class BacaKomikPics : HttpSource() {
     override fun getChapterUrl(chapter: SChapter): String = baseUrl + chapter.url
 
     private suspend fun fetchText(url: String): String = try {
-        client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+        client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
     } catch (e: Exception) {
         throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
     }

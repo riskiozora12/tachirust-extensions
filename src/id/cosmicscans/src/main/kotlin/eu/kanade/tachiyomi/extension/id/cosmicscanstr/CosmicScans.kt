@@ -1,11 +1,12 @@
 package eu.kanade.tachiyomi.extension.id.cosmicscanstr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import android.util.Base64
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.POST
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -201,7 +202,7 @@ class CosmicScans : HttpSource() {
         val data = json.optJSONArray("data") ?: JSONArray()
         val cursor = json.optJSONObject("cursor")
         val hasNext = cursor?.optBoolean("hasNext") == true
-        nextCursor = cursor?.optString("nextCursor")?.takeIf { it.isNotBlank() && hasNext }
+        nextCursor = cursor?.optText("nextCursor").orEmpty()?.takeIf { it.isNotBlank() && hasNext }
             ?.let { key to it }
         val mangas = data.mapObjects { it.toSManga() }
         if (page == 1 && mangas.isEmpty()) {
@@ -215,7 +216,7 @@ class CosmicScans : HttpSource() {
         manga.title = optText("title").orEmpty()
         manga.thumbnail_url = optText("cover")
         manga.genre = optJSONArray("genres")?.let { arr ->
-            (0 until arr.length()).mapNotNull { arr.optString(it).takeIf { g -> g.isNotBlank() } }
+            (0 until arr.length()).mapNotNull { arr.optText(it).orEmpty().takeIf { g -> g.isNotBlank() } }
                 .joinToString()
         }?.takeIf { it.isNotBlank() }
         manga.status = parseStatus(optText("status"))
@@ -250,7 +251,7 @@ class CosmicScans : HttpSource() {
                     data.optText("sinopsis").orEmpty(),
                 ).filter { it.isNotBlank() }.joinToString("\n\n").takeIf { it.isNotBlank() }
                 created.genre = data.optJSONArray("genre")?.let { arr ->
-                    (0 until arr.length()).mapNotNull { arr.optString(it).takeIf { g -> g.isNotBlank() } }
+                    (0 until arr.length()).mapNotNull { arr.optText(it).orEmpty().takeIf { g -> g.isNotBlank() } }
                         .joinToString()
                 }?.takeIf { it.isNotBlank() }
                 created.status = parseStatus(data.optText("status"))
@@ -491,7 +492,7 @@ class CosmicScans : HttpSource() {
 
     private suspend fun fetchJson(url: String): JSONObject {
         val response = try {
-            client.newCall(GET(url, headers)).awaitSuccess()
+            client.newCall(GET(url, headers)).awaitSuccessRetry()
         } catch (e: Exception) {
             throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
         }
@@ -510,17 +511,10 @@ class CosmicScans : HttpSource() {
     }
 
     // The API sends explicit JSON nulls (redirect_link, author, artist,
-    // big_cover, ...). On older Android org.json, optString() turns an
-    // explicit null into the literal text "null", which is not blank:
-    // the chapter filter then treated every chapter as externally
-    // redirected and dropped all 642 Lookism chapters (user screenshot
-    // 28 Dec 2026, "0 bab"). Never read nullable fields with optString.
-    private fun JSONObject.optText(key: String): String? =
-        if (isNull(key)) {
-            null
-        } else {
-            optString(key).takeIf { it.isNotBlank() && it != "null" }
-        }
+    // big_cover, ...). Nullable fields go through the shared optText()
+    // (hostlock JsonText.kt): raw optString turned explicit null into
+    // the text "null" and dropped all 642 Lookism chapters ("0 bab",
+    // user screenshot 28 Dec 2026).
 
     private inline fun <T> JSONArray.mapObjects(transform: (JSONObject) -> T?): List<T> =
         (0 until length()).mapNotNull { optJSONObject(it)?.let(transform) }

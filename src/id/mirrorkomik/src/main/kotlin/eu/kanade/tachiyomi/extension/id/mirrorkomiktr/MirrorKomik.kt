@@ -1,9 +1,10 @@
 package eu.kanade.tachiyomi.extension.id.mirrorkomiktr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -282,12 +283,12 @@ class MirrorKomik : HttpSource() {
             .set("Accept", "application/json, text/javascript, */*; q=0.01")
             .build()
         val body = try {
-            client.newCall(GET(apiUrl, requestHeaders)).awaitSuccess().use { it.body.string() }
+            client.newCall(GET(apiUrl, requestHeaders)).awaitSuccessRetry().use { it.body.string() }
         } catch (e: Exception) {
             // One retry: 503/508 from this host is usually transient.
             delay(3_000)
             try {
-                client.newCall(GET(apiUrl, requestHeaders)).awaitSuccess().use { it.body.string() }
+                client.newCall(GET(apiUrl, requestHeaders)).awaitSuccessRetry().use { it.body.string() }
             } catch (e2: Exception) {
                 throw IOException("HTTP gagal / request failed: ${e2.message} — listchap", e2)
             }
@@ -298,7 +299,7 @@ class MirrorKomik : HttpSource() {
             throw IOException("Respons listchap bukan JSON / listchap is not JSON — $chapterUrl", e)
         }
         val urls = (0 until array.length())
-            .mapNotNull { array.optString(it).trim().ifBlank { null } }
+            .mapNotNull { array.optText(it).orEmpty().trim().ifBlank { null } }
             .mapNotNull { imgUrl(it) }
             .filter { !isAdOrLoader(it) }
             .distinct()
@@ -363,11 +364,11 @@ class MirrorKomik : HttpSource() {
         // 28 Dec 2026 while the same URL works seconds later).
         // One retry after a pause instead of an instant error.
         val body = try {
-            client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+            client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
         } catch (e: Exception) {
             delay(3_000)
             try {
-                client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+                client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
             } catch (e2: Exception) {
                 throw IOException("HTTP gagal / request failed: ${e2.message} — $url", e2)
             }

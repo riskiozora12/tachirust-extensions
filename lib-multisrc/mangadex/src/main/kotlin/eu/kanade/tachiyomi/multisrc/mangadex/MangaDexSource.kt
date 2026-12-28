@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.multisrc.mangadex
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import android.app.Application
 import android.content.Context
@@ -254,7 +255,7 @@ abstract class MangaDexSource(override val lang: String) : HttpSource(), Configu
         // Deterministic fallback only: never an arbitrary first JSON key
         // (that showed German descriptions / Korean titles in EN source).
         for (key in listOf(lang, "en", "ja-ro", "ko-ro", "zh-ro")) {
-            obj.optString(key).takeIf { it.isNotBlank() }?.let { return it }
+            obj.optText(key).orEmpty().takeIf { it.isNotBlank() }?.let { return it }
         }
         return null
     }
@@ -269,11 +270,11 @@ abstract class MangaDexSource(override val lang: String) : HttpSource(), Configu
         for (i in 0 until relationships.length()) {
             val rel = relationships.getJSONObject(i)
             val relAttrs = rel.optJSONObject("attributes") ?: continue
-            when (rel.optString("type")) {
-                "cover_art" -> cover = relAttrs.optString("fileName").takeIf { it.isNotBlank() }
+            when (rel.optText("type").orEmpty()) {
+                "cover_art" -> cover = relAttrs.optText("fileName").orEmpty().takeIf { it.isNotBlank() }
                     ?.let { "https://uploads.mangadex.org/covers/$id/$it.256.jpg" }
-                "author" -> relAttrs.optString("name").takeIf { it.isNotBlank() }?.let(authors::add)
-                "artist" -> relAttrs.optString("name").takeIf { it.isNotBlank() }?.let(artists::add)
+                "author" -> relAttrs.optText("name").orEmpty().takeIf { it.isNotBlank() }?.let(authors::add)
+                "artist" -> relAttrs.optText("name").orEmpty().takeIf { it.isNotBlank() }?.let(artists::add)
             }
         }
         val tags = attrs.optJSONArray("tags") ?: JSONArray()
@@ -297,16 +298,16 @@ abstract class MangaDexSource(override val lang: String) : HttpSource(), Configu
             // lib 1.6 has only a genre string: fold demographic, origin,
             // year and content rating in so website metadata is not lost.
             val extra = listOfNotNull(
-                attrs.optString("publicationDemographic").takeIf { it.isNotBlank() && it != "null" }
+                attrs.optText("publicationDemographic").orEmpty().takeIf { it.isNotBlank() && it != "null" }
                     ?.replaceFirstChar { it.uppercase() },
-                attrs.optString("originalLanguage").takeIf { it.isNotBlank() }
+                attrs.optText("originalLanguage").orEmpty().takeIf { it.isNotBlank() }
                     ?.let { "Origin: $it" },
                 attrs.optInt("year", 0).takeIf { it > 0 }?.toString(),
-                attrs.optString("contentRating").takeIf { it == "suggestive" }
+                attrs.optText("contentRating").orEmpty().takeIf { it == "suggestive" }
                     ?.replaceFirstChar { it.uppercase() },
             )
             genre = (genres + extra).joinToString().takeIf { it.isNotBlank() }
-            status = when (attrs.optString("status")) {
+            status = when (attrs.optText("status").orEmpty()) {
                 "ongoing" -> SManga.ONGOING
                 "completed" -> SManga.COMPLETED
                 "hiatus" -> SManga.ON_HIATUS
@@ -319,22 +320,22 @@ abstract class MangaDexSource(override val lang: String) : HttpSource(), Configu
 
     private fun parseChapter(data: JSONObject): SChapter {
         val attrs = data.getJSONObject("attributes")
-        val volume = attrs.optString("volume").takeIf { it.isNotBlank() && it != "null" }
-        val chapter = attrs.optString("chapter").takeIf { it.isNotBlank() && it != "null" }
-        val title = attrs.optString("title").takeIf { it.isNotBlank() && it != "null" }
+        val volume = attrs.optText("volume").orEmpty().takeIf { it.isNotBlank() && it != "null" }
+        val chapter = attrs.optText("chapter").orEmpty().takeIf { it.isNotBlank() && it != "null" }
+        val title = attrs.optText("title").orEmpty().takeIf { it.isNotBlank() && it != "null" }
         val relationships = data.optJSONArray("relationships") ?: JSONArray()
         val groups = mutableListOf<String>()
         for (i in 0 until relationships.length()) {
             val rel = relationships.getJSONObject(i)
-            if (rel.optString("type") == "scanlation_group") {
-                rel.optJSONObject("attributes")?.optString("name")
+            if (rel.optText("type").orEmpty() == "scanlation_group") {
+                rel.optJSONObject("attributes")?.optText("name").orEmpty()
                     ?.takeIf { it.isNotBlank() }?.let(groups::add)
             }
         }
         return SChapter.create().apply {
             url = data.getString("id")
-            val external = !attrs.optString("externalUrl").isNullOrBlank() &&
-                attrs.optString("externalUrl") != "null"
+            val external = !attrs.optText("externalUrl").orEmpty().isNullOrBlank() &&
+                attrs.optText("externalUrl").orEmpty() != "null"
             name = buildString {
                 if (external) append("[External] ")
                 if (volume != null) append("Vol. $volume ")
@@ -351,7 +352,7 @@ abstract class MangaDexSource(override val lang: String) : HttpSource(), Configu
                 // SimpleDateFormat, not java.time: minSdk 21 has no java.time.
                 SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US)
                     .apply { timeZone = TimeZone.getTimeZone("UTC") }
-                    .parse(attrs.optString("publishAt"))?.time ?: 0L
+                    .parse(attrs.optText("publishAt").orEmpty())?.time ?: 0L
             }.getOrDefault(0L)
         }
     }

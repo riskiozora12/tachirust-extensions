@@ -1,9 +1,10 @@
 package eu.kanade.tachiyomi.extension.id.soulscanstr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -99,7 +100,7 @@ class SoulScans : HttpSource() {
         val data = json.optJSONArray("data") ?: JSONArray()
         val mangas = (0 until data.length()).mapNotNull { i ->
             val item = data.optJSONObject(i) ?: return@mapNotNull null
-            if (item.optString("primary_genre").lowercase(Locale.ROOT) in excluded) {
+            if (item.optText("primary_genre").orEmpty().lowercase(Locale.ROOT) in excluded) {
                 return@mapNotNull null
             }
             parseManga(item)
@@ -111,17 +112,17 @@ class SoulScans : HttpSource() {
     }
 
     private fun parseManga(item: JSONObject): SManga? {
-        val slug = item.optString("slug")
-        val title = item.optString("title")
+        val slug = item.optText("slug").orEmpty()
+        val title = item.optText("title").orEmpty()
         if (slug.isBlank() || title.isBlank()) return null
         return SManga.create().also { created ->
             created.url = "/comic/$slug"
             created.title = title
-            created.thumbnail_url = imageUrl(item.optString("poster_image_url"))
-            created.author = item.optString("author_name").ifBlank { null }
-            created.genre = listOf(item.optString("primary_genre"), item.optString("comic_subtype"))
+            created.thumbnail_url = imageUrl(item.optText("poster_image_url").orEmpty())
+            created.author = item.optText("author_name").orEmpty().ifBlank { null }
+            created.genre = listOf(item.optText("primary_genre").orEmpty(), item.optText("comic_subtype").orEmpty())
                 .filter { it.isNotBlank() }.joinToString().ifBlank { null }
-            created.status = parseStatus(item.optString("comic_status").ifBlank { item.optString("series_status") })
+            created.status = parseStatus(item.optText("comic_status").orEmpty().ifBlank { item.optText("series_status").orEmpty() })
         }
     }
 
@@ -152,29 +153,29 @@ class SoulScans : HttpSource() {
         if (!fetchDetails && !fetchChapters) return SMangaUpdate(manga, chapters)
         val slug = manga.url.trimEnd('/').substringAfterLast('/')
         val json = apiGet("$baseUrl/api/series/comic/$slug")
-        if (json.optString("slug").isBlank()) {
+        if (json.optText("slug").orEmpty().isBlank()) {
             throw IOException("Detail tidak ditemukan / series not found — ${manga.url}")
         }
         val details = if (fetchDetails) {
             val genres = json.optJSONArray("genres") ?: JSONArray()
             val genreNames = (0 until genres.length()).mapNotNull { i ->
-                genres.optJSONObject(i)?.optString("name")?.ifBlank { null }
+                genres.optJSONObject(i)?.optText("name").orEmpty()?.ifBlank { null }
             }
             SManga.create().also { created ->
                 created.url = manga.url
-                created.title = json.optString("title").ifBlank { manga.title }
-                created.thumbnail_url = imageUrl(json.optString("poster_image_url")) ?: manga.thumbnail_url
-                created.author = json.optString("author_name").ifBlank { null }
-                created.artist = json.optString("artist_name").ifBlank { null }
+                created.title = json.optText("title").orEmpty().ifBlank { manga.title }
+                created.thumbnail_url = imageUrl(json.optText("poster_image_url").orEmpty()) ?: manga.thumbnail_url
+                created.author = json.optText("author_name").orEmpty().ifBlank { null }
+                created.artist = json.optText("artist_name").orEmpty().ifBlank { null }
                 created.description = listOfNotNull(
-                    json.optString("synopsis").ifBlank { null },
-                    json.optString("alternative_titles").takeIf { it.isNotBlank() && it != "null" }
+                    json.optText("synopsis").orEmpty().ifBlank { null },
+                    json.optText("alternative_titles").orEmpty().takeIf { it.isNotBlank() && it != "null" }
                         ?.let { "Judul alternatif: $it" },
                 ).joinToString("\n\n").ifBlank { null }
-                created.genre = (genreNames + listOfNotNull(json.optString("comic_subtype").ifBlank { null }))
+                created.genre = (genreNames + listOfNotNull(json.optText("comic_subtype").orEmpty().ifBlank { null }))
                     .joinToString().ifBlank { null }
                 created.status = parseStatus(
-                    json.optString("comic_status").ifBlank { json.optString("series_status") },
+                    json.optText("comic_status").orEmpty().ifBlank { json.optText("series_status").orEmpty() },
                 )
             }
         } else {
@@ -184,17 +185,17 @@ class SoulScans : HttpSource() {
             val units = json.optJSONArray("units") ?: JSONArray()
             (0 until units.length()).mapNotNull { i ->
                 val unit = units.optJSONObject(i) ?: return@mapNotNull null
-                val unitSlug = unit.optString("slug")
+                val unitSlug = unit.optText("slug").orEmpty()
                 if (unitSlug.isBlank()) return@mapNotNull null
-                val number = unit.optString("number").toFloatOrNull()
+                val number = unit.optText("number").orEmpty().toFloatOrNull()
                 SChapter.create().also { created ->
                     created.url = "/comic/$slug/chapter/$unitSlug"
-                    val label = unit.optString("title").ifBlank {
+                    val label = unit.optText("title").orEmpty().ifBlank {
                         "Chapter ${number?.let { trimNumber(it) } ?: unitSlug}"
                     }
                     created.name = if (unit.optBoolean("is_locked")) "$label 🔒" else label
                     created.chapter_number = number ?: -1f
-                    created.date_upload = parseIsoDate(unit.optString("created_at"))
+                    created.date_upload = parseIsoDate(unit.optText("created_at").orEmpty())
                 }
             }.distinctBy { it.url }
         } else {
@@ -221,7 +222,7 @@ class SoulScans : HttpSource() {
         }
         val pages = chapterJson.optJSONArray("pages") ?: JSONArray()
         val urls = (0 until pages.length()).mapNotNull { i ->
-            imageUrl(pages.optJSONObject(i)?.optString("image_url").orEmpty())
+            imageUrl(pages.optJSONObject(i)?.optText("image_url").orEmpty().orEmpty())
         }
         if (urls.isEmpty()) {
             throw IOException("Tidak ada halaman gambar / no page images — ${chapter.url}")
@@ -234,7 +235,7 @@ class SoulScans : HttpSource() {
 
     private suspend fun apiGet(url: String): JSONObject {
         val body = try {
-            client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+            client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
         } catch (e: Exception) {
             throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
         }

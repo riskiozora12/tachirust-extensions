@@ -1,9 +1,10 @@
 package eu.kanade.tachiyomi.extension.id.kumapoitr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -126,7 +127,7 @@ class KumaPoi : HttpSource() {
         val items = json.optJSONArray("items") ?: JSONArray()
         val mangas = (0 until items.length()).mapNotNull { i ->
             val item = items.optJSONObject(i) ?: return@mapNotNull null
-            val genres = item.optString("genres")
+            val genres = item.optText("genres").orEmpty()
             if (excluded.isNotEmpty() &&
                 genres.split(",").any { it.trim().lowercase(Locale.ROOT) in excluded }
             ) {
@@ -139,18 +140,18 @@ class KumaPoi : HttpSource() {
     }
 
     private fun parseManga(item: JSONObject): SManga? {
-        val slug = item.optString("slug")
-        val title = item.optString("title")
+        val slug = item.optText("slug").orEmpty()
+        val title = item.optText("title").orEmpty()
         if (slug.isBlank() || title.isBlank()) return null
         return SManga.create().apply {
             url = "/manga/$slug"
             this.title = title
-            thumbnail_url = absolute(item.optString("cover_image"))
-            author = item.optString("author").ifBlank { null }
-            genre = listOf(item.optString("genres"), item.optString("type"))
+            thumbnail_url = absolute(item.optText("cover_image").orEmpty())
+            author = item.optText("author").orEmpty().ifBlank { null }
+            genre = listOf(item.optText("genres").orEmpty(), item.optText("type").orEmpty())
                 .filter { it.isNotBlank() }.joinToString()
                 .ifBlank { null }
-            status = parseStatus(item.optString("status"))
+            status = parseStatus(item.optText("status").orEmpty())
         }
     }
 
@@ -187,21 +188,21 @@ class KumaPoi : HttpSource() {
         val details = if (fetchDetails) {
             SManga.create().apply {
                 url = manga.url
-                title = series.optString("title").ifBlank { manga.title }
-                thumbnail_url = absolute(series.optString("cover_image")) ?: manga.thumbnail_url
-                author = series.optString("author").ifBlank { null }
-                artist = series.optString("artist").ifBlank { null }
+                title = series.optText("title").orEmpty().ifBlank { manga.title }
+                thumbnail_url = absolute(series.optText("cover_image").orEmpty()) ?: manga.thumbnail_url
+                author = series.optText("author").orEmpty().ifBlank { null }
+                artist = series.optText("artist").orEmpty().ifBlank { null }
                 description = listOfNotNull(
-                    series.optString("synopsis").ifBlank { null },
-                    series.optString("alt_title").ifBlank { null }
+                    series.optText("synopsis").orEmpty().ifBlank { null },
+                    series.optText("alt_title").orEmpty().ifBlank { null }
                         ?.let { "Judul alternatif: $it" },
                 ).joinToString("\n\n").ifBlank { null }
                 genre = listOf(
-                    series.optString("genres"),
-                    series.optString("type"),
-                    series.optString("released"),
+                    series.optText("genres").orEmpty(),
+                    series.optText("type").orEmpty(),
+                    series.optText("released").orEmpty(),
                 ).filter { it.isNotBlank() }.joinToString().ifBlank { null }
-                status = parseStatus(series.optString("status"))
+                status = parseStatus(series.optText("status").orEmpty())
                 initialized = true
             }
         } else {
@@ -211,13 +212,13 @@ class KumaPoi : HttpSource() {
             val array = json.optJSONArray("chapters") ?: JSONArray()
             (0 until array.length()).mapNotNull { i ->
                 val ch = array.optJSONObject(i) ?: return@mapNotNull null
-                val number = ch.optString("chapter_number")
+                val number = ch.optText("chapter_number").orEmpty()
                 if (number.isBlank()) return@mapNotNull null
                 SChapter.create().apply {
                     url = "/read/$slug/chapter-$number"
-                    name = ch.optString("title").ifBlank { "Chapter $number" }
+                    name = ch.optText("title").orEmpty().ifBlank { "Chapter $number" }
                     chapter_number = number.toFloatOrNull() ?: -1f
-                    date_upload = parseIsoDate(ch.optString("published_at"))
+                    date_upload = parseIsoDate(ch.optText("published_at").orEmpty())
                 }
             }.distinctBy { it.url }
         } else {
@@ -242,7 +243,7 @@ class KumaPoi : HttpSource() {
         val json = apiGet("$baseUrl/api/read/$slug/$number")
         val images = json.optJSONObject("chapter")?.optJSONArray("images") ?: JSONArray()
         val urls = (0 until images.length()).mapNotNull { i ->
-            absolute(images.optString(i))
+            absolute(images.optText(i).orEmpty())
         }
         if (urls.isEmpty()) {
             throw IOException("Tidak ada halaman gambar / no page images — ${chapter.url}")
@@ -259,7 +260,7 @@ class KumaPoi : HttpSource() {
 
     private suspend fun apiGet(url: String): JSONObject {
         val body = try {
-            client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+            client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
         } catch (e: Exception) {
             throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
         }

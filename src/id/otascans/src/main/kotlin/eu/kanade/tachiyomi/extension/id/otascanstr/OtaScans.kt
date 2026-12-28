@@ -1,11 +1,12 @@
 package eu.kanade.tachiyomi.extension.id.otascanstr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import android.util.Base64
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.POST
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -164,7 +165,7 @@ class OtaScans : HttpSource() {
             val ajaxUrl = url.trimEnd('/') + "/ajax/chapters/?t=1"
             val html = try {
                 client.newCall(POST(ajaxUrl, headers, FormBody.Builder().build()))
-                    .awaitSuccess().use { it.body.string() }
+                    .awaitSuccessRetry().use { it.body.string() }
             } catch (e: Exception) {
                 throw IOException("Chapter AJAX gagal / chapter AJAX failed: ${e.message} — $url", e)
             }
@@ -235,7 +236,7 @@ class OtaScans : HttpSource() {
             }
             val array = JSONArray(arrayText)
             (0 until array.length()).mapNotNull { i ->
-                imgUrl(array.optString(i).replace("\\/", "/"))
+                imgUrl(array.optText(i).orEmpty().replace("\\/", "/"))
             }.distinct()
         } catch (e: Exception) {
             throw IOException("Gagal dekripsi reader / reader decrypt failed: ${e.message} — $url", e)
@@ -272,7 +273,7 @@ class OtaScans : HttpSource() {
     }
 
     private suspend fun fetchText(url: String): String = try {
-        client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+        client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
     } catch (e: Exception) {
         throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
     }

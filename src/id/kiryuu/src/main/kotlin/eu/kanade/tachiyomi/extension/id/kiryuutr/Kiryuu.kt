@@ -1,10 +1,10 @@
 package eu.kanade.tachiyomi.extension.id.kiryuutr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.POST
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -83,7 +83,7 @@ class Kiryuu : HttpSource() {
 
     private suspend fun fetchDocument(url: String): Document {
         val response = try {
-            client.newCall(GET(url, headers)).awaitSuccess()
+            client.newCall(GET(url, headers)).awaitSuccessRetry()
         } catch (e: Exception) {
             throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
         }
@@ -186,7 +186,7 @@ class Kiryuu : HttpSource() {
     private suspend fun fetchSearchNonce(): String {
         val url = "$baseUrl/wp-admin/admin-ajax.php?type=search_form&action=get_nonce"
         val html = try {
-            client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+            client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
         } catch (e: Exception) {
             throw IOException("Nonce pencarian gagal / search nonce failed: ${e.message} — $url", e)
         }
@@ -222,7 +222,7 @@ class Kiryuu : HttpSource() {
             .build()
         val url = "$baseUrl/wp-admin/admin-ajax.php?action=advanced_search"
         val html = try {
-            client.newCall(POST(url, headers, body)).awaitSuccess().use { it.body.string() }
+            client.newCall(POST(url, headers, body)).awaitSuccessRetry().use { it.body.string() }
         } catch (e: Exception) {
             throw IOException("Pencarian gagal / search failed: ${e.message} — $url", e)
         }

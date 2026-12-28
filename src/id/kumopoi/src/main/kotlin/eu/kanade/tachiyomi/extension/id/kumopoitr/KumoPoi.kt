@@ -1,10 +1,11 @@
 package eu.kanade.tachiyomi.extension.id.kumopoitr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.POST
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -211,25 +212,25 @@ class KumoPoi : HttpSource() {
     }
 
     private fun parseManga(item: JSONObject): SManga? {
-        val slug = item.optString("slug")
-        val title = item.optString("title").trim()
+        val slug = item.optText("slug").orEmpty()
+        val title = item.optText("title").orEmpty().trim()
         if (slug.isBlank() || title.isBlank()) return null
         return SManga.create().apply {
             url = "/comic/$slug"
             this.title = title
             thumbnail_url = coverUrl(
-                item.optString("coverMedium").ifBlank { item.optString("cover") },
+                item.optText("coverMedium").orEmpty().ifBlank { item.optText("cover").orEmpty() },
             )
-            genre = (listOf(item.optString("type")) + genreNames(item))
+            genre = (listOf(item.optText("type").orEmpty()) + genreNames(item))
                 .filter { it.isNotBlank() }.joinToString().ifBlank { null }
-            status = parseStatus(item.optString("status"))
+            status = parseStatus(item.optText("status").orEmpty())
         }
     }
 
     private fun genreNames(item: JSONObject): List<String> {
         val array = item.optJSONArray("genres") ?: return emptyList()
         return (0 until array.length()).mapNotNull { i ->
-            array.optJSONObject(i)?.optString("name")?.ifBlank { null }
+            array.optJSONObject(i)?.optText("name").orEmpty()?.ifBlank { null }
         }
     }
 
@@ -267,28 +268,28 @@ class KumoPoi : HttpSource() {
                 ?: throw IOException("Detail tidak ditemukan / series not found — ${manga.url}")
             SManga.create().apply {
                 url = manga.url
-                title = data.optString("title").trim().ifBlank { manga.title }
+                title = data.optText("title").orEmpty().trim().ifBlank { manga.title }
                 thumbnail_url = coverUrl(
-                    data.optString("coverMedium").ifBlank { data.optString("cover") },
+                    data.optText("coverMedium").orEmpty().ifBlank { data.optText("cover").orEmpty() },
                 ) ?: manga.thumbnail_url
-                author = data.optString("author").ifBlank { null }
-                artist = data.optString("artist").ifBlank { null }
+                author = data.optText("author").orEmpty().ifBlank { null }
+                artist = data.optText("artist").orEmpty().ifBlank { null }
                 val altTitles = data.optJSONArray("altTitles")?.let { array ->
                     (0 until array.length()).mapNotNull { i ->
-                        array.optString(i).ifBlank { null }
+                        array.optText(i).orEmpty().ifBlank { null }
                     }
                 }.orEmpty()
                 description = listOfNotNull(
-                    data.optString("description").ifBlank { null },
+                    data.optText("description").orEmpty().ifBlank { null },
                     altTitles.takeIf { it.isNotEmpty() }
                         ?.let { "Judul alternatif: " + it.joinToString(", ") },
                 ).joinToString("\n\n").ifBlank { null }
                 genre = (listOf(
-                    data.optString("type"),
+                    data.optText("type").orEmpty(),
                     if (data.optInt("year") > 0) data.optInt("year").toString() else "",
                 ) + genreNames(data))
                     .filter { it.isNotBlank() }.joinToString().ifBlank { null }
-                status = parseStatus(data.optString("status"))
+                status = parseStatus(data.optText("status").orEmpty())
                 initialized = true
             }
         } else {
@@ -300,15 +301,15 @@ class KumoPoi : HttpSource() {
             val array = data?.optJSONArray("chapters") ?: JSONArray()
             (0 until array.length()).mapNotNull { i ->
                 val chapter = array.optJSONObject(i) ?: return@mapNotNull null
-                val id = chapter.optString("id")
-                val number = chapter.optString("number")
+                val id = chapter.optText("id").orEmpty()
+                val number = chapter.optText("number").orEmpty()
                 if (id.isBlank() || number.isBlank()) return@mapNotNull null
-                val label = chapter.optString("title").ifBlank { "Chapter $number" }
+                val label = chapter.optText("title").orEmpty().ifBlank { "Chapter $number" }
                 SChapter.create().apply {
                     url = "/comic/$slug/chapter/$id"
                     name = if (chapter.optBoolean("isLocked")) "$label 🔒" else label
                     chapter_number = number.toFloatOrNull() ?: -1f
-                    date_upload = parseIsoDate(chapter.optString("publishedAt"))
+                    date_upload = parseIsoDate(chapter.optText("publishedAt").orEmpty())
                 }
             }.distinctBy { it.url }
                 .sortedByDescending { it.chapter_number }
@@ -329,8 +330,8 @@ class KumoPoi : HttpSource() {
         val chapterId = chapter.url.trimEnd('/').substringAfterLast('/')
         val challengeData = apiGet("$baseUrl/api/reader/challenge")
             .optJSONObject("data")
-        val challenge = challengeData?.optString("challenge").orEmpty()
-        val salt = challengeData?.optString("salt").orEmpty()
+        val challenge = challengeData?.optText("challenge").orEmpty().orEmpty()
+        val salt = challengeData?.optText("salt").orEmpty().orEmpty()
         val difficulty = challengeData?.optInt("difficulty", 0) ?: 0
         val nonce = if (salt.isNotBlank() && difficulty > 0) {
             solvePow(salt, difficulty)
@@ -346,7 +347,7 @@ class KumoPoi : HttpSource() {
         val manifest = try {
             val text = client.newCall(
                 POST("$baseUrl/api/reader/manifest", apiHeaders(), body),
-            ).awaitSuccess().use { it.body.string() }
+            ).awaitSuccessRetry().use { it.body.string() }
             JSONObject(text)
         } catch (e: Exception) {
             throw IOException(
@@ -364,13 +365,13 @@ class KumoPoi : HttpSource() {
         val urls = (0 until pages.length()).mapNotNull { i ->
             val page = pages.optJSONObject(i) ?: return@mapNotNull null
             // Halaman dummy = challenge ditolak server (honeypot).
-            if (page.optString("id").startsWith("dummy")) return@mapNotNull null
-            val token = page.optString("token")
+            if (page.optText("id").orEmpty().startsWith("dummy")) return@mapNotNull null
+            val token = page.optText("token").orEmpty()
             if (token.isBlank()) return@mapNotNull null
             if (token.startsWith("http")) {
                 token
             } else {
-                val mode = page.optString("mode").ifBlank { "r2" }
+                val mode = page.optText("mode").orEmpty().ifBlank { "r2" }
                 "$baseUrl/api/reader/media?token=" +
                     URLEncoder.encode(token, "UTF-8") + "&mode=$mode"
             }
@@ -406,7 +407,7 @@ class KumoPoi : HttpSource() {
 
     private suspend fun apiGet(url: String): JSONObject {
         val body = try {
-            client.newCall(GET(url, apiHeaders())).awaitSuccess()
+            client.newCall(GET(url, apiHeaders())).awaitSuccessRetry()
                 .use { it.body.string() }
         } catch (e: Exception) {
             throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)

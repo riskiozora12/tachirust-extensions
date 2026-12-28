@@ -1,9 +1,10 @@
 package eu.kanade.tachiyomi.extension.id.komikutr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -38,14 +39,14 @@ class Komiku : HttpSource() {
 
     private suspend fun fetchJson(url: String): JSONObject {
         val response = try {
-            client.newCall(GET(url, headers)).awaitSuccess()
+            client.newCall(GET(url, headers)).awaitSuccessRetry()
         } catch (e: Exception) {
             throw IOException("HTTP gagal: ${e.message} — $url", e)
         }
         response.use {
             val body = it.body.string()
             if (!it.isSuccessful) {
-                val msg = runCatching { JSONObject(body).optString("message") }.getOrNull()
+                val msg = runCatching { JSONObject(body).optText("message").orEmpty() }.getOrNull()
                 throw IOException("HTTP ${it.code}${msg?.let { m -> " $m" } ?: ""} — $url")
             }
             if (body.isBlank()) throw IOException("Respons kosong — $url")
@@ -122,8 +123,8 @@ class Komiku : HttpSource() {
         val items = json.optJSONArray("items") ?: JSONArray()
         val list = (0 until items.length()).mapNotNull { i ->
             val item = items.optJSONObject(i) ?: return@mapNotNull null
-            val slug = item.optString("slug")
-            val title = item.optString("title")
+            val slug = item.optText("slug").orEmpty()
+            val title = item.optText("title").orEmpty()
             if (slug.isBlank() || title.isBlank()) return@mapNotNull null
             SManga.create().apply {
                 url = "/manga/$slug"
@@ -142,13 +143,13 @@ class Komiku : HttpSource() {
         val variants = item.optJSONObject("thumbnail")?.optJSONObject("variants") ?: return null
         val keys = variants.keys().asSequence().toList()
         val best = keys.maxByOrNull { it.removePrefix("w").toIntOrNull() ?: 0 } ?: return null
-        return variants.optString(best).takeIf { it.startsWith("http") }
+        return variants.optText(best).orEmpty().takeIf { it.startsWith("http") }
     }
 
     private fun genreSlugs(item: JSONObject): List<String> {
         val genres = item.optJSONArray("genres") ?: return emptyList()
         return (0 until genres.length()).mapNotNull {
-            genres.optJSONObject(it)?.optString("slug")?.takeIf { s -> s.isNotBlank() }
+            genres.optJSONObject(it)?.optText("slug").orEmpty()?.takeIf { s -> s.isNotBlank() }
         }
     }
 
@@ -173,20 +174,20 @@ class Komiku : HttpSource() {
             ?: throw IOException("Detail tidak ditemukan — $slug")
         val genres = comic.optJSONArray("genres")?.let { arr ->
             (0 until arr.length()).mapNotNull {
-                arr.optJSONObject(it)?.optString("name")?.takeIf { n -> n.isNotBlank() }
+                arr.optJSONObject(it)?.optText("name").orEmpty()?.takeIf { n -> n.isNotBlank() }
             }
         } ?: emptyList()
-        val type = comic.optJSONObject("type")?.optString("name")
+        val type = comic.optJSONObject("type")?.optText("name").orEmpty()
         return SManga.create().apply {
             url = manga.url
-            title = comic.optString("title").ifBlank { manga.title }
+            title = comic.optText("title").orEmpty().ifBlank { manga.title }
             thumbnail_url = coverUrl(comic) ?: manga.thumbnail_url
-            author = comic.optJSONObject("creator")?.optString("name")?.takeIf { it.isNotBlank() }
-            description = comic.optString("synopsis").ifBlank { comic.optString("summary") }
+            author = comic.optJSONObject("creator")?.optText("name").orEmpty()?.takeIf { it.isNotBlank() }
+            description = comic.optText("synopsis").orEmpty().ifBlank { comic.optText("summary").orEmpty() }
                 .takeIf { it.isNotBlank() }
             genre = (genres + listOfNotNull(type?.takeIf { it.isNotBlank() })).distinct()
                 .joinToString().takeIf { it.isNotBlank() }
-            status = when (comic.optJSONObject("status")?.optString("slug")) {
+            status = when (comic.optJSONObject("status")?.optText("slug").orEmpty()) {
                 "ongoing" -> SManga.ONGOING
                 "completed" -> SManga.COMPLETED
                 "hiatus" -> SManga.ON_HIATUS
@@ -208,7 +209,7 @@ class Komiku : HttpSource() {
                 url = "/$slug-chapter-$label"
                 name = "Chapter $label" + if (ch.optBoolean("is_premium")) " [Premium]" else ""
                 chapter_number = number.toFloat()
-                date_upload = parseIso(ch.optString("published_at"))
+                date_upload = parseIso(ch.optText("published_at").orEmpty())
             }
         }.reversed() // API ascending, host expects descending
         if (list.isEmpty()) throw IOException("Tidak ada chapter ditemukan — $slug")
@@ -242,7 +243,7 @@ class Komiku : HttpSource() {
         val pages = json.optJSONArray("pages") ?: JSONArray()
         // Keep array order; long pages split into parts with same page_number.
         val images = (0 until pages.length()).mapNotNull { i ->
-            pages.optJSONObject(i)?.optString("src")?.takeIf { it.startsWith("http") }
+            pages.optJSONObject(i)?.optText("src").orEmpty()?.takeIf { it.startsWith("http") }
         }
         if (images.isEmpty()) throw IOException("Tidak ada halaman gambar — ${chapter.url}")
         return images.mapIndexed { index, imageUrl -> Page(index, getChapterUrl(chapter), imageUrl) }

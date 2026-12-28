@@ -1,9 +1,10 @@
 package eu.kanade.tachiyomi.extension.id.mikorokutr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -86,8 +87,8 @@ class MikoRoku : HttpSource() {
             }
         }
         val items = catalog().filter { item ->
-            val title = item.optString("title")
-            val alt = item.optString("altTitle")
+            val title = item.optText("title").orEmpty()
+            val alt = item.optText("altTitle").orEmpty()
             val genres = stringList(item.optJSONArray("genres"))
                 .map { it.lowercase(Locale.ROOT) }.toSet()
             (query.isBlank() || title.contains(query, true) || alt.contains(query, true)) &&
@@ -110,7 +111,7 @@ class MikoRoku : HttpSource() {
         val array = json.optJSONArray("manga") ?: JSONArray()
         return (0 until array.length()).mapNotNull { i ->
             val item = array.optJSONObject(i) ?: return@mapNotNull null
-            val type = item.optString("type")
+            val type = item.optText("type").orEmpty()
             if (type.contains("novel", true) || item.optBoolean("isDraft")) {
                 null
             } else {
@@ -120,18 +121,18 @@ class MikoRoku : HttpSource() {
     }
 
     private fun parseManga(item: JSONObject): SManga? {
-        val slug = item.optString("slug").ifBlank { item.optString("id") }
-        val title = item.optString("title")
+        val slug = item.optText("slug").orEmpty().ifBlank { item.optText("id").orEmpty() }
+        val title = item.optText("title").orEmpty()
         if (slug.isBlank() || title.isBlank()) return null
         return SManga.create().apply {
             url = "/series/$slug"
             this.title = title
-            thumbnail_url = item.optString("cover").ifBlank { item.optString("img") }
+            thumbnail_url = item.optText("cover").orEmpty().ifBlank { item.optText("img").orEmpty() }
                 .ifBlank { null }
-            author = item.optString("author").ifBlank { null }
-            artist = item.optString("artist").ifBlank { null }
+            author = item.optText("author").orEmpty().ifBlank { null }
+            artist = item.optText("artist").orEmpty().ifBlank { null }
             genre = stringList(item.optJSONArray("genres")).joinToString().ifBlank { null }
-            status = parseStatus(item.optString("status"))
+            status = parseStatus(item.optText("status").orEmpty())
         }
     }
 
@@ -144,15 +145,15 @@ class MikoRoku : HttpSource() {
         if (!fetchDetails && !fetchChapters) return SMangaUpdate(manga, chapters)
         val slug = manga.url.trimEnd('/').substringAfterLast('/')
         val item = catalog().firstOrNull {
-            it.optString("slug") == slug || it.optString("id") == slug
+            it.optText("slug").orEmpty() == slug || it.optText("id").orEmpty() == slug
         }
-        val title = item?.optString("title")?.ifBlank { null } ?: manga.title
+        val title = item?.optText("title").orEmpty()?.ifBlank { null } ?: manga.title
         val details = if (fetchDetails) {
             if (item != null) {
                 parseManga(item)?.apply {
                     description = listOfNotNull(
-                        item.optString("desc").ifBlank { null },
-                        item.optString("altTitle").ifBlank { null }
+                        item.optText("desc").orEmpty().ifBlank { null },
+                        item.optText("altTitle").orEmpty().ifBlank { null }
                             ?.let { "Judul alternatif: $it" },
                     ).joinToString("\n\n").ifBlank { null }
                     initialized = true
@@ -187,7 +188,7 @@ class MikoRoku : HttpSource() {
             if (entries.length() == 0) break
             for (i in 0 until entries.length()) {
                 val entry = entries.optJSONObject(i) ?: continue
-                val entryTitle = entry.optJSONObject("title")?.optString("\$t")?.trim().orEmpty()
+                val entryTitle = entry.optJSONObject("title")?.optText("\$t").orEmpty()?.trim().orEmpty()
                 val normalized = normalize(entryTitle)
                 if (normalizedTitle.length >= 8 && !normalized.contains(normalizedTitle) &&
                     normalizedSlug.length >= 8 && !normalized.contains(normalizedSlug)
@@ -200,7 +201,7 @@ class MikoRoku : HttpSource() {
                 var href = ""
                 for (j in 0 until links.length()) {
                     val link = links.optJSONObject(j) ?: continue
-                    if (link.optString("rel") == "alternate") href = link.optString("href")
+                    if (link.optText("rel").orEmpty() == "alternate") href = link.optText("href").orEmpty()
                 }
                 if (href.isBlank()) continue
                 chapters += SChapter.create().also { chapter ->
@@ -208,7 +209,7 @@ class MikoRoku : HttpSource() {
                     chapter.name = "Chapter $number"
                     chapter.chapter_number = number.toFloatOrNull() ?: -1f
                     chapter.date_upload = parseIsoDate(
-                        entry.optJSONObject("published")?.optString("\$t").orEmpty(),
+                        entry.optJSONObject("published")?.optText("\$t").orEmpty().orEmpty(),
                     )
                 }
             }
@@ -250,7 +251,7 @@ class MikoRoku : HttpSource() {
     private fun stringList(array: JSONArray?): List<String> {
         if (array == null) return emptyList()
         return (0 until array.length()).mapNotNull {
-            array.optString(it).trim().ifBlank { null }
+            array.optText(it).orEmpty().trim().ifBlank { null }
         }
     }
 
@@ -258,7 +259,7 @@ class MikoRoku : HttpSource() {
         text.lowercase(Locale.ROOT).replace(Regex("[^a-z0-9]"), "")
 
     private suspend fun fetchText(url: String): String = try {
-        client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+        client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
     } catch (e: Exception) {
         throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
     }

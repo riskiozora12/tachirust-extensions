@@ -1,9 +1,10 @@
 package eu.kanade.tachiyomi.extension.id.ainzscanstr
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.awaitSuccess
 import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
@@ -91,14 +92,14 @@ class AinzScans : HttpSource() {
         val data = json.optJSONArray("data") ?: JSONArray()
         val mangas = (0 until data.length()).mapNotNull { i ->
             val item = data.optJSONObject(i) ?: return@mapNotNull null
-            val slug = item.optString("slug")
+            val slug = item.optText("slug").orEmpty()
             if (slug.isBlank()) return@mapNotNull null
             SManga.create().apply {
                 this.url = "/comic/$slug"
-                title = item.optString("title").ifBlank { slug }
+                title = item.optText("title").orEmpty().ifBlank { slug }
                 thumbnail_url = coverUrl(
-                    item.optString("poster_image_url")
-                        .ifBlank { item.optString("banner_image_url") },
+                    item.optText("poster_image_url").orEmpty()
+                        .ifBlank { item.optText("banner_image_url").orEmpty() },
                 )
             }
         }
@@ -120,20 +121,20 @@ class AinzScans : HttpSource() {
         val details = if (fetchDetails) {
             SManga.create().apply {
                 url = manga.url
-                title = json.optString("title").ifBlank { manga.title }
+                title = json.optText("title").orEmpty().ifBlank { manga.title }
                 thumbnail_url = coverUrl(
-                    json.optString("poster_image_url")
-                        .ifBlank { json.optString("banner_image_url") },
+                    json.optText("poster_image_url").orEmpty()
+                        .ifBlank { json.optText("banner_image_url").orEmpty() },
                 ) ?: manga.thumbnail_url
-                author = json.optString("author_name").ifBlank { null }
-                artist = json.optString("artist_name").ifBlank { null }
-                description = json.optString("synopsis").ifBlank { null }
+                author = json.optText("author_name").orEmpty().ifBlank { null }
+                artist = json.optText("artist_name").orEmpty().ifBlank { null }
+                description = json.optText("synopsis").orEmpty().ifBlank { null }
                 val genres = json.optJSONArray("genres") ?: JSONArray()
                 genre = (0 until genres.length()).mapNotNull {
-                    genres.optJSONObject(it)?.optString("name")?.ifBlank { null }
+                    genres.optJSONObject(it)?.optText("name").orEmpty()?.ifBlank { null }
                 }.joinToString().ifBlank { null }
                 status = parseStatus(
-                    json.optString("comic_status").ifBlank { json.optString("series_status") },
+                    json.optText("comic_status").orEmpty().ifBlank { json.optText("series_status").orEmpty() },
                 )
                 initialized = true
             }
@@ -144,13 +145,13 @@ class AinzScans : HttpSource() {
             val units = json.optJSONArray("units") ?: JSONArray()
             (0 until units.length()).mapNotNull { i ->
                 val unit = units.optJSONObject(i) ?: return@mapNotNull null
-                val chapterSlug = unit.optString("slug")
+                val chapterSlug = unit.optText("slug").orEmpty()
                 if (chapterSlug.isBlank()) return@mapNotNull null
                 SChapter.create().apply {
                     url = "/comic/$slug/chapter/$chapterSlug"
-                    name = unit.optString("title").ifBlank { "Chapter ${unit.optString("number")}" }
-                    chapter_number = unit.optString("number").toFloatOrNull() ?: -1f
-                    date_upload = parseIso(unit.optString("created_at"))
+                    name = unit.optText("title").orEmpty().ifBlank { "Chapter ${unit.optText("number").orEmpty()}" }
+                    chapter_number = unit.optText("number").orEmpty().toFloatOrNull() ?: -1f
+                    date_upload = parseIso(unit.optText("created_at").orEmpty())
                 }
             }.distinctBy { it.url }
         } else {
@@ -169,7 +170,7 @@ class AinzScans : HttpSource() {
         val json = apiGet("$baseUrl/api/series/comic/${parts[1]}/chapter/${parts[3]}")
         val pages = json.optJSONObject("chapter")?.optJSONArray("pages") ?: JSONArray()
         val urls = (0 until pages.length()).mapNotNull { i ->
-            pages.optJSONObject(i)?.optString("image_url")?.ifBlank { null }
+            pages.optJSONObject(i)?.optText("image_url").orEmpty()?.ifBlank { null }
         }
         if (urls.isEmpty()) throw IOException("Tidak ada halaman gambar / no pages — ${chapter.url}")
         return urls.mapIndexed { index, imageUrl -> Page(index, getChapterUrl(chapter), imageUrl) }
@@ -197,7 +198,7 @@ class AinzScans : HttpSource() {
 
     private suspend fun apiGet(url: String): JSONObject {
         val body = try {
-            client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
+            client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
         } catch (e: Exception) {
             throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
         }

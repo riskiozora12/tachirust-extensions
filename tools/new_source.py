@@ -18,7 +18,7 @@ meta = {"name": a.name, "slug": a.slug,
         "pkg": f"eu.kanade.tachiyomi.extension.{a.lang}.{a.slug}",
         "lang": a.lang, "versionCode": 1, "libVersion": "1.6",
         "contentWarning": "SAFE",
-        "sources": [{"name": a.name, "lang": a.lang, "baseUrl": a.base_url, "versionId": 1}]}
+        "sources": [{"name": a.name, "lang": a.lang, "baseUrl": a.base_url, "versionId": 2}]}
 with open(os.path.join(base, "extension.json"), "w", encoding="utf-8") as f:
     json.dump(meta, f, indent=2); f.write("\n")
 print("created", base)
