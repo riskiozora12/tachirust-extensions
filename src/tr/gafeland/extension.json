@@ -1,0 +1,17 @@
+{
+  "name": "gafeland",
+  "slug": "gafeland",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.gafelandtr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "gafeland",
+      "lang": "tr",
+      "baseUrl": "https://gafeland.com",
+      "versionId": 2
+    }
+  ]
+}

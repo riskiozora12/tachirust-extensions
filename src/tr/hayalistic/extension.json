@@ -1,0 +1,17 @@
+{
+  "name": "Hayalistic",
+  "slug": "hayalistic",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.hayalistictr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Hayalistic",
+      "lang": "tr",
+      "baseUrl": "https://hayalistic.online",
+      "versionId": 2
+    }
+  ]
+}

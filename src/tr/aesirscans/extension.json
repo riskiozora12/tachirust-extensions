@@ -1,0 +1,17 @@
+{
+  "name": "AesirScans",
+  "slug": "aesirscans",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.aesirscanstr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "AesirScans",
+      "lang": "tr",
+      "baseUrl": "https://www.aesirscans.site",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Speed Manga",
+  "slug": "speedmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.th.speedmangatr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Speed Manga",
+      "lang": "th",
+      "baseUrl": "https://speed-manga.com",
+      "versionId": 2
+    }
+  ]
+}

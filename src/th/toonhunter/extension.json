@@ -1,0 +1,17 @@
+{
+  "name": "ToonHunter",
+  "slug": "toonhunter",
+  "pkg": "eu.kanade.tachiyomi.extension.th.toonhuntertr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "ToonHunter",
+      "lang": "th",
+      "baseUrl": "https://toonhunter.com",
+      "versionId": 2
+    }
+  ]
+}

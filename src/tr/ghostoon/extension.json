@@ -1,0 +1,17 @@
+{
+  "name": "GhosToon",
+  "slug": "ghostoon",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.ghostoontr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "GhosToon",
+      "lang": "tr",
+      "baseUrl": "https://ghostoon.com",
+      "versionId": 2
+    }
+  ]
+}

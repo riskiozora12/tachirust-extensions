@@ -1,0 +1,17 @@
+{
+  "name": "Kairatoon",
+  "slug": "kairatoon",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.kairatoontr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Kairatoon",
+      "lang": "tr",
+      "baseUrl": "https://kairatoon.net",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "ManhuaBug",
+  "slug": "manhuabug",
+  "pkg": "eu.kanade.tachiyomi.extension.th.manhuabugtr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "ManhuaBug",
+      "lang": "th",
+      "baseUrl": "https://www.manhuabug.com",
+      "versionId": 2
+    }
+  ]
+}

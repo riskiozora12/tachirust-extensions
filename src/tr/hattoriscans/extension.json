@@ -1,0 +1,17 @@
+{
+  "name": "Hattori Scans",
+  "slug": "hattoriscans",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.hattoriscanstr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Hattori Scans",
+      "lang": "tr",
+      "baseUrl": "https://hattoriscans.com",
+      "versionId": 2
+    }
+  ]
+}

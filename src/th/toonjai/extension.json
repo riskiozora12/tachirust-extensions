@@ -1,0 +1,17 @@
+{
+  "name": "Toonjai",
+  "slug": "toonjai",
+  "pkg": "eu.kanade.tachiyomi.extension.th.toonjaitr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Toonjai",
+      "lang": "th",
+      "baseUrl": "https://toonjai.com",
+      "versionId": 2
+    }
+  ]
+}

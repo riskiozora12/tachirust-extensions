@@ -1,0 +1,17 @@
+{
+  "name": "MangaBlackCat",
+  "slug": "mangablackcat",
+  "pkg": "eu.kanade.tachiyomi.extension.th.mangablackcattr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaBlackCat",
+      "lang": "th",
+      "baseUrl": "https://mangablackcat.com",
+      "versionId": 2
+    }
+  ]
+}

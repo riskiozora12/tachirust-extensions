@@ -1,0 +1,17 @@
+{
+  "name": "ManhuaThai",
+  "slug": "manhuathai",
+  "pkg": "eu.kanade.tachiyomi.extension.th.manhuathaitr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "ManhuaThai",
+      "lang": "th",
+      "baseUrl": "https://www.manhuathai.com",
+      "versionId": 2
+    }
+  ]
+}

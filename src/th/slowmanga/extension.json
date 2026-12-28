@@ -1,0 +1,17 @@
+{
+  "name": "Slow Manga",
+  "slug": "slowmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.th.slowmangatr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Slow Manga",
+      "lang": "th",
+      "baseUrl": "https://www.slowmanga.net",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Toomics",
+  "slug": "toomics",
+  "pkg": "eu.kanade.tachiyomi.extension.th.toomicstr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Toomics",
+      "lang": "th",
+      "baseUrl": "https://global.toomics.com",
+      "versionId": 2
+    }
+  ]
+}

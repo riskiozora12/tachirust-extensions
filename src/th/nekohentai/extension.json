@@ -1,0 +1,17 @@
+{
+  "name": "Neko Hentai",
+  "slug": "nekohentai",
+  "pkg": "eu.kanade.tachiyomi.extension.th.nekohentaitr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Neko Hentai",
+      "lang": "th",
+      "baseUrl": "https://neko-hentai.net",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Tanuki-Manga",
+  "slug": "tanukimanga",
+  "pkg": "eu.kanade.tachiyomi.extension.th.tanukimangatr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Tanuki-Manga",
+      "lang": "th",
+      "baseUrl": "https://www.tanuki-manga.net",
+      "versionId": 2
+    }
+  ]
+}

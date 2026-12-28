@@ -1,0 +1,17 @@
+{
+  "name": "FaichiSubs",
+  "slug": "faichisubs",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.faichisubstr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "FaichiSubs",
+      "lang": "tr",
+      "baseUrl": "https://faichisubs.com",
+      "versionId": 2
+    }
+  ]
+}

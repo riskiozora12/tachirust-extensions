@@ -1,0 +1,17 @@
+{
+  "name": "G\u00f6lge Bah\u00e7esi",
+  "slug": "glgebahesi",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.glgebahesitr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "G\u00f6lge Bah\u00e7esi",
+      "lang": "tr",
+      "baseUrl": "https://golgebahcesi.com",
+      "versionId": 2
+    }
+  ]
+}

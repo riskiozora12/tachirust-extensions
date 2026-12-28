@@ -1,0 +1,17 @@
+{
+  "name": "Manga-TH.Net",
+  "slug": "mangathnet",
+  "pkg": "eu.kanade.tachiyomi.extension.th.mangathnettr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Manga-TH.Net",
+      "lang": "th",
+      "baseUrl": "https://manga-th.net",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "OreManga",
+  "slug": "oremanga",
+  "pkg": "eu.kanade.tachiyomi.extension.th.oremangatr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "OreManga",
+      "lang": "th",
+      "baseUrl": "https://www.oremanga.net",
+      "versionId": 2
+    }
+  ]
+}

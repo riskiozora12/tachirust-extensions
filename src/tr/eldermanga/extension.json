@@ -1,0 +1,17 @@
+{
+  "name": "Elder Manga",
+  "slug": "eldermanga",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.eldermangatr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Elder Manga",
+      "lang": "tr",
+      "baseUrl": "https://eldermanga.com",
+      "versionId": 2
+    }
+  ]
+}

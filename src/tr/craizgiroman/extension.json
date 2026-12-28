@@ -1,0 +1,17 @@
+{
+  "name": "\u00dccra \u00c7izgi Roman",
+  "slug": "craizgiroman",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.craizgiromantr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "\u00dccra \u00c7izgi Roman",
+      "lang": "tr",
+      "baseUrl": "https://www.ucracizgiroman.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "ArazNovel",
+  "slug": "araznovel",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.araznoveltr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "ArazNovel",
+      "lang": "tr",
+      "baseUrl": "https://manga.araznovel.com",
+      "versionId": 2
+    }
+  ]
+}

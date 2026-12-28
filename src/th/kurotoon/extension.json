@@ -1,0 +1,17 @@
+{
+  "name": "KuroToon",
+  "slug": "kurotoon",
+  "pkg": "eu.kanade.tachiyomi.extension.th.kurotoontr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "KuroToon",
+      "lang": "th",
+      "baseUrl": "https://kurotoon.com",
+      "versionId": 2
+    }
+  ]
+}

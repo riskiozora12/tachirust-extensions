@@ -1,0 +1,17 @@
+{
+  "name": "Gaiatoon",
+  "slug": "gaiatoon",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.gaiatoontr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Gaiatoon",
+      "lang": "tr",
+      "baseUrl": "https://gaiatoon.com",
+      "versionId": 2
+    }
+  ]
+}

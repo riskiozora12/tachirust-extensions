@@ -1,0 +1,17 @@
+{
+  "name": "MikuDoujin",
+  "slug": "mikudoujin",
+  "pkg": "eu.kanade.tachiyomi.extension.th.mikudoujintr",
+  "lang": "th",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "MikuDoujin",
+      "lang": "th",
+      "baseUrl": "https://miku-doujin.com",
+      "versionId": 2
+    }
+  ]
+}

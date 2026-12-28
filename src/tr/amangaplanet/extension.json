@@ -1,0 +1,17 @@
+{
+  "name": "Amanga Planet",
+  "slug": "amangaplanet",
+  "pkg": "eu.kanade.tachiyomi.extension.tr.amangaplanettr",
+  "lang": "tr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Amanga Planet",
+      "lang": "tr",
+      "baseUrl": "https://www.amangaplanet.com.tr",
+      "versionId": 2
+    }
+  ]
+}
