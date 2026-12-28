@@ -194,7 +194,6 @@ its respective owners; takedown requests via GitHub issues.
 | Collected Curios | English | SAFE | https://www.collectedcurios.com |
 | Colorized Mangas | English | SAFE | https://colorizedmangas.com |
 | Comic Asura | English | MIXED | https://comicasura.net |
-| Comic Fury | English | MIXED | https://comicfury.com |
 | ComicHubFree | English | SAFE | https://comichubfree.com |
 | Comici Manga | English | SAFE | https://manga.comici.jp |
 | ComicLand | English | MIXED | https://comicland.org |
@@ -260,7 +259,6 @@ its respective owners; takedown requests via GitHub issues.
 | Frieren Online | English | SAFE | https://www.frieren.online |
 | Fropi | English | MIXED | https://fropi.net |
 | FSI Comics | English | NSFW | https://fsicomics.com |
-| Futapo | English | NSFW | https://futapo.com |
 | GakaMangas | English | SAFE | https://gakamangas.com |
 | GalaxyDegenScans | English | MIXED | https://gdscans.com |
 | Gallery Epic | English | NSFW | https://galleryepic.com |
@@ -467,7 +465,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaToday | English | MIXED | https://mangatoday.fun |
 | MangaToon (Limited) | English | SAFE | https://mangatoon.mobi |
 | Mangatown | English | MIXED | https://www.mangatown.com |
-| MangaYi | English | SAFE | https://mangayi.com |
 | Mango | English | SAFE | https://127.0.0.1:9000 |
 | Manhua Plus | English | SAFE | https://manhuaplus.com |
 | ManhuaHot | English | SAFE | https://manhuahot.com |
@@ -586,29 +583,7 @@ its respective owners; takedown requests via GitHub issues.
 | Rage Scans | English | SAFE | https://ragescans.com |
 | Randowiz | English | SAFE | https://randowis.com |
 | Raven Scans | English | MIXED | https://ravenscans.org |
-| Read Attack on Titan Shingeki no Kyojin Manga | English | SAFE | https://ww13.readsnk.com |
-| Read Berserk Manga | English | SAFE | https://readberserk.com |
-| Read Black Clover Manga Online | English | SAFE | https://readblackclover.com |
-| Read Bleach Manga Online | English | SAFE | https://ww8.readbleachmanga.com |
-| Read Blue Lock Manga Online | English | SAFE | https://ww3.bluelockread.com |
-| Read Chainsaw Man Manga Online | English | NSFW | https://ww7.readchainsawman.com |
 | Read Comics Online | English | SAFE | https://readcomicsonline.ru |
-| Read Fairy Tail & Edens Zero Manga Online | English | SAFE | https://ww9.readfairytail.com |
-| Read Horimiya Online | English | SAFE | https://read-horimiya.online |
-| Read Ichi the Witch Manga Online | English | SAFE | https://ww2.readichithewitch.com |
-| Read Jujutsu Kaisen Manga Online | English | SAFE | https://ww7.readjujutsukaisen.com |
-| Read Kagurabachi Manga Online | English | SAFE | https://ww2.readkagurabachimanga.com |
-| Read Kingdom Manga Online | English | SAFE | https://ww6.readkingdom.com |
-| Read Maid Sama Manga Online | English | SAFE | https://w14.maid-sama.com |
-| Read Nanatsu no Taizai 7 Deadly Sins Manga Online | English | SAFE | https://ww8.read7deadlysins.com |
-| Read One Piece Manga Online | English | SAFE | https://ww13.readonepiece.com |
-| Read One-Punch Man Manga Online | English | SAFE | https://ww7.readopm.com |
-| Read Sakamoto Days Manga Online | English | SAFE | https://ww3.readsakadays.com |
-| Read Solo Leveling Manga Manhwa Online | English | SAFE | https://ww5.readsololeveling.org |
-| Read The Beginning After The End Manga Online | English | SAFE | https://w22.thebeginningaftertheendmanga.com |
-| Read The Exiled Heavy Knight Manga Online | English | SAFE | https://w4.theexiledheavyknight.com |
-| Read Tokyo Ghoul Re & Tokyo Ghoul Manga Online | English | SAFE | https://ww12.tokyoghoulre.com |
-| Read Vagabond Manga | English | SAFE | https://readbagabondo.com |
 | ReadComicsOnline.lol | English | SAFE | https://readcomicsonline.lol |
 | ReadManga18 | English | NSFW | https://readmanga18.com |
 | Real Life Comics | English | SAFE | https://reallifecomics.com |
@@ -692,7 +667,6 @@ its respective owners; takedown requests via GitHub issues.
 | TopManga | English | MIXED | https://topmanga.world |
 | TopManhua.fan | English | MIXED | https://www.topmanhua.fan |
 | Toptoon | English | NSFW | https://global.toptoon.com |
-| Tower Of God Manga Online | English | SAFE | https://w85.thetowerofgod.com |
 | Transfusions | English | NSFW | https://transfusionscomic.com |
 | TritiniaScans | English | SAFE | https://tritinia.org |
 | Tsuki Comics | English | SAFE | https://tsukicomics.com |
@@ -729,11 +703,6 @@ its respective owners; takedown requests via GitHub issues.
 | XOXO Comics | English | SAFE | https://xoxocomic.com |
 | XYZ Comics | English | NSFW | https://xyzcomics.com |
 | YakshaComics | English | SAFE | https://yakshacomics.com |
-| Yaoi Manga Online | English | NSFW | https://yaoimangaonline.com |
-| Yaoi.me | English | NSFW | https://yaoi.me |
-| Yaoihub | English | NSFW | https://yaoihub.me |
-| YaoiScan | English | MIXED | https://yaoiscan.com |
-| YaoiScan (Unoriginal) | English | MIXED | https://yaoiscan.me |
 | Yiff Comics (unoriginal) | English | NSFW | https://yiff-comics.com |
 | YSK Comics | English | SAFE | https://www.ysk-comics.com |
 | Yurivan | English | MIXED | https://www.yurivan.com |
@@ -762,11 +731,9 @@ its respective owners; takedown requests via GitHub issues.
 | AllPornComics.co | all | NSFW | https://allporncomics.co |
 | AsmHentai | all | NSFW | https://asmhentai.com |
 | BaoBua | all | NSFW | https://baobua.net |
-| Bara Manga Online | all | NSFW | https://baramangaonline.com |
 | BookOrbit | all | SAFE | https://127.0.0.1:3000 |
 | Buon Dua | all | NSFW | https://buondua.com |
 | Cin.blue | all | NSFW | https://cin.blue |
-| Comic Fury | all | MIXED | https://comicfury.com |
 | Comic Growl | all | SAFE | https://comic-growl.com |
 | Comick (Unoriginal) | all | MIXED | https://comick.live |
 | Coomer | all | NSFW | https://coomer.st |
@@ -847,7 +814,6 @@ its respective owners; takedown requests via GitHub issues.
 | Network Share (2) | all | SAFE | https://127.0.0.1 |
 | Network Share (3) | all | SAFE | https://127.0.0.1 |
 | NHentai | all | NSFW | https://nhentai.net |
-| nHentai Yaoi | all | NSFW | https://nhentaiyaoi.com |
 | nHentai.com (unoriginal) | all | NSFW | https://nhentai.com |
 | NHentai.to | all | NSFW | https://nhentai.to |
 | NHentai.xxx | all | NSFW | https://nhentai.xxx |
@@ -880,8 +846,6 @@ its respective owners; takedown requests via GitHub issues.
 | XCOMIC | all | MIXED | https://xcomic.me |
 | Xiutaku | all | NSFW | https://xiutaku.com |
 | Yabai | all | NSFW | https://yabai.si |
-| Yaoi Haven Reborn | all | NSFW | https://yaoihavenreborn.com |
-| Yaoi Manga Online | all | NSFW | https://yaoimangaonline.com |
 | YesPornPics | all | NSFW | https://yespornpics.com |
 | ZealPlane | all | SAFE | https://www.zealplane.com |
 | 杂志迷 | all | SAFE | https://www.zazhimi.net |
@@ -948,8 +912,6 @@ its respective owners; takedown requests via GitHub issues.
 | nHentai.com (unoriginal) | ar | NSFW | https://nhentai.com |
 | Niji Translations | ar | SAFE | https://niji-translations.com |
 | Oduto | ar | SAFE | https://nb19u.blogspot.com |
-| Paradise BL | ar | NSFW | https://paradise-bl.com |
-| Peach BL | ar | MIXED | https://peach-bl.com |
 | ProComic | ar | MIXED | https://procomic.pro |
 | REUO MANGA | ar | SAFE | https://mgadoji.blogspot.com |
 | Rocks Manga | ar | SAFE | https://rocksmanga.com |
@@ -961,7 +923,6 @@ its respective owners; takedown requests via GitHub issues.
 | ToonSpace | ar | NSFW | https://toon.space |
 | XCOMIC | ar | MIXED | https://xcomic.me |
 | XSano Manga | ar | SAFE | https://www.xsano-manga.com |
-| Yaoi.me | ar | NSFW | https://yaoi.me |
 | Yokai | ar | SAFE | https://yokai-team.blogspot.com |
 | Yona Bar | ar | NSFW | https://yonaber.com |
 | YSK Comics | ar | SAFE | https://www.ysk-comics.com |
@@ -1051,7 +1012,6 @@ its respective owners; takedown requests via GitHub issues.
 | NamiComi | cs | SAFE | https://namicomi.com |
 | nHentai.com (unoriginal) | cs | NSFW | https://nhentai.com |
 | XCOMIC | cs | MIXED | https://xcomic.me |
-| Yaoi.me | cs | NSFW | https://yaoi.me |
 | MangaDex | cv | MIXED | https://mangadex.org |
 | MangaDot | cv | MIXED | https://mangadot.to |
 | XCOMIC | cv | MIXED | https://xcomic.me |
@@ -1070,7 +1030,6 @@ its respective owners; takedown requests via GitHub issues.
 | 3Hentai | de | NSFW | https://3hentai.net |
 | Ahri Gallery | de | NSFW | https://ahri-gallery.com |
 | Akuma | de | NSFW | https://akuma.moe |
-| Comic Fury | de | MIXED | https://comicfury.com |
 | Comico.moe | de | MIXED | https://comico.moe |
 | Dragon Ball Multiverse | de | SAFE | https://www.dragonball-multiverse.com |
 | E-Hentai | de | NSFW | https://e-hentai.org |
@@ -1115,7 +1074,6 @@ its respective owners; takedown requests via GitHub issues.
 | W Porn Comics | de | NSFW | https://de.wporncomics.com |
 | Webtoons.com | de | SAFE | https://www.webtoons.com |
 | XCOMIC | de | MIXED | https://xcomic.me |
-| Yaoi.me | de | NSFW | https://yaoi.me |
 | Manga Million | doi | SAFE | https://mangamillion.shueisha.co.jp |
 | Manga Million | dv | SAFE | https://mangamillion.shueisha.co.jp |
 | Manga Million | ee | SAFE | https://mangamillion.shueisha.co.jp |
@@ -1154,7 +1112,6 @@ its respective owners; takedown requests via GitHub issues.
 | BokugenTranslation | es | SAFE | https://bokugents.com |
 | Bymichi Scan | es | NSFW | https://bymichiby.com |
 | Capibara Comic | es | MIXED | https://capibaracomic.com |
-| Capibara Comics (ComicFury) | es | MIXED | https://capibaracomics.thecomicseries.com |
 | CapibaraTraductor | es | MIXED | https://capibaratraductor.com |
 | Catharsis World | es | MIXED | https://newcatharsis.dig-it.info |
 | Catoons | es | NSFW | https://cattoons.org |
@@ -1165,7 +1122,6 @@ its respective owners; takedown requests via GitHub issues.
 | Code Arc Mangas | es | NSFW | https://mangas.codearctraducciones.com |
 | Colorcito Scan | es | NSFW | https://coloresito.site |
 | Colorcito Toons | es | NSFW | https://colorcitotoons.site |
-| Comic Fury | es | MIXED | https://comicfury.com |
 | Comico.moe | es | MIXED | https://comico.moe |
 | Comics Kingdom | es | SAFE | https://wp.comicskingdom.com |
 | Comics18 | es | NSFW | https://comics18.org |
@@ -1202,7 +1158,6 @@ its respective owners; takedown requests via GitHub issues.
 | HentaiMode | es | NSFW | https://hentaimode.com |
 | HentaiRun | es | NSFW | https://hentairun.com |
 | HentaiZap | es | NSFW | https://hentaizap.com |
-| Hibon BL Scanlation | es | MIXED | https://hibon-bl.blogspot.com |
 | Hitomi | es | NSFW | https://hitomi.la |
 | HManga | es | NSFW | https://hmanga.asia |
 | HOMOcdrs | es | MIXED | https://hmcdrscan.site |
@@ -1351,8 +1306,6 @@ its respective owners; takedown requests via GitHub issues.
 | Webtoons.com | es | SAFE | https://www.webtoons.com |
 | XCOMIC | es | MIXED | https://xcomic.me |
 | xkcd | es | SAFE | https://es.xkcd.com |
-| Yaoi Manga Online | es | NSFW | https://yaoimangaonline.com |
-| Yaoi.me | es | NSFW | https://yaoi.me |
 | Yupmanga | es | MIXED | https://www.yupmanga.com |
 | Yuri-Online | es | MIXED | https://yuri-online.com |
 | YuriIsland | es | MIXED | https://yuri-island.com |
@@ -1371,7 +1324,6 @@ its respective owners; takedown requests via GitHub issues.
 | Swarm | es-419 | MIXED | https://swarm.ws |
 | Toomics | es-419 | NSFW | https://global.toomics.com |
 | XCOMIC | es-419 | MIXED | https://xcomic.me |
-| Yaoi.me | es-419 | NSFW | https://yaoi.me |
 | Manga Million | es-AR | SAFE | https://mangamillion.shueisha.co.jp |
 | Manga Million | es-MX | SAFE | https://mangamillion.shueisha.co.jp |
 | Akuma | et | NSFW | https://akuma.moe |
@@ -1391,8 +1343,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaDex | fa | MIXED | https://mangadex.org |
 | MangaDot | fa | MIXED | https://mangadot.to |
 | XCOMIC | fa | MIXED | https://xcomic.me |
-| Yaoi.me | fa | NSFW | https://yaoi.me |
-| Comic Fury | fi | MIXED | https://comicfury.com |
 | Comico.moe | fi | MIXED | https://comico.moe |
 | Dragon Ball Multiverse | fi | SAFE | https://www.dragonball-multiverse.com |
 | GlobalComix | fi | MIXED | https://globalcomix.com |
@@ -1426,7 +1376,6 @@ its respective owners; takedown requests via GitHub issues.
 | Blue Solo | fr | SAFE | https://bluesolo.org |
 | ChaosTrad | fr | SAFE | https://chaostrad.fr |
 | CloudInsect | fr | SAFE | https://cloudinsect.com |
-| Comic Fury | fr | MIXED | https://comicfury.com |
 | Comico.moe | fr | MIXED | https://comico.moe |
 | Comics Tracker | fr | MIXED | https://comics-tracker.net |
 | Commit Strip | fr | SAFE | https://www.commitstrip.com |
@@ -1439,7 +1388,6 @@ its respective owners; takedown requests via GitHub issues.
 | Epsilon Scan | fr | NSFW | https://epsilonscan.to |
 | FMTEAM | fr | SAFE | https://fmteam.fr |
 | FSI Comics | fr | NSFW | https://fr.fsicomics.com |
-| FuryoSquad | fr | SAFE | https://www.furyosociety.com |
 | GlobalComix | fr | MIXED | https://globalcomix.com |
 | Hana Book | fr | NSFW | https://www.hana-book.fr |
 | Hentai Origines | fr | NSFW | https://hentai-origines.com |
@@ -1498,7 +1446,6 @@ its respective owners; takedown requests via GitHub issues.
 | Noble Scans | fr | NSFW | https://noble-scans.com |
 | NovelCool | fr | MIXED | https://fr.novelcool.com |
 | OniSaga | fr | MIXED | https://onisaga.com |
-| Only Yaoi Scan Trad | fr | MIXED | https://yaoi.only-yuri-scan-trad.fr |
 | Only Yuri Scan Trad | fr | MIXED | https://only-yuri-scan-trad.fr |
 | Ono | fr | MIXED | https://www.ono.live |
 | Onvatrad | fr | NSFW | https://onvatrad.net |
@@ -1537,7 +1484,6 @@ its respective owners; takedown requests via GitHub issues.
 | X-Manga | fr | NSFW | https://x-manga.org |
 | XCOMIC | fr | MIXED | https://xcomic.me |
 | xkcd | fr | SAFE | https://xkcd.lapin.org |
-| Yaoi.me | fr | NSFW | https://yaoi.me |
 | Yurei Scan | fr | MIXED | https://yurei-scan.fr |
 | Dragon Ball Multiverse | ga | SAFE | https://www.dragonball-multiverse.com |
 | Manga Million | ga | SAFE | https://mangamillion.shueisha.co.jp |
@@ -1602,7 +1548,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaDot | hu | MIXED | https://mangadot.to |
 | NamiComi | hu | SAFE | https://namicomi.com |
 | XCOMIC | hu | MIXED | https://xcomic.me |
-| Yaoi.me | hu | NSFW | https://yaoi.me |
 | Manga Million | hy | SAFE | https://mangamillion.shueisha.co.jp |
 | MangaDot | hy | MIXED | https://mangadot.to |
 | 3Hentai | id | NSFW | https://3hentai.net |
@@ -1641,7 +1586,6 @@ its respective owners; takedown requests via GitHub issues.
 | Toonsutra | id | SAFE | https://www.toonsutra.com |
 | Webcomics | id | SAFE | https://webcomicsapp.com |
 | XCOMIC | id | MIXED | https://xcomic.me |
-| Yaoi.me | id | NSFW | https://yaoi.me |
 | Manga Million | ig | SAFE | https://mangamillion.shueisha.co.jp |
 | MangaDot | ig | MIXED | https://mangadot.to |
 | Manga Million | ilo | SAFE | https://mangamillion.shueisha.co.jp |
@@ -1656,7 +1600,6 @@ its respective owners; takedown requests via GitHub issues.
 | Anime GDR Club | it | SAFE | https://www.agcscanlation.it |
 | AnimeShinigami | it | SAFE | https://www.animeshinigami.com |
 | Beyond The Ataraxia | it | MIXED | https://www.beyondtheataraxia.com |
-| Comic Fury | it | MIXED | https://comicfury.com |
 | Comico.moe | it | MIXED | https://comico.moe |
 | DDT Team | it | SAFE | https://ddt.hastateam.com |
 | Dragon Ball Multiverse | it | SAFE | https://www.dragonball-multiverse.com |
@@ -1701,7 +1644,6 @@ its respective owners; takedown requests via GitHub issues.
 | TuttoAnimeManga | it | SAFE | https://tuttoanimemanga.net |
 | Walpurgi Scan | it | SAFE | https://www.walpurgiscan.it |
 | XCOMIC | it | MIXED | https://xcomic.me |
-| Yaoi.me | it | NSFW | https://yaoi.me |
 | ZeurelScan | it | SAFE | https://www.zeurelscan.com |
 | 3Hentai | ja | NSFW | https://3hentai.net |
 | Ahri Gallery | ja | NSFW | https://ahri-gallery.com |
@@ -1728,7 +1670,6 @@ its respective owners; takedown requests via GitHub issues.
 | Comic Days | ja | SAFE | https://comic-days.com |
 | Comic Earth Star | ja | SAFE | https://comic-earthstar.com |
 | Comic Festa | ja | MIXED | https://comic.iowl.jp |
-| Comic Fury | ja | MIXED | https://comicfury.com |
 | COMIC FUZ | ja | MIXED | https://comic-fuz.com |
 | Comic Gardo | ja | SAFE | https://comic-gardo.com |
 | Comic Grast | ja | SAFE | https://novema.jp |
@@ -1905,8 +1846,6 @@ its respective owners; takedown requests via GitHub issues.
 | U-NEXT | ja | MIXED | https://video.unext.jp |
 | WeLoveManga | ja | MIXED | https://weloma.net |
 | XCOMIC | ja | MIXED | https://xcomic.me |
-| Yaoi Manga Online | ja | NSFW | https://yaoimangaonline.com |
-| Yaoi.me | ja | NSFW | https://yaoi.me |
 | Yomonga | ja | SAFE | https://www.yomonga.com |
 | Young Animal | ja | MIXED | https://younganimal.com |
 | Young Champion | ja | MIXED | https://youngchampion.jp |
@@ -2006,8 +1945,6 @@ its respective owners; takedown requests via GitHub issues.
 | ToonSpace | ko | NSFW | https://toon.space |
 | Toptoon | ko | MIXED | https://toptoon.com |
 | XCOMIC | ko | MIXED | https://xcomic.me |
-| Yaoi Manga Online | ko | NSFW | https://yaoimangaonline.com |
-| Yaoi.me | ko | NSFW | https://yaoi.me |
 | 小黄书 | ko | NSFW | https://kr.xchina.co |
 | 고래툰 (unoriginal) | ko | MIXED | https://010.grtoon.com |
 | 나미툰 | ko | MIXED | https://namee134.asia |
@@ -2069,7 +2006,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaDot | mn | MIXED | https://mangadot.to |
 | nHentai.com (unoriginal) | mn | NSFW | https://nhentai.com |
 | XCOMIC | mn | MIXED | https://xcomic.me |
-| Yaoi.me | mn | NSFW | https://yaoi.me |
 | Manga Million | mni | SAFE | https://mangamillion.shueisha.co.jp |
 | MangaDot | mo | MIXED | https://mangadot.to |
 | XCOMIC | mo | MIXED | https://xcomic.me |
@@ -2124,8 +2060,6 @@ its respective owners; takedown requests via GitHub issues.
 | Manga Million | ny | SAFE | https://mangamillion.shueisha.co.jp |
 | MangaDot | ny | MIXED | https://mangadot.to |
 | Manga Million | or | SAFE | https://mangamillion.shueisha.co.jp |
-| Comic Fury | other | MIXED | https://comicfury.com |
-| Comic Fury (No Text) | other | MIXED | https://comicfury.com |
 | Cubari | other | SAFE | https://cubari.moe |
 | E-Hentai | other | NSFW | https://e-hentai.org |
 | FoolSlide Customizable | other | SAFE | https://127.0.0.1 |
@@ -2137,7 +2071,6 @@ its respective owners; takedown requests via GitHub issues.
 | 3Hentai | pl | NSFW | https://3hentai.net |
 | Ahri Gallery | pl | NSFW | https://ahri-gallery.com |
 | Akuma | pl | NSFW | https://akuma.moe |
-| Comic Fury | pl | MIXED | https://comicfury.com |
 | Comico.moe | pl | MIXED | https://comico.moe |
 | Dragon Ball Multiverse | pl | SAFE | https://www.dragonball-multiverse.com |
 | E-Hentai | pl | NSFW | https://e-hentai.org |
@@ -2154,7 +2087,6 @@ its respective owners; takedown requests via GitHub issues.
 | Simply Hentai | pl | NSFW | https://www.simply-hentai.com |
 | Swarm | pl | MIXED | https://swarm.ws |
 | XCOMIC | pl | MIXED | https://xcomic.me |
-| Yaoi.me | pl | NSFW | https://yaoi.me |
 | MangaDot | ps | MIXED | https://mangadot.to |
 | 3Hentai | pt | NSFW | https://3hentai.net |
 | Akuma | pt | NSFW | https://akuma.moe |
@@ -2180,12 +2112,10 @@ its respective owners; takedown requests via GitHub issues.
 | Toonsutra | pt | SAFE | https://www.toonsutra.com |
 | Webcomics | pt | SAFE | https://webcomicsapp.com |
 | XCOMIC | pt | MIXED | https://xcomic.me |
-| Yaoi.me | pt | NSFW | https://yaoi.me |
 | Acervo Hentai | pt-BR | NSFW | https://acervohentai.com |
 | AcervoEremita | pt-BR | MIXED | https://acervoeremita.com |
 | Ahri Gallery | pt-BR | NSFW | https://ahri-gallery.com |
 | Akaito Mangás | pt-BR | MIXED | https://akaitomangas.com |
-| Amuy | pt-BR | MIXED | https://apenasmaisumyaoi.com |
 | AnimeXNovel | pt-BR | SAFE | https://www.animexnovel.com |
 | Animy | pt-BR | MIXED | https://animy.net |
 | Apenas Uma Fã | pt-BR | SAFE | https://apenasuma-fa.blogspot.com |
@@ -2195,19 +2125,15 @@ its respective owners; takedown requests via GitHub issues.
 | Astratoons | pt-BR | SAFE | https://astratoons.com |
 | Bakai | pt-BR | NSFW | https://bakai.org |
 | Baozinho | pt-BR | MIXED | https://baozinho.com |
-| Black Paradise | pt-BR | NSFW | https://blackparadiseyaoi.com |
 | Blackout Comics | pt-BR | NSFW | https://blackoutcomics.com |
 | Blitz Toons | pt-BR | MIXED | https://blitztoons.com |
 | Boruto Explorer | pt-BR | SAFE | https://leitor.borutoexplorer.com.br |
-| BR Yaoi | pt-BR | NSFW | https://bryaoi.com |
 | Brasil Hentai | pt-BR | NSFW | https://brasilhentai.com |
 | BRScans | pt-BR | MIXED | https://brscans.vercel.app |
-| Café com Yaoi | pt-BR | MIXED | https://cafecomyaoi.com.br |
 | Capitoons | pt-BR | SAFE | https://capitoons.com |
 | CapivaraTradutor | pt-BR | MIXED | https://capivaratradutor.com |
 | Cerise Scan | pt-BR | MIXED | https://loverstoon.net |
 | CloudInsect | pt-BR | SAFE | https://cloudinsect.com |
-| Comic Fury | pt-BR | MIXED | https://comicfury.com |
 | Comico.moe | pt-BR | MIXED | https://comico.moe |
 | Comikey | pt-BR | SAFE | https://comikey.com |
 | Comikey Brasil | pt-BR | SAFE | https://br.comikey.com |
@@ -2238,7 +2164,6 @@ its respective owners; takedown requests via GitHub issues.
 | Hentai Teca | pt-BR | NSFW | https://hentaiteca.online |
 | Hentai Teca.net | pt-BR | NSFW | https://hentaiteca.net |
 | Hentai Tokyo | pt-BR | NSFW | https://hentaitokyo.net |
-| Hentai Yaoi | pt-BR | NSFW | https://hentaiyaoi.net |
 | HentaiHand | pt-BR | NSFW | https://hentaihand.com |
 | Hipercool | pt-BR | NSFW | https://lerhentais.com |
 | Hipertoon | pt-BR | MIXED | https://hipertoon.com |
@@ -2316,7 +2241,6 @@ its respective owners; takedown requests via GitHub issues.
 | PizzariaScan | pt-BR | MIXED | https://pizzariacomics.com |
 | Pluma Comics | pt-BR | SAFE | https://plumacomics.cloud |
 | Point Zero Toons | pt-BR | SAFE | https://kitsuneyako.com |
-| Portal Yaoi | pt-BR | NSFW | https://portalyaoi.com |
 | Qtoon (unoriginal) | pt-BR | MIXED | https://qtoon.org |
 | Quadrinhos de Sexo | pt-BR | NSFW | https://www.quadrinhosdesexo.com |
 | RF Dragon Scan | pt-BR | SAFE | https://rfdragonscan.net |
@@ -2350,9 +2274,6 @@ its respective owners; takedown requests via GitHub issues.
 | Verdinha | pt-BR | MIXED | https://verdinha.wtf |
 | W Porn Comics | pt-BR | NSFW | https://pt.wporncomics.com |
 | XCOMIC | pt-BR | MIXED | https://xcomic.me |
-| XXX Yaoi | pt-BR | NSFW | https://3xyaoi.com |
-| Yaoi Fan Club | pt-BR | MIXED | https://yaoifanclub.com |
-| Yaoi.me | pt-BR | NSFW | https://yaoi.me |
 | Yomu Comics | pt-BR | MIXED | https://yomu.com.br |
 | Yomu Mangás | pt-BR | MIXED | https://yomumangas.com |
 | Yuri on Air | pt-BR | MIXED | https://yurionair.top |
@@ -2378,7 +2299,6 @@ its respective owners; takedown requests via GitHub issues.
 | AstraManga | ru | SAFE | https://astramanga.org |
 | CloudInsect | ru | SAFE | https://cloudinsect.com |
 | Com-X | ru | SAFE | https://ru.com-x.life |
-| Comic Fury | ru | MIXED | https://comicfury.com |
 | Comico.moe | ru | MIXED | https://comico.moe |
 | Desu | ru | MIXED | https://desu.uno |
 | Dragon Ball Multiverse | ru | SAFE | https://www.dragonball-multiverse.com |
@@ -2441,8 +2361,6 @@ its respective owners; takedown requests via GitHub issues.
 | XCOMIC | ru | MIXED | https://xcomic.me |
 | xkcd | ru | SAFE | https://xkcd.ru |
 | YagamiProject | ru | SAFE | https://read.yagami.me |
-| Yaoi.me | ru | NSFW | https://yaoi.me |
-| YaoiChan | ru | NSFW | https://yaoi-chan.me |
 | Manga Million | rw | SAFE | https://mangamillion.shueisha.co.jp |
 | Manga Million | sa | SAFE | https://mangamillion.shueisha.co.jp |
 | Manga Million | sd | SAFE | https://mangamillion.shueisha.co.jp |
@@ -2591,7 +2509,6 @@ its respective owners; takedown requests via GitHub issues.
 | Webtoons.com | th | SAFE | https://www.webtoons.com |
 | WhyToon | th | MIXED | https://whytoon.com |
 | XCOMIC | th | MIXED | https://xcomic.me |
-| Yaoi.me | th | NSFW | https://yaoi.me |
 | ดองมังงะ | th | SAFE | https://dongmanga.com |
 | สดใสเมะ | th | MIXED | https://www.xn--l3c0azab5a2gta.com |
 | MangaDot | ti | MIXED | https://mangadot.to |
@@ -2729,9 +2646,6 @@ its respective owners; takedown requests via GitHub issues.
 | WebtoonOku | tr | SAFE | https://webtoonoku.org |
 | XCOMIC | tr | MIXED | https://xcomic.me |
 | Xiaoaitoon | tr | NSFW | https://xiaoaitoon.org.tr |
-| Yaoi Flix | tr | NSFW | https://yaoiflix.nl |
-| Yaoi Manga Oku | tr | NSFW | https://yaoimangaoku.net |
-| Yaoi.me | tr | NSFW | https://yaoi.me |
 | Zenith Scans | tr | SAFE | https://zenithscans.com |
 | Ücra Çizgi Roman | tr | SAFE | https://www.ucracizgiroman.com |
 | Manga Million | ts | SAFE | https://mangamillion.shueisha.co.jp |
@@ -2758,7 +2672,6 @@ its respective owners; takedown requests via GitHub issues.
 | ToonSpace | uk | NSFW | https://toon.space |
 | UAManga | uk | MIXED | https://uamanga.com |
 | XCOMIC | uk | MIXED | https://xcomic.me |
-| Yaoi.me | uk | NSFW | https://yaoi.me |
 | Zenko | uk | MIXED | https://zenko.online |
 | GlobalComix | ur | MIXED | https://globalcomix.com |
 | MangaDex | ur | MIXED | https://mangadex.org |
@@ -2875,7 +2788,6 @@ its respective owners; takedown requests via GitHub issues.
 | ViTruyen | vi | SAFE | https://vitruyen1.com |
 | ViViComi | vi | MIXED | https://vivicomi21.info |
 | XCOMIC | vi | MIXED | https://xcomic.me |
-| Yaoi.me | vi | NSFW | https://yaoi.me |
 | YuriGarden | vi | MIXED | https://yurigarden.moe |
 | YuriNeko | vi | MIXED | https://yurinekoz.com |
 | ZetTruyen | vi | MIXED | https://www.zettruyen6.com |
@@ -2899,7 +2811,6 @@ its respective owners; takedown requests via GitHub issues.
 | CloudInsect | zh | SAFE | https://cloudinsect.com |
 | CManhua | zh | MIXED | https://cmanhua.com |
 | CODA | zh | SAFE | https://coda-cj.jp |
-| Comic Fury | zh | MIXED | https://comicfury.com |
 | Digimon Web | zh | SAFE | https://digimon.net |
 | Dragon Ball Multiverse | zh | SAFE | https://www.dragonball-multiverse.com |
 | E-Hentai | zh | NSFW | https://e-hentai.org |
@@ -2945,8 +2856,6 @@ its respective owners; takedown requests via GitHub issues.
 | W漫画 | zh | MIXED | https://www.wmanhua.com |
 | XCOMIC | zh | MIXED | https://xcomic.me |
 | xkcd | zh | SAFE | https://xkcd.tw |
-| Yaoi Manga Online | zh | NSFW | https://yaoimangaonline.com |
-| Yaoi.me | zh | NSFW | https://yaoi.me |
 | zero搬运网 | zh | MIXED | https://www.zerobyw33.com |
 | 《崩坏3》IP站 | zh | SAFE | https://comic.bh3.com |
 | 一本漫画 | zh | NSFW | https://www.yibenmanhua.com |
