@@ -1523,6 +1523,39 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
+    def test_foamgirl_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshots): FoamGirl
+        # Terbaru showed only the 2 featured-slider albums
+        # (Bomi/Lenti) then endless loading, and album detail
+        # "[LE] LERB-112B: Lenti (49 photos)" had 0 chapters.
+        # FoamGirl is a WordPress CX-UDY photo-album site, not a
+        # manga theme: real cards are li.i_list a.meta-title
+        # linking /<id>.html (cover img.waitpic data-original),
+        # which the generic engine misses (it matched only the
+        # header slider). Live via impit_tls: latest = /[/page/N]
+        # (20 cards, 2639 pages), search = /?s=<q> (Lenti: 6
+        # cards), detail h1 in .item_title with "(90P)" count in
+        # span.post_title_topimg, one album = one chapter, reader
+        # images #image_div img split 15/page over sub-pages
+        # /<id>_2.html../<id>_6.html (90 photos), linked from
+        # .nav-links.page_imges a.page-numbers.
+        src = self.read(
+            "lib-multisrc/foamgirl/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/foamgirl/FoamGirlSource.kt")
+        for needle in ("HostLock.verify()", "li.i_list",
+                       "a.meta-title", "data-original",
+                       ".item_title h1", "post_title_topimg",
+                       "#image_div img",
+                       ".nav-links.page_imges a.page-numbers"):
+            self.assertIn(needle, src)
+        self.assertNotIn("m_orderby", src)
+        metas = [m for m in find_extensions() if m["slug"] == "foamgirl"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/all/foamgirl/build.gradle.kts")
+        self.assertIn("lib-multisrc:foamgirl", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
 
 if __name__ == "__main__":
     unittest.main()

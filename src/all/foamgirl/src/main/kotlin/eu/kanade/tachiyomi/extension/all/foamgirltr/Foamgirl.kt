@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.all.foamgirltr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.foamgirl.FoamGirlSource
 
-/** FoamGirl (all): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Foamgirl : GenericEnSource("FoamGirl", "https://foamgirl.net", "all")
+/** FoamGirl (all): dedicated parser since 1.6.2 (28 Dec 2026);
+ * the generic engine only matched the featured slider and found
+ * 0 chapters on album pages. Host-locked, own icon. */
+class Foamgirl : FoamGirlSource()
