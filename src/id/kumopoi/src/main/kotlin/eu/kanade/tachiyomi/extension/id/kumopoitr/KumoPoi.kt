@@ -252,8 +252,9 @@ class KumoPoi : HttpSource() {
             thumbnail_url = coverUrl(
                 item.optText("coverMedium").orEmpty().ifBlank { item.optText("cover").orEmpty() },
             )
-            genre = (listOf(item.optText("type").orEmpty()) + genreNames(item))
-                .filter { it.isNotBlank() }.joinToString().ifBlank { null }
+            genre = genreChips(
+                listOf(item.optText("type").orEmpty()) + genreNames(item),
+            )
             status = parseStatus(item.optText("status").orEmpty())
         }
     }
@@ -261,9 +262,26 @@ class KumoPoi : HttpSource() {
     private fun genreNames(item: JSONObject): List<String> {
         val array = item.optJSONArray("genres") ?: return emptyList()
         return (0 until array.length()).mapNotNull { i ->
-            array.optJSONObject(i)?.optText("name").orEmpty()?.ifBlank { null }
+            val name = array.optJSONObject(i)?.optText("name").orEmpty()
+                .ifBlank { array.optText(i).orEmpty() }
+            name.ifBlank { null }
         }
     }
+
+    /**
+     * Genre chips kegabung seperti Kombatch (screenshot user 29 Des
+     * 2026): app memecah chip genre pada ", ", jadi nama genre yang
+     * sendiri tergabung koma tanpa spasi ("Adult,Big Breast") tampil
+     * satu chip. Pecah tiap nama pada ",", trim, buang kosong dan
+     * placeholder "N/A", dedupe, gabung ulang eksplisit dengan ", ".
+     */
+    private fun genreChips(raw: List<String>): String? = raw
+        .flatMap { it.split(",") }
+        .map { it.trim() }
+        .filter { it.isNotBlank() && !it.equals("N/A", ignoreCase = true) }
+        .distinctBy { it.lowercase(Locale.ROOT) }
+        .joinToString(", ")
+        .ifBlank { null }
 
     private fun parseStatus(text: String): Int = when (text.uppercase(Locale.ROOT)) {
         "ONGOING" -> SManga.ONGOING
@@ -315,11 +333,12 @@ class KumoPoi : HttpSource() {
                     altTitles.takeIf { it.isNotEmpty() }
                         ?.let { "Judul alternatif: " + it.joinToString(", ") },
                 ).joinToString("\n\n").ifBlank { null }
-                genre = (listOf(
-                    data.optText("type").orEmpty(),
-                    if (data.optInt("year") > 0) data.optInt("year").toString() else "",
-                ) + genreNames(data))
-                    .filter { it.isNotBlank() }.joinToString().ifBlank { null }
+                genre = genreChips(
+                    listOf(
+                        data.optText("type").orEmpty(),
+                        if (data.optInt("year") > 0) data.optInt("year").toString() else "",
+                    ) + genreNames(data),
+                )
                 status = parseStatus(data.optText("status").orEmpty())
                 initialized = true
             }

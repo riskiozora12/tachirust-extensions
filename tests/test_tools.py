@@ -479,6 +479,25 @@ class ToolsTest(unittest.TestCase):
         meta = [m for m in find_extensions() if m["slug"] == "kumopoi"][0]
         self.assertGreaterEqual(meta["versionCode"], 7)
 
+    def test_kumopoi_genre_chips_split_20261229(self):
+        # Regression 29 Dec 2026 (user): KumoPoi genre chips merged
+        # like Kombatch. The app splits genre chips on ", ", so a
+        # genre name that is itself comma-joined without a space
+        # ("Adult,Big Breast") renders as one chip. genreChips must
+        # split every name on ",", trim, drop blanks/"N/A", dedupe,
+        # and rejoin explicitly with ", " in list and detail, the
+        # same normalization as Kombatch genreChips.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "src/id/kumopoi/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/kumopoitr/KumoPoi.kt")).read()
+        self.assertIn("private fun genreChips(", src)
+        self.assertIn('flatMap { it.split(",") }', src)
+        self.assertIn('joinToString(", ")', src)
+        self.assertIn('"N/A"', src)
+        self.assertEqual(src.count("genre = genreChips("), 2)
+        meta = [m for m in find_extensions() if m["slug"] == "kumopoi"][0]
+        self.assertGreaterEqual(meta["versionCode"], 8)
+
     def test_kaguya_api_reader_pow_20261227(self):
         # Regression 27 Dec 2026 night (user screenshots): Kaguya
         # chapter list showed a fake "Baca Sekarang" chapter (the CTA
@@ -4961,7 +4980,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("lib-multisrc:erofus", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
-    def test_ahrigallery_dedicated_parser_20261228(self):
+def test_ahrigallery_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Ahri Gallery
         # Terbaru "no titles parsed", last error HTTP 404
         # /series/?page=1. ahri-gallery.com is a gallery site
@@ -4990,7 +5009,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
             self.assertIn("lib-multisrc:ahrigallery", gradle, meta["lang"])
             self.assertNotIn("lib-multisrc:genericen", gradle, meta["lang"])
 
-    def test_akuma_dedicated_parser_20261228(self):
+def test_akuma_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Akuma Terbaru
         # showed one coverless entry, then "Hasil tidak ditemukan".
         # All 27 language modules used the generic engine; Akuma is
@@ -5016,7 +5035,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
             self.assertIn("lib-multisrc:akuma", gradle)
             self.assertNotIn("lib-multisrc:genericen", gradle)
 
-    def test_cinblue_dedicated_parser_20261228(self):
+def test_cinblue_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Cin.blue Terbaru
         # "no titles parsed", last error HTTP 404 /series/?page=1.
         # cin.blue is a Next.js gallery site, not Madara/MangaThemesia.
@@ -5042,7 +5061,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
             self.assertIn("lib-multisrc:cinblue", gradle, meta["lang"])
             self.assertNotIn("lib-multisrc:genericen", gradle, meta["lang"])
 
-    def test_airibox_dedicated_parser_20261228(self):
+def test_airibox_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Airibox Terbaru
         # "no titles parsed", last error HTTP 404 /series/?page=1.
         # airibox.top is a plain WordPress photo-album blog
@@ -5072,7 +5091,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("lib-multisrc:airibox", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
-    def test_metarthunter_dedicated_parser_20261228(self):
+def test_metarthunter_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Metart Hunter
         # Terbaru "no titles parsed", last error HTTP 404
         # /series/?page=1. metarthunter.com is a WordPress
@@ -5106,7 +5125,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
-    def test_8musesunoriginal_dedicated_parser_20261229(self):
+def test_8musesunoriginal_dedicated_parser_20261229(self):
         # Regression 29 Dec 2026 (user screenshot): 8Muses
         # (unoriginal) Terbaru generic titles (Adopted/Artwork
         # repeated), detail 0 chapters. Generic engine guessed
@@ -5176,6 +5195,8 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("lib-multisrc:asurascans", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
+if __name__ == "__main__":
+    unittest.main()
 
     def test_ezmanga_dedicated_parser_20261229(self):
         # Regression 29 Dec 2026 06:14 WITA (user screenshot):
@@ -5240,6 +5261,3 @@ class MegaUpdate20261228Test(unittest.TestCase):
                 f"src/{meta['lang']}/freeadultcomix/build.gradle.kts")
             self.assertIn("lib-multisrc:freeadultcomix", gradle)
             self.assertNotIn("lib-multisrc:genericen", gradle)
-
-if __name__ == "__main__":
-    unittest.main()
