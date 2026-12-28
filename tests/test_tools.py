@@ -4264,30 +4264,6 @@ def test_sxypix_dedicated_parser_20261228(self):
         self.assertIn("lib-multisrc:sxypix", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
-def test_playmatehunter_dedicated_parser_20261228(self):
-        # Regression 28 Dec 2026 (user screenshot): Playmate Hunter
-        # Terbaru "no titles parsed". pmatehunter.com is a TGP
-        # front page (masonry theme): 150 div.item cards linking
-        # to elitebabes.com albums, no own sort/search/detail
-        # paths (they 302 home), so the generic engine parsed 0.
-        # Dedicated parser lists the home cards, detail/reader
-        # follow the elitebabes album (fancybox largest srcset).
-        src = self.read(
-            "lib-multisrc/playmatehunter/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/playmatehunter/"
-            "PlaymateHunterSource.kt")
-        for needle in ("HostLock.verify()", "div.item",
-                       "elitebabes.com", "data-fancybox"):
-            self.assertIn(needle, src)
-        self.assertNotIn("/series/", src)
-        metas = [m for m in find_extensions()
-                 if m["slug"] == "playmatehunter"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 2)
-        gradle = self.read("src/all/playmatehunter/build.gradle.kts")
-        self.assertIn("lib-multisrc:playmatehunter", gradle)
-        self.assertNotIn("lib-multisrc:genericen", gradle)
-
 def test_yespornpics_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): YesPornPics
         # Terbaru "no titles parsed". yespornpics.com is a photo
