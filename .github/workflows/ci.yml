@@ -14,21 +14,52 @@ jobs:
         with: { python-version: "3.12" }
       - run: python3 -m unittest discover -s tests -v
       - run: python3 tools/validate.py
-  # Full APK build runs in publish.yml (10 parallel shards); CI only
-  # smoke-builds one shard so a broken module still fails fast here.
-  build-smoke:
+  # Compile-check exactly the modules this push changed (28 Dec 2026:
+  # the old random shard-0 smoke missed broken PandaChaika/CosplayTele/
+  # HentaiClap until publish). Full-build changes fall back to a smoke
+  # shard; the full build itself runs in publish.yml on owner order.
+  compile-changed:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
+      - id: plan
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] \
+             || ! git merge-base --is-ancestor "$BASE" HEAD 2>/dev/null; then
+            echo "no usable base; smoke shard"
+            echo "mode=smoke" >> "$GITHUB_OUTPUT"
+          else
+            git diff --name-only "$BASE" HEAD \
+              | python3 tools/changed_modules.py > plan.json
+            python3 - <<'PY'
+          import json, os
+          p = json.load(open("plan.json"))
+          open("modules.txt", "w").write("\n".join(p["modules"]) + ("\n" if p["modules"] else ""))
+          mode = "smoke" if p["full"] else ("modules" if p["modules"] else "none")
+          print(f"compile-check: {mode}, {len(p['modules'])} of {p['total']} modules")
+          open(os.environ["GITHUB_OUTPUT"], "a").write(f"mode={mode}\n")
+          PY
+          fi
       - uses: actions/setup-java@v4
+        if: steps.plan.outputs.mode != 'none'
         with: { distribution: temurin, java-version: "21" }
       - name: Android SDK 36
+        if: steps.plan.outputs.mode != 'none'
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
-      - name: Build shard 0 of 30 (smoke)
+      - name: Compile changed modules
+        if: steps.plan.outputs.mode == 'modules'
+        env:
+          MODULES_FILE: modules.txt
+        run: bash tools/build_chunks.sh
+      - name: Smoke build (full-build change)
+        if: steps.plan.outputs.mode == 'smoke'
         env:
           SHARD: "0"
           TOTAL: "30"

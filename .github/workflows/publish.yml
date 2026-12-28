@@ -1,16 +1,80 @@
 name: Publish catalog
+# Incremental publish (28 Dec 2026, owner order): fixing one extension
+# rebuilds only that extension, not all 2,427. Unchanged APKs are reused
+# byte-identical from the live catalog branch `repo`; publish-meta.json
+# there records the main SHA the catalog was built from, and the next
+# publish diffs against it (tools/changed_modules.py). Full build only
+# when forced, when no meta exists yet, or when build-affecting files
+# changed. Manual dispatch only: publish happens when the owner says so,
+# never automatically on push.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ["src/**", "lib-multisrc/**", "tools/**", "*.gradle.kts", "gradle.properties", "gradle/**", ".github/workflows/publish.yml"]
+    inputs:
+      force_full:
+        description: "Rebuild every extension (ignore incremental plan)"
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
   group: publish-catalog
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      full: ${{ steps.plan.outputs.full }}
+      count: ${{ steps.plan.outputs.count }}
+      total: ${{ steps.plan.outputs.total }}
+      removed: ${{ steps.plan.outputs.removed }}
+      shards: ${{ steps.plan.outputs.shards }}
+      shard_count: ${{ steps.plan.outputs.shard_count }}
+      publish_needed: ${{ steps.plan.outputs.publish_needed }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - id: plan
+        env:
+          FORCE_FULL: ${{ inputs.force_full }}
+        run: |
+          mkdir -p plan
+          BASE=""
+          if git fetch origin repo:refs/remotes/origin/repo 2>/dev/null; then
+            BASE=$(git show origin/repo:publish-meta.json 2>/dev/null \
+              | python3 -c 'import json,sys; print(json.load(sys.stdin).get("mainSha",""))' 2>/dev/null || true)
+          fi
+          echo "catalog base: ${BASE:-none}"
+          if [ "$FORCE_FULL" = "true" ] || [ -z "$BASE" ] \
+             || ! git merge-base --is-ancestor "$BASE" HEAD 2>/dev/null; then
+            echo "full build (forced, no publish-meta, or base not ancestor)"
+            printf 'build.gradle.kts\n' | python3 tools/changed_modules.py > plan/plan.json
+          else
+            git diff --name-only "$BASE" HEAD \
+              | python3 tools/changed_modules.py > plan/plan.json
+          fi
+          python3 - <<'PY'
+          import json, math, os
+          p = json.load(open("plan/plan.json"))
+          open("plan/modules.txt", "w").write("\n".join(p["modules"]) + ("\n" if p["modules"] else ""))
+          n = len(p["modules"])
+          shards = list(range(min(10, math.ceil(n / 150)))) if n else []
+          needed = bool(n or p["removed"] or p["full"])
+          print(f"plan: full={p['full']} build {n} of {p['total']} modules, "
+                f"removed {len(p['removed'])}, shards {len(shards)}, publish {needed}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"full={str(p['full']).lower()}\ncount={n}\ntotal={p['total']}\n")
+              f.write(f"removed={len(p['removed'])}\nshards={json.dumps(shards)}\nshard_count={max(len(shards),1)}\n")
+              f.write(f"publish_needed={str(needed).lower()}\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: publish-plan
+          path: plan/
   validate:
+    needs: plan
+    if: needs.plan.outputs.publish_needed == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,12 +83,13 @@ jobs:
       - run: python3 -m unittest discover -s tests -v
       - run: python3 tools/validate.py
   build:
-    needs: validate
+    needs: [plan, validate]
+    if: needs.plan.outputs.count != '0'
     runs-on: ubuntu-latest
     strategy:
-      fail-fast: false # 28 Dec 2026: fail-fast hid compile errors in other shards; one publish run must reveal all of them
+      fail-fast: false # one run must reveal all compile errors
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -44,10 +109,15 @@ jobs:
             exit 1
           fi
           echo "$KS" | base64 -d > "$RUNNER_TEMP/signing.keystore"
-      - name: Build signed APKs (shard)
+      - uses: actions/download-artifact@v4
+        with:
+          name: publish-plan
+          path: plan
+      - name: Build changed APKs only (shard)
         env:
           SHARD: ${{ matrix.shard }}
-          TOTAL: "10"
+          TOTAL: ${{ needs.plan.outputs.shard_count }}
+          MODULES_FILE: plan/modules.txt
           SIGNING_KEYSTORE_PATH: ${{ runner.temp }}/signing.keystore
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
@@ -59,7 +129,11 @@ jobs:
           path: dist-apks/*.apk
           if-no-files-found: error
   publish:
-    needs: build
+    needs: [plan, validate, build]
+    if: >-
+      always() && needs.plan.outputs.publish_needed == 'true'
+      && needs.validate.result == 'success'
+      && (needs.build.result == 'success' || needs.build.result == 'skipped')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -67,7 +141,21 @@ jobs:
         with: { python-version: "3.12" }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "21" }
-      - uses: actions/download-artifact@v4
+      - name: Reuse unchanged APKs from live catalog
+        if: needs.plan.outputs.full != 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: repo
+          path: prev-catalog
+      - run: |
+          mkdir -p dist-apks
+          if [ -d prev-catalog/apk ]; then
+            cp prev-catalog/apk/*.apk dist-apks/
+            echo "reused $(ls dist-apks | wc -l) APKs from live catalog"
+          fi
+      - name: Overlay newly built APKs
+        if: needs.plan.outputs.count != '0'
+        uses: actions/download-artifact@v4
         with:
           pattern: apks-shard-*
           path: dist-apks
@@ -77,12 +165,27 @@ jobs:
           KS: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          TOTAL: ${{ needs.plan.outputs.total }}
+          MAIN_SHA: ${{ github.sha }}
         run: |
           echo "$KS" | base64 -d > "$RUNNER_TEMP/signing.keystore"
-          ls dist-apks | wc -l
+          echo "APK pool: $(ls dist-apks | wc -l)"
           FP=$(keytool -list -v -keystore "$RUNNER_TEMP/signing.keystore" -alias "$SIGNING_KEY_ALIAS" -storepass "$SIGNING_STORE_PASSWORD" | grep -m1 "SHA256:" | sed 's/.*SHA256: //' | tr -d ':' | tr 'A-F' 'a-f')
           test -n "$FP"
+          # generate_index copies only current modules: deleted extensions
+          # and old-version APK names drop out of the catalog here.
           python3 tools/generate_index.py --apk-dir dist-apks --out repo-out --fingerprint "$FP"
+          python3 - <<'PY'
+          import json, os
+          idx = json.load(open("repo-out/index.json"))
+          n = len(idx["extensionList"]["extensions"])
+          total = int(os.environ["TOTAL"])
+          apks = len(os.listdir("repo-out/apk"))
+          assert n == total == apks, f"catalog mismatch: index {n}, apks {apks}, modules {total}"
+          meta = {"mainSha": os.environ["MAIN_SHA"], "extensions": n}
+          json.dump(meta, open("repo-out/publish-meta.json", "w"), indent=2)
+          print(f"catalog verified: {n} extensions, meta {meta}")
+          PY
       - name: Push catalog to repo branch
         run: |
           cd repo-out
