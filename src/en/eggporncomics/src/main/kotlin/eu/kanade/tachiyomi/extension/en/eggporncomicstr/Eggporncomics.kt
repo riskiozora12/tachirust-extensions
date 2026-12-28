@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.extension.en.eggporncomicstr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.eggporncomics.EggporncomicsSource
 
-/** Eggporncomics: English source added 28 Dec 2026 from the Keiyoushi catalog
- * (user order: all English sources). Generic multi-theme engine; own icon. */
-class Eggporncomics : GenericEnSource("Eggporncomics", "https://eggporncomics.com")
+/** Eggporncomics: dedicated parser (29 Dec 2026), own icon. */
+class Eggporncomics : EggporncomicsSource()

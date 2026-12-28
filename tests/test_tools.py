@@ -776,6 +776,37 @@ class ToolsTest(unittest.TestCase):
         self.assertGreaterEqual(meta["versionCode"], 7)
 
 class MegaUpdate20261228Test(unittest.TestCase):
+
+    def test_eggporncomics_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 (user screenshot): Latest empty,
+        # generic engine probed WordPress /series/?page=1 -> 404.
+        # eggporncomics.com is a custom Yii gallery site: listing
+        # /latest-comics?page=N cards .grid-item .preview
+        # a[href^=/comics/] .name + thumb300_ cover, search POST
+        # /search?page=N SearchForm[query], detail gallery thumbs
+        # /images/postImg/<id>/thumb300_<n>.webp, reader full image
+        # is the same path without thumb300_ (verified live via
+        # impit_tls + phone proxy: latest 20 cards, search "lucy"
+        # 20 cards + page 2, detail 14 pages, big gallery 110
+        # thumbs, full image HTTP 200). No popular listing exists
+        # on the site, so Popular reuses /latest-comics.
+        src = self.read(
+            "lib-multisrc/eggporncomics/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/eggporncomics/EggporncomicsSource.kt")
+        for needle in ("HostLock.verify()", "/latest-comics?page=",
+                       ".grid-item", ".preview a[href^=/comics/]",
+                       "SearchForm[query]", "thumb300_",
+                       "a[href*=/comics-tag/]"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "eggporncomics"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/eggporncomics/build.gradle.kts")
+        self.assertIn("lib-multisrc:eggporncomics", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
     """Mega update 28 Dec 2026 (audit tiga laporan §2/§5).
 
     Seam: tools.validate()/health_check.classify() behaviour plus the
