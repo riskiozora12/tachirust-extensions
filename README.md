@@ -700,7 +700,6 @@ its respective owners; takedown requests via GitHub issues.
 | Cubari | all | SAFE | https://cubari.moe |
 | Danbooru | all | NSFW | https://danbooru.donmai.us |
 | Doujiva | all | NSFW | https://doujiva.com |
-| e621 | all | NSFW | https://e621.net |
 | Elite Babes | all | NSFW | https://www.elitebabes.com |
 | Everia.club | all | NSFW | https://everia.club |
 | EveriaClub (unoriginal) | all | NSFW | https://www.everiaclub.com |
