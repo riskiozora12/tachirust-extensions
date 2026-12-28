@@ -4038,6 +4038,29 @@ class MegaUpdate20261228Test(unittest.TestCase):
 
 
 
+    def test_naisho_wire_selectors_unescaped_20261228(self):
+        # Regression 28 Dec 2026 evening (user screenshot): Terbaru
+        # "post-grid missing -- https://naisho.moe/g" on the phone
+        # while /g served wire:name="post-grid" and WebView opened
+        # /home fine. Cause: Jsoup selectors escaped the colon
+        # ([wire\\:name=...]) and matched nothing. Upstream
+        # Keiyoushi Naisho (Apache-2.0) selects unescaped
+        # [wire:name=post-grid]; also X-Livewire: 1 and _token in
+        # the Livewire payload. Verified live: /g + search 24
+        # items, loadMore 24, /trending 18 cards, detail/reader.
+        src = self.read(
+            "lib-multisrc/naisho/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/naisho/NaishoSource.kt")
+        for needle in ("[wire:name=post-grid]",
+                       "[wire:name=pages::trending]",
+                       "div[wire:key^=post-]",
+                       '\"X-Livewire\", \"1\"', '\"_token\"'):
+            self.assertIn(needle, src)
+        self.assertNotIn("wire\\\\:", src)
+        metas = [m for m in find_extensions() if m["slug"] == "naisho"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 3)
+
 def test_ahrigallery_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Ahri Gallery
         # Terbaru "no titles parsed", last error HTTP 404

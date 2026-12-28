@@ -55,6 +55,15 @@ import java.util.TimeZone
  *    have different suffixes and cannot be derived).
  * No desktop UA override: the app/WebView mobile UA stays, so any
  * Cloudflare clearance solved in WebView remains valid.
+ * 28 Dec 2026 evening (user screenshot): Terbaru failed with
+ * "post-grid missing" on the phone while /g served the component
+ * and WebView opened /home fine. Cause: the Jsoup selectors
+ * escaped the colon in wire:name/wire:key ([wire\:name=...]),
+ * which matches nothing; upstream Keiyoushi Naisho (Apache-2.0)
+ * selects [wire:name=post-grid] unescaped. Aligned to upstream:
+ * unescaped wire selectors, X-Livewire: 1, and _token in the
+ * Livewire payload. Verified live: /g + search 24 items,
+ * loadMore 24, /trending 18 cards, detail + reader pages.
  * versionId = 2, host-locked, own icon.
  */
 open class NaishoSource : HttpSource() {
@@ -114,7 +123,7 @@ open class NaishoSource : HttpSource() {
             .put("method", method)
             .put("params", params)
         if (metadata != null) call.put("metadata", metadata)
-        val payload = JSONObject().put(
+        val payload = JSONObject().put("_token", csrf).put(
             "components",
             JSONArray().put(
                 JSONObject()
@@ -125,7 +134,7 @@ open class NaishoSource : HttpSource() {
         )
         val requestHeaders = headersBuilder()
             .set("Referer", pageUrl)
-            .set("X-Livewire", "true")
+            .set("X-Livewire", "1")
             .set("X-CSRF-TOKEN", csrf)
             .set("Accept", "text/html, application/xhtml+xml")
             .build()
@@ -156,7 +165,7 @@ open class NaishoSource : HttpSource() {
         if (page > 1) return MangasPage(emptyList(), false)
         val url = "$baseUrl/trending"
         val livewire = fetchLivewirePage(url)
-        val component = livewire.doc.selectFirst("[wire\\:name=\"pages::trending\"]")
+        val component = livewire.doc.selectFirst("[wire:name=pages::trending]")
             ?: throw IOException("Komponen trending tidak ditemukan / trending component missing")
         val snapshot = component.attr("wire:snapshot")
         val islandName = try {
@@ -177,7 +186,7 @@ open class NaishoSource : HttpSource() {
             ?.optJSONArray("islandFragments")?.optText(0)
             ?: throw IOException("Trending kosong / empty trending — $url")
         val doc = Jsoup.parse(fragment, url)
-        val mangas = doc.select("div[wire\\:key^=post-]").mapNotNull { card ->
+        val mangas = doc.select("div[wire:key^=post-]").mapNotNull { card ->
             val link = card.selectFirst("a[href*=/g/]") ?: return@mapNotNull null
             val title = link.attr("title").trim().takeIf { it.isNotBlank() }
                 ?: return@mapNotNull null
@@ -218,7 +227,7 @@ open class NaishoSource : HttpSource() {
                 "$baseUrl/g?search=" + URLEncoder.encode(query, "UTF-8")
             }
             val livewire = fetchLivewirePage(url)
-            val component = livewire.doc.selectFirst("[wire\\:name=\"post-grid\"]")
+            val component = livewire.doc.selectFirst("[wire:name=post-grid]")
                 ?: throw IOException("Komponen post-grid tidak ditemukan / post-grid missing — $url")
             val lazyParam = LAZY_LOAD_REGEX.find(component.attr("x-init"))
                 ?.groupValues?.get(1)
