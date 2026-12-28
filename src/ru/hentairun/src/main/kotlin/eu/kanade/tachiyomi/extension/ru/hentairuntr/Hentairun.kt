@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.ru.hentairuntr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.hentairun.HentaiRunSource
 
-/** HentaiRun (ru): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Hentairun : GenericEnSource("HentaiRun", "https://hentairun.com", "ru")
+/** HentaiRun (ru): dedicated parser lib-multisrc/hentairun since
+ * 28 Dec 2026 (generic engine probed the series archive, 404).
+ * Own icon. */
+class Hentairun : HentaiRunSource("ru")
