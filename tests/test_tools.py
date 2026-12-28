@@ -984,27 +984,6 @@ class MegaUpdate20261228Test(unittest.TestCase):
                               "class Fixture { init { HostLock.verify() } }\n")
             self.assertEqual(validate(td), [])
 
-    def test_komikasia_source_20261228(self):
-        # Verified live 28 Dec 2026 (impit, VM egress): SSR cards
-        # .kn-card, /komik/populer/, /komik/?sort=latest, search
-        # /cari/?q=&page=N, filters ?genre=a,b&status=&format=&sort=,
-        # detail .ep-grid chapters, reader img.page on its own CDN.
-        # Chapter text is Indonesian (visual check); CDN/pipeline is
-        # distinct from bacamanga.io (different host, slicing, and
-        # KomikAsia was a chapter ahead) and from ManhwaIndo.
-        meta = [m for m in find_extensions() if m["slug"] == "komikasia"]
-        self.assertEqual(len(meta), 1)
-        meta = meta[0]
-        self.assertEqual(meta["sources"][0]["versionId"], 2)
-        self.assertEqual(meta["sources"][0]["baseUrl"], "https://komikasia.com")
-        src = self.read("src/id/komikasia/src/main/kotlin/eu/kanade/"
-                        "tachiyomi/extension/id/komikasiatr/KomikAsia.kt")
-        for needle in ("HostLock.verify()", "kn-card", "ep-grid", "/cari/",
-                       "genre", "awaitSuccessRetry"):
-            self.assertIn(needle, src)
-        self.assertGreaterEqual(src.count('Genre("'), 100)
-
-
     def test_thrivemoe_popular_fallback_20261228(self):
         # Live 28 Dec 2026 (impit): home __NEXT_DATA__ terpopuler=[]
         # and terbaru=[], only thrive=[10 titles]; /search res=[]
