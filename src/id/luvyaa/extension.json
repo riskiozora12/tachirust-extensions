@@ -3,14 +3,14 @@
   "slug": "luvyaa",
   "pkg": "eu.kanade.tachiyomi.extension.id.luvyaatr",
   "lang": "id",
-  "versionCode": 5,
+  "versionCode": 6,
   "libVersion": "1.6",
   "contentWarning": "MIXED",
   "sources": [
     {
       "name": "Luvyaa",
       "lang": "id",
-      "baseUrl": "https://v6.luvyaa.co",
+      "baseUrl": "https://v7.luvyaa.co",
       "versionId": 2
     }
   ]

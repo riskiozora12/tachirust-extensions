@@ -72,7 +72,7 @@ https://raw.githubusercontent.com/riskiozora12/tachirust-extensions/repo/index.m
 | Doujinku | Indonesia | NSFW | https://doujinku.org |
 | Kombatch | Indonesia | NSFW | https://kombatch.cc |
 | Komik Dewasa Art | Indonesia | NSFW | https://komikdewasa.art |
-| Luvyaa | Indonesia | MIXED | https://v6.luvyaa.co |
+| Luvyaa | Indonesia | MIXED | https://v7.luvyaa.co |
 | Manga Can | Indonesia | MIXED | https://mangacanblog.com |
 | ManhwaDesu | Indonesia | NSFW | https://manhwadesu.email |
 | ManhwaLand.baby | Indonesia | NSFW | https://www.manhwaland.baby |
