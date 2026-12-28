@@ -1230,6 +1230,36 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertEqual(len(metas), 1)
         self.assertGreaterEqual(metas[0]["versionCode"], 2)
 
+    def test_4khd_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): 4KHD Terbaru
+        # "no titles parsed", last error HTTP 404 /series/?page=1.
+        # 4KHD is a plain WordPress photo-album site, not a manga
+        # theme: cards are li.wp-block-post linking
+        # /content/<yy>/<slug>.html (generic CARD_SELECTORS and the
+        # /manga|series|... anchor fallback match none of them, so
+        # even the homepage strategy parsed 0 titles). Live via
+        # impit_tls: latest = /[/page/N] (12 cards), popular =
+        # /pages/popular[/page/N], search = /search/<q>[/page/N]
+        # (?s= 302-redirects there), detail title is
+        # .wp-block-post-title (h1 is the site logo), one album =
+        # one chapter, reader images .entry-content img split over
+        # WP sub-pages <post>.html/2../4 (20+20+20+13 = 73 photos).
+        src = self.read(
+            "lib-multisrc/fourkhd/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/fourkhd/FourKhdSource.kt")
+        for needle in ("HostLock.verify()", "li.wp-block-post",
+                       "/pages/popular", "/search/",
+                       ".wp-block-post-title", ".entry-content img",
+                       ".page-links a.page-numbers"):
+            self.assertIn(needle, src)
+        self.assertNotIn("m_orderby", src)
+        metas = [m for m in find_extensions() if m["slug"] == "4khd"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/all/4khd/build.gradle.kts")
+        self.assertIn("lib-multisrc:fourkhd", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
     def test_enam_sumber_indo_20261228(self):
         # Owner order 28 Dec 2026: add IndoManhwa, Indokomik,
         # Nakaltoon, WebKomikDewasa, KomikDoujin, DoujinManhwa.

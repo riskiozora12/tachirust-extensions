@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.all.s4khdtr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.fourkhd.FourKhdSource
 
-/** 4KHD (all): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class S4Khd : GenericEnSource("4KHD", "https://www.4khd.com", "all")
+/** 4KHD (all): dedicated parser since 1.6.2 (28 Dec 2026) -- the
+ * generic engine parsed 0 titles on this WordPress photo-album
+ * site (li.wp-block-post cards, /content/<yy>/<slug>.html). */
+class S4Khd : FourKhdSource()
