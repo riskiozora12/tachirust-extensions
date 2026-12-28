@@ -4294,6 +4294,34 @@ def test_8musesunoriginal_dedicated_parser_20261229(self):
         self.assertIn("lib-multisrc:s8musesunoriginal", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
+    def test_doujins_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 06:07 WITA (user screenshot):
+        # Doujins detail 0 chapters. Generic engine probed
+        # Madara/MangaThemesia routes on doujins.com; one gallery
+        # is one chapter there and reader pages are img.doujin
+        # data-file (Lucy Gym Encounter: 18 pages live via
+        # impit_tls). Adapted from upstream Keiyoushi Doujins
+        # (Apache-2.0): latest /folders?start=&end= JSON,
+        # popular /top/month, search /searches?words=&page=,
+        # cards .thumbnail-doujin a.gallery-visited-from-favorites,
+        # detail .folder-title/.gallery-artist/.tag-area.
+        src = self.read(
+            "lib-multisrc/doujins/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/doujins/DoujinsSource.kt")
+        for needle in ("HostLock.verify()", "/folders?start=",
+                       "/top/month", "/searches?words=",
+                       "gallery-visited-from-favorites",
+                       ".folder-title", ".gallery-artist",
+                       ".tag-area", "data-file"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "doujins"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/doujins/build.gradle.kts")
+        self.assertIn("lib-multisrc:doujins", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
 
 if __name__ == "__main__":
     unittest.main()
