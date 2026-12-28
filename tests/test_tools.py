@@ -1053,6 +1053,56 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("ts_reader", generic)
         self.assertGreaterEqual(len(exts), 3000)
 
+    def test_ehentai_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): E-Hentai Terbaru
+        # and Jelajahi both "Hasil tidak ditemukan". All 17 language
+        # modules used the generic engine (Madara/MangaThemesia
+        # cards), which matches nothing in E-Hentai's table.itg
+        # markup. Dedicated lib-multisrc/ehentai parser, live via
+        # impit: /popular 60 cards with covers (data-src, src is a
+        # data: placeholder), language:english search 25 cards,
+        # gallery #gn/#taglist/#gdt /s/ links, reader #img.
+        src = self.read(
+            "lib-multisrc/ehentai/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/ehentai/EHentaiSource.kt")
+        for needle in ("HostLock.verify()", ".itg > tbody > tr",
+                       ".gl3c > a", "data-src", "language:",
+                       "a#unext", "#taglist", "#gdt a[href*=/s/]",
+                       'selectFirst("#img")', "getImageUrl"):
+            self.assertIn(needle, src)
+        eh = [m for m in find_extensions() if m["slug"] == "ehentai"]
+        self.assertEqual(len(eh), 17)
+        for meta in eh:
+            self.assertGreaterEqual(meta["versionCode"], 2)
+            gradle = self.read(
+                f"src/{meta['lang']}/ehentai/build.gradle.kts")
+            self.assertIn("lib-multisrc:ehentai", gradle)
+            self.assertNotIn("lib-multisrc:genericen", gradle)
+
+    def test_luscious_album_chapter_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot, Christmas Special):
+        # detail showed "0 bab / Tidak ada bab yang ditemukan". All 12
+        # language modules used the generic engine, which looks for
+        # chapter anchors; a Luscious album IS the chapter (picture
+        # grid /pictures/album/... links, ?page=N pagination, thumbs
+        # .315x0/.320x0 upgraded to .640x0). Dedicated parser in
+        # lib-multisrc/luscious, verified live via impit + phone proxy.
+        src = self.read(
+            "lib-multisrc/luscious/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/luscious/LusciousSource.kt")
+        for needle in ("HostLock.verify()", "albumCardOuterLink",
+                       "/pictures/album/", "?page=", ".640x0.",
+                       "search_query", "/languages/", "pictures"):
+            self.assertIn(needle, src)
+        lu = [m for m in find_extensions() if m["slug"] == "luscious"]
+        self.assertEqual(len(lu), 12)
+        for meta in lu:
+            self.assertGreaterEqual(meta["versionCode"], 2)
+            gradle = self.read(
+                f"src/{meta['lang']}/luscious/build.gradle.kts")
+            self.assertIn("lib-multisrc:luscious", gradle)
+            self.assertNotIn("lib-multisrc:genericen", gradle)
+
 
 if __name__ == "__main__":
     unittest.main()

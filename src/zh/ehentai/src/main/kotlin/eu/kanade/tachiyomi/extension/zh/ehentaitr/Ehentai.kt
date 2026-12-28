@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.extension.zh.ehentaitr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.ehentai.EHentaiSource
 
-/** E-Hentai (zh): source added 28 Dec 2026 from the Cursed catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Ehentai : GenericEnSource("E-Hentai", "https://e-hentai.org", "zh")
+/** E-Hentai (zh): dedicated parser lib-multisrc/ehentai since
+ * 28 Dec 2026 (generic engine returned empty lists). Own icon. */
+class Ehentai : EHentaiSource("zh", "chinese")
