@@ -552,7 +552,6 @@ its respective owners; takedown requests via GitHub issues.
 | Vixen Logic | English | NSFW | https://www.vixenlogic.com |
 | VIZ Manga | English | SAFE | https://www.viz.com |
 | VIZ Shonen Jump | English | SAFE | https://www.viz.com |
-| Vortex Scans | English | SAFE | https://vortexscans.org |
 | W Porn Comics | English | NSFW | https://wporncomics.com |
 | Webcomics | English | SAFE | https://webcomicsapp.com |
 | Webdex Scans | English | SAFE | https://webdexscans.com |
