@@ -176,11 +176,7 @@ its respective owners; takedown requests via GitHub issues.
 | Chikari | English | MIXED | https://chikari.moe |
 | Cin.blue | English | NSFW | https://cin.blue |
 | ClanManhwa | English | MIXED | https://www.clanmanhwa.com |
-| Clone Manga | English | SAFE | https://manga.clone-army.org |
-| CloudInsect | English | SAFE | https://cloudinsect.com |
-| Clown Corps | English | SAFE | https://clowncorps.net |
 | Cocomic | English | MIXED | https://cocomic.co |
-| CODA | English | SAFE | https://coda-cj.jp |
 | Coffee Manga (Unoriginal) | English | MIXED | https://coffeemanga.net |
 | Collected Curios | English | SAFE | https://www.collectedcurios.com |
 | Colorized Mangas | English | SAFE | https://colorizedmangas.com |
@@ -830,7 +826,6 @@ its respective owners; takedown requests via GitHub issues.
 | ARESManga | ar | MIXED | https://fl-ares.com |
 | AriaToon | ar | SAFE | https://ariatoon.com |
 | Azora | ar | SAFE | https://azorafly.com |
-| CloudInsect | ar | SAFE | https://cloudinsect.com |
 | Comic Verse | ar | SAFE | https://arcomixverse.blogspot.com |
 | Comico.moe | ar | MIXED | https://comico.moe |
 | ComicsGate | ar | SAFE | https://www.comicsgate.net |
@@ -1083,7 +1078,6 @@ its respective owners; takedown requests via GitHub issues.
 | Celestial Moon | es | MIXED | https://lecturacelestialmoon.site |
 | Cerberus Series | es | SAFE | https://legionscans.com/wp |
 | ChoChoX | es | NSFW | https://chochox.com |
-| CloudInsect | es | SAFE | https://cloudinsect.com |
 | Code Arc Mangas | es | NSFW | https://mangas.codearctraducciones.com |
 | Colorcito Scan | es | NSFW | https://coloresito.site |
 | Colorcito Toons | es | NSFW | https://colorcitotoons.site |
@@ -1335,7 +1329,6 @@ its respective owners; takedown requests via GitHub issues.
 | Blossom Scans | fr | SAFE | https://blossom-scans.fr |
 | Blue Solo | fr | SAFE | https://bluesolo.org |
 | ChaosTrad | fr | SAFE | https://chaostrad.fr |
-| CloudInsect | fr | SAFE | https://cloudinsect.com |
 | Comico.moe | fr | MIXED | https://comico.moe |
 | Comics Tracker | fr | MIXED | https://comics-tracker.net |
 | Commit Strip | fr | SAFE | https://www.commitstrip.com |
@@ -1616,8 +1609,6 @@ its respective owners; takedown requests via GitHub issues.
 | Champion Cross | ja | SAFE | https://championcross.jp |
 | Ciao Plus | ja | SAFE | https://ciao.shogakukan.co.jp |
 | Cin.blue | ja | NSFW | https://cin.blue |
-| CloudInsect | ja | SAFE | https://cloudinsect.com |
-| CODA | ja | SAFE | https://coda-cj.jp |
 | Comic Action | ja | SAFE | https://comic-action.com |
 | Comic Boost | ja | SAFE | https://comic-boost.com |
 | Comic Border | ja | SAFE | https://comicborder.com |
@@ -1845,7 +1836,6 @@ its respective owners; takedown requests via GitHub issues.
 | Akuma | ko | NSFW | https://akuma.moe |
 | Anytoon | ko | MIXED | https://m.anytoon.co.kr |
 | Bomtoon | ko | NSFW | https://www.bomtoon.com |
-| CloudInsect | ko | SAFE | https://cloudinsect.com |
 | Comico.moe | ko | MIXED | https://comico.moe |
 | Cookmana | ko | NSFW | https://cookmana12.com |
 | DLsite | ko | NSFW | https://www.dlsite.com |
@@ -2083,7 +2073,6 @@ its respective owners; takedown requests via GitHub issues.
 | Capitoons | pt-BR | SAFE | https://capitoons.com |
 | CapivaraTradutor | pt-BR | MIXED | https://capivaratradutor.com |
 | Cerise Scan | pt-BR | MIXED | https://loverstoon.net |
-| CloudInsect | pt-BR | SAFE | https://cloudinsect.com |
 | Comico.moe | pt-BR | MIXED | https://comico.moe |
 | Comikey | pt-BR | SAFE | https://comikey.com |
 | Comikey Brasil | pt-BR | SAFE | https://br.comikey.com |
@@ -2243,7 +2232,6 @@ its respective owners; takedown requests via GitHub issues.
 | Akuma | ru | NSFW | https://akuma.moe |
 | AllHentai | ru | NSFW | https://20.allhen.online |
 | AstraManga | ru | SAFE | https://astramanga.org |
-| CloudInsect | ru | SAFE | https://cloudinsect.com |
 | Com-X | ru | SAFE | https://ru.com-x.life |
 | Comico.moe | ru | MIXED | https://comico.moe |
 | Desu | ru | MIXED | https://desu.uno |
@@ -2750,9 +2738,7 @@ its respective owners; takedown requests via GitHub issues.
 | Bomtoon | zh | NSFW | https://www.bomtoon.tw |
 | Cartoon18 | zh | NSFW | https://www.cartoon18.com |
 | Cin.blue | zh | NSFW | https://cin.blue |
-| CloudInsect | zh | SAFE | https://cloudinsect.com |
 | CManhua | zh | MIXED | https://cmanhua.com |
-| CODA | zh | SAFE | https://coda-cj.jp |
 | Digimon Web | zh | SAFE | https://digimon.net |
 | Dragon Ball Multiverse | zh | SAFE | https://www.dragonball-multiverse.com |
 | E-Hentai | zh | NSFW | https://e-hentai.org |
@@ -2877,7 +2863,6 @@ its respective owners; takedown requests via GitHub issues.
 | 腾讯动漫 | zh-Hans | MIXED | https://m.ac.qq.com |
 | BookWalker Taiwan | zh-Hant | MIXED | https://www.bookwalker.com.tw |
 | CCC追漫台 | zh-Hant | SAFE | https://www.creative-comic.tw |
-| CloudInsect | zh-Hant | SAFE | https://cloudinsect.com |
 | Comico.moe | zh-Hant | MIXED | https://comico.moe |
 | DLsite | zh-Hant | NSFW | https://www.dlsite.com |
 | MangaDex | zh-Hant | MIXED | https://mangadex.org |
