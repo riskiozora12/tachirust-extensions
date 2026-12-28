@@ -4440,3 +4440,32 @@ if __name__ == "__main__":
         gradle = self.read("src/en/emaqi/build.gradle.kts")
         self.assertIn("lib-multisrc:emaqi", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
+
+    def test_coffeemangaunoriginal_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 (user screenshot): chapter names
+        # glued number+label+date ("506Chapter 50613 Feb"), 499
+        # chapters missing, "First chapter" unnumbered. Generic
+        # engine scraped the detail HTML, which only renders the
+        # newest 20 chapters plus First/Latest buttons.
+        # coffeemanga.net is an Inertia site: props JSON embedded
+        # in script[data-page], all chapters in
+        # /manga/<slug>/chapters.json (555 for Romance in the Beast
+        # World, clean "Chapter 506" labels), reader pages in a
+        # sealed manifest (reader.x HMAC-XOR) fetched per chapter.
+        src = self.read(
+            "lib-multisrc/coffeemangaunoriginal/src/main/kotlin/"
+            "eu/kanade/tachiyomi/multisrc/coffeemangaunoriginal/"
+            "CoffeeMangaUnoriginalSource.kt")
+        for needle in ("HostLock.verify()", "script[data-page]",
+                       "orden=vistas", "orden=reciente", "/search?q=",
+                       "/chapters.json", "published_label",
+                       "reader", "HmacSHA256", "rk|", "ks|",
+                       "428"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "coffeemangaunoriginal"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/coffeemangaunoriginal/build.gradle.kts")
+        self.assertIn("lib-multisrc:coffeemangaunoriginal", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
