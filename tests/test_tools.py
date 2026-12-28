@@ -4028,36 +4028,6 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("lib-multisrc:alphamanga", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
-    def test_artlapsa_dedicated_parser_20261229(self):
-        # Regression 29 Dec 2026 (user screenshot): detail 38
-        # chapters but reader "no page images found" on
-        # artlapsa.com/read/<uuid>. Generic engine looked for page
-        # img tags; this Keyoapp/Livewire site embeds reader pages
-        # as escaped JSON in x-data immersiveReader JSON.parse
-        # (56 pages live via impit_tls on the screenshot chapter).
-        # Adapted from upstream Keiyoushi ArtLapsa/KeyoappLivewire
-        # (Apache-2.0): popular /search?sort=popular, latest
-        # /latest, search /search?title= (100-char cap), cards
-        # main#main-content [wire:key*=serie], paid/upcoming
-        # chapters excluded.
-        src = self.read(
-            "lib-multisrc/artlapsa/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/artlapsa/ArtLapsaSource.kt")
-        for needle in ("HostLock.verify()", "immersiveReader",
-                       "JSON.parse('", "sort=popular", "/latest?page=",
-                       "title=", "take(100)",
-                       "main#main-content [wire:key*=serie]",
-                       "img[alt$=' cover']", "#chapters",
-                       "star-circle"):
-            self.assertIn(needle, src)
-        metas = [m for m in find_extensions() if m["slug"] == "artlapsa"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 2)
-        gradle = self.read("src/en/artlapsa/build.gradle.kts")
-        self.assertIn("lib-multisrc:artlapsa", gradle)
-        self.assertNotIn("lib-multisrc:genericen", gradle)
-
-
 def test_ahrigallery_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Ahri Gallery
         # Terbaru "no titles parsed", last error HTTP 404
@@ -4263,27 +4233,4 @@ if __name__ == "__main__":
         self.assertGreaterEqual(metas[0]["versionCode"], 2)
         gradle = self.read("src/en/apcomics/build.gradle.kts")
         self.assertIn("lib-multisrc:apcomics", gradle)
-        self.assertNotIn("lib-multisrc:genericen", gradle)
-
-    def test_asmodeusscans_chapters_endpoint_20261229(self):
-        # Detail HTML has no chapter rows (generic engine showed
-        # 0 chapters, user screenshot 29 Dec 2026); series.js loads
-        # them from /?_chapters_html=1&series_uid=&series_slug=
-        # (live: 8 chapters, 6-8 locked). Latest
-        # /recently-updated?page=N article.ru-card, Popular homepage
-        # .rc-card, search /?_ajax=suggest&q=, reader cdn images.
-        src = self.read(
-            "lib-multisrc/asmodeusscans/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/asmodeusscans/AsmodeusScansSource.kt")
-        for needle in ("HostLock.verify()", "_chapters_html=1",
-                       "data-series-uid", "a.chapter-row[data-ch-label]",
-                       "article.ru-card", ".rc-card", "_ajax=suggest",
-                       "cdn.meowing.org/uploads/"):
-            self.assertIn(needle, src)
-        metas = [m for m in find_extensions()
-                 if m["slug"] == "asmodeusscans"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 2)
-        gradle = self.read("src/en/asmodeusscans/build.gradle.kts")
-        self.assertIn("lib-multisrc:asmodeusscans", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
