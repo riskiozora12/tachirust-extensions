@@ -668,8 +668,6 @@ its respective owners; takedown requests via GitHub issues.
 | XOXO Comics | English | SAFE | https://xoxocomic.com |
 | XYZ Comics | English | NSFW | https://xyzcomics.com |
 | YakshaComics | English | SAFE | https://yakshacomics.com |
-| Yiff Comics (unoriginal) | English | NSFW | https://yiff-comics.com |
-| YSK Comics | English | SAFE | https://www.ysk-comics.com |
 | Yurivan | English | MIXED | https://www.yurivan.com |
 | Zazamanga | English | MIXED | https://www.zazamanga.com |
 | ZinManga.art | English | MIXED | https://www.zinmanga.art |
@@ -888,7 +886,6 @@ its respective owners; takedown requests via GitHub issues.
 | XSano Manga | ar | SAFE | https://www.xsano-manga.com |
 | Yokai | ar | SAFE | https://yokai-team.blogspot.com |
 | Yona Bar | ar | NSFW | https://yonaber.com |
-| YSK Comics | ar | SAFE | https://www.ysk-comics.com |
 | Yuri Moon Sub | ar | NSFW | https://yurimoonsub.blogspot.com |
 | آر هنتاي | ar | NSFW | https://arhentai.net |
 | أريا مانجا | ar | SAFE | https://ar.kenmanga.com |
