@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.extension.en.fropitr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.fropi.FropiSource
 
-/** Fropi: English source added 28 Dec 2026 from the Keiyoushi catalog
- * (user order: all English sources). Generic multi-theme engine; own icon. */
-class Fropi : GenericEnSource("Fropi", "https://fropi.net")
+/** Fropi: dedicated API parser (lib-multisrc/fropi), 29 Dec 2026.
+ * Own icon, host-locked, versionId 2. */
+class Fropi : FropiSource()

@@ -1,0 +1,291 @@
+package eu.kanade.tachiyomi.multisrc.fropi
+
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
+import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.source.model.FilterList
+import eu.kanade.tachiyomi.source.model.MangasPage
+import eu.kanade.tachiyomi.source.model.Page
+import eu.kanade.tachiyomi.source.model.SChapter
+import eu.kanade.tachiyomi.source.model.SManga
+import eu.kanade.tachiyomi.source.model.SMangaUpdate
+import eu.kanade.tachiyomi.source.online.HttpSource
+import okhttp3.Headers
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.IOException
+import java.net.URLEncoder
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
+
+/**
+ * Fropi (https://fropi.net) dedicated parser, 29 Dec 2026.
+ *
+ * User screenshot 29 Dec 2026 06:17 WITA: chapter names had the
+ * date glued on ("Chapter 90 07.12.2026"), every date showed
+ * "Hari Ini", and 83 of 93 chapters were missing. Cause: the
+ * generic engine scraped the Next.js detail page, whose SSR only
+ * renders the newest ~10 chapter cards (name span + date span
+ * concatenated, date never parsed).
+ *
+ * This parser uses the site's own JSON API (found in its JS
+ * bundle, baseUrl "/api"), verified live 29 Dec 2026:
+ *  - Popular: GET /api/v1/series?sort=popularity&limit=24
+ *    Latest:  GET /api/v1/series?sort=updated&limit=24
+ *    Search:  GET /api/v1/series?q=<query>&limit=24
+ *    Cursor pagination via nextCursor / ?cursor=.
+ *  - Detail: GET /api/v1/series/<slug> (title, cover, authors,
+ *    artists, genres, status, description).
+ *  - Chapters: GET /api/v1/series/<slug>/chapters, 50 per page,
+ *    follow nextCursor until null (93 chapters on the screenshot
+ *    title, chapter 90 publishedAt 2026-12-07). Clean name
+ *    "Chapter 90", real upload date from publishedAt, locked
+ *    chapters marked with a lock.
+ *  - Reader: GET /api/v1/series/<slug>/chapters/<chapterId>,
+ *    pages[].url (21 pages on chapter 90). The chapter id rides
+ *    in the URL fragment so WebView still opens the normal
+ *    /series/<slug>/chapter-<number> page; old generic-engine
+ *    chapter URLs without a fragment are resolved by number.
+ * Cover/page CDN (m1.relay-core.com) answers 403 without a
+ * fropi.net Referer and 200 with it, so headersBuilder sets it.
+ * No User-Agent override. versionId = 2, host-locked, own icon.
+ */
+abstract class FropiSource : HttpSource() {
+    init { HostLock.verify() }
+
+    override val name = "Fropi"
+    override val lang = "en"
+    override val baseUrl = "https://fropi.net"
+    override val supportsLatest = true
+    override val versionId = 2
+
+    override fun headersBuilder(): Headers.Builder = super.headersBuilder()
+        .set("Referer", "$baseUrl/")
+        .set("Accept", "application/json")
+        .set("Accept-Language", "en-US,en;q=0.9")
+
+    override fun getFilterList(): FilterList = FilterList()
+
+    override suspend fun getPopularManga(page: Int): MangasPage =
+        listing(page, "sort=popularity")
+
+    override suspend fun getLatestUpdates(page: Int): MangasPage =
+        listing(page, "sort=updated")
+
+    override suspend fun getSearchManga(
+        page: Int,
+        query: String,
+        filters: FilterList,
+    ): MangasPage {
+        val q = URLEncoder.encode(query.trim(), "UTF-8")
+        return listing(page, "q=$q")
+    }
+
+    // The API paginates by cursor, the host by page number: walk
+    // cursors from page 1 up to the requested page (pages are
+    // normally requested in order, so this is one extra request
+    // at most in practice after a restart).
+    private suspend fun listing(page: Int, params: String): MangasPage {
+        var cursor: String? = null
+        var items = JSONArray()
+        var hasNext = false
+        for (current in 1..page) {
+            val url = "$baseUrl/api/v1/series?limit=24&$params" +
+                (cursor?.let { "&cursor=" + URLEncoder.encode(it, "UTF-8") } ?: "")
+            val json = fetchJson(url)
+            items = json.optJSONArray("items") ?: JSONArray()
+            cursor = json.optText("nextCursor")
+            hasNext = cursor != null
+            if (!hasNext && current < page) break
+        }
+        val mangas = (0 until items.length()).mapNotNull { i ->
+            val item = items.optJSONObject(i) ?: return@mapNotNull null
+            val slug = item.optText("slug") ?: return@mapNotNull null
+            val title = item.optText("title") ?: return@mapNotNull null
+            SManga.create().also { manga ->
+                manga.title = title
+                manga.url = "/series/$slug"
+                manga.thumbnail_url = item.optJSONObject("cover")
+                    ?.optText("url")
+            }
+        }.distinctBy { it.url }
+        if (mangas.isEmpty() && page == 1) {
+            throw IOException("Tidak ada hasil / no results — $name")
+        }
+        return MangasPage(mangas, hasNext)
+    }
+
+    override suspend fun getMangaUpdate(
+        manga: SManga,
+        chapters: List<SChapter>,
+        fetchDetails: Boolean,
+        fetchChapters: Boolean,
+    ): SMangaUpdate {
+        if (!fetchDetails && !fetchChapters) return SMangaUpdate(manga, chapters)
+        val slug = manga.url.substringAfter("/series/")
+            .substringBefore("/").substringBefore("#")
+        val details = if (fetchDetails) {
+            val json = fetchJson("$baseUrl/api/v1/series/$slug")
+            SManga.create().also { created ->
+                created.url = "/series/$slug"
+                created.title = json.optText("title") ?: manga.title
+                created.thumbnail_url = json.optJSONObject("cover")
+                    ?.optText("url") ?: manga.thumbnail_url
+                created.author = json.stringList("authors")
+                created.artist = json.stringList("artists")
+                created.description = json.optText("description")
+                created.genre = listOfNotNull(
+                    json.stringList("genres"),
+                    json.stringList("tags"),
+                ).joinToString().takeIf { it.isNotBlank() }
+                created.status = when (json.optText("status")?.lowercase()) {
+                    "ongoing" -> SManga.ONGOING
+                    "completed", "complete" -> SManga.COMPLETED
+                    "hiatus" -> SManga.ON_HIATUS
+                    "cancelled", "canceled", "dropped" -> SManga.CANCELLED
+                    else -> SManga.UNKNOWN
+                }
+                created.initialized = true
+            }
+        } else {
+            manga
+        }
+        val chapterList = if (fetchChapters) {
+            fetchAllChapters(slug)
+        } else {
+            chapters
+        }
+        return SMangaUpdate(details, chapterList)
+    }
+
+    private suspend fun fetchAllChapters(slug: String): List<SChapter> {
+        val result = mutableListOf<SChapter>()
+        var cursor: String? = null
+        // 50 chapters per page; cap at 40 pages (2000 chapters).
+        for (page in 1..40) {
+            val url = "$baseUrl/api/v1/series/$slug/chapters" +
+                (cursor?.let { "?cursor=" + URLEncoder.encode(it, "UTF-8") } ?: "")
+            val json = fetchJson(url)
+            val items = json.optJSONArray("items") ?: JSONArray()
+            for (i in 0 until items.length()) {
+                val item = items.optJSONObject(i) ?: continue
+                val id = item.optText("id") ?: continue
+                val number = item.optDouble("number", -1.0)
+                if (number < 0) continue
+                val locked = item.optJSONObject("access")
+                    ?.optBoolean("locked", false) ?: false
+                val chapterTitle = item.optText("title")
+                result += SChapter.create().also { chapter ->
+                    chapter.url = "/series/$slug/chapter-" +
+                        formatNumber(number) + "#" + id
+                    chapter.name = (if (locked) "🔒 " else "") +
+                        "Chapter " + formatNumber(number) +
+                        (chapterTitle?.let { " - $it" } ?: "")
+                    chapter.chapter_number = number.toFloat()
+                    chapter.date_upload = parseDate(item.optText("publishedAt"))
+                    chapter.scanlator = item.optText("translator")
+                }
+            }
+            cursor = json.optText("nextCursor") ?: break
+        }
+        return result.distinctBy { it.url }
+            .sortedByDescending { it.chapter_number }
+    }
+
+    override suspend fun getPageList(chapter: SChapter): List<Page> {
+        val slug = chapter.url.substringAfter("/series/")
+            .substringBefore("/")
+        var chapterId = chapter.url.substringAfter("#", "")
+            .takeIf { it.isNotBlank() }
+        if (chapterId == null) {
+            // Chapter stored by the old generic engine: resolve the
+            // API id from the chapter number in the URL.
+            val number = chapter.url.substringAfterLast("chapter-")
+                .substringBefore("#").toDoubleOrNull()
+            chapterId = fetchAllChapters(slug)
+                .firstOrNull { it.chapter_number.toDouble() == number }
+                ?.url?.substringAfter("#")
+        }
+        if (chapterId == null) {
+            throw IOException(
+                "Bab tidak ditemukan / chapter not found — " +
+                    "buka chapter di WebView / open the chapter " +
+                    "in WebView: $baseUrl${chapter.url}",
+            )
+        }
+        val json = fetchJson(
+            "$baseUrl/api/v1/series/$slug/chapters/$chapterId",
+        )
+        val locked = json.optJSONObject("access")
+            ?.optBoolean("locked", false) ?: false
+        val pages = json.optJSONArray("pages") ?: JSONArray()
+        val images = (0 until pages.length()).mapNotNull { i ->
+            pages.optJSONObject(i)?.optText("url")
+        }.filter { it.startsWith("http") }.distinct()
+        if (images.isEmpty()) {
+            throw IOException(
+                if (locked) {
+                    "Bab terkunci / chapter locked — buka di " +
+                        "WebView untuk unlock / open in WebView " +
+                        "to unlock: $baseUrl${chapter.url}"
+                } else {
+                    "Tidak ada halaman gambar / no page images " +
+                        "found — buka chapter di WebView / open " +
+                        "the chapter in WebView: " +
+                        "$baseUrl${chapter.url}"
+                },
+            )
+        }
+        return images.mapIndexed { index, url -> Page(index, "", url) }
+    }
+
+    override suspend fun getImageUrl(page: Page): String = page.imageUrl!!
+
+    override fun getMangaUrl(manga: SManga): String = baseUrl + manga.url
+
+    override fun getChapterUrl(chapter: SChapter): String =
+        baseUrl + chapter.url.substringBefore("#")
+
+    private fun formatNumber(number: Double): String =
+        if (number % 1.0 == 0.0) {
+            number.toInt().toString()
+        } else {
+            number.toString()
+        }
+
+    private fun parseDate(value: String?): Long {
+        if (value.isNullOrBlank()) return 0L
+        val format = SimpleDateFormat(
+            "yyyy-MM-dd'T'HH:mm:ss",
+            Locale.US,
+        ).apply { timeZone = TimeZone.getTimeZone("UTC") }
+        return try {
+            format.parse(value.substringBefore("."))?.time ?: 0L
+        } catch (e: Exception) {
+            0L
+        }
+    }
+
+    private fun JSONObject.stringList(key: String): String? {
+        val array = optJSONArray(key) ?: return null
+        return (0 until array.length())
+            .mapNotNull { array.optText(it) }
+            .distinct().joinToString()
+            .takeIf { it.isNotBlank() }
+    }
+
+    private suspend fun fetchJson(url: String): JSONObject = try {
+        val body = client.newCall(GET(url, headers))
+            .awaitSuccessRetry().use { it.body.string() }
+        JSONObject(body)
+    } catch (e: IOException) {
+        throw e
+    } catch (e: Exception) {
+        throw IOException(
+            "HTTP gagal / request failed: ${e.message} — $url",
+            e,
+        )
+    }
+}
