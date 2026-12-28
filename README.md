@@ -272,9 +272,7 @@ its respective owners; takedown requests via GitHub issues.
 | Gone with the Blastwave | English | SAFE | https://www.blastwave-comic.com |
 | Gourmet Scans | English | MIXED | https://gourmetsupremacy.com |
 | Grim Scans | English | SAFE | https://grimscans.com |
-| Grrl Power Comic | English | SAFE | https://www.grrlpowercomic.com |
 | Gunnerkrigg Court | English | SAFE | https://www.gunnerkrigg.com |
-| Guya | English | SAFE | https://guya.cubari.moe |
 | Hachirumi | English | MIXED | https://hachirumi.com |
 | HariManga.co.uk | English | MIXED | https://www.harimanga.co.uk |
 | HariManga.us.com | English | MIXED | https://www.harimanga.us.com |
