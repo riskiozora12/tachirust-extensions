@@ -1788,6 +1788,432 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("lib-multisrc:hentaihand", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
+    def test_cosplaytele_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): CosplayTele
+        # Terbaru "no titles parsed", last error HTTP 404
+        # /series/?page=1. cosplaytele.com is a WordPress cosplay
+        # gallery blog, not a manga theme: cards .col.post-item
+        # (h5.post-title a + img.wp-post-image, /page/N/), popular
+        # = /24-hours/ top-view page, search = /?s=<q>
+        # (+/page/N/?s=<q>), one post = one chapter, reader =
+        # .entry-content img.attachment-full (73 photos live,
+        # related-post thumbnails excluded by the class).
+        src = self.read(
+            "lib-multisrc/cosplaytele/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/cosplaytele/CosplayTeleSource.kt")
+        for needle in ("HostLock.verify()", ".col.post-item",
+                       "h5.post-title", "wp-post-image",
+                       "/24-hours/", "/page/", "?s=",
+                       "img.attachment-full", "Album ("):
+            self.assertIn(needle, src)
+        self.assertNotIn("/series/", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "cosplaytele"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/all/cosplaytele/build.gradle.kts")
+        self.assertIn("lib-multisrc:cosplaytele", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+    def test_cosplayrule34_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): CosplayRule34
+        # Terbaru listed, but detail showed "0 bab" and the next
+        # list page toasted "Hasil tidak ditemukan". The module
+        # used the generic engine; cosplayrule34.com is a gallery
+        # site: .grid-item cards (onclick /post/<id>, cover in
+        # background-image, title link, photo-count badge),
+        # latest = /?page=N, popular = /top?page=N, search =
+        # /search/<q>?page=N, detail h1 + og:image/og:description
+        # with "N leaked photos", reader images
+        # /images/a/<...>/<n>.webp paginated 2/page in HTML, so
+        # pages are synthesized 1..N (verified live: 64.webp 200,
+        # 65.webp 404 for post 104067). One post = one chapter.
+        src = self.read(
+            "src/all/cosplayrule34/src/main/kotlin/eu/kanade/"
+            "tachiyomi/extension/all/cosplayrule34tr/"
+            "Cosplayrule34.kt")
+        for needle in ("HostLock.verify()", ".grid-item",
+                       "background-image", "/post/", "/top",
+                       "/search/", "?page=", "og:image",
+                       "leaked photos", "Album ("):
+            self.assertIn(needle, src)
+        self.assertNotIn("GenericEnSource", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "cosplayrule34"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/all/cosplayrule34/build.gradle.kts")
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
+    def test_comick_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Comick
+        # (Unoriginal) Terbaru "no titles parsed", last error
+        # HTTP 404 /series/?page=1. comick.live is a custom
+        # Laravel/Alpine app, no WordPress themes: popular =
+        # /api/comics/top?day=30&type=follow, latest = embedded
+        # sv-data recent_add on /home, search = /api/search
+        # (Cloudflare-challenged from VM; honest WebView error),
+        # detail = embedded comic-data JSON on /comic/<slug>,
+        # chapters = /api/comics/<slug>/chapter-list?page=N,
+        # reader = /api/comics/<slug>/<hid>-chapter-<chap>-<lang>
+        # chapter.images[].url (CDN needs Referer).
+        src = self.read(
+            "lib-multisrc/comick/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/comick/ComickSource.kt")
+        for needle in ("HostLock.verify()", "/api/comics/top",
+                       "type=follow", "sv-data", "recent_add",
+                       "/api/search", "comic-data", "chapter-list",
+                       "images", "Referer"):
+            self.assertIn(needle, src)
+        self.assertNotIn("/series/", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "comickunoriginal"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/all/comickunoriginal/build.gradle.kts")
+        self.assertIn("lib-multisrc:comick", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
+    def test_danbooru_post_chapter_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Danbooru detail
+        # "0 bab / Tidak ada bab yang ditemukan". Danbooru is an
+        # image board: a post IS the chapter (one picture), there
+        # are no chapter anchors for the generic engine. Dedicated
+        # lib-multisrc/danbooru parser: /posts?tags=order:score
+        # popular, /posts latest, /posts?tags=<q> search,
+        # article.post-preview cards, detail /posts/<id> with
+        # #image data-large-file-url as the single page. No UA
+        # override (Cloudflare clearance from WebView must stay
+        # valid), one request per screen, no probing burst.
+        src = self.read(
+            "lib-multisrc/danbooru/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/danbooru/DanbooruSource.kt")
+        for needle in ("HostLock.verify()", "order:score",
+                       "article.post-preview", "post-preview-link",
+                       "data-large-file-url", "Post (1 picture)",
+                       "search-tag", "Just a moment"):
+            self.assertIn(needle, src)
+        self.assertNotIn("Windows NT", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "danbooru"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/all/danbooru/build.gradle.kts")
+        self.assertIn("lib-multisrc:danbooru", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
+    def test_elitebabes_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Elite Babes
+        # Terbaru "no titles parsed", last error HTTP 404
+        # /series/?page=1. elitebabes.com is a WordPress photo-
+        # album site (masonry theme), not a manga theme: cards
+        # ul.list-gallery li figure a[href=/<slug>/] on
+        # /sort/popular/ + /sort/newest/ (mpage/N pagination),
+        # search /search/post/<q>/, detail h1 + tags, reader
+        # ul.list-gallery.static a[href=cdn...jpg] full-size.
+        src = self.read(
+            "lib-multisrc/elitebabes/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/elitebabes/EliteBabesSource.kt")
+        for needle in ("HostLock.verify()", "/sort/popular",
+                       "/sort/newest", "mpage", "/search/post/",
+                       "list-gallery", "static"):
+            self.assertIn(needle, src)
+        self.assertNotIn("/series/", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "elitebabes"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/all/elitebabes/build.gradle.kts")
+        self.assertIn("lib-multisrc:elitebabes", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
+    def test_doujiva_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Doujiva detail
+        # loaded (55-page doujinshi) but "0 bab / Tidak ada bab
+        # yang ditemukan". Doujiva is a Next.js gallery site:
+        # chapters are /manga/<slug>/read/<id> anchors labelled
+        # "Read" (single doujinshi) or "Ch. N <date>" (manhwa
+        # series, 262 chapters sampled), plus ?page=N thumbnail
+        # links the generic chapter selectors do not match.
+        # Reader DOM holds 1 img (doujinshi, paginated) or all
+        # imgs (manhwa); full page URLs cdn.doujiva.com/<slug>/
+        # chapter-N/NNN.webp are in the RSC payload, filtered by
+        # the DOM img's chapter segment (manhwa payload carries
+        # every chapter's pages). Listing: /?page=N latest
+        # (Latest Uploads section on page 1), /?sort=popular-all
+        # popular, /search?q= search; cards a[href^=/manga/]
+        # with h3/p title and cover.thumb.webp (flag img ignored).
+        src = self.read(
+            "lib-multisrc/doujiva/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/doujiva/DoujivaSource.kt")
+        for needle in ("HostLock.verify()", "sort=popular-all",
+                       "/search?q=", "Latest Uploads", "/read/",
+                       "cdn.doujiva.com", "chapter-"):
+            self.assertIn(needle, src)
+        self.assertNotIn("m_orderby", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "doujiva"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/all/doujiva/build.gradle.kts")
+        self.assertIn("lib-multisrc:doujiva", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
+    def test_coomer_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Coomer Terbaru
+        # "no titles parsed" -- the module used the generic engine,
+        # but coomer.st is a Vite SPA (empty HTML shell) backed by a
+        # JSON API. Verified live via curl: /api/v1/posts?o=,
+        # /api/v1/posts/popular?period=day&o=, /api/v1/posts?q=,
+        # /api/v1/{service}/user/{id}/profile + /posts?o= + /post/{id}
+        # (previews[] image server/path), all needing the site's
+        # "Accept: text/css" header. Creator = manga, post = chapter.
+        # The 220k-entry /creators list is NOT used (too heavy).
+        src = self.read(
+            "lib-multisrc/coomer/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/coomer/CoomerSource.kt")
+        for needle in ("HostLock.verify()", "Accept", "text/css",
+                       "/api/v1/posts/popular", "/api/v1/posts?q=",
+                       "/profile", "/posts?o=", "/post/",
+                       "previews", "img.coomer.st/icons"):
+            self.assertIn(needle, src)
+        self.assertNotIn("/api/v1/creators", src)
+        metas = [m for m in find_extensions() if m["slug"] == "coomer"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/all/coomer/build.gradle.kts")
+        self.assertIn("lib-multisrc:coomer", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
+    def test_everiaclub_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Everia.club
+        # Terbaru/Jelajahi showed only 1 album. The site is a
+        # WordPress photo-album grid (.rt-grid-item cards, 30 per
+        # page, /page/N pagination, total 1708 pages) that the
+        # generic engine barely parses. Verified live via
+        # impit_tls: latest = /[/page/N], search = /?s=<q>,
+        # detail title h2.entry-title, cover og:image, reader
+        # .entry-content img split over WP sub-pages linked from
+        # .page-links a.post-page-numbers. No popular endpoint
+        # exists on the site, so Popular reuses the latest grid.
+        src = self.read(
+            "lib-multisrc/everiaclub/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/everiaclub/EveriaClubSource.kt")
+        for needle in ("HostLock.verify()", ".rt-grid-item",
+                       "/page/", "?s=", "h2.entry-title",
+                       "og:image", ".entry-content img",
+                       ".page-links a.post-page-numbers"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "everiaclub"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/all/everiaclub/build.gradle.kts")
+        self.assertIn("lib-multisrc:everiaclub", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
+
+    def test_everiaclubunoriginal_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): EveriaClub
+        # (unoriginal) Terbaru "no titles parsed", last error
+        # HTTP 404 /series/?page=1. everiaclub.com is a photo-
+        # album site, not a manga theme: cards are div.leftp
+        # linking /kk<id>b<title> with lazy cover img
+        # data-original on files.pursue.cc, which the generic
+        # engine matches nowhere. Live via impit_tls: latest
+        # /?page=N (50 cards), search /search.php?keyword=
+        # (+&page=N), detail h1 title + .mainleft img.lazy
+        # photos (15 sampled) + .end .tags genres; one album
+        # = one chapter.
+        src = self.read(
+            "lib-multisrc/everiaclubunoriginal/src/main/kotlin/"
+            "eu/kanade/tachiyomi/multisrc/everiaclubunoriginal/"
+            "EveriaClubUnoriginalSource.kt")
+        for needle in ("HostLock.verify()", "div.leftp",
+                       "/search.php?keyword=", "data-original",
+                       ".mainleft img.lazy", ".end .tags"):
+            self.assertIn(needle, src)
+        self.assertNotIn("m_orderby", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "everiaclubunoriginal"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read(
+            "src/all/everiaclubunoriginal/build.gradle.kts")
+        self.assertIn("lib-multisrc:everiaclubunoriginal", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
+
+    def test_femjoyhunter_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Femjoy Hunter
+        # Terbaru "no titles parsed", last error HTTP 404
+        # /series/?page=1. femjoyhunter.com is a WordPress
+        # photo-album site (masonry theme, same family as
+        # Elite Babes), not a manga theme: album cards are
+        # ul.list-gallery li figure a[href=/<slug>/][title],
+        # which the generic engine matches nowhere. Live via
+        # impit_tls: latest /sort/newest/[/mpage/N/] (20 cards),
+        # popular /sort/popular/, search /search/post/<q>/
+        # (?s= 301s there), detail h1 + /model/ + /tag/ links,
+        # reader a[data-fancybox=images] with largest size in
+        # data-srcset (16 photos sampled); one album = chapter.
+        src = self.read(
+            "lib-multisrc/femjoyhunter/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/femjoyhunter/FemjoyHunterSource.kt")
+        for needle in ("HostLock.verify()",
+                       "ul.list-gallery:not(.static)",
+                       "/sort/newest/", "/sort/popular/",
+                       "/search/post/", "mpage/",
+                       "a[data-fancybox=images]", "data-srcset",
+                       "/model/", "/tag/"):
+            self.assertIn(needle, src)
+        self.assertNotIn("m_orderby", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "femjoyhunter"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/all/femjoyhunter/build.gradle.kts")
+        self.assertIn("lib-multisrc:femjoyhunter", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
+    def test_ftvhunter_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): FTV Hunter
+        # Terbaru "no titles parsed", last error HTTP 404
+        # /series/?page=1. WordPress photo-album site (masonry
+        # theme, same family as Femjoy Hunter/Elite Babes), not
+        # a manga theme: cards ul.list-gallery li figure
+        # a[href=/<slug>/][title]. Live via impit_tls: latest
+        # /sort/newest/[/mpage/N/], popular /sort/popular/,
+        # search /search/post/<q>/[/mpage/N/], detail h1 +
+        # /model/ + /tag/, reader a[data-fancybox=images]
+        # largest in data-srcset (20 photos sampled); video
+        # albums have no photos -> honest error.
+        src = self.read(
+            "lib-multisrc/ftvhunter/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/ftvhunter/FtvHunterSource.kt")
+        for needle in ("HostLock.verify()",
+                       "ul.list-gallery:not(.static)",
+                       "/sort/newest/", "/sort/popular/",
+                       "/search/post/", "mpage/",
+                       "a[data-fancybox=images]", "data-srcset",
+                       "/model/", "/tag/"):
+            self.assertIn(needle, src)
+        self.assertNotIn("m_orderby", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "ftvhunter"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/all/ftvhunter/build.gradle.kts")
+        self.assertIn("lib-multisrc:ftvhunter", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+    def test_foamgirl_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshots): FoamGirl
+        # Terbaru showed only the 2 featured-slider albums
+        # (Bomi/Lenti) then endless loading, and album detail
+        # "[LE] LERB-112B: Lenti (49 photos)" had 0 chapters.
+        # FoamGirl is a WordPress CX-UDY photo-album site, not a
+        # manga theme: real cards are li.i_list a.meta-title
+        # linking /<id>.html (cover img.waitpic data-original),
+        # which the generic engine misses (it matched only the
+        # header slider). Live via impit_tls: latest = /[/page/N]
+        # (20 cards, 2639 pages), search = /?s=<q> (Lenti: 6
+        # cards), detail h1 in .item_title with "(90P)" count in
+        # span.post_title_topimg, one album = one chapter, reader
+        # images #image_div img split 15/page over sub-pages
+        # /<id>_2.html../<id>_6.html (90 photos), linked from
+        # .nav-links.page_imges a.page-numbers.
+        src = self.read(
+            "lib-multisrc/foamgirl/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/foamgirl/FoamGirlSource.kt")
+        for needle in ("HostLock.verify()", "li.i_list",
+                       "a.meta-title", "data-original",
+                       ".item_title h1", "post_title_topimg",
+                       "#image_div img",
+                       ".nav-links.page_imges a.page-numbers"):
+            self.assertIn(needle, src)
+        self.assertNotIn("m_orderby", src)
+        metas = [m for m in find_extensions() if m["slug"] == "foamgirl"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/all/foamgirl/build.gradle.kts")
+        self.assertIn("lib-multisrc:foamgirl", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
+    def test_hentaicosplay_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Hentai Cosplay
+        # Terbaru "no titles parsed", last error HTTP 404
+        # /series/?page=1. It is a photo-gallery site, not a manga
+        # theme: cards are .image-list-item linking /image/<slug>/
+        # (cover p=160x200 webp, title .image-list-item-title).
+        # Live via impit_tls: latest = /search/[/page/N] ("New
+        # Images", 32 cards, dates 2026/12/28 first), popular =
+        # /ranking/[/page/N], search = /search/keyword/<q>[/page/N]
+        # (Frieren: 28 cards, 41 pages), detail title #title h2,
+        # tags #detail_tag a, one gallery = one chapter, reader
+        # full-size webp anchors #display_image_detail
+        # a[data-modal-gallery-image-item] (48 photos sampled).
+        src = self.read(
+            "lib-multisrc/hentaicosplay/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/hentaicosplay/HentaiCosplaySource.kt")
+        for needle in ("HostLock.verify()", ".image-list-item",
+                       "/search/keyword/", "/ranking/",
+                       "#title h2", "#detail_tag a",
+                       "#display_image_detail"):
+            self.assertIn(needle, src)
+        self.assertNotIn("m_orderby", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "hentaicosplay"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/all/hentaicosplay/build.gradle.kts")
+        self.assertIn("lib-multisrc:hentaicosplay", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
+
+
+    def test_gaoqingpao_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Gaoqingpao
+        # detail opened (cover/title ok) but "0 bab / Tidak ada
+        # bab yang ditemukan". WordPress photo-album site: detail
+        # HTML carries only ONE preview img in .entry-content and
+        # no chapter links, so the generic engine synthesizes no
+        # chapter. Full album lives in WP REST content.rendered
+        # (g100786 "(123P)" = 123 /images/...webp, last image
+        # verified HTTP 200 webp). Live via scrapling_tls
+        # (impit 403 from VM egress): latest = /[/page/N] 30
+        # li.item cards, search = /?s=<q>, detail .entry-title,
+        # one album = one chapter, reader = REST
+        # /wp-json/wp/v2/posts/<id> images on img.gaoqingpao.com.
+        src = self.read(
+            "lib-multisrc/gaoqingpao/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/gaoqingpao/GaoqingpaoSource.kt")
+        for needle in ("HostLock.verify()", "li.item",
+                       ".item-title a", ".item-category",
+                       ".entry-title", "/wp-json/wp/v2/posts/",
+                       "img.gaoqingpao.com"):
+            self.assertIn(needle, src)
+        self.assertNotIn("m_orderby", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "gaoqingpao"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/all/gaoqingpao/build.gradle.kts")
+        self.assertIn("lib-multisrc:gaoqingpao", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
     def test_hentaiimage_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshots): Hentai Image
         # Terbaru = CloudflareException challenge, while the same
@@ -1819,6 +2245,485 @@ class MegaUpdate20261228Test(unittest.TestCase):
         gradle = self.read("src/all/hentaiimage/build.gradle.kts")
         self.assertIn("lib-multisrc:hentaiimage", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
+
+    def test_hentaipaw_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): HentaiPaw Terbaru
+        # "no titles parsed", last error HTTP 404 /series/?page=1.
+        # hentaipaw.com is a Next.js gallery site, not
+        # Madara/MangaThemesia: cards a.group -> /articles/<id>,
+        # cover cdn.imagedeliveries.com/<id>/thumbnails/cover.webp,
+        # title in div[title]. Latest = /?page=N (homepage "New"
+        # section; page 1 also carries 10 Daily Ranking cards that
+        # must be skipped), popular = /articles/rank/?t=daily&page=N,
+        # search = /articles/search?keyword=<q>&page=N (30/page,
+        # verified live via impit_tls + phone proxy; VM egress gets
+        # Cloudflare WAF). Detail: h1 + #article-tag-information
+        # rows + thumbnails/<n>.webp preview; one gallery = one
+        # chapter; reader /viewer?articleId=<id>&page=1 embeds all
+        # page URLs cdn.imagedeliveries.com/<id>/<hash>/<n>.webp in
+        # the RSC payload (30 pages verified in order).
+        src = self.read(
+            "lib-multisrc/hentaipaw/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/hentaipaw/HentaiPawSource.kt")
+        for needle in ("HostLock.verify()", "a.group",
+                       "/articles/", "/articles/rank/",
+                       "/articles/search?keyword=",
+                       "#article-tag-information", "/viewer?articleId=",
+                       "imagedeliveries", "Gallery ("):
+            self.assertIn(needle, src)
+        self.assertNotIn("/series/", src)
+        metas = [m for m in find_extensions() if m["slug"] == "hentaipaw"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/all/hentaipaw/build.gradle.kts")
+        self.assertIn("lib-multisrc:hentaipaw", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
+    def test_hentaiera_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshots): HentaiEra grid
+        # titles were the category ("Artist CG"/"Western") and
+        # detail showed "0 bab". Generic engine takes the first
+        # heading anchor in each .thumb card, which is the
+        # /category/ link, and knows no chapter list here.
+        # hentaiera.com markup verified live via impit_tls: cards
+        # .thumb h2.gallery_title a /gallery/<id>/ + img data-src
+        # thumb.jpg, latest = /?page=N or /language/<name>/?page=N,
+        # popular = /search/?key=&pp=1, search = /search/?key=<q>,
+        # detail h1 + .galleries_info rows + #pages_btn count,
+        # reader .gthumb img Nt.jpg -> full N.jpg (view page
+        # verified). One gallery = one chapter.
+        src = self.read(
+            "lib-multisrc/hentaiera/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/hentaiera/HentaiEraSource.kt")
+        for needle in ("HostLock.verify()", ".thumb",
+                       "h2.gallery_title a", "/gallery/",
+                       "/language/", "pp=1", "/search/?key=",
+                       ".galleries_info", ".gthumb", "t.jpg",
+                       "Gallery ("):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "hentaiera"]
+        self.assertEqual(len(metas), 8)
+        for meta in metas:
+            self.assertGreaterEqual(meta["versionCode"], 2, meta["lang"])
+            gradle = self.read(
+                f"src/{meta['lang']}/hentaiera/build.gradle.kts")
+            self.assertIn("lib-multisrc:hentaiera", gradle, meta["lang"])
+            self.assertNotIn("lib-multisrc:genericen", gradle, meta["lang"])
+
+
+
+    def test_hentaienvy_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): HentaiEnvy detail
+        # showed "0 bab / Tidak ada bab yang ditemukan" for a gallery
+        # with 75 pages. All 8 language modules used the generic
+        # engine (Madara/MangaThemesia only). Markup verified live
+        # via impit_tls: .hnv-gallery-card cards (/gallery/<id>/,
+        # .hnv-gallery-card__title a, thumb.jpg cover), latest =
+        # /language/<name>/?page=N, popular = homepage /?page=N,
+        # search = /search/?key=<q>&page=N, detail h1#gallery-title
+        # + .hnv-gallery-entity-group fields + Pages, reader
+        # /g/<id>/1/ with #readerPagesJson + data-reader-image-base
+        # (page ext per entry, e.g. 75.webp verified HTTP 200).
+        src = self.read(
+            "lib-multisrc/hentaienvy/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/hentaienvy/HentaiEnvySource.kt")
+        for needle in ("HostLock.verify()", ".hnv-gallery-card",
+                       ".hnv-gallery-card__title", "/language/",
+                       "/search/?key=", "#gallery-title",
+                       ".hnv-gallery-entity-group", "readerPagesJson",
+                       "data-reader-image-base", "Gallery ("):
+            self.assertIn(needle, src)
+        self.assertNotIn("m_orderby", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "hentaienvy"]
+        self.assertEqual(len(metas), 8)
+        for meta in metas:
+            self.assertGreaterEqual(meta["versionCode"], 2)
+            gradle = self.read(
+                f"src/{meta['lang']}/hentaienvy/build.gradle.kts")
+            self.assertIn("lib-multisrc:hentaienvy", gradle)
+            self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
+    def test_hentaiclap_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): HentaiClap grid
+        # titles were the category ("Artist CG", "Western") and
+        # detail showed "0 bab". Card markup puts category h3
+        # before the real title a[href^=/gallery/] h2, and the
+        # generic engine finds no chapter links. Live via
+        # impit_tls: cards .thumb, latest /language/<name>/,
+        # popular /language/<name>/popular/, search
+        # /search/?key=<q> (global, language: term unsupported),
+        # detail h1 + .gt_right_info rows, thumbs #thumbs_container
+        # .gb_thumb Nt.jpg but full page extension varies
+        # (1.jpg vs 10.webp), so reader reads /read/<id>/<n>/.
+        src = self.read(
+            "lib-multisrc/hentaiclap/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/hentaiclap/HentaiClapSource.kt")
+        for needle in ("HostLock.verify()", '".thumb"',
+                       'a[href^=/gallery/] h2', "/popular/",
+                       "/search/?key=", ".gt_right_info",
+                       "#thumbs_container .gb_thumb a",
+                       "/read/"):
+            self.assertIn(needle, src)
+        self.assertNotIn("m_orderby", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "hentaiclap"]
+        self.assertEqual(len(metas), 8)
+        for m in metas:
+            self.assertGreaterEqual(m["versionCode"], 2)
+            gradle = self.read(
+                f"src/{m['lang']}/hentaiclap/build.gradle.kts")
+            self.assertIn("lib-multisrc:hentaiclap", gradle)
+            self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
+
+    def test_hentainame_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Hentai.name
+        # Terbaru/Jelajahi showed a single "Last Searches" card
+        # with no cover. The all module used the generic engine
+        # (Madara/MangaThemesia probes), which matched a homepage
+        # sidebar link instead of galleries. Markup verified live
+        # 28 Dec 2026 via phone proxy (VM egress + impit/scrapling/
+        # alveria/cfbypass all hit Cloudflare; /new/ answered 200
+        # with a mobile UA): cards div.gallery a.cover -> /g/<id>/,
+        # .caption title, poster_1.webp cover, latest = /new/?p=N
+        # (50/page, a.next), search = /search/<q-dashes>/?sort=
+        # popular&p=N, detail #bigcontainer h1 + #cover img
+        # poster.webp + #info .field-name rows + "N pages" +
+        # #info time, reader pages synthesized <cover-dir>/<n>.webp
+        # (1.webp and last page verified HTTP 200).
+        src = self.read(
+            "lib-multisrc/hentainame/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/hentainame/HentaiNameSource.kt")
+        for needle in ("HostLock.verify()", "div.gallery",
+                       "a.cover", ".caption", "/new/?p=",
+                       "/search/", "sort=popular", "#bigcontainer",
+                       "#cover img", ".field-name", "a.next",
+                       "Gallery ("):
+            self.assertIn(needle, src)
+        self.assertNotIn("/series/", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "hentainame"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/all/hentainame/build.gradle.kts")
+        self.assertIn("lib-multisrc:hentainame", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
+
+    def test_hentaifox_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): HentaiFox detail
+        # showed "0 bab" / "Tidak ada bab yang ditemukan". All five
+        # modules used the generic engine, which knows no chapter
+        # list on this gallery site. Markup verified live via
+        # impit_tls: cards .thumb h2.g_title a[href=/gallery/<id>/]
+        # cover img data-src thumb.jpg; latest =
+        # /language/<name>[/pag/N/] (japanese verified, 20 cards),
+        # popular = homepage[/page/2/|/pag/N/], search =
+        # /search/?q=<query>&page=N; detail h1 + .cover img
+        # cover.jpg + ul.tags/languages/categories a.tag_btn +
+        # load_pages hidden input (147 on the sample), one gallery
+        # = one chapter; reader /g/<id>/1/ img#gimg data-src
+        # .../1.webp, pages synthesized 1..load_pages (page 147
+        # reader verified same .webp pattern; detail only embeds
+        # the first 10 thumbs, rest behind load_all JS).
+        src = self.read(
+            "lib-multisrc/hentaifox/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/hentaifox/HentaiFoxSource.kt")
+        for needle in ("HostLock.verify()", ".thumb", ".g_title",
+                       "/language/", "/search/?q=", ".cover img",
+                       "load_pages", "img#gimg", "Gallery ("):
+            self.assertIn(needle, src)
+        self.assertNotIn("m_orderby", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "hentaifox"]
+        self.assertEqual(len(metas), 5)
+        for meta in metas:
+            self.assertGreaterEqual(meta["versionCode"], 2)
+        for lang in ("all", "en", "ja", "zh", "ko"):
+            gradle = self.read(f"src/{lang}/hentaifox/build.gradle.kts")
+            self.assertIn("lib-multisrc:hentaifox", gradle)
+            self.assertNotIn("lib-multisrc:genericen", gradle)
+
+    def test_kiutaku_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Kiutaku Terbaru
+        # "no titles parsed", last error HTTP 404 /series/?page=1.
+        # kiutaku.com is a Joomla cosplay-album site (xiuren
+        # template), not a manga theme: cards .items-row with
+        # a.item-link href=/<id> + cover img alt=title, latest =
+        # /?start=N (20/page), popular = /hot?start=N, search =
+        # /?search=<q>&start=N; detail .article h1 + .article-tags
+        # a.tag, one album = one chapter; reader images
+        # .article-fulltext img paginated ?page=2..N via
+        # nav.pagination a.pagination-link (63 photos sampled,
+        # related .items-row below must not leak in).
+        src = self.read(
+            "lib-multisrc/kiutaku/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/kiutaku/KiutakuSource.kt")
+        for needle in ("HostLock.verify()", ".items-row",
+                       "item-link", "/hot", "start=", "search=",
+                       ".article-fulltext", "pagination-link",
+                       "Album"):
+            self.assertIn(needle, src)
+        self.assertNotIn("/series/", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "kiutaku"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/all/kiutaku/build.gradle.kts")
+        self.assertIn("lib-multisrc:kiutaku", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+    def test_junmeitu_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Junmeitu Terbaru
+        # "no titles parsed", last error HTTP 404
+        # /latest-updates?page=1. meijuntu.com is a photo-album
+        # site, not a manga theme: cards .pic-list li a
+        # href=/beauty/<slug>.html + cover img alt=title, latest =
+        # /beauty/ + /beauty/index-N.html, popular =
+        # /beauty/hot-N.html, search = /search/<q>-N.html; detail
+        # h1.title + .picture-details (model/agency/date), one
+        # album = one chapter; reader .content .pictures img, one
+        # photo per sub-page <slug>-N.html linked from .pages
+        # (52 photos sampled), sub-pages merged in parallel.
+        src = self.read(
+            "lib-multisrc/junmeitu/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/junmeitu/JunmeituSource.kt")
+        for needle in ("HostLock.verify()", ".pic-list",
+                       "/beauty/index-", "/beauty/hot-", "/search/",
+                       "h1.title", ".picture-details",
+                       ".content .pictures img", ".pages", "Album"):
+            self.assertIn(needle, src)
+        self.assertNotIn("/series/", src)
+        self.assertNotIn("latest-updates", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "junmeitu"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/all/junmeitu/build.gradle.kts")
+        self.assertIn("lib-multisrc:junmeitu", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
+    def test_joymiihub_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Joymii Hub
+        # Terbaru "no titles parsed", last error HTTP 404
+        # /series/?page=1. joymiihub.com is a WordPress
+        # photo-album site (masonry theme, same family as
+        # Elite Babes), not a manga theme: cards
+        # ul.list-gallery li figure a[href=/<slug>/] on
+        # /sort/popular/ + /sort/newest/ (mpage/N pagination),
+        # search /search/post/<q>/, detail h1 + model/tag,
+        # reader ul.list-gallery.static (non-slider) a[href]
+        # full-size cdn jpg.
+        src = self.read(
+            "lib-multisrc/joymiihub/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/joymiihub/JoymiiHubSource.kt")
+        for needle in ("HostLock.verify()", "/sort/popular",
+                       "/sort/newest", "mpage", "/search/post/",
+                       "list-gallery", "static", "slider"):
+            self.assertIn(needle, src)
+        self.assertNotIn("/series/", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "joymiihub"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/all/joymiihub/build.gradle.kts")
+        self.assertIn("lib-multisrc:joymiihub", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
+    def test_hentaihand_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): HentaiHand
+        # detail loads (title/cover/description) but "0 bab".
+        # hentaihand.com is a JSON-API gallery site, not a manga
+        # theme: the generic engine has no chapter links to find.
+        # API shape verified from upstream Keiyoushi multisrc
+        # theme (site itself is hard-Cloudflare from VM + phone
+        # proxy, impit/scrapling/alveria all 403 "Just a moment";
+        # on the phone the generic listing already loaded, so
+        # WebView clearance + same UA reaches the API too):
+        # GET /api/comics?page=&sort=popularity|uploaded_at
+        # &languages[-1]=<id> -> {data:[{slug,title,image_url}],
+        # next_page_url}; GET /api/comics/<slug> -> detail +
+        # single gallery chapter; GET /api/comics/<slug>/images
+        # -> {images:[{page,source_url}]}. Language ids per
+        # module from upstream factory (en=2,27 id=38 ja=3,29...).
+        src = self.read(
+            "lib-multisrc/hentaihand/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/hentaihand/HentaiHandSource.kt")
+        for needle in ("HostLock.verify()", "/api/comics",
+                       "sort", "popularity", "uploaded_at",
+                       "languages[", "/images", "source_url",
+                       "next_page_url", "Gallery ("):
+            self.assertIn(needle, src)
+        self.assertNotIn("/series/", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "hentaihand"]
+        self.assertEqual(len(metas), 34)
+        for m in metas:
+            self.assertGreaterEqual(m["versionCode"], 2)
+        gradle = self.read("src/en/hentaihand/build.gradle.kts")
+        self.assertIn("lib-multisrc:hentaihand", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+    def test_jjcos_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): JJCOS
+        # Terbaru "no titles parsed", last error HTTP 404
+        # /series/?page=1. jjcos.com is a static Gridea
+        # photo-album blog, not a manga theme: cards
+        # article.custom-article (figure.img-box cover,
+        # h3.fh5co-article-title) on / + /page/N/ (20/page),
+        # search over the Gridea /api/ index the site's own
+        # search uses, detail h1.fh5co-article-title + tag
+        # links, reader #post-content img.
+        src = self.read(
+            "lib-multisrc/jjcos/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/jjcos/JjcosSource.kt")
+        for needle in ("HostLock.verify()", "custom-article",
+                       "/page/", "/api/", "post-content",
+                       "fh5co-article-title"):
+            self.assertIn(needle, src)
+        self.assertNotIn("/series/", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "jjcos"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/all/jjcos/build.gradle.kts")
+        self.assertIn("lib-multisrc:jjcos", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
+
+    def test_hotleak_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Hotleak detail
+        # loaded (Mackenzie Jones) but "0 bab". hotleak.vip is a
+        # creator photo/video site, not a manga theme: listing
+        # cards article.movie-item a[href=/<username>] on /hot and
+        # /creators (?page=N), search /search?search=<q>, detail
+        # /<username>/photo with "Photos (866)" count and
+        # .light-gallery-item[data-src] full images (48/page);
+        # later pages via ajax GET /<username>?page=N&type=photos
+        # with X-Requested-With returning JSON banner paths.
+        src = self.read(
+            "lib-multisrc/hotleak/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/hotleak/HotleakSource.kt")
+        for needle in ("HostLock.verify()", "/hot", "/creators",
+                       "/search?search=", "movie-item",
+                       "light-gallery-item", "data-src",
+                       "type=photos", "X-Requested-With", "banner"):
+            self.assertIn(needle, src)
+        self.assertNotIn("/series/", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "hotleak"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/all/hotleak/build.gradle.kts")
+        self.assertIn("lib-multisrc:hotleak", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
+
+    def test_koakuma_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Koakuma Terbaru
+        # "no titles parsed". The module used the generic engine,
+        # but koakuma.moe is a gallery site behind an adult-age
+        # page (POST /age sets __Host-prefs {"adult":true}) and
+        # Anubis; cards are article[data-gallery-card] /g/<id>.
+        # Markup verified live via impit_tls + phone proxy
+        # (homepage 77 cards) and upstream Keiyoushi source for
+        # detail/reader selectors (browse/popular/search, detail
+        # #gallery-title/#gallery-tags, reader /g/<id>/read/1
+        # a[data-reader-preview][data-src]). Anubis/Turnstile are
+        # NOT automated: honest WebView error instead.
+        src = self.read(
+            "lib-multisrc/koakuma/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/koakuma/KoakumaSource.kt")
+        for needle in ("HostLock.verify()", "__Host-prefs",
+                       "article[data-gallery-card]", "/browse",
+                       "/popular", "#gallery-title", "#gallery-tags",
+                       "a[data-reader-preview][data-src]",
+                       "/read/1", "WebView"):
+            self.assertIn(needle, src)
+        self.assertNotIn("m_orderby", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "koakuma"]
+        self.assertEqual(len(metas), 1)
+        meta = metas[0]
+        self.assertGreaterEqual(meta["versionCode"], 2)
+        gradle = self.read("src/all/koakuma/build.gradle.kts")
+        self.assertIn("lib-multisrc:koakuma", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
+    def test_hentailoop_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): HentaiLoop
+        # detail loaded but "0 bab / Tidak ada bab yang
+        # ditemukan". hentailoop.com is a custom WordPress
+        # gallery theme: cards div.manga-card (Latest /page/N/),
+        # div.best-card ("The Best" widget, Popular), search is
+        # POST admin-ajax action=nativeSearch (the ?s= page has
+        # no server-rendered results), detail h1 + .manga-thumb
+        # cover + .manga-term-name/content rows + "Pages: N",
+        # reader read/p/N/ with full images
+        # iN.hentailoop.com/<yyyy>/<mm>/<slug>-page-N.jpg
+        # (page 30/30 and 41/41 verified HTTP 200, 42 = 404).
+        src = self.read(
+            "lib-multisrc/hentailoop/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/hentailoop/HentaiLoopSource.kt")
+        for needle in ("HostLock.verify()", "div.manga-card",
+                       "div.best-card", "nativeSearch",
+                       "admin-ajax.php", "manga-term-name",
+                       "Pages:", "-page-", "read/p/1/"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "hentailoop"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/all/hentailoop/build.gradle.kts")
+        self.assertIn("lib-multisrc:hentailoop", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
+
+    def test_hitomi_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Hitomi Terbaru
+        # "no titles parsed", last error HTTP 403 /series/?page=1.
+        # All 26 language modules used the generic engine; Hitomi
+        # is a JS gallery site: lists are .nozomi files (big-endian
+        # int32 ids, Range-paged 25/page) on
+        # ltn.gold-usergeneratedcontent.net, latest =
+        # index-<language>.nozomi, popular =
+        # popular/today-<language>.nozomi, cards =
+        # galleryblock/<id>.html (h1.lillie, img.lazyload
+        # webpbigtn), detail/reader = galleries/<id>.js
+        # galleryinfo files, reader URLs built from live gg.js
+        # (gg.b + gg.m case set, webp on w<1+m>; constructed URL
+        # verified HTTP 200). Search resolves terms to
+        # tag/female:<term>-<language>.nozomi etc. Verified live
+        # via impit_tls + phone proxy.
+        src = self.read(
+            "lib-multisrc/hitomi/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/hitomi/HitomiSource.kt")
+        for needle in ("HostLock.verify()", ".nozomi",
+                       "index-$languageName", "popular/today-",
+                       "galleryblock/", "h1.lillie", "galleries/",
+                       "gg.js", "tag/female:", "Gallery ("):
+            self.assertIn(needle, src)
+        self.assertNotIn("/series/", src)
+        metas = [m for m in find_extensions() if m["slug"] == "hitomi"]
+        self.assertEqual(len(metas), 26)
+        for meta in metas:
+            self.assertGreaterEqual(meta["versionCode"], 2, meta["lang"])
+            gradle = self.read(
+                f"src/{meta['lang']}/hitomi/build.gradle.kts")
+            self.assertIn("lib-multisrc:hitomi", gradle, meta["lang"])
+            self.assertNotIn("lib-multisrc:genericen", gradle, meta["lang"])
+
 
 
 if __name__ == "__main__":
