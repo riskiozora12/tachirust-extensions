@@ -1,0 +1,17 @@
+{
+  "name": "HentaiHere",
+  "slug": "hentaihere",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hentaiheretr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiHere",
+      "lang": "en",
+      "baseUrl": "https://hentaihere.com",
+      "versionId": 2
+    }
+  ]
+}

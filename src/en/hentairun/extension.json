@@ -1,0 +1,17 @@
+{
+  "name": "HentaiRun",
+  "slug": "hentairun",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hentairuntr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiRun",
+      "lang": "en",
+      "baseUrl": "https://hentairun.com",
+      "versionId": 2
+    }
+  ]
+}

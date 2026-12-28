@@ -1,0 +1,17 @@
+{
+  "name": "Hive Scans",
+  "slug": "hivescans",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hivescanstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Hive Scans",
+      "lang": "en",
+      "baseUrl": "https://hivetoons.org",
+      "versionId": 2
+    }
+  ]
+}

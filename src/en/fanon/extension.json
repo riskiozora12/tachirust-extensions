@@ -1,0 +1,17 @@
+{
+  "name": "Fanon",
+  "slug": "fanon",
+  "pkg": "eu.kanade.tachiyomi.extension.en.fanontr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Fanon",
+      "lang": "en",
+      "baseUrl": "https://www.fanon.co",
+      "versionId": 2
+    }
+  ]
+}

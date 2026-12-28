@@ -1,0 +1,17 @@
+{
+  "name": "I Roved Out",
+  "slug": "irovedout",
+  "pkg": "eu.kanade.tachiyomi.extension.en.irovedouttr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "I Roved Out",
+      "lang": "en",
+      "baseUrl": "https://www.irovedout.com",
+      "versionId": 2
+    }
+  ]
+}

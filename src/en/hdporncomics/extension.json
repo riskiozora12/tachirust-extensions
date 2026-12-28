@@ -1,0 +1,17 @@
+{
+  "name": "HD Porn Comics",
+  "slug": "hdporncomics",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hdporncomicstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HD Porn Comics",
+      "lang": "en",
+      "baseUrl": "https://hdporncomics.com",
+      "versionId": 2
+    }
+  ]
+}

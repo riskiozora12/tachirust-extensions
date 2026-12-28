@@ -1,0 +1,17 @@
+{
+  "name": "Genz Toons",
+  "slug": "genztoons",
+  "pkg": "eu.kanade.tachiyomi.extension.en.genztoonstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Genz Toons",
+      "lang": "en",
+      "baseUrl": "https://genztoons.net",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "GalaxyDegenScans",
+  "slug": "galaxydegenscans",
+  "pkg": "eu.kanade.tachiyomi.extension.en.galaxydegenscanstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "GalaxyDegenScans",
+      "lang": "en",
+      "baseUrl": "https://gdscans.com",
+      "versionId": 2
+    }
+  ]
+}

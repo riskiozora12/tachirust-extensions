@@ -1,0 +1,17 @@
+{
+  "name": "Gallery Epic",
+  "slug": "galleryepic",
+  "pkg": "eu.kanade.tachiyomi.extension.en.galleryepictr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Gallery Epic",
+      "lang": "en",
+      "baseUrl": "https://galleryepic.com",
+      "versionId": 2
+    }
+  ]
+}

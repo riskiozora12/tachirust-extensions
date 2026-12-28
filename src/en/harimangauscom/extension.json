@@ -1,0 +1,17 @@
+{
+  "name": "HariManga.us.com",
+  "slug": "harimangauscom",
+  "pkg": "eu.kanade.tachiyomi.extension.en.harimangauscomtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "HariManga.us.com",
+      "lang": "en",
+      "baseUrl": "https://www.harimanga.us.com",
+      "versionId": 2
+    }
+  ]
+}

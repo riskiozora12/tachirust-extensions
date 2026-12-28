@@ -1,0 +1,17 @@
+{
+  "name": "GEDE Comix",
+  "slug": "gedecomix",
+  "pkg": "eu.kanade.tachiyomi.extension.en.gedecomixtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "GEDE Comix",
+      "lang": "en",
+      "baseUrl": "https://gedecomix.com",
+      "versionId": 2
+    }
+  ]
+}

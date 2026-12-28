@@ -1,0 +1,17 @@
+{
+  "name": "Hentai20.ink (unoriginal)",
+  "slug": "hentai20inkunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hentai20inkunoriginaltr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hentai20.ink (unoriginal)",
+      "lang": "en",
+      "baseUrl": "https://www.hentai20.ink",
+      "versionId": 2
+    }
+  ]
+}

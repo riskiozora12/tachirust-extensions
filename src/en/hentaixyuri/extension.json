@@ -1,0 +1,17 @@
+{
+  "name": "HentaiXYuri",
+  "slug": "hentaixyuri",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hentaixyuritr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiXYuri",
+      "lang": "en",
+      "baseUrl": "https://hentaixyuri.com",
+      "versionId": 2
+    }
+  ]
+}

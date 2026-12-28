@@ -1,0 +1,17 @@
+{
+  "name": "Gunnerkrigg Court",
+  "slug": "gunnerkriggcourt",
+  "pkg": "eu.kanade.tachiyomi.extension.en.gunnerkriggcourttr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Gunnerkrigg Court",
+      "lang": "en",
+      "baseUrl": "https://www.gunnerkrigg.com",
+      "versionId": 2
+    }
+  ]
+}

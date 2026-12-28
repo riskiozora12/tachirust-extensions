@@ -1,0 +1,17 @@
+{
+  "name": "Kensscan",
+  "slug": "kensscan",
+  "pkg": "eu.kanade.tachiyomi.extension.en.kensscantr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Kensscan",
+      "lang": "en",
+      "baseUrl": "https://kensscan.com",
+      "versionId": 2
+    }
+  ]
+}

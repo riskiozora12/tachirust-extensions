@@ -1,0 +1,17 @@
+{
+  "name": "Flame Comics",
+  "slug": "flamecomics",
+  "pkg": "eu.kanade.tachiyomi.extension.en.flamecomicstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Flame Comics",
+      "lang": "en",
+      "baseUrl": "https://flamecomics.xyz",
+      "versionId": 2
+    }
+  ]
+}

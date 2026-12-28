@@ -1,0 +1,17 @@
+{
+  "name": "HentaiFox",
+  "slug": "hentaifox",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hentaifoxtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiFox",
+      "lang": "en",
+      "baseUrl": "https://hentaifox.com",
+      "versionId": 2
+    }
+  ]
+}

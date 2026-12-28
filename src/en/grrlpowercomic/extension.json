@@ -1,0 +1,17 @@
+{
+  "name": "Grrl Power Comic",
+  "slug": "grrlpowercomic",
+  "pkg": "eu.kanade.tachiyomi.extension.en.grrlpowercomictr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Grrl Power Comic",
+      "lang": "en",
+      "baseUrl": "https://www.grrlpowercomic.com",
+      "versionId": 2
+    }
+  ]
+}

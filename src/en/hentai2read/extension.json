@@ -1,0 +1,17 @@
+{
+  "name": "Hentai2Read",
+  "slug": "hentai2read",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hentai2readtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hentai2Read",
+      "lang": "en",
+      "baseUrl": "https://hentai2read.com",
+      "versionId": 2
+    }
+  ]
+}

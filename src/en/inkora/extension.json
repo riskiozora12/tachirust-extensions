@@ -1,0 +1,17 @@
+{
+  "name": "Inkora",
+  "slug": "inkora",
+  "pkg": "eu.kanade.tachiyomi.extension.en.inkoratr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Inkora",
+      "lang": "en",
+      "baseUrl": "https://inkora.spacely.tech",
+      "versionId": 2
+    }
+  ]
+}

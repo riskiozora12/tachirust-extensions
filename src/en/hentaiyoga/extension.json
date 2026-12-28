@@ -1,0 +1,17 @@
+{
+  "name": "Hentai.yoga",
+  "slug": "hentaiyoga",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hentaiyogatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hentai.yoga",
+      "lang": "en",
+      "baseUrl": "https://hentai.yoga",
+      "versionId": 2
+    }
+  ]
+}

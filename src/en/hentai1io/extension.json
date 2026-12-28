@@ -1,0 +1,17 @@
+{
+  "name": "Hentai1.io",
+  "slug": "hentai1io",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hentai1iotr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hentai1.io",
+      "lang": "en",
+      "baseUrl": "https://hentai1.io",
+      "versionId": 2
+    }
+  ]
+}

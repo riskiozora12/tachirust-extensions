@@ -1,0 +1,17 @@
+{
+  "name": "Ken Scans",
+  "slug": "kenscans",
+  "pkg": "eu.kanade.tachiyomi.extension.en.kenscanstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Ken Scans",
+      "lang": "en",
+      "baseUrl": "https://kencomics.com",
+      "versionId": 2
+    }
+  ]
+}

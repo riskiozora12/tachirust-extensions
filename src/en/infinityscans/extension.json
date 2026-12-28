@@ -1,0 +1,17 @@
+{
+  "name": "InfinityScans",
+  "slug": "infinityscans",
+  "pkg": "eu.kanade.tachiyomi.extension.en.infinityscanstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "InfinityScans",
+      "lang": "en",
+      "baseUrl": "https://infinityscans.org",
+      "versionId": 2
+    }
+  ]
+}

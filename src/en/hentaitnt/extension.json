@@ -1,0 +1,17 @@
+{
+  "name": "HentaiTnT",
+  "slug": "hentaitnt",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hentaitnttr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiTnT",
+      "lang": "en",
+      "baseUrl": "https://hentaitnt.net",
+      "versionId": 2
+    }
+  ]
+}

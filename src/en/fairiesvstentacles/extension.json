@@ -1,0 +1,17 @@
+{
+  "name": "Fairies vs Tentacles",
+  "slug": "fairiesvstentacles",
+  "pkg": "eu.kanade.tachiyomi.extension.en.fairiesvstentaclestr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Fairies vs Tentacles",
+      "lang": "en",
+      "baseUrl": "https://eldrikdgt.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "HentaiFC",
+  "slug": "hentaifc",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hentaifctr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiFC",
+      "lang": "en",
+      "baseUrl": "https://hentaifc.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "J-Novel",
+  "slug": "jnovel",
+  "pkg": "eu.kanade.tachiyomi.extension.en.jnoveltr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "J-Novel",
+      "lang": "en",
+      "baseUrl": "https://j-novel.club",
+      "versionId": 2
+    }
+  ]
+}

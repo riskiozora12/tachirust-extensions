@@ -1,0 +1,17 @@
+{
+  "name": "HentaiRead",
+  "slug": "hentairead",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hentaireadtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiRead",
+      "lang": "en",
+      "baseUrl": "https://hentairead.com",
+      "versionId": 2
+    }
+  ]
+}

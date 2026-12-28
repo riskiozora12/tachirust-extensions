@@ -1,0 +1,17 @@
+{
+  "name": "Hentai4Free",
+  "slug": "hentai4free",
+  "pkg": "eu.kanade.tachiyomi.extension.en.hentai4freetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hentai4Free",
+      "lang": "en",
+      "baseUrl": "https://hentai4free.net",
+      "versionId": 2
+    }
+  ]
+}
