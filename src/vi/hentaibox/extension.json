@@ -1,0 +1,17 @@
+{
+  "name": "HentaiBox",
+  "slug": "hentaibox",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.hentaiboxtr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiBox",
+      "lang": "vi",
+      "baseUrl": "https://hentaibox.top",
+      "versionId": 2
+    }
+  ]
+}

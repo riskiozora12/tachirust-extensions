@@ -1,0 +1,17 @@
+{
+  "name": "D\u01b0a Leo Truy\u1ec7n",
+  "slug": "daleotruyn",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.daleotruyntr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "D\u01b0a Leo Truy\u1ec7n",
+      "lang": "vi",
+      "baseUrl": "https://dualeotruyenil.com",
+      "versionId": 2
+    }
+  ]
+}

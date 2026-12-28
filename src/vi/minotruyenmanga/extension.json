@@ -1,0 +1,17 @@
+{
+  "name": "MinoTruyen Manga",
+  "slug": "minotruyenmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.minotruyenmangatr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MinoTruyen Manga",
+      "lang": "vi",
+      "baseUrl": "https://minotruyenv5.xyz",
+      "versionId": 2
+    }
+  ]
+}

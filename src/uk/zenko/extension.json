@@ -1,0 +1,17 @@
+{
+  "name": "Zenko",
+  "slug": "zenko",
+  "pkg": "eu.kanade.tachiyomi.extension.uk.zenkotr",
+  "lang": "uk",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Zenko",
+      "lang": "uk",
+      "baseUrl": "https://zenko.online",
+      "versionId": 2
+    }
+  ]
+}

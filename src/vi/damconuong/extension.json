@@ -1,0 +1,17 @@
+{
+  "name": "DamCoNuong",
+  "slug": "damconuong",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.damconuongtr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "DamCoNuong",
+      "lang": "vi",
+      "baseUrl": "https://damconuong.cafe",
+      "versionId": 2
+    }
+  ]
+}

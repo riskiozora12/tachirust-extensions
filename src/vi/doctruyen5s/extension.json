@@ -1,0 +1,17 @@
+{
+  "name": "DocTruyen5s",
+  "slug": "doctruyen5s",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.doctruyen5str",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "DocTruyen5s",
+      "lang": "vi",
+      "baseUrl": "https://manga.io.vn",
+      "versionId": 2
+    }
+  ]
+}

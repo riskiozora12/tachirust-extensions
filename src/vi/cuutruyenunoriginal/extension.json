@@ -1,0 +1,17 @@
+{
+  "name": "CuuTruyen (unoriginal)",
+  "slug": "cuutruyenunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.cuutruyenunoriginaltr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "CuuTruyen (unoriginal)",
+      "lang": "vi",
+      "baseUrl": "https://cuutruyen.moe",
+      "versionId": 2
+    }
+  ]
+}

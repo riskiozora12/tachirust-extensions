@@ -1,0 +1,17 @@
+{
+  "name": "NetTruyenZZ (unoriginal)",
+  "slug": "nettruyenzzunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.nettruyenzzunoriginaltr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "NetTruyenZZ (unoriginal)",
+      "lang": "vi",
+      "baseUrl": "https://nettruyen.com.co",
+      "versionId": 2
+    }
+  ]
+}

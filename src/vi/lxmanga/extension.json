@@ -1,0 +1,17 @@
+{
+  "name": "LXManga",
+  "slug": "lxmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.lxmangatr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "LXManga",
+      "lang": "vi",
+      "baseUrl": "https://lxmanga.top",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "MinoTruyen Hentai",
+  "slug": "minotruyenhentai",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.minotruyenhentaitr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MinoTruyen Hentai",
+      "lang": "vi",
+      "baseUrl": "https://minotruyenv5.xyz",
+      "versionId": 2
+    }
+  ]
+}

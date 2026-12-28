@@ -1,0 +1,17 @@
+{
+  "name": "FapManga",
+  "slug": "fapmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.fapmangatr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "FapManga",
+      "lang": "vi",
+      "baseUrl": "https://fapmanga.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "ManhuaVN",
+  "slug": "manhuavn",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.manhuavntr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "ManhuaVN",
+      "lang": "vi",
+      "baseUrl": "https://manhuavn2.com",
+      "versionId": 2
+    }
+  ]
+}

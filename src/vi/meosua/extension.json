@@ -1,0 +1,17 @@
+{
+  "name": "MeoSua",
+  "slug": "meosua",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.meosuatr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MeoSua",
+      "lang": "vi",
+      "baseUrl": "https://meosua.org",
+      "versionId": 2
+    }
+  ]
+}

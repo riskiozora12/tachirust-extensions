@@ -1,0 +1,17 @@
+{
+  "name": "CuuTruyen",
+  "slug": "cuutruyen",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.cuutruyentr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "CuuTruyen",
+      "lang": "vi",
+      "baseUrl": "https://cuutruyen.net",
+      "versionId": 2
+    }
+  ]
+}

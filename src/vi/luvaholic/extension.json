@@ -1,0 +1,17 @@
+{
+  "name": "Luvaholic",
+  "slug": "luvaholic",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.luvaholictr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Luvaholic",
+      "lang": "vi",
+      "baseUrl": "https://luvaholic.website",
+      "versionId": 2
+    }
+  ]
+}

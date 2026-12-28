@@ -1,0 +1,17 @@
+{
+  "name": "NhatTruyen",
+  "slug": "nhattruyen",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.nhattruyentr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "NhatTruyen",
+      "lang": "vi",
+      "baseUrl": "https://nhattruyenqq.com",
+      "versionId": 2
+    }
+  ]
+}

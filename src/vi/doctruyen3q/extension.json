@@ -1,0 +1,17 @@
+{
+  "name": "DocTruyen3Q",
+  "slug": "doctruyen3q",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.doctruyen3qtr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "DocTruyen3Q",
+      "lang": "vi",
+      "baseUrl": "https://doctruyen3qhub.co",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "MeHentai",
+  "slug": "mehentai",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.mehentaitr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "MeHentai",
+      "lang": "vi",
+      "baseUrl": "https://mehentai.live",
+      "versionId": 2
+    }
+  ]
+}

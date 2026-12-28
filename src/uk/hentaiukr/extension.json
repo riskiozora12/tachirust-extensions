@@ -1,0 +1,17 @@
+{
+  "name": "HentaiUkr",
+  "slug": "hentaiukr",
+  "pkg": "eu.kanade.tachiyomi.extension.uk.hentaiukrtr",
+  "lang": "uk",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiUkr",
+      "lang": "uk",
+      "baseUrl": "https://hentaiukr.com",
+      "versionId": 2
+    }
+  ]
+}

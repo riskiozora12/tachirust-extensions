@@ -1,0 +1,17 @@
+{
+  "name": "MANGA/in/UA",
+  "slug": "mangainua",
+  "pkg": "eu.kanade.tachiyomi.extension.uk.mangainuatr",
+  "lang": "uk",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MANGA/in/UA",
+      "lang": "uk",
+      "baseUrl": "https://manga.in.ua",
+      "versionId": 2
+    }
+  ]
+}

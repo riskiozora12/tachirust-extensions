@@ -1,0 +1,17 @@
+{
+  "name": "MToon",
+  "slug": "mtoon",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.mtoontr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MToon",
+      "lang": "vi",
+      "baseUrl": "https://mtoon.win",
+      "versionId": 2
+    }
+  ]
+}

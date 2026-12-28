@@ -1,0 +1,17 @@
+{
+  "name": "LxManga.org (unoriginal)",
+  "slug": "lxmangaorgunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.lxmangaorgunoriginaltr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "LxManga.org (unoriginal)",
+      "lang": "vi",
+      "baseUrl": "https://lxmanga.org",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "MangaShelter",
+  "slug": "mangashelter",
+  "pkg": "eu.kanade.tachiyomi.extension.uk.mangasheltertr",
+  "lang": "uk",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "MangaShelter",
+      "lang": "uk",
+      "baseUrl": "https://mangashelter.com",
+      "versionId": 2
+    }
+  ]
+}

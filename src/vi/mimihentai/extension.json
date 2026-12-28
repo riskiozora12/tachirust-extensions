@@ -1,0 +1,17 @@
+{
+  "name": "MiMiHentai",
+  "slug": "mimihentai",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.mimihentaitr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "MiMiHentai",
+      "lang": "vi",
+      "baseUrl": "https://mimihentai.net",
+      "versionId": 2
+    }
+  ]
+}

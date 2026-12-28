@@ -1,0 +1,17 @@
+{
+  "name": "LeesinComic",
+  "slug": "leesincomic",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.leesincomictr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "LeesinComic",
+      "lang": "vi",
+      "baseUrl": "https://leesincomic.com",
+      "versionId": 2
+    }
+  ]
+}

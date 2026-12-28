@@ -1,0 +1,17 @@
+{
+  "name": "DaoMeoDen",
+  "slug": "daomeoden",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.daomeodentr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "DaoMeoDen",
+      "lang": "vi",
+      "baseUrl": "https://daomeoden.net",
+      "versionId": 2
+    }
+  ]
+}

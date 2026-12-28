@@ -1,0 +1,17 @@
+{
+  "name": "H\u1ecdc Vi\u1ec7n 2Ten",
+  "slug": "hcvin2ten",
+  "pkg": "eu.kanade.tachiyomi.extension.vi.hcvin2tentr",
+  "lang": "vi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "H\u1ecdc Vi\u1ec7n 2Ten",
+      "lang": "vi",
+      "baseUrl": "https://hv2tcomics.net",
+      "versionId": 2
+    }
+  ]
+}
