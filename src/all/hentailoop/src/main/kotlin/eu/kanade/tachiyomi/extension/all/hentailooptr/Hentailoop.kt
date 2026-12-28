@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.extension.all.hentailooptr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.hentailoop.HentaiLoopSource
 
-/** HentaiLoop (all): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Hentailoop : GenericEnSource("HentaiLoop", "https://hentailoop.com", "all")
+/** HentaiLoop (all): dedicated parser since 28 Dec 2026
+ * (detail showed 0 chapters on the generic engine); own icon. */
+class Hentailoop : HentaiLoopSource()
