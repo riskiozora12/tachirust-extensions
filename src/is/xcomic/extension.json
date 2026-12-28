@@ -1,7 +1,7 @@
 {
   "name": "XCOMIC",
   "slug": "xcomic",
-  "pkg": "eu.kanade.tachiyomi.extension.is.xcomictr",
+  "pkg": "eu.kanade.tachiyomi.extension.isl.xcomictr",
   "lang": "is",
   "versionCode": 1,
   "libVersion": "1.6",

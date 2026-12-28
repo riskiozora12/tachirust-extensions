@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.extension.is.mangadottr
+package eu.kanade.tachiyomi.extension.isl.mangadottr
 
 import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
 

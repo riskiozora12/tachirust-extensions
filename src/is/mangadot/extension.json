@@ -1,7 +1,7 @@
 {
   "name": "MangaDot",
   "slug": "mangadot",
-  "pkg": "eu.kanade.tachiyomi.extension.is.mangadottr",
+  "pkg": "eu.kanade.tachiyomi.extension.isl.mangadottr",
   "lang": "is",
   "versionCode": 1,
   "libVersion": "1.6",

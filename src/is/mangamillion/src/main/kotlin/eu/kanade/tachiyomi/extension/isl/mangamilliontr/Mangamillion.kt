@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.extension.is.mangamilliontr
+package eu.kanade.tachiyomi.extension.isl.mangamilliontr
 
 import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
 

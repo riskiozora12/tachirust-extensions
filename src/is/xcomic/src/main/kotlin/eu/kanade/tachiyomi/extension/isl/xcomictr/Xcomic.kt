@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.extension.is.xcomictr
+package eu.kanade.tachiyomi.extension.isl.xcomictr
 
 import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
 

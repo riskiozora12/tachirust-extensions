@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.extension.is.s3hentaitr
+package eu.kanade.tachiyomi.extension.isl.s3hentaitr
 
 import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
 

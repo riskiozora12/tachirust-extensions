@@ -1,7 +1,7 @@
 {
   "name": "Manga Million",
   "slug": "mangamillion",
-  "pkg": "eu.kanade.tachiyomi.extension.as.mangamilliontr",
+  "pkg": "eu.kanade.tachiyomi.extension.asm.mangamilliontr",
   "lang": "as",
   "versionCode": 1,
   "libVersion": "1.6",
