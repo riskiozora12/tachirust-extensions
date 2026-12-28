@@ -369,13 +369,10 @@ its respective owners; takedown requests via GitHub issues.
 | Lector Hentai | English | NSFW | https://lectorhentai.com |
 | Leslie&Victims | English | SAFE | https://leslie-victims.pages.dev |
 | Lezhin Comics | English | MIXED | https://www.lezhinus.com |
-| Lgbtics | English | NSFW | https://lgbtics.com |
-| LGBToon | English | NSFW | https://lgbtoon.com |
 | LHTranslation | English | SAFE | https://lhtranslation.net |
 | LikeMangas (unoriginal) | English | MIXED | https://likemangas.org |
 | Lily Manga | English | MIXED | https://lilymanga.net |
 | LinkManga | English | MIXED | https://linkmanga.com |
-| Loading Artist | English | SAFE | https://loadingartist.com |
 | LoLoBun | English | SAFE | https://www.lolobun.com |
 | Lovesjane Scans | English | SAFE | https://lovesjane.site |
 | Lua Scans | English | SAFE | https://luacomic.org |
@@ -389,7 +386,6 @@ its respective owners; takedown requests via GitHub issues.
 | Madokami | English | SAFE | https://manga.madokami.al |
 | Magical Translators | English | SAFE | https://mahoushoujobu.com |
 | Magus Manga | English | SAFE | https://magustoon.org |
-| Mahouirexnohentaikarte | English | NSFW | https://mahouirexnohentaikarte.com |
 | Manga 18x | English | NSFW | https://manga18x.net |
 | Manga Ball | English | MIXED | https://mangaball.net |
 | Manga Club | English | SAFE | https://www.mangaclub.net |
@@ -1520,7 +1516,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaDex | hi | MIXED | https://mangadex.org |
 | MangaDot | hi | MIXED | https://mangadot.to |
 | NamiComi | hi | SAFE | https://namicomi.com |
-| Read Hindi Manga | hi | MIXED | https://readhindimanga.app |
 | Toonsutra | hi | SAFE | https://www.toonsutra.com |
 | XCOMIC | hi | MIXED | https://xcomic.me |
 | Manga Million | hmn | SAFE | https://mangamillion.shueisha.co.jp |
