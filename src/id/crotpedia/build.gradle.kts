@@ -55,6 +55,7 @@ dependencies {
     implementation(project(":lib-multisrc:hostlock"))
     compileOnly(kotlin("stdlib"))
     implementation(project(":lib-multisrc:zmanga"))
+    implementation(project(":lib-multisrc:crotpedia"))
     compileOnly("com.github.keiyoushi:extensions-lib:42255ee5fa")
     compileOnly("com.squareup.okhttp3:okhttp:5.5.1")
     compileOnly("org.jspecify:jspecify:1.0.0")

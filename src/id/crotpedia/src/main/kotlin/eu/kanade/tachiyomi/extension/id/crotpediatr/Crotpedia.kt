@@ -1,6 +1,6 @@
 package eu.kanade.tachiyomi.extension.id.crotpediatr
 
-import eu.kanade.tachiyomi.multisrc.zmanga.ZMangaSource
+import eu.kanade.tachiyomi.multisrc.crotpedia.CrotPediaSource
 
-/** CrotPedia: Indonesian source, live-tested 27 Dec 2026. Own extension + site logo icon. */
-class Crotpedia : ZMangaSource("CrotPedia", "https://crotpedia.net")
+/** CrotPedia: dedicated parser (lib-multisrc/crotpedia), 29 Dec 2026. */
+class Crotpedia : CrotPediaSource()

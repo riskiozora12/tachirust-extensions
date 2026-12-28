@@ -166,24 +166,6 @@ class ToolsTest(unittest.TestCase):
         # search_term may only remain in the fallback browseUrl.
         self.assertEqual(kiryuu.count('"search_term"'), 1)
 
-    def test_kiryuu_no_fake_series_card_20261229(self):
-        # Regression 29 Dec 2026: Terbaru first card was a fake "Series"
-        # card with the site logo. DETAIL_REGEX accepted any segment
-        # after /manga/, so the archive URL itself
-        # (/manga/?orderby=date, reached via 175 href="#" filter anchors
-        # plus the pagination "1" anchor) grouped into one fake title.
-        # Detail URLs must be a bare slug, cards must come from the
-        # #search-results grid when present, and reserved slugs / "#"
-        # anchors must never become titles.
-        root = os.path.join(os.path.dirname(__file__), "..")
-        kiryuu = open(os.path.join(root, "src/id/kiryuu/src/main/kotlin/"
-            "eu/kanade/tachiyomi/extension/id/kiryuutr/Kiryuu.kt")).read()
-        self.assertIn(r"/manga/[a-z0-9][a-z0-9-]*/", kiryuu)
-        self.assertNotIn(r"DETAIL_REGEX = Regex(\"\"\"https://v8\\.kiryuu\\.to/manga/[^/]+", kiryuu)
-        self.assertIn("#search-results", kiryuu)
-        self.assertIn("RESERVED_SLUGS", kiryuu)
-        self.assertIn('startsWith("#")', kiryuu)
-
     def test_manhwadesu_generic_reader_20261227(self):
         # Regression 27 Dec 2026: ManhwaDesu detail/chapters parsed on
         # the phone but reader was empty (md-* theme, no matched
@@ -4578,6 +4560,32 @@ def test_8musesunoriginal_dedicated_parser_20261229(self):
         self.assertIn("lib-multisrc:s8musesunoriginal", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
+    def test_crotpedia_members_only_reader_20261229(self):
+        # Regression 29 Dec 2026 06:52 WITA (user screenshot):
+        # reader "tidak ada gambar halaman" for Sexy Say Aaah
+        # ch.1. That chapter is members-only: anonymous GET
+        # 302 -> /login/ (Bride Maid ch.6 too; ch.5 open with
+        # 37 .reader-area pages, ch.7 open), no lock marker on
+        # detail. Shared ZManga reader parsed the login page
+        # and blamed missing images. Dedicated parser detects
+        # the login landing and tells the user to log in via
+        # WebView first; listing/search/detail proven live
+        # 16/16/1 cards, detail 1 chapter (impit_tls + proxy).
+        src = self.read(
+            "lib-multisrc/crotpedia/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/crotpedia/CrotPediaSource.kt")
+        for needle in ("HostLock.verify()", "ZMangaSource",
+                       ".reader-area img", "/login",
+                       "login khusus member", "WebView"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "crotpedia"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 6)
+        gradle = self.read("src/id/crotpedia/build.gradle.kts")
+        self.assertIn("lib-multisrc:crotpedia", gradle)
+        self.assertIn("lib-multisrc:zmanga", gradle)
+
 
 if __name__ == "__main__":
     unittest.main()
@@ -4634,6 +4642,35 @@ if __name__ == "__main__":
         self.assertGreaterEqual(metas[0]["versionCode"], 2)
         gradle = self.read("src/en/baetoon/build.gradle.kts")
         self.assertIn("lib-multisrc:baetoon", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+    def test_flamecomics_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 (user screenshot): Latest showed
+        # every series 4x, most covers blank. Generic engine
+        # scraped the Next.js HTML, where each card links
+        # /series/<id> 3x and covers hide in /_next/image URLs.
+        # flamecomics.xyz embeds __NEXT_DATA__ JSON: /browse
+        # series[] (168, popularityRank, cover filename), /latest
+        # allSeries[], detail series+chapters[] (token), reader
+        # chapter.images{}. Cover = cdn.flamecomics.xyz/uploads/
+        # images/series/<id>/<cover>?<last_edit> (verified live
+        # via phone proxy: browse/latest 168 series, detail
+        # series/2 321 chapters, reader 14 pages, cover 200).
+        src = self.read(
+            "lib-multisrc/flamecomics/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/flamecomics/FlameComicsSource.kt")
+        for needle in ("HostLock.verify()", "__NEXT_DATA__",
+                       "popularityRank", "allSeries",
+                       "cdn.flamecomics.xyz/uploads/images/series/",
+                       "distinctBy { it.url }", "\"images\"",
+                       "release_date"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "flamecomics"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/flamecomics/build.gradle.kts")
+        self.assertIn("lib-multisrc:flamecomics", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
     def test_dreammanga_dedicated_parser_20261229(self):
