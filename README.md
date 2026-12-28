@@ -476,7 +476,6 @@ its respective owners; takedown requests via GitHub issues.
 | Sana Scans | English | SAFE | https://sanascans.com |
 | Sandra and Woo | English | SAFE | https://www.sandraandwoo.com |
 | Saturday Morning Breakfast Comics | English | SAFE | https://smbc-comics.com |
-| Say Comics | English | MIXED | https://saycomic.com |
 | SayManhwa | English | MIXED | https://saymanhwa.net |
 | Schale Scans | English | MIXED | https://www.schalescans.com |
 | Schlock Mercenary | English | SAFE | https://www.schlockmercenary.com |
@@ -711,7 +710,6 @@ its respective owners; takedown requests via GitHub issues.
 | ProComic | ar | MIXED | https://procomic.pro |
 | REUO MANGA | ar | SAFE | https://mgadoji.blogspot.com |
 | Rocks Manga | ar | SAFE | https://rocksmanga.com |
-| Say Comics | ar | MIXED | https://saycomic.com |
 | SayManhwa | ar | MIXED | https://saymanhwa.net |
 | StellarSaber | ar | SAFE | https://stellarsaber.pro |
 | Team X | ar | SAFE | https://fareeqx.com |
@@ -833,7 +831,6 @@ its respective owners; takedown requests via GitHub issues.
 | PALScans | de | SAFE | https://palscans.org |
 | PornPics | de | NSFW | https://www.pornpics.com |
 | Sandra und Woo | de | SAFE | https://www.sandraandwoo.com |
-| Say Comics | de | MIXED | https://saycomic.com |
 | SayManhwa | de | MIXED | https://saymanhwa.net |
 | SexKomix2 | de | NSFW | https://sexkomix2.com |
 | Simply Hentai | de | NSFW | https://www.simply-hentai.com |
@@ -1010,7 +1007,6 @@ its respective owners; takedown requests via GitHub issues.
 | RichtoScan | es | SAFE | https://r1.richtoon.top |
 | Ritto | es | MIXED | https://ritto.cc |
 | Rncalation | es | MIXED | https://rncalation.online |
-| Say Comics | es | MIXED | https://saycomic.com |
 | SayManhwa | es | MIXED | https://saymanhwa.net |
 | Seinagi | es | MIXED | https://online.seinagi.org.es |
 | Seinagi Adulto | es | MIXED | https://adulto.seinagi.org.es |
@@ -1084,7 +1080,6 @@ its respective owners; takedown requests via GitHub issues.
 | GlobalComix | fil | MIXED | https://globalcomix.com |
 | MangaDex | fil | MIXED | https://mangadex.org |
 | NamiComi | fil | SAFE | https://namicomi.com |
-| Say Comics | fil | MIXED | https://saycomic.com |
 | SayManhwa | fil | MIXED | https://saymanhwa.net |
 | XCOMIC | fil | MIXED | https://xcomic.me |
 | MangaDot | fo | MIXED | https://mangadot.to |
@@ -1170,7 +1165,6 @@ its respective owners; takedown requests via GitHub issues.
 | Poseidon Scans | fr | SAFE | https://poseidon-scans.net |
 | Punk Records | fr | SAFE | https://punkrecordz.com |
 | Rimu Scans | fr | SAFE | https://rimucomics.com |
-| Say Comics | fr | MIXED | https://saycomic.com |
 | SayManhwa | fr | MIXED | https://saymanhwa.net |
 | Scan Reader | fr | SAFE | https://scanreader.net |
 | Scan VF | fr | SAFE | https://www.scan-vf.net |
@@ -1260,7 +1254,6 @@ its respective owners; takedown requests via GitHub issues.
 | NamiComi | id | SAFE | https://namicomi.com |
 | Ngomik (unoriginal) | id | SAFE | https://02.ngomik.cc |
 | PandaChaika | id | NSFW | https://panda.chaika.moe |
-| Say Comics | id | MIXED | https://saycomic.com |
 | SayManhwa | id | MIXED | https://saymanhwa.net |
 | Webcomics | id | SAFE | https://webcomicsapp.com |
 | XCOMIC | id | MIXED | https://xcomic.me |
@@ -1484,7 +1477,6 @@ its respective owners; takedown requests via GitHub issues.
 | RawSakura | ja | MIXED | https://rawsakura.org |
 | Reader Store | ja | MIXED | https://ebookstore.sony.jp |
 | RimacomiPlus | ja | SAFE | https://rimacomiplus.jp |
-| Say Comics | ja | MIXED | https://saycomic.com |
 | SayManhwa | ja | MIXED | https://saymanhwa.net |
 | Sen Manga | ja | MIXED | https://raw.senmanga.com |
 | Shonen Jump+ | ja | SAFE | https://shonenjumpplus.com |
@@ -1707,7 +1699,6 @@ its respective owners; takedown requests via GitHub issues.
 | NamiComi | pt | SAFE | https://namicomi.com |
 | OniSaga | pt | MIXED | https://onisaga.com |
 | Revistas e Quadrinhos | pt | NSFW | https://revistasequadrinhos.com |
-| Say Comics | pt | MIXED | https://saycomic.com |
 | SayManhwa | pt | MIXED | https://saymanhwa.net |
 | SexKomix2 | pt | NSFW | https://sexkomix2.com |
 | ToonSpace | pt | NSFW | https://toon.space |
@@ -2045,7 +2036,6 @@ its respective owners; takedown requests via GitHub issues.
 | ReadRealm | th | SAFE | https://readrealm.co |
 | ReadToon | th | MIXED | https://readtoon.com |
 | ReaperTrans | th | MIXED | https://reapertrans.com |
-| Say Comics | th | MIXED | https://saycomic.com |
 | SayManhwa | th | MIXED | https://saymanhwa.net |
 | SingManga | th | SAFE | https://www.sing-manga.com |
 | Slow Manga | th | MIXED | https://www.slowmanga.net |
@@ -2292,7 +2282,6 @@ its respective owners; takedown requests via GitHub issues.
 | Rùa Hấp Chanh Dây | vi | MIXED | https://ruahapchanhday2.com |
 | SangChanhTeam | vi | SAFE | https://sangchanhteam.com |
 | Sany Team | vi | NSFW | https://teamsany.com |
-| Say Comics | vi | MIXED | https://saycomic.com |
 | SayHentai | vi | NSFW | https://sayhentai.cx |
 | SayManhwa | vi | MIXED | https://saymanhwa.net |
 | Seikowo | vi | MIXED | https://seikowo-app.blogspot.com |
@@ -2447,7 +2436,6 @@ its respective owners; takedown requests via GitHub issues.
 | GlobalComix | zh-Hans | MIXED | https://globalcomix.com |
 | MangaDex | zh-Hans | MIXED | https://mangadex.org |
 | NamiComi | zh-Hans | SAFE | https://namicomi.com |
-| Say Comics | zh-Hans | MIXED | https://saycomic.com |
 | SayManhwa | zh-Hans | MIXED | https://saymanhwa.net |
 | Toomics | zh-Hans | NSFW | https://global.toomics.com |
 | 快看漫画 | zh-Hans | SAFE | https://www.kuaikanmanhua.com |
@@ -2461,7 +2449,6 @@ its respective owners; takedown requests via GitHub issues.
 | NamiComi | zh-Hant | SAFE | https://namicomi.com |
 | NoyAcg | zh-Hant | MIXED | https://api.noyteam.online |
 | Renta! | zh-Hant | MIXED | https://tw.myrenta.com |
-| Say Comics | zh-Hant | MIXED | https://saycomic.com |
 | SayManhwa | zh-Hant | MIXED | https://saymanhwa.net |
 | Toomics | zh-Hant | NSFW | https://global.toomics.com |
 | Webtoons.com | zh-Hant | SAFE | https://www.webtoons.com |
