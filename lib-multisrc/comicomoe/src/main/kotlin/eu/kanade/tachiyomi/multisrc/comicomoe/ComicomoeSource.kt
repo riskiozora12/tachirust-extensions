@@ -24,7 +24,6 @@ import okhttp3.Headers
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
-import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.asResponseBody
@@ -374,6 +373,12 @@ open class ComicomoeSource(
 
     private fun pageInterceptor(chain: Interceptor.Chain): Response {
         var request = chain.request()
+        // Atsu's image server refuses requests from another site.
+        if (request.url.host == "cdn.atsu.moe") {
+            request = request.newBuilder()
+                .header("Referer", "https://atsu.moe/")
+                .build()
+        }
         val fragment = request.url.fragment?.split('|')
             ?: return chain.proceed(request)
         if (fragment.size < 3) return chain.proceed(request)
@@ -487,18 +492,6 @@ open class ComicomoeSource(
             sourceY += height
         }
         return result
-    }
-
-    // Atsu's image server refuses requests from another site.
-    override fun getImageRequest(page: Page): Request {
-        val request = super.getImageRequest(page)
-        return if (request.url.host == "cdn.atsu.moe") {
-            request.newBuilder()
-                .header("Referer", "https://atsu.moe/")
-                .build()
-        } else {
-            request
-        }
     }
 
     override fun getMangaUrl(manga: SManga): String = baseUrl + manga.url
