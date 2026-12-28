@@ -402,12 +402,10 @@ its respective owners; takedown requests via GitHub issues.
 | ManhwaZ | English | MIXED | https://manhwaz.cc |
 | ManhwaZone | English | MIXED | https://manhwazone.com |
 | MayoTune | English | SAFE | https://mayochuu.xyz |
-| Mehgazone | English | NSFW | https://mehgazone.com |
 | MeiToon | English | SAFE | https://meitoon.org |
 | Mgread.io | English | MIXED | https://mgread.io |
 | Milftoon | English | NSFW | https://milftoon.xxx |
 | Mist Scans | English | MIXED | https://mistscans.to |
-| MLBB Lore Comics | English | SAFE | https://play.mobilelegends.com |
 | Multporn | English | NSFW | https://multporn.net |
 | MurimScan | English | MIXED | https://www.murimscans.site |
 | MyAdultComics | English | NSFW | https://myadultcomics.com |
@@ -416,9 +414,7 @@ its respective owners; takedown requests via GitHub issues.
 | MyMangaList | English | MIXED | https://www5.mymangalist.org |
 | MyReadingComic | English | NSFW | https://myreadingcomic.com |
 | MyReadingManga | English | NSFW | https://myreadingmanga.info |
-| Myth Toons | English | NSFW | https://mythtoons.org |
 | NamiComi | English | SAFE | https://namicomi.com |
-| Neon Ichiban | English | MIXED | https://neonichiban.com |
 | NexComic | English | MIXED | https://nexcomic.com |
 | NHentai | English | NSFW | https://nhentai.net |
 | nHentai.com (unoriginal) | English | NSFW | https://nhentai.com |
