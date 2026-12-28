@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.de.hentaizaptr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.hentaizap.HentaiZapSource
 
-/** HentaiZap (de): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Hentaizap : GenericEnSource("HentaiZap", "https://hentaizap.com", "de")
+/** HentaiZap (de): dedicated gallery parser since 28 Dec 2026
+ * (generic engine took category/language links as titles, 0 bab).
+ * Own icon, host-locked. */
+class Hentaizap : HentaiZapSource("de")

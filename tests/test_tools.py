@@ -2831,5 +2831,47 @@ class MegaUpdate20261228Test(unittest.TestCase):
                                     f"{meta['lang']}/{meta['slug']}")
 
 
+    def test_hentaizap_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): HentaiZap (es)
+        # Terbaru/Jelajahi showed only 2-3 titles and opening one
+        # gave "Language: spanish - (80,463) results", 0 bab.
+        # The 8 modules used the generic engine, which took the
+        # card's category/language links as titles. hentaizap.com
+        # is a gallery site: cards .hz-gallery-card, real title
+        # .hz-gallery-card__title a (/gallery/<id>/), cover
+        # .hz-gallery-card__cover img thumb.jpg (30/home, 24-25
+        # per language/search page, verified live via
+        # impit_tls/scrapling_tls). Latest/popular/search =
+        # /search/?filter=yes&lt=1|pp=1[&key=<q>] plus the
+        # per-language flag en/jp/es/fr/kr/de/ru (es search =
+        # 25/25 spanish cards). Detail: h1#gallery-title,
+        # .hz-gallery-entity-group rows, "Pages: N", cover.jpg;
+        # one gallery = one chapter; detail embeds only 10
+        # thumbs (<n>t.jpg), reader /g/<id>/1/ serves <n>.webp,
+        # so synthesize 1..N .webp (45.webp of a 45-page gallery
+        # verified 206, 46.webp 404).
+        src = self.read(
+            "lib-multisrc/hentaizap/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/hentaizap/HentaiZapSource.kt")
+        for needle in ("HostLock.verify()", ".hz-gallery-card",
+                       ".hz-gallery-card__title", "/search/?",
+                       "filter=yes", "Pages:", "Gallery (",
+                       ".webp"):
+            self.assertIn(needle, src)
+        self.assertNotIn("/series/", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "hentaizap"]
+        self.assertEqual(len(metas), 8)
+        for meta in metas:
+            self.assertGreaterEqual(meta["versionCode"], 2,
+                                    meta["lang"])
+            gradle = self.read(
+                f"src/{meta['lang']}/hentaizap/build.gradle.kts")
+            self.assertIn("lib-multisrc:hentaizap", gradle,
+                          meta["lang"])
+            self.assertNotIn("lib-multisrc:genericen", gradle,
+                             meta["lang"])
+
+
 if __name__ == "__main__":
     unittest.main()
