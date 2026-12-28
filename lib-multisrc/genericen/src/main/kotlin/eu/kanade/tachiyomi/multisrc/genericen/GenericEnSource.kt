@@ -68,6 +68,13 @@ abstract class GenericEnSource(
     override val name: String,
     baseUrl: String,
     override val lang: String = "en",
+    // Known-Madara sites (upstream theme=madara): only Madara listing
+    // URLs, so the first request is already the right one. Probing
+    // MangaThemesia//latest/homepage//series/ first is a burst of
+    // junk requests that Cloudflare-fronted Madara sites (Borat
+    // Scans, 28 Dec 2026) answer with a challenge even after the
+    // user solved it in WebView.
+    private val madaraOnly: Boolean = false,
 ) : HttpSource() {
     init { HostLock.verify() }
 
@@ -167,7 +174,11 @@ abstract class GenericEnSource(
         return builder.build().toString()
     }
 
-    private fun popularStrategies(): List<Strategy> = listOf(
+    private fun popularStrategies(): List<Strategy> = if (madaraOnly) listOf(
+        Strategy("Madara views") { page -> wpUrl("/manga/", page, "m_orderby" to "views") },
+        Strategy("Madara trending") { page -> wpUrl("/manga/", page, "m_orderby" to "trending") },
+        Strategy("manga archive") { page -> wpUrl("/manga/", page) },
+    ) else listOf(
         Strategy("Madara views") { page -> wpUrl("/manga/", page, "m_orderby" to "views") },
         Strategy("Madara trending") { page -> wpUrl("/manga/", page, "m_orderby" to "trending") },
         Strategy("MangaThemesia popular") { page -> queryUrl("/manga/", page, params = arrayOf("order" to "popular")) },
@@ -179,7 +190,10 @@ abstract class GenericEnSource(
         Strategy("homepage") { page -> wpUrl("/", page) },
     )
 
-    private fun latestStrategies(): List<Strategy> = listOf(
+    private fun latestStrategies(): List<Strategy> = if (madaraOnly) listOf(
+        Strategy("Madara latest") { page -> wpUrl("/manga/", page, "m_orderby" to "latest") },
+        Strategy("manga archive") { page -> wpUrl("/manga/", page) },
+    ) else listOf(
         Strategy("Madara latest") { page -> wpUrl("/manga/", page, "m_orderby" to "latest") },
         Strategy("MangaThemesia update") { page -> queryUrl("/manga/", page, params = arrayOf("order" to "update")) },
         Strategy("latest page") { page -> queryUrl("/latest", page) },
@@ -189,7 +203,9 @@ abstract class GenericEnSource(
         Strategy("series archive") { page -> queryUrl("/series/", page) },
     )
 
-    private fun azStrategies(): List<Strategy> = listOf(
+    private fun azStrategies(): List<Strategy> = if (madaraOnly) listOf(
+        Strategy("Madara alphabet") { page -> wpUrl("/manga/", page, "m_orderby" to "alphabet") },
+    ) else listOf(
         Strategy("Madara alphabet") { page -> wpUrl("/manga/", page, "m_orderby" to "alphabet") },
         Strategy("MangaThemesia title") { page -> queryUrl("/manga/", page, params = arrayOf("order" to "title")) },
         Strategy("WordPress title order") {
@@ -197,7 +213,11 @@ abstract class GenericEnSource(
         },
     )
 
-    private fun searchStrategies(query: String): List<Strategy> = listOf(
+    private fun searchStrategies(query: String): List<Strategy> = if (madaraOnly) listOf(
+        Strategy("WordPress wp-manga search") {
+            page -> queryUrl("/", page, "paged", "s" to query, "post_type" to "wp-manga")
+        },
+    ) else listOf(
         Strategy("WordPress wp-manga search") {
             page -> queryUrl("/", page, "paged", "s" to query, "post_type" to "wp-manga")
         },
