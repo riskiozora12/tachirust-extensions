@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.extension.en.alphamangatr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.alphamanga.AlphaMangaSource
 
-/** Alpha Manga: English source added 28 Dec 2026 from the Keiyoushi catalog
- * (user order: all English sources). Generic multi-theme engine; own icon. */
-class Alphamanga : GenericEnSource("Alpha Manga", "https://www.alpha-manga.com")
+/** Alpha Manga: dedicated parser (lib-multisrc/alphamanga),
+ * 29 Dec 2026; own icon, host-locked. */
+class Alphamanga : AlphaMangaSource()

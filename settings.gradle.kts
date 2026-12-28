@@ -14,6 +14,7 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "tachirust-extensions"
+include(":lib-multisrc:alphamanga")
 include(":lib-multisrc:hostlock")
 include(":lib-multisrc:nhentaito")
 include(":lib-multisrc:nhentaixxx")
@@ -122,7 +123,6 @@ include(":src:id:wurmz")
 include(":src:id:yukomik")
 include(":src:id:komikasia")
 include(":lib-multisrc:genericen")
-include(":lib-multisrc:onemangaco")
 include(":lib-multisrc:toonlook")
 include(":lib-multisrc:nsfwalbum")
 include(":lib-multisrc:hentaiclap")
@@ -2505,5 +2505,3 @@ include(":lib-multisrc:pandachaika")
 include(":lib-multisrc:v2ph")
 include(":lib-multisrc:projectsuki")
 include(":lib-multisrc:18porncomic")
-include(":lib-multisrc:achymanga")
-include(":lib-multisrc:s8musesunoriginal")

@@ -3969,71 +3969,35 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
-    def test_1mangaco_dedicated_parser_20261229(self):
-        # Regression 29 Dec 2026 (user screenshot): 1Manga.co detail
-        # Hardcore Leveling Warrior 0 chapters, HTTP 403 on
-        # /manga/hardcore-leveling-warrior. The module used the
-        # generic engine, whose listing probing burst (many guessed
-        # WordPress/theme URLs) trips the site's bot protection, so
-        # the detail request that followed was answered 403 even
-        # though the same URL is 200 with one plain request
-        # (impit_tls VM + phone proxy, curl any UA). 1manga.co is a
-        # MangaHub-family site (upstream OneMangaCo, theme
-        # mangahub): server-rendered .media-manga cards, /popular
-        # and /updates with /page/N, /search?q=, detail h1 +
-        # genre-label + a._3pfyN chapter links, reader imgx.mghcdn
-        # page images. Dedicated parser, one request per screen.
+    def test_alphamanga_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 (user screenshot): Alpha Manga
+        # Terbaru "no titles parsed" from the generic engine
+        # (empty response on the series archive page).
+        # alpha-manga.com is the official Alpha Manga site
+        # (Vue/Laravel), not a WordPress manga theme. Verified
+        # live via impit_tls 29 Dec 2026: latest/search JSON
+        # /manga/search.json?page=&query= (20/page, total 105,
+        # has_more), Popular = homepage "Trending" section
+        # cards, detail /manga/<id> with chapter-list
+        # :initial-episodes JSON (free/unlock), reader
+        # /manga/<id>/<episode> viewer-manga-horizontal
+        # v-bind:pages signed webp URLs ("first"/"last" markers
+        # skipped); unlock episodes show an unlock form instead
+        # of pages and must error honestly (WebView), never fake.
         src = self.read(
-            "lib-multisrc/onemangaco/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/onemangaco/OneMangaCoSource.kt")
-        for needle in ("HostLock.verify()",
-                       ".media-manga", "/popular", "/updates",
-                       "/search?q=", "genre-label", "_3pfyN",
-                       "imgx.mghcdn.com"):
+            "lib-multisrc/alphamanga/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/alphamanga/AlphaMangaSource.kt")
+        for needle in ("HostLock.verify()", "/manga/search.json",
+                       "Trending", "initial-episodes",
+                       "viewer-manga-horizontal", "unlock"):
             self.assertIn(needle, src)
-        self.assertNotIn("m_orderby", src)
         metas = [m for m in find_extensions()
-                 if m["slug"] == "1mangaco"]
+                 if m["slug"] == "alphamanga"]
         self.assertEqual(len(metas), 1)
         self.assertGreaterEqual(metas[0]["versionCode"], 2)
-        gradle = self.read("src/en/1mangaco/build.gradle.kts")
-        self.assertIn("lib-multisrc:onemangaco", gradle)
+        gradle = self.read("src/en/alphamanga/build.gradle.kts")
+        self.assertIn("lib-multisrc:alphamanga", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
-
-    def test_achymanga_dedicated_parser_20261229(self):
-        # Regression 29 Dec 2026 (user screenshot): AchyManga
-        # detail renders but "no chapters found". The en/es
-        # modules used the generic engine; achymanga.online is
-        # a custom Astro site: catalogue a[data-series-card]
-        # (data-title/data-cover/data-idioma/data-tipo),
-        # /populares ranked cards without data-series-card,
-        # detail chapters #grid-caps a[data-num] ->
-        # /manga/<hash>/<slug>/capitulo-<n> (43 on the
-        # screenshot title), reader pages in an XOR manifest
-        # #datos-manifiesto-d (key + PERMUTACION_16 in the
-        # inline script; 23 plain pages capitulo-1, scrambled
-        # ?s=1 pages on other titles descrambled 4x4).
-        # Verified live 29 Dec 2026 via impit_tls; logic
-        # adapted from upstream Keiyoushi AchyManga (Apache-2.0).
-        src = self.read(
-            "lib-multisrc/achymanga/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/achymanga/AchyMangaSource.kt")
-        for needle in ("HostLock.verify()", "a[data-series-card]",
-                       "data-idioma", "/populares", "#grid-caps",
-                       "a[data-num]", "#datos-manifiesto-d",
-                       "CLAVE_XOR", "PERMUTACION_16",
-                       "descrambleImage"):
-            self.assertIn(needle, src)
-        metas = [m for m in find_extensions()
-                 if m["slug"] == "achymanga"]
-        self.assertEqual(len(metas), 2)
-        for meta in metas:
-            self.assertGreaterEqual(meta["versionCode"], 2, meta["lang"])
-            gradle = self.read(
-                f"src/{meta['lang']}/achymanga/build.gradle.kts")
-            self.assertIn("lib-multisrc:achymanga", gradle, meta["lang"])
-            self.assertNotIn("lib-multisrc:genericen", gradle, meta["lang"])
-
 
 def test_ahrigallery_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Ahri Gallery
@@ -4177,6 +4141,35 @@ def test_metarthunter_dedicated_parser_20261228(self):
         self.assertGreaterEqual(metas[0]["versionCode"], 2)
         gradle = self.read("src/all/metarthunter/build.gradle.kts")
         self.assertIn("lib-multisrc:metarthunter", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
+def test_8musesunoriginal_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 (user screenshot): 8Muses
+        # (unoriginal) Terbaru generic titles (Adopted/Artwork
+        # repeated), detail 0 chapters. Generic engine guessed
+        # WordPress routes on this Next.js gallery site. Titles
+        # are the site's real album titles; duplicate titles get
+        # slug number appended. Live via impit_tls: /comics 36
+        # article.comic-card, /comics/page/N (112), search
+        # /?s=<q> single page, detail /comics/<slug> issue links
+        # /comics/<slug>/issue-N/read, reader
+        # .reader-scroll-stack img.
+        src = self.read(
+            "lib-multisrc/s8musesunoriginal/src/main/kotlin/eu/"
+            "kanade/tachiyomi/multisrc/s8musesunoriginal/"
+            "EightMusesUnoriginalSource.kt")
+        for needle in ("HostLock.verify()", "article.comic-card",
+                       "/comics/page/", "/?s=", "issue-",
+                       ".reader-scroll-stack img", "displayTitle",
+                       "unwrapNextImage"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "8musesunoriginal"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/8musesunoriginal/build.gradle.kts")
+        self.assertIn("lib-multisrc:s8musesunoriginal", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
