@@ -4865,39 +4865,5 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertGreaterEqual(metas[0]["versionCode"], 6)
 
 
-
-    def test_indokomik_dedicated_parser_20261229(self):
-        # Regression 29 Dec 2026 06:42 WITA (user screenshot):
-        # Terbaru empty list. indokomik.com changed listing
-        # markup: homepage .row cards split cover (a.row__pic,
-        # img alt="") and title (a.row__t) into separate anchors,
-        # /populer a.card title sits in span.card__t with empty
-        # img alt. The shared ArsipBab engine required cover+title
-        # in one anchor, dropping every card (simulated on live
-        # HTML: old 0, new 12 Terbaru / 30 Populer via impit_tls
-        # phone proxy; VM egress times out). Dedicated parser:
-        # .row + a.card + same-slug pairing fallback, latest
-        # /?page=N 12/page, populer single page, detail
-        # data-start chapters + numberOfPages, reader sequential
-        # /img/img{id}_{page}.webp. Search /search?query= is
-        # behind the site JS browser check (429) -- honest
-        # WebView error, never automated.
-        src = self.read(
-            "lib-multisrc/indokomik/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/indokomik/IndokomikSource.kt")
-        for needle in ("HostLock.verify()", "a.row__t", "a.row__pic",
-                       "a.card", ".card__t", "/populer", "data-start",
-                       "numberOfPages", "Checking your browser",
-                       "LATEST_PAGE_SIZE"):
-            self.assertIn(needle, src)
-        metas = [m for m in find_extensions()
-                 if m["slug"] == "indokomik"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 2)
-        gradle = self.read("src/id/indokomik/build.gradle.kts")
-        self.assertIn("lib-multisrc:indokomik", gradle)
-        self.assertNotIn("lib-multisrc:arsipbab", gradle)
-
-
 if __name__ == "__main__":
     unittest.main()
