@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.extension.en.hentaienvytr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.hentaienvy.HentaiEnvySource
 
-/** HentaiEnvy: English source added 28 Dec 2026 from the Keiyoushi catalog
- * (user order: all English sources). Generic multi-theme engine; own icon. */
-class Hentaienvy : GenericEnSource("HentaiEnvy", "https://hentaienvy.com")
+/** HentaiEnvy (en): dedicated parser lib-multisrc/hentaienvy since
+ * 28 Dec 2026 (generic engine showed detail 0 bab). Own icon. */
+class Hentaienvy : HentaiEnvySource("en")
