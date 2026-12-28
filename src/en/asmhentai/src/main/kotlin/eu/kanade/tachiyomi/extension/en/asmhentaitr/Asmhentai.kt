@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.en.asmhentaitr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.asmhentai.AsmHentaiSource
 
-/** AsmHentai: English source added 28 Dec 2026 from the Keiyoushi catalog
- * (user order: all English sources). Generic multi-theme engine; own icon. */
-class Asmhentai : GenericEnSource("AsmHentai", "https://asmhentai.com")
+/** AsmHentai (en): dedicated parser lib-multisrc/asmhentai since
+ * 28 Dec 2026 (generic engine probed /series/ and found nothing).
+ * Own icon. */
+class Asmhentai : AsmHentaiSource("en")
