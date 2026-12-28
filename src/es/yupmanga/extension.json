@@ -1,0 +1,17 @@
+{
+  "name": "Yupmanga",
+  "slug": "yupmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.es.yupmangatr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Yupmanga",
+      "lang": "es",
+      "baseUrl": "https://www.yupmanga.com",
+      "versionId": 2
+    }
+  ]
+}

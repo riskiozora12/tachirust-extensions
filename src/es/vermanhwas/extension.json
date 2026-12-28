@@ -1,0 +1,17 @@
+{
+  "name": "Ver Manhwas",
+  "slug": "vermanhwas",
+  "pkg": "eu.kanade.tachiyomi.extension.es.vermanhwastr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Ver Manhwas",
+      "lang": "es",
+      "baseUrl": "https://vermanhwa.com",
+      "versionId": 2
+    }
+  ]
+}

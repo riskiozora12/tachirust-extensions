@@ -1,0 +1,17 @@
+{
+  "name": "BigSolo",
+  "slug": "bigsolo",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.bigsolotr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "BigSolo",
+      "lang": "fr",
+      "baseUrl": "https://bigsolo.org",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "YuriIsland",
+  "slug": "yuriisland",
+  "pkg": "eu.kanade.tachiyomi.extension.es.yuriislandtr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "YuriIsland",
+      "lang": "es",
+      "baseUrl": "https://yuri-island.com",
+      "versionId": 2
+    }
+  ]
+}

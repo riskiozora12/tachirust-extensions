@@ -1,0 +1,17 @@
+{
+  "name": "Toon-es",
+  "slug": "toones",
+  "pkg": "eu.kanade.tachiyomi.extension.es.toonestr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Toon-es",
+      "lang": "es",
+      "baseUrl": "https://toon-es.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Tv y Manga",
+  "slug": "tvymanga",
+  "pkg": "eu.kanade.tachiyomi.extension.es.tvymangatr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Tv y Manga",
+      "lang": "es",
+      "baseUrl": "https://tvymanga3.com",
+      "versionId": 2
+    }
+  ]
+}

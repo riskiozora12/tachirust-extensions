@@ -1,0 +1,17 @@
+{
+  "name": "ZonaTMO.org (unoriginal)",
+  "slug": "zonatmoorgunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.es.zonatmoorgunoriginaltr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "ZonaTMO.org (unoriginal)",
+      "lang": "es",
+      "baseUrl": "https://zonatmo.org",
+      "versionId": 2
+    }
+  ]
+}

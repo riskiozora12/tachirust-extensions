@@ -1,0 +1,17 @@
+{
+  "name": "ZonaTMO.net (unoriginal)",
+  "slug": "zonatmonetunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.es.zonatmonetunoriginaltr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "ZonaTMO.net (unoriginal)",
+      "lang": "es",
+      "baseUrl": "https://zonatmo.net",
+      "versionId": 2
+    }
+  ]
+}

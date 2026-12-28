@@ -1,0 +1,17 @@
+{
+  "name": "Yuri-Online",
+  "slug": "yurionline",
+  "pkg": "eu.kanade.tachiyomi.extension.es.yurionlinetr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Yuri-Online",
+      "lang": "es",
+      "baseUrl": "https://yuri-online.com",
+      "versionId": 2
+    }
+  ]
+}

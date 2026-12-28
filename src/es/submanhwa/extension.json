@@ -1,0 +1,17 @@
+{
+  "name": "Submanhwa",
+  "slug": "submanhwa",
+  "pkg": "eu.kanade.tachiyomi.extension.es.submanhwatr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Submanhwa",
+      "lang": "es",
+      "baseUrl": "https://submanhwa.com",
+      "versionId": 2
+    }
+  ]
+}

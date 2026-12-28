@@ -1,0 +1,17 @@
+{
+  "name": "BDplus",
+  "slug": "bdplus",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.bdplustr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "BDplus",
+      "lang": "fr",
+      "baseUrl": "https://bdplus.cc",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Uchuujin Projects",
+  "slug": "uchuujinprojects",
+  "pkg": "eu.kanade.tachiyomi.extension.es.uchuujinprojectstr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Uchuujin Projects",
+      "lang": "es",
+      "baseUrl": "https://uchuujinmangas.com",
+      "versionId": 2
+    }
+  ]
+}

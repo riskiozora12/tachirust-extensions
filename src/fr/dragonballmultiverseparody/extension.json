@@ -1,0 +1,17 @@
+{
+  "name": "Dragon Ball Multiverse Parody",
+  "slug": "dragonballmultiverseparody",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.dragonballmultiverseparodytr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Dragon Ball Multiverse Parody",
+      "lang": "fr",
+      "baseUrl": "https://www.dragonball-multiverse.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "VMP",
+  "slug": "vmp",
+  "pkg": "eu.kanade.tachiyomi.extension.es.vmptr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "VMP",
+      "lang": "es",
+      "baseUrl": "https://vermangasporno.com",
+      "versionId": 2
+    }
+  ]
+}

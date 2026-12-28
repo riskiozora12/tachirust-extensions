@@ -1,0 +1,17 @@
+{
+  "name": "AstralManga",
+  "slug": "astralmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.astralmangatr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "AstralManga",
+      "lang": "fr",
+      "baseUrl": "https://astral-manga.fr",
+      "versionId": 2
+    }
+  ]
+}

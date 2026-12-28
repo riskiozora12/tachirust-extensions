@@ -1,0 +1,17 @@
+{
+  "name": "CloudInsect",
+  "slug": "cloudinsect",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.cloudinsecttr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "CloudInsect",
+      "lang": "fr",
+      "baseUrl": "https://cloudinsect.com",
+      "versionId": 2
+    }
+  ]
+}

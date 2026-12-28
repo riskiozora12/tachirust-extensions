@@ -1,0 +1,17 @@
+{
+  "name": "Aniverse",
+  "slug": "aniverse",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.aniversetr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Aniverse",
+      "lang": "fr",
+      "baseUrl": "https://aniverse.fr",
+      "versionId": 2
+    }
+  ]
+}

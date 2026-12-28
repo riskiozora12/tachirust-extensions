@@ -1,0 +1,17 @@
+{
+  "name": "FMTEAM",
+  "slug": "fmteam",
+  "pkg": "eu.kanade.tachiyomi.extension.fr.fmteamtr",
+  "lang": "fr",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "FMTEAM",
+      "lang": "fr",
+      "baseUrl": "https://fmteam.fr",
+      "versionId": 2
+    }
+  ]
+}

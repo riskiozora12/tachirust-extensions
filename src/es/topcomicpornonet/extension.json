@@ -1,0 +1,17 @@
+{
+  "name": "TopComicPorno.net",
+  "slug": "topcomicpornonet",
+  "pkg": "eu.kanade.tachiyomi.extension.es.topcomicpornonettr",
+  "lang": "es",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "TopComicPorno.net",
+      "lang": "es",
+      "baseUrl": "https://topcomicporno.net",
+      "versionId": 2
+    }
+  ]
+}
