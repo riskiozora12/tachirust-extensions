@@ -75,16 +75,12 @@ abstract class GenericEnSource(
     override val supportsLatest = true
     override val versionId = 2
 
-    // Desktop Chrome UA: Madara/MangaThemesia desktop markup carries the
-    // card/chapter classes parsed below; several themes serve a stripped
-    // mobile layout (or an app banner) to mobile UAs. Referer: image
-    // CDNs used by these sites commonly hotlink-protect.
+    // No UA override: the app default UA must match the WebView UA, or
+    // Cloudflare clearance solved in WebView (mobile) is rejected for
+    // OkHttp requests claiming desktop Windows Chrome, looping the
+    // challenge. Referer: image CDNs used by these sites commonly
+    // hotlink-protect.
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
-        .set(
-            "User-Agent",
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
-                "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-        )
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "en-US,en;q=0.9")
 
