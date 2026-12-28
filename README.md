@@ -149,9 +149,7 @@ its respective owners; takedown requests via GitHub issues.
 | Alpha Manga | English | SAFE | https://www.alpha-manga.com |
 | AP Comics | English | NSFW | https://apcomics.org |
 | Aqua Manga | English | SAFE | https://aquamanga.io |
-| Arc-Relight | English | SAFE | https://arc-relight.com |
 | Arena Scans | English | MIXED | https://arenascan.com |
-| Arknights Comics | English | SAFE | https://arknights.global |
 | Art Lapsa | English | MIXED | https://artlapsa.com |
 | Arven Scans | English | SAFE | https://arventoons.com |
 | AsmHentai | English | NSFW | https://asmhentai.com |
