@@ -704,6 +704,54 @@ class ToolsTest(unittest.TestCase):
         self.assertGreaterEqual(meta["versionCode"], 5)
 
 
+    def test_cosmicscans_api_not_gated_html_20261227(self):
+        # Regression 27 Dec 2026 night (user screenshot): CosmicScans
+        # Terbaru showed HTTP 403 on /manga/?order=update. The site
+        # sits behind a Turnstile browser gate ("Memeriksa browser")
+        # for every non-browser client, so MangaThemesia HTML
+        # scraping can never work. The frontend JSON API on the CDN
+        # host answers without the gate (filter/search/mangaDetail/
+        # readingPage/img/config all 200 live), and reader pages come
+        # from a sealed image session (ECDH+HKDF+AES-GCM, HMAC/XOR
+        # page tokens, verified page 0 JPEG live). The source must
+        # use that API, never the gated HTML archive.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "src/id/cosmicscans/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/cosmicscanstr/CosmicScans.kt")).read()
+        self.assertNotIn("MangaThemesiaSource", src)
+        self.assertIn("https://cdncid.csmcscns.id/v1/manga", src)
+        self.assertIn("/filter", src)
+        self.assertIn("mangaDetail/", src)
+        self.assertIn("/img/session", src)
+        self.assertIn("dev-bypass", src)
+        self.assertIn("cosmic-img-axis", src)
+        meta = [m for m in find_extensions() if m["slug"] == "cosmicscans"][0]
+        self.assertGreaterEqual(meta["versionCode"], 5)
+
+    def test_cosmicscans_null_redirect_link_chapters_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Lookism detail
+        # showed "0 bab / no chapters" on CosmicScans v1.6.5. The API
+        # sends redirect_link: null for every chapter (642/642 live),
+        # and older Android org.json optString() turns explicit null
+        # into the literal text "null" (not blank), so the redirect
+        # filter dropped every chapter. Nullable fields must go
+        # through optText() (isNull check), never optString().
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "src/id/cosmicscans/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/cosmicscanstr/CosmicScans.kt")).read()
+        # 28 Dec 2026 mega update: optText moved to the shared hostlock
+        # helper (JsonText.kt) so all 41 optString files get the guard.
+        helper = open(os.path.join(root, "lib-multisrc/hostlock/src/main/kotlin/"
+            "eu/kanade/tachiyomi/multisrc/hostlock/JsonText.kt")).read()
+        self.assertIn("fun JSONObject.optText", helper)
+        self.assertIn("isNull(key)", helper)
+        self.assertNotIn('optString("redirect_link")', src)
+        self.assertIn('optText("redirect_link")', src)
+        meta = [m for m in find_extensions() if m["slug"] == "cosmicscans"][0]
+        self.assertGreaterEqual(meta["versionCode"], 6)
+
+
+
     def test_ainzscans_cover_host_rewrite_20261227(self):
         # Regression 27 Dec 2026 night (user screenshot): every
         # Ainz Scans cover was empty in Terbaru/Jelajahi. The API
@@ -4815,6 +4863,40 @@ class MegaUpdate20261228Test(unittest.TestCase):
         metas = [m for m in find_extensions() if m["slug"] == "koronaxscan"]
         self.assertEqual(len(metas), 1)
         self.assertGreaterEqual(metas[0]["versionCode"], 6)
+
+
+
+    def test_indokomik_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 06:42 WITA (user screenshot):
+        # Terbaru empty list. indokomik.com changed listing
+        # markup: homepage .row cards split cover (a.row__pic,
+        # img alt="") and title (a.row__t) into separate anchors,
+        # /populer a.card title sits in span.card__t with empty
+        # img alt. The shared ArsipBab engine required cover+title
+        # in one anchor, dropping every card (simulated on live
+        # HTML: old 0, new 12 Terbaru / 30 Populer via impit_tls
+        # phone proxy; VM egress times out). Dedicated parser:
+        # .row + a.card + same-slug pairing fallback, latest
+        # /?page=N 12/page, populer single page, detail
+        # data-start chapters + numberOfPages, reader sequential
+        # /img/img{id}_{page}.webp. Search /search?query= is
+        # behind the site JS browser check (429) -- honest
+        # WebView error, never automated.
+        src = self.read(
+            "lib-multisrc/indokomik/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/indokomik/IndokomikSource.kt")
+        for needle in ("HostLock.verify()", "a.row__t", "a.row__pic",
+                       "a.card", ".card__t", "/populer", "data-start",
+                       "numberOfPages", "Checking your browser",
+                       "LATEST_PAGE_SIZE"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "indokomik"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/id/indokomik/build.gradle.kts")
+        self.assertIn("lib-multisrc:indokomik", gradle)
+        self.assertNotIn("lib-multisrc:arsipbab", gradle)
 
 
 if __name__ == "__main__":
