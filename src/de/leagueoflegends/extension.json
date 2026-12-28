@@ -1,0 +1,17 @@
+{
+  "name": "League of Legends",
+  "slug": "leagueoflegends",
+  "pkg": "eu.kanade.tachiyomi.extension.de.leagueoflegendstr",
+  "lang": "de",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "League of Legends",
+      "lang": "de",
+      "baseUrl": "https://universe.leagueoflegends.com/de_de/comic",
+      "versionId": 2
+    }
+  ]
+}

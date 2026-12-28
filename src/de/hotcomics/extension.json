@@ -1,0 +1,17 @@
+{
+  "name": "HotComics",
+  "slug": "hotcomics",
+  "pkg": "eu.kanade.tachiyomi.extension.de.hotcomicstr",
+  "lang": "de",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HotComics",
+      "lang": "de",
+      "baseUrl": "https://hotcomics.io",
+      "versionId": 2
+    }
+  ]
+}

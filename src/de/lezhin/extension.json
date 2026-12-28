@@ -1,0 +1,17 @@
+{
+  "name": "Lezhin",
+  "slug": "lezhin",
+  "pkg": "eu.kanade.tachiyomi.extension.de.lezhintr",
+  "lang": "de",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Lezhin",
+      "lang": "de",
+      "baseUrl": "https://www.lezhinde.com",
+      "versionId": 2
+    }
+  ]
+}

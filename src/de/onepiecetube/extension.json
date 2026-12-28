@@ -1,0 +1,17 @@
+{
+  "name": "OnePiece-Tube",
+  "slug": "onepiecetube",
+  "pkg": "eu.kanade.tachiyomi.extension.de.onepiecetubetr",
+  "lang": "de",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "OnePiece-Tube",
+      "lang": "de",
+      "baseUrl": "https://onepiece.tube",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "XCOMIC",
+  "slug": "xcomic",
+  "pkg": "eu.kanade.tachiyomi.extension.cv.xcomictr",
+  "lang": "cv",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "XCOMIC",
+      "lang": "cv",
+      "baseUrl": "https://xcomic.me",
+      "versionId": 2
+    }
+  ]
+}

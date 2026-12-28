@@ -1,0 +1,17 @@
+{
+  "name": "Manga Club",
+  "slug": "mangaclub",
+  "pkg": "eu.kanade.tachiyomi.extension.de.mangaclubtr",
+  "lang": "de",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Manga Club",
+      "lang": "de",
+      "baseUrl": "https://www.mangaclub.net",
+      "versionId": 2
+    }
+  ]
+}
