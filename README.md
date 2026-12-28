@@ -754,7 +754,6 @@ its respective owners; takedown requests via GitHub issues.
 | OSOSEDKI | all | NSFW | https://ososedki.com |
 | PandaChaika | all | NSFW | https://panda.chaika.moe |
 | Pawchive | all | NSFW | https://pawchive.pw |
-| Pepper&Carrot | all | SAFE | https://www.peppercarrot.com |
 | Photos18 | all | NSFW | https://www.photos18.com |
 | Playmate Hunter | all | NSFW | https://pmatehunter.com |
 | PornSticky | all | NSFW | https://pornsticky.com |
@@ -762,15 +761,10 @@ its respective owners; takedown requests via GitHub issues.
 | Pururin | all | NSFW | https://pururin.me |
 | Roku Hentai | all | NSFW | https://rokuhentai.com |
 | Rule34 | all | NSFW | https://rule34.xxx |
-| Sankaku Complex | all | NSFW | https://sankaku.app |
-| Seanime | all | MIXED | https://127.0.0.1:43211 |
 | Simply Cosplay | all | NSFW | https://www.simply-cosplay.com |
-| StashApp | all | NSFW | https://localhost:9999 |
 | Susunova | all | NSFW | https://susunova.xyz |
 | SxyPix | all | NSFW | https://www.sxypix.com |
-| Taddy INK (Webtoons) | all | SAFE | https://taddy.org |
 | ToonLook | all | NSFW | https://toonlook.com |
-| Twicomi | all | MIXED | https://twicomi.com |
 | V2PH | all | NSFW | https://www.v2ph.com |
 | XArt Hunter | all | NSFW | https://www.xarthunter.com |
 | XAsiat Albums | all | NSFW | https://www.xasiat.com |
