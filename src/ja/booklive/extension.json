@@ -1,0 +1,17 @@
+{
+  "name": "BookLive",
+  "slug": "booklive",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.booklivetr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "BookLive",
+      "lang": "ja",
+      "baseUrl": "https://booklive.jp",
+      "versionId": 2
+    }
+  ]
+}

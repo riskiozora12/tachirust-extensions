@@ -1,0 +1,17 @@
+{
+  "name": "Walpurgi Scan",
+  "slug": "walpurgiscan",
+  "pkg": "eu.kanade.tachiyomi.extension.it.walpurgiscantr",
+  "lang": "it",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Walpurgi Scan",
+      "lang": "it",
+      "baseUrl": "https://www.walpurgiscan.it",
+      "versionId": 2
+    }
+  ]
+}

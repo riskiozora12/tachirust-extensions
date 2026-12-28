@@ -1,0 +1,17 @@
+{
+  "name": "Comic Ryu",
+  "slug": "comicryu",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.comicryutr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Comic Ryu",
+      "lang": "ja",
+      "baseUrl": "https://comic-ryu.jp",
+      "versionId": 2
+    }
+  ]
+}

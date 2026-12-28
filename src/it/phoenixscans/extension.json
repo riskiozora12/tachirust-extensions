@@ -1,0 +1,17 @@
+{
+  "name": "Phoenix Scans",
+  "slug": "phoenixscans",
+  "pkg": "eu.kanade.tachiyomi.extension.it.phoenixscanstr",
+  "lang": "it",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Phoenix Scans",
+      "lang": "it",
+      "baseUrl": "https://www.phoenixscans.com",
+      "versionId": 2
+    }
+  ]
+}

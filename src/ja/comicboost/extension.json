@@ -1,0 +1,17 @@
+{
+  "name": "Comic Boost",
+  "slug": "comicboost",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.comicboosttr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Comic Boost",
+      "lang": "ja",
+      "baseUrl": "https://comic-boost.com",
+      "versionId": 2
+    }
+  ]
+}

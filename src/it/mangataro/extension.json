@@ -1,0 +1,17 @@
+{
+  "name": "MangaTaro",
+  "slug": "mangataro",
+  "pkg": "eu.kanade.tachiyomi.extension.it.mangatarotr",
+  "lang": "it",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaTaro",
+      "lang": "it",
+      "baseUrl": "https://mangataro.org",
+      "versionId": 2
+    }
+  ]
+}

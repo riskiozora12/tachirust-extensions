@@ -1,0 +1,17 @@
+{
+  "name": "Mangaworld",
+  "slug": "mangaworld",
+  "pkg": "eu.kanade.tachiyomi.extension.it.mangaworldtr",
+  "lang": "it",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Mangaworld",
+      "lang": "it",
+      "baseUrl": "https://www.mangaworld.me",
+      "versionId": 2
+    }
+  ]
+}

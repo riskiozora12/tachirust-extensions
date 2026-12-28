@@ -1,0 +1,17 @@
+{
+  "name": "AnimeShinigami",
+  "slug": "animeshinigami",
+  "pkg": "eu.kanade.tachiyomi.extension.it.animeshinigamitr",
+  "lang": "it",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "AnimeShinigami",
+      "lang": "it",
+      "baseUrl": "https://www.animeshinigami.com",
+      "versionId": 2
+    }
+  ]
+}

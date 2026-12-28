@@ -1,0 +1,17 @@
+{
+  "name": "Alphapolis",
+  "slug": "alphapolis",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.alphapolistr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Alphapolis",
+      "lang": "ja",
+      "baseUrl": "https://www.alphapolis.co.jp",
+      "versionId": 2
+    }
+  ]
+}

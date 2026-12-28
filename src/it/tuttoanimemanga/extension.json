@@ -1,0 +1,17 @@
+{
+  "name": "TuttoAnimeManga",
+  "slug": "tuttoanimemanga",
+  "pkg": "eu.kanade.tachiyomi.extension.it.tuttoanimemangatr",
+  "lang": "it",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "TuttoAnimeManga",
+      "lang": "it",
+      "baseUrl": "https://tuttoanimemanga.net",
+      "versionId": 2
+    }
+  ]
+}

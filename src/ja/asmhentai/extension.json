@@ -1,0 +1,17 @@
+{
+  "name": "AsmHentai",
+  "slug": "asmhentai",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.asmhentaitr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "AsmHentai",
+      "lang": "ja",
+      "baseUrl": "https://asmhentai.com",
+      "versionId": 2
+    }
+  ]
+}

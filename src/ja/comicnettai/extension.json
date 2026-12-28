@@ -1,0 +1,17 @@
+{
+  "name": "Comic Nettai",
+  "slug": "comicnettai",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.comicnettaitr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Comic Nettai",
+      "lang": "ja",
+      "baseUrl": "https://www.comicnettai.com",
+      "versionId": 2
+    }
+  ]
+}

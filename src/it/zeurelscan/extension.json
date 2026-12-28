@@ -1,0 +1,17 @@
+{
+  "name": "ZeurelScan",
+  "slug": "zeurelscan",
+  "pkg": "eu.kanade.tachiyomi.extension.it.zeurelscantr",
+  "lang": "it",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "ZeurelScan",
+      "lang": "it",
+      "baseUrl": "https://www.zeurelscan.com",
+      "versionId": 2
+    }
+  ]
+}

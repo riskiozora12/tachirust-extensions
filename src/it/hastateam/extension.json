@@ -1,0 +1,17 @@
+{
+  "name": "Hasta Team",
+  "slug": "hastateam",
+  "pkg": "eu.kanade.tachiyomi.extension.it.hastateamtr",
+  "lang": "it",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Hasta Team",
+      "lang": "it",
+      "baseUrl": "https://reader.hastateam.com",
+      "versionId": 2
+    }
+  ]
+}

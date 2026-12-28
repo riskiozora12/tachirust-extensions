@@ -1,0 +1,17 @@
+{
+  "name": "Comic Fury",
+  "slug": "comicfury",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.comicfurytr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Comic Fury",
+      "lang": "ja",
+      "baseUrl": "https://comicfury.com",
+      "versionId": 2
+    }
+  ]
+}

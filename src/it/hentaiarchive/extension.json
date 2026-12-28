@@ -1,0 +1,17 @@
+{
+  "name": "HentaiArchive",
+  "slug": "hentaiarchive",
+  "pkg": "eu.kanade.tachiyomi.extension.it.hentaiarchivetr",
+  "lang": "it",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiArchive",
+      "lang": "it",
+      "baseUrl": "https://www.hentai-archive.com",
+      "versionId": 2
+    }
+  ]
+}

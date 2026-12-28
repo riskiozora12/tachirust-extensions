@@ -1,0 +1,17 @@
+{
+  "name": "BookWalker Japan",
+  "slug": "bookwalkerjapan",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.bookwalkerjapantr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "BookWalker Japan",
+      "lang": "ja",
+      "baseUrl": "https://bookwalker.jp",
+      "versionId": 2
+    }
+  ]
+}

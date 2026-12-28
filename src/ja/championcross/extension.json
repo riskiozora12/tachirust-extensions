@@ -1,0 +1,17 @@
+{
+  "name": "Champion Cross",
+  "slug": "championcross",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.championcrosstr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Champion Cross",
+      "lang": "ja",
+      "baseUrl": "https://championcross.jp",
+      "versionId": 2
+    }
+  ]
+}

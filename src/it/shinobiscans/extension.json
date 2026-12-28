@@ -1,0 +1,17 @@
+{
+  "name": "Shinobi Scans",
+  "slug": "shinobiscans",
+  "pkg": "eu.kanade.tachiyomi.extension.it.shinobiscanstr",
+  "lang": "it",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Shinobi Scans",
+      "lang": "it",
+      "baseUrl": "https://shinobiscans.com",
+      "versionId": 2
+    }
+  ]
+}

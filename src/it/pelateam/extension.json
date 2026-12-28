@@ -1,0 +1,17 @@
+{
+  "name": "PelaTeam",
+  "slug": "pelateam",
+  "pkg": "eu.kanade.tachiyomi.extension.it.pelateamtr",
+  "lang": "it",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "PelaTeam",
+      "lang": "it",
+      "baseUrl": "https://pelateam.org",
+      "versionId": 2
+    }
+  ]
+}

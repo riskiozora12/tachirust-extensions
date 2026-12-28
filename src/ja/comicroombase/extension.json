@@ -1,0 +1,17 @@
+{
+  "name": "Comic Room Base",
+  "slug": "comicroombase",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.comicroombasetr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Comic Room Base",
+      "lang": "ja",
+      "baseUrl": "https://comic-room-base.com",
+      "versionId": 2
+    }
+  ]
+}

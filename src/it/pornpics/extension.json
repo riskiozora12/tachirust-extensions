@@ -1,0 +1,17 @@
+{
+  "name": "PornPics",
+  "slug": "pornpics",
+  "pkg": "eu.kanade.tachiyomi.extension.it.pornpicstr",
+  "lang": "it",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "PornPics",
+      "lang": "it",
+      "baseUrl": "https://www.pornpics.com",
+      "versionId": 2
+    }
+  ]
+}

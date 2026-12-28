@@ -1,0 +1,17 @@
+{
+  "name": "GTO The Great Site",
+  "slug": "gtothegreatsite",
+  "pkg": "eu.kanade.tachiyomi.extension.it.gtothegreatsitetr",
+  "lang": "it",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "GTO The Great Site",
+      "lang": "it",
+      "baseUrl": "https://reader.gtothegreatsite.net",
+      "versionId": 2
+    }
+  ]
+}

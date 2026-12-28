@@ -1,0 +1,17 @@
+{
+  "name": "HentaiFantasy",
+  "slug": "hentaifantasy",
+  "pkg": "eu.kanade.tachiyomi.extension.it.hentaifantasytr",
+  "lang": "it",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "HentaiFantasy",
+      "lang": "it",
+      "baseUrl": "https://hentaifantasy.it",
+      "versionId": 2
+    }
+  ]
+}

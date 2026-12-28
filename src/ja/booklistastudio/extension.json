@@ -1,0 +1,17 @@
+{
+  "name": "Booklista Studio",
+  "slug": "booklistastudio",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.booklistastudiotr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Booklista Studio",
+      "lang": "ja",
+      "baseUrl": "https://studio.booklista.co.jp",
+      "versionId": 2
+    }
+  ]
+}

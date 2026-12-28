@@ -1,0 +1,17 @@
+{
+  "name": "Comic Days",
+  "slug": "comicdays",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.comicdaystr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Comic Days",
+      "lang": "ja",
+      "baseUrl": "https://comic-days.com",
+      "versionId": 2
+    }
+  ]
+}

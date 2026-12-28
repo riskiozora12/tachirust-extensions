@@ -1,0 +1,17 @@
+{
+  "name": "Hentai ITA",
+  "slug": "hentaiita",
+  "pkg": "eu.kanade.tachiyomi.extension.it.hentaiitatr",
+  "lang": "it",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hentai ITA",
+      "lang": "it",
+      "baseUrl": "https://hentai-ita.net",
+      "versionId": 2
+    }
+  ]
+}

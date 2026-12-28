@@ -1,0 +1,17 @@
+{
+  "name": "Comic Ogyaaa",
+  "slug": "comicogyaaa",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.comicogyaaatr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Comic Ogyaaa",
+      "lang": "ja",
+      "baseUrl": "https://comic-ogyaaa.com",
+      "versionId": 2
+    }
+  ]
+}
