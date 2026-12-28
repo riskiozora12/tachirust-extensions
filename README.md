@@ -52,7 +52,6 @@ https://raw.githubusercontent.com/riskiozora12/tachirust-extensions/repo/index.m
 | Komik Station | Indonesia | SAFE | https://komikstation.org |
 | Komiktap | Indonesia | NSFW | https://komiktap.info |
 | LepoyTL | Indonesia | SAFE | https://www.lepoytl.my.id |
-| Lightsaber Scanlation | Indonesia | NSFW | https://lsscanlation.blogspot.com |
 | Maid - Manga | Indonesia | MIXED | https://www.maid.my.id |
 | MangaDex (TachiRust) | Indonesia | MIXED | https://mangadex.org |
 | Mangapoi | Indonesia | NSFW | https://mangapoi.io |
