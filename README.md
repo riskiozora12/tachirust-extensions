@@ -320,7 +320,6 @@ its respective owners; takedown requests via GitHub issues.
 | HM2D | English | NSFW | https://doujindistrict.com |
 | HOLONOMETRIA | English | SAFE | https://holoearth.com |
 | Honeytoon | English | MIXED | https://honeytoon.com |
-| Honkai Impact 3rd | English | SAFE | https://manga.honkaiimpact3.com |
 | HotComics | English | NSFW | https://hotcomics.io |
 | Hunlight Comics | English | MIXED | https://hunlightcomics.com |
 | Hyakuro Translations | English | MIXED | https://hyakuro.net |
