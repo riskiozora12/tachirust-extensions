@@ -265,3 +265,5 @@ abstract class EightMusesUnoriginalSource : HttpSource() {
         private val NEXT_IMAGE_REGEX = Regex("""[?&]url=([^&]+)""")
     }
 }
+
+// compile-check trigger 29 Dec 2026
