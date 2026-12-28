@@ -424,7 +424,6 @@ its respective owners; takedown requests via GitHub issues.
 | Niadd | English | MIXED | https://www.niadd.com |
 | NineHentai | English | NSFW | https://9hentai.so |
 | Ninko Comics | English | SAFE | https://ninkocomics.com |
-| Nortverse | English | NSFW | https://nortverse.com |
 | Novatoon | English | SAFE | https://novatoon.com |
 | Nuvia Toon | English | SAFE | https://nuviatoon.org |
 | Nux Scans | English | SAFE | https://nuxscans-comics.blogspot.com |
