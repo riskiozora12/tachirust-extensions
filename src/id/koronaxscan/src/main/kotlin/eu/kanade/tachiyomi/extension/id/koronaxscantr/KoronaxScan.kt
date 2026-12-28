@@ -22,10 +22,15 @@ import java.net.URLEncoder
 import java.util.Locale
 
 /**
- * KoronaxScan: Geo-block ID/MY: 403 dari VM (bukan CF challenge); rute dari indeks pencarian: /populer, /update, /tag?tag=, /detail/{slug}, /reader/{slug}/{n}. Parser generik, belum terbukti live dari VM.
- * Custom HttpSource (SSR HTML), live-tested via curl Chrome UA 27 Dec 2026
- * where reachable. versionId = 2. Own extension + site logo icon
- * (favicon .ico 256px via DuckDuckGo icons (situs geo-block ID/MY, 403 dari VM)).
+ * KoronaxScan (project.koronaxscan.my.id, Next.js SSR, geo-block ID/MY).
+ * Routes verified live 29 Dec 2026 via impit_tls + phone proxy (ID IP):
+ * /populer?page=N (16 cards), /update?page=N (18), /tag?tag= (13),
+ * /detail/{slug} (metadata + only latest 5 chapters + buttons),
+ * /episode/{slug} (ALL chapters, "yyyy/MM/dd Chapter N"),
+ * /reader/{slug}/{n} (img alt="Halaman N", _next/image wrapped).
+ * Search page is client-side only; the catalogue is tiny (19 series in
+ * sitemap), so search filters the /update + /populer union by title.
+ * versionId = 2.
  */
 class KoronaxScan : HttpSource() {
     init { HostLock.verify() }
@@ -62,23 +67,39 @@ class KoronaxScan : HttpSource() {
         return browse(page, query, genre, popular = false)
     }
 
-    private fun listUrl(query: String, genre: String, popular: Boolean): String = when {
-        genre.isNotBlank() -> "$baseUrl/tag?tag=" + enc(genre)
-        query.isNotBlank() -> "$baseUrl/search?q=" + enc(query)
-        popular -> "$baseUrl/populer"
-        else -> "$baseUrl/update"
+    private fun listUrl(page: Int, genre: String, popular: Boolean): String = when {
+        genre.isNotBlank() -> "$baseUrl/tag?tag=" + enc(genre) + "&page=$page"
+        popular -> "$baseUrl/populer?page=$page"
+        else -> "$baseUrl/update?page=$page"
     }
 
     private suspend fun browse(page: Int, query: String, genre: String, popular: Boolean): MangasPage {
-        val doc = fetchDocument(listUrl(query, genre, popular))
+        if (query.isNotBlank()) {
+            // /search is client-side (no SSR results). Catalogue is tiny,
+            // so filter the update+populer union (or the genre page).
+            if (page > 1) return MangasPage(emptyList(), false)
+            val docs = if (genre.isNotBlank()) {
+                listOf(fetchDocument(listUrl(1, genre, false)))
+            } else {
+                listOf(
+                    fetchDocument(listUrl(1, "", false)),
+                    fetchDocument(listUrl(1, "", true)),
+                )
+            }
+            val seen = mutableSetOf<String>()
+            val mangas = docs.flatMap { parseCards(it) }
+                .filter { seen.add(it.url) }
+                .filter { it.title.contains(query, ignoreCase = true) }
+            return MangasPage(mangas, false)
+        }
+        val doc = fetchDocument(listUrl(page, genre, popular))
         val mangas = parseCards(doc)
         if (mangas.isEmpty() && page == 1) {
             throw IOException("Tidak ada komik ditemukan / no manga found — $name")
         }
         val hasNext = mangas.isNotEmpty() && doc.select("a[href]").any { a ->
             val href = a.attr("href")
-            href.contains("/page/${page + 1}") || href.contains("page=${page + 1}") ||
-                a.text().contains("Berikutnya", true) || a.text().equals("Next", true)
+            href.contains("page=${page + 1}")
         }
         return MangasPage(mangas, hasNext)
     }
@@ -163,7 +184,20 @@ class KoronaxScan : HttpSource() {
         } else {
             manga
         }
-        val chapterList = if (fetchChapters) parseChapters(doc) else chapters
+        val chapterList = if (fetchChapters) {
+            // Detail SSR only carries the latest 5 chapters plus
+            // "Baca Chapter 1/Terbaru" buttons (screenshot 29 Dec 2026:
+            // 6 mangled names, 4+ chapters missing, no dates). The full
+            // list lives at /episode/<slug>.
+            val slug = manga.url.trim('/').substringAfterLast('/')
+            val episodeDoc = runCatching {
+                fetchDocument("$baseUrl/episode/$slug")
+            }.getOrNull()
+            val fromEpisode = episodeDoc?.let { parseChapters(it) }.orEmpty()
+            fromEpisode.ifEmpty { parseChapters(doc) }
+        } else {
+            chapters
+        }
         if (fetchChapters && chapterList.isEmpty()) {
             throw IOException("Tidak ada chapter ditemukan / no chapters — ${manga.url}")
         }
@@ -183,18 +217,43 @@ class KoronaxScan : HttpSource() {
                     ?.groupValues?.get(1)?.toFloatOrNull()
                 ?: path.trim('/').substringAfterLast('/').toFloatOrNull()
                 ?: -1f
+            // Anchor text carries the date ("2026/12/28 Chapter 8.2" on
+            // /episode, "28 Des 2026 Chapter 8.2" on detail) or button
+            // words ("Baca Chapter Terbaru Ch 8.2"). Never use it as the
+            // name: name is always "Chapter N" from the URL number, and
+            // the date becomes date_upload (was unset = "Hari Ini").
             val label = a.text().replace(Regex("\\s+"), " ").trim()
             result += SChapter.create().apply {
                 url = path
-                name = when {
-                    label.contains("chapter", true) && label.length <= 60 -> label
-                    number >= 0 -> "Chapter " + trimNumber(number)
-                    else -> "Chapter"
-                }
+                name = if (number >= 0) "Chapter " + trimNumber(number) else "Chapter"
                 chapter_number = number
+                date_upload = parseChapterDate(label)
             }
         }
         return result.sortedByDescending { it.chapter_number }
+    }
+
+    private fun parseChapterDate(label: String): Long {
+        val iso = Regex("(\\d{4})/(\\d{1,2})/(\\d{1,2})").find(label)
+        if (iso != null) {
+            val (y, m, d) = iso.destructured
+            return epochDay(y.toInt(), m.toInt(), d.toInt())
+        }
+        val id = Regex("(\\d{1,2})\\s+([A-Za-z]{3,})\\s+(\\d{4})").find(label)
+        if (id != null) {
+            val month = ID_MONTHS[id.groupValues[2].take(3).lowercase(Locale.ROOT)]
+            if (month != null) {
+                return epochDay(id.groupValues[3].toInt(), month, id.groupValues[1].toInt())
+            }
+        }
+        return 0L
+    }
+
+    private fun epochDay(year: Int, month: Int, day: Int): Long {
+        val cal = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Jakarta"))
+        cal.clear()
+        cal.set(year, month - 1, day)
+        return cal.timeInMillis
     }
 
     private fun trimNumber(n: Float): String =
@@ -202,7 +261,9 @@ class KoronaxScan : HttpSource() {
 
     override suspend fun getPageList(chapter: SChapter): List<Page> {
         val doc = fetchDocument(baseUrl + chapter.url)
-        val urls = doc.select("img").mapNotNull { imageUrl(it) }
+        val pageImgs = doc.select("img[alt^=Halaman]")
+            .ifEmpty { doc.select("img") }
+        val urls = pageImgs.mapNotNull { imageUrl(it) }
             .filter { it.startsWith("http") && !PAGE_EXCLUDE.containsMatchIn(it) }
             .distinct()
         if (urls.isEmpty()) {
@@ -230,10 +291,20 @@ class KoronaxScan : HttpSource() {
             img.attr("srcset").split(",").firstOrNull()?.trim()?.substringBefore(" ")
                 ?.let { if (it.startsWith("http")) it else baseUrl + it } ?: "",
         )
-        return candidates.firstOrNull {
+        val picked = candidates.firstOrNull {
             it.isNotBlank() && !it.startsWith("data:") &&
                 !it.contains("logo", true) && !it.contains("avatar", true)
+        } ?: return null
+        // Next.js image optimizer wrapper: /_next/image?url=<enc>&w=&q=
+        // Serve the original file instead of the resized proxy copy.
+        if (picked.contains("/_next/image?")) {
+            val encoded = picked.substringAfter("url=", "").substringBefore("&")
+            if (encoded.isNotBlank()) {
+                val decoded = java.net.URLDecoder.decode(encoded, "UTF-8")
+                if (decoded.startsWith("http")) return decoded
+            }
         }
+        return picked
     }
 
     private fun pathOf(url: String): String {
@@ -254,6 +325,11 @@ class KoronaxScan : HttpSource() {
         private val CHAPTER_REGEX = Regex("^/reader/[^/]+/[^/]+$")
         private val RESERVED_REGEX = Regex("(?i)a^")
         private val PAGE_EXCLUDE = Regex("(?i)logo|avatar|dmca")
+        private val ID_MONTHS = mapOf(
+            "jan" to 1, "feb" to 2, "mar" to 3, "apr" to 4, "mei" to 5,
+            "jun" to 6, "jul" to 7, "agu" to 8, "sep" to 9, "okt" to 10,
+            "nov" to 11, "des" to 12,
+        )
         private val GENRE_NAMES = arrayOf("Semua", "Action", "Adult", "Comedy", "Drama", "Fantasy", "Harem", "Magic", "Monster Girls", "Romance", "Seinen", "Shounen", "Slice of Life", "Supernatural")
         private val GENRE_VALUES = arrayOf("", "Action", "Adult", "Comedy", "Drama", "Fantasy", "Harem", "Magic", "Monster Girls", "Romance", "Seinen", "Shounen", "Slice of Life", "Supernatural")
     }

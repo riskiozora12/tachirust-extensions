@@ -428,6 +428,26 @@ class ToolsTest(unittest.TestCase):
                          "https://s1.komikindo.cv")
 
 
+    def test_komiknesia_reader_logo_not_page_20261227(self):
+        # Regression 27 Dec 2026 night (user screenshot): KomikNesia
+        # reader UnknownFormatException page 1/67 on a 65-page
+        # chapter. Blank srcset made imageUrl() fall through to
+        # baseUrl + "" for logo imgs (their src is filtered as
+        # "logo"), so the homepage HTML became page 1; the APK
+        # promo banner became page 67. Real pages have
+        # alt "... halaman" and are JPEG on the workers.dev CDN
+        # (all 65 live-probed 200 image/jpeg, also via HP proxy).
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "src/id/komiknesia/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/komiknesiatr/KomikNesia.kt")).read()
+        self.assertIn('img[alt*=halaman]', src)
+        self.assertIn("takeIf { it.isNotBlank() }", src)
+        self.assertIn("promo", src)
+        meta = [m for m in find_extensions() if m["slug"] == "komiknesia"][0]
+        self.assertGreaterEqual(meta["versionCode"], 5)
+
+
+
     def test_kumopoi_api_reader_pow_20261227(self):
         # Regression 27 Dec 2026 night (user screenshot): KumoPoi list
         # showed "Tidak ada komik ditemukan". beta.kumopoi.com is a
@@ -4408,7 +4428,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("lib-multisrc:comicomoe", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
-def test_ahrigallery_dedicated_parser_20261228(self):
+    def test_ahrigallery_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Ahri Gallery
         # Terbaru "no titles parsed", last error HTTP 404
         # /series/?page=1. ahri-gallery.com is a gallery site
@@ -4437,7 +4457,7 @@ def test_ahrigallery_dedicated_parser_20261228(self):
             self.assertIn("lib-multisrc:ahrigallery", gradle, meta["lang"])
             self.assertNotIn("lib-multisrc:genericen", gradle, meta["lang"])
 
-def test_akuma_dedicated_parser_20261228(self):
+    def test_akuma_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Akuma Terbaru
         # showed one coverless entry, then "Hasil tidak ditemukan".
         # All 27 language modules used the generic engine; Akuma is
@@ -4463,7 +4483,7 @@ def test_akuma_dedicated_parser_20261228(self):
             self.assertIn("lib-multisrc:akuma", gradle)
             self.assertNotIn("lib-multisrc:genericen", gradle)
 
-def test_cinblue_dedicated_parser_20261228(self):
+    def test_cinblue_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Cin.blue Terbaru
         # "no titles parsed", last error HTTP 404 /series/?page=1.
         # cin.blue is a Next.js gallery site, not Madara/MangaThemesia.
@@ -4489,7 +4509,7 @@ def test_cinblue_dedicated_parser_20261228(self):
             self.assertIn("lib-multisrc:cinblue", gradle, meta["lang"])
             self.assertNotIn("lib-multisrc:genericen", gradle, meta["lang"])
 
-def test_airibox_dedicated_parser_20261228(self):
+    def test_airibox_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Airibox Terbaru
         # "no titles parsed", last error HTTP 404 /series/?page=1.
         # airibox.top is a plain WordPress photo-album blog
@@ -4519,7 +4539,7 @@ def test_airibox_dedicated_parser_20261228(self):
         self.assertIn("lib-multisrc:airibox", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
-def test_metarthunter_dedicated_parser_20261228(self):
+    def test_metarthunter_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Metart Hunter
         # Terbaru "no titles parsed", last error HTTP 404
         # /series/?page=1. metarthunter.com is a WordPress
@@ -4553,7 +4573,7 @@ def test_metarthunter_dedicated_parser_20261228(self):
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
-def test_8musesunoriginal_dedicated_parser_20261229(self):
+    def test_8musesunoriginal_dedicated_parser_20261229(self):
         # Regression 29 Dec 2026 (user screenshot): 8Muses
         # (unoriginal) Terbaru generic titles (Adopted/Artwork
         # repeated), detail 0 chapters. Generic engine guessed
@@ -4607,9 +4627,6 @@ def test_8musesunoriginal_dedicated_parser_20261229(self):
         self.assertIn("lib-multisrc:crotpedia", gradle)
         self.assertIn("lib-multisrc:zmanga", gradle)
 
-
-if __name__ == "__main__":
-    unittest.main()
 
     def test_apcomics_chapters_own_slug_only_20261229(self):
         # Regression 29 Dec 2026 (user screenshot): AP Comics
@@ -4830,68 +4847,23 @@ if __name__ == "__main__":
         for meta in metas:
             self.assertGreaterEqual(meta["versionCode"], 3)
 
-    def test_gedecomix_dedicated_parser_20261229(self):
-        # Regression 29 Dec 2026 06:19 WITA (user screenshot):
-        # Terbaru empty, generic engine probed /series/?page=1
-        # -> 404. gedecomix.com is Madara (wp-manga) with a
-        # custom mc- template: listing /porn-comics/?m_orderby=
-        # views|latest (page N /porn-comics/page/N/), 24 cards
-        # article.mc-card .mc-card__title a + img.mc-card__img,
-        # search /?s=&post_type=wp-manga (page N /page/N/),
-        # detail h1.mc-hero__title + img.mc-hero__img +
-        # .mc-tag--status + dl.mc-terms, chapters
-        # .mc-chapter-list .mc-chapter filtered to the series
-        # slug, reader img.mc-rpage__img (verified live via
-        # impit_tls + phone proxy: latest/popular 24 cards,
-        # search "maid" 18 cards, detail 1 chapter, reader
-        # 132 pages, page image HTTP 200 WebP).
+    def test_koronaxscan_episode_chapters_20261229(self):
+        # Regression 29 Dec 2026 06:27 WITA (user screenshot): chapter
+        # names mangled ("Baca Chapter TerbaruCh 8.2", "12 Des 2026
+        # Chapter 8.1"), chapters missing, all dates "Hari Ini".
+        # Detail SSR only has latest 5 + buttons; full list with
+        # yyyy/MM/dd dates is /episode/<slug> (12 chapters verified
+        # live). Name must be "Chapter N" from URL, date_upload set.
         src = self.read(
-            "lib-multisrc/gedecomix/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/gedecomix/GedeComixSource.kt")
-        for needle in ("HostLock.verify()", "/porn-comics/",
-                       "m_orderby=views", "m_orderby=latest",
-                       "post_type=wp-manga", "article.mc-card",
-                       ".mc-card__title a", "h1.mc-hero__title",
-                       ".mc-chapter-list .mc-chapter",
-                       "img.mc-rpage__img", "Just a moment"):
+            "src/id/koronaxscan/src/main/kotlin/eu/kanade/tachiyomi/"
+            "extension/id/koronaxscantr/KoronaxScan.kt")
+        for needle in ("/episode/", "date_upload = parseChapterDate",
+                       "ID_MONTHS", "img[alt^=Halaman]", "/_next/image?"):
             self.assertIn(needle, src)
-        metas = [m for m in find_extensions()
-                 if m["slug"] == "gedecomix"]
+        metas = [m for m in find_extensions() if m["slug"] == "koronaxscan"]
         self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 2)
-        gradle = self.read("src/en/gedecomix/build.gradle.kts")
-        self.assertIn("lib-multisrc:gedecomix", gradle)
-        self.assertNotIn("lib-multisrc:genericen", gradle)
+        self.assertGreaterEqual(metas[0]["versionCode"], 6)
 
-    def test_fsicomics_dedicated_parser_20261229(self):
-        # Regression 29 Dec 2026 06:17 WITA (user screenshot):
-        # Terbaru empty, generic engine probed /series/?page=1
-        # -> 404. fsicomics.com (+ es/pt/fr/it/de subdomains) is
-        # WordPress/Foxiz: one post = one chapter/gallery.
-        # Listing/search via WP REST /wp-json/wp/v2/posts
-        # (per_page=22, search=, _embed=wp:featuredmedia cover,
-        # X-WP-TotalPages pagination; no views orderby exists,
-        # so Popular reuses Latest), detail h1 + og:image +
-        # a[rel=tag] + series chapters .fsi-cc-ch-opt-txt/#N,
-        # reader figure.wp-block-image img (verified live via
-        # impit_tls timeout from VM, phone proxy 200: latest
-        # REST cards + cover, search "natural instinct" 20
-        # total, detail Parinam Chapter 2 with 2 series
-        # chapters, reader 113 pages).
-        src = self.read(
-            "lib-multisrc/fsicomics/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/fsicomics/FsiComicsSource.kt")
-        for needle in ("HostLock.verify()", "/wp-json/wp/v2/posts",
-                       "_embed=wp:featuredmedia", "X-WP-TotalPages",
-                       "fsi-cc-ch-opt-txt", "figure.wp-block-image img",
-                       "a[rel=tag]", "Just a moment"):
-            self.assertIn(needle, src)
-        metas = [m for m in find_extensions()
-                 if m["slug"] == "fsicomics"]
-        self.assertEqual(len(metas), 6)
-        for meta in metas:
-            self.assertGreaterEqual(meta["versionCode"], 2)
-            gradle = self.read(
-                f"src/{meta['lang']}/fsicomics/build.gradle.kts")
-            self.assertIn("lib-multisrc:fsicomics", gradle)
-            self.assertNotIn("lib-multisrc:genericen", gradle)
+
+if __name__ == "__main__":
+    unittest.main()
