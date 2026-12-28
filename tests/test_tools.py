@@ -2831,34 +2831,6 @@ class MegaUpdate20261228Test(unittest.TestCase):
                                     f"{meta['lang']}/{meta['slug']}")
 
 
-    def test_lunarmanga_dedicated_parser_20261228(self):
-        # Regression 28 Dec 2026 (user screenshot): Terbaru empty,
-        # generic engine probed /series/?page=1 -> 404. Lunar is a
-        # Next.js app; public API at api.lunarx.cz verified live:
-        # search ?query=&sort=popular|latest&language=&page=,
-        # title /api/manga/title/<slug>, chapters
-        # /api/manga/<slug>?language=, reader images are honeypot
-        # URLs (404) with real pages sealed in session_data, so
-        # reader must error honestly instead of fake pages.
-        src = self.read(
-            "lib-multisrc/lunarmanga/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/lunarmanga/LunarMangaSource.kt")
-        for needle in ("HostLock.verify()", "api.lunarx.cz",
-                       "/api/manga/search", "sort=popular",
-                       "/api/manga/title/", "session_data",
-                       "WebView"):
-            self.assertIn(needle, src)
-        self.assertNotIn("m_orderby", src)
-        metas = [m for m in find_extensions()
-                 if m["slug"] == "lunarmanga"]
-        self.assertEqual(len(metas), 4)
-        for m in metas:
-            self.assertGreaterEqual(m["versionCode"], 2)
-            gradle = self.read(
-                f"src/{m['lang']}/lunarmanga/build.gradle.kts")
-            self.assertIn("lib-multisrc:lunarmanga", gradle)
-            self.assertNotIn("lib-multisrc:genericen", gradle)
-
     def test_onisaga_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshots): OniSaga
         # Terbaru showed only 5 titles and Populer loaded
@@ -2955,34 +2927,6 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("lib-multisrc:onlyhaven", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
-
-    def test_lunarmanga_dedicated_parser_20261228(self):
-        # Regression 28 Dec 2026 (user screenshot): Terbaru empty,
-        # generic engine probed /series/?page=1 -> 404. Lunar is a
-        # Next.js app; public API at api.lunarx.cz verified live:
-        # search ?query=&sort=popular|latest&language=&page=,
-        # title /api/manga/title/<slug>, chapters
-        # /api/manga/<slug>?language=, reader images are honeypot
-        # URLs (404) with real pages sealed in session_data, so
-        # reader must error honestly instead of fake pages.
-        src = self.read(
-            "lib-multisrc/lunarmanga/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/lunarmanga/LunarMangaSource.kt")
-        for needle in ("HostLock.verify()", "api.lunarx.cz",
-                       "/api/manga/search", "sort=popular",
-                       "/api/manga/title/", "session_data",
-                       "WebView"):
-            self.assertIn(needle, src)
-        self.assertNotIn("m_orderby", src)
-        metas = [m for m in find_extensions()
-                 if m["slug"] == "lunarmanga"]
-        self.assertEqual(len(metas), 4)
-        for m in metas:
-            self.assertGreaterEqual(m["versionCode"], 2)
-            gradle = self.read(
-                f"src/{m['lang']}/lunarmanga/build.gradle.kts")
-            self.assertIn("lib-multisrc:lunarmanga", gradle)
-            self.assertNotIn("lib-multisrc:genericen", gradle)
 
     def test_pawchive_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Pawchive Terbaru

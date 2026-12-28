@@ -303,7 +303,6 @@ its respective owners; takedown requests via GitHub issues.
 | Lua Scans | English | SAFE | https://luacomic.org |
 | Luminare Translations | English | SAFE | https://luminaretranslations.com |
 | Luna Toons | English | NSFW | https://lunatoons.net |
-| Lunar Manga | English | MIXED | https://lunarx.cz |
 | Luscious | English | NSFW | https://www.luscious.net |
 | Madara Scans | English | SAFE | https://madarascans.net |
 | MadaraDex | English | MIXED | https://madaradex.org |
@@ -616,7 +615,6 @@ its respective owners; takedown requests via GitHub issues.
 | Junmeitu | all | NSFW | https://meijuntu.com |
 | Kiutaku | all | NSFW | https://kiutaku.com |
 | Koakuma | all | NSFW | https://koakuma.moe |
-| Lunar Manga | all | MIXED | https://lunarx.cz |
 | Luscious | all | NSFW | https://www.luscious.net |
 | Manga18.me | all | NSFW | https://manga18.me |
 | Manga18fx | all | NSFW | https://manga18fx.com |
@@ -657,6 +655,7 @@ its respective owners; takedown requests via GitHub issues.
 | Xiutaku | all | NSFW | https://xiutaku.com |
 | Yabai | all | NSFW | https://yabai.si |
 | YesPornPics | all | NSFW | https://yespornpics.com |
+| 杂志迷 | all | SAFE | https://www.zazhimi.net |
 | MangaDot | am | MIXED | https://mangadot.to |
 | 3Hentai | ar | NSFW | https://3hentai.net |
 | Akuma | ar | NSFW | https://akuma.moe |
@@ -1267,7 +1266,6 @@ its respective owners; takedown requests via GitHub issues.
 | HOLONOMETRIA | id | SAFE | https://holoearth.com |
 | Inkwell | id | MIXED | https://inkwelt.xyz |
 | Kuro Manga | id | SAFE | https://kuromanga.id |
-| Lunar Manga | id | MIXED | https://lunarx.cz |
 | Manga Ball | id | MIXED | https://mangaball.net |
 | Manga Club | id | SAFE | https://www.mangaclub.net |
 | MangaDex | id | MIXED | https://mangadex.org |
@@ -1432,7 +1430,6 @@ its respective owners; takedown requests via GitHub issues.
 | Lezhin Comics | ja | MIXED | https://lezhin.jp |
 | Line Manga | ja | MIXED | https://manga.line.me |
 | Love4u | ja | MIXED | https://love4u.net |
-| Lunar Manga | ja | MIXED | https://lunarx.cz |
 | Luscious | ja | NSFW | https://www.luscious.net |
 | Magazine Pocket | ja | SAFE | https://pocket.shonenmagazine.com |
 | MAGCOMI | ja | SAFE | https://magcomi.com |
