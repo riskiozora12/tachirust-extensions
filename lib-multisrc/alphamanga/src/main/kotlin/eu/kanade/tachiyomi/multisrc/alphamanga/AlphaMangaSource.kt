@@ -252,7 +252,7 @@ abstract class AlphaMangaSource : HttpSource() {
             try {
                 val pages = JSONArray(raw)
                 (0 until pages.length())
-                    .mapNotNull { pages.optString(it) }
+                    .mapNotNull { pages.opt(it) as? String }
                     .filter { it.startsWith("http") }
                     .distinct()
             } catch (e: Exception) {
