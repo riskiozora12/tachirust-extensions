@@ -432,17 +432,12 @@ its respective owners; takedown requests via GitHub issues.
 | Nyrax Manga | English | SAFE | https://nyraxmanga.com |
 | Nyx Scans | English | SAFE | https://nyxscans.com |
 | O Translations | English | SAFE | https://otl.moe |
-| Oglaf | English | NSFW | https://www.oglaf.com |
-| Oh Joy Sex Toy | English | NSFW | https://www.ohjoysextoy.com |
 | Omega Scans | English | NSFW | https://omegascans.org |
 | Omoi | English | MIXED | https://www.omoi.com |
-| One Piece Fans | English | SAFE | https://one-piece-fans2.com |
-| One Punch Man Online | English | SAFE | https://w21.1punchman.com |
 | OneManga.info | English | MIXED | https://onemanga.info |
 | OniSaga | English | MIXED | https://onisaga.com |
 | Only The Best Hentai | English | NSFW | https://onlythebesthentai.com |
 | Oppai Stream | English | MIXED | https://read.oppai.stream |
-| Orchisasia | English | NSFW | https://www.orchisasia.org |
 | Orion Scans | English | SAFE | https://orion-scans.com |
 | OriYami | English | SAFE | https://oriyami.com |
 | PALScans | English | SAFE | https://palscans.org |
@@ -872,7 +867,6 @@ its respective owners; takedown requests via GitHub issues.
 | MyReadingManga | de | NSFW | https://myreadingmanga.info |
 | NamiComi | de | SAFE | https://namicomi.com |
 | Niadd | de | MIXED | https://de.niadd.com |
-| OnePiece-Tube | de | SAFE | https://onepiece.tube |
 | PALScans | de | SAFE | https://palscans.org |
 | PornPics | de | NSFW | https://www.pornpics.com |
 | Sandra und Woo | de | SAFE | https://www.sandraandwoo.com |
@@ -1036,7 +1030,6 @@ its respective owners; takedown requests via GitHub issues.
 | Nora no Fansub | es | SAFE | https://www.noranofansub.com |
 | Olympus Scanlation | es | SAFE | https://olympusxyz.com |
 | Omniscient Scan | es | SAFE | https://omniscan.site |
-| One Piece Fans | es | SAFE | https://one-piece-fans2.com |
 | ONF MANGAS | es | MIXED | https://onfmangas.com |
 | OniSaga | es | MIXED | https://onisaga.com |
 | Orcku Mangas | es | NSFW | https://orckumangas.com |
