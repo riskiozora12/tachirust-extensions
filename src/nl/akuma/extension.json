@@ -1,0 +1,17 @@
+{
+  "name": "Akuma",
+  "slug": "akuma",
+  "pkg": "eu.kanade.tachiyomi.extension.nl.akumatr",
+  "lang": "nl",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Akuma",
+      "lang": "nl",
+      "baseUrl": "https://akuma.moe",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Toonsutra",
+  "slug": "toonsutra",
+  "pkg": "eu.kanade.tachiyomi.extension.ml.toonsutratr",
+  "lang": "ml",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Toonsutra",
+      "lang": "ml",
+      "baseUrl": "https://www.toonsutra.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Comic Fury (No Text)",
+  "slug": "comicfurynotext",
+  "pkg": "eu.kanade.tachiyomi.extension.other.comicfurynotexttr",
+  "lang": "other",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Comic Fury (No Text)",
+      "lang": "other",
+      "baseUrl": "https://comicfury.com",
+      "versionId": 2
+    }
+  ]
+}
