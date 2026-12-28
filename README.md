@@ -169,7 +169,6 @@ its respective owners; takedown requests via GitHub issues.
 | BookWalker | English | MIXED | https://bookwalker.com |
 | Borat Scans | English | SAFE | https://boratscans.com |
 | BrainRotComics | English | SAFE | https://brainrotcomics.com |
-| Broccoli Soup | English | SAFE | https://politeandgood.com |
 | Bun Manga | English | SAFE | https://bunmanga.com |
 | Buttsmithy | English | NSFW | https://incase.buttsmithy.com |
 | CapybaraTranslator | English | MIXED | https://capybaratranslator.com |
