@@ -1,7 +1,7 @@
 {
   "name": "108Read",
   "slug": "108read",
-  "pkg": "eu.kanade.tachiyomi.extension.th.108readtr",
+  "pkg": "eu.kanade.tachiyomi.extension.th.s108readtr",
   "lang": "th",
   "versionCode": 1,
   "libVersion": "1.6",
