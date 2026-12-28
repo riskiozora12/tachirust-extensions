@@ -550,8 +550,6 @@ its respective owners; takedown requests via GitHub issues.
 | Violet Scans | English | SAFE | https://violetmanga.com |
 | Vision Haze | English | SAFE | https://www.visionhaze.com |
 | Vixen Logic | English | NSFW | https://www.vixenlogic.com |
-| VIZ Manga | English | SAFE | https://www.viz.com |
-| VIZ Shonen Jump | English | SAFE | https://www.viz.com |
 | W Porn Comics | English | NSFW | https://wporncomics.com |
 | Webcomics | English | SAFE | https://webcomicsapp.com |
 | Webdex Scans | English | SAFE | https://webdexscans.com |
