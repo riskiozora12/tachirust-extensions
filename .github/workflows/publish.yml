@@ -8,10 +8,23 @@ permissions:
   contents: write
 concurrency:
   group: publish-catalog
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
-  publish:
+  validate:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python3 -m unittest discover -s tests -v
+      - run: python3 tools/validate.py
+  build:
+    needs: validate
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,10 +35,6 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
-      - name: Validate
-        run: |
-          python3 -m unittest discover -s tests -v
-          python3 tools/validate.py
       - name: Require signing secrets
         env:
           KS: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
@@ -35,30 +44,42 @@ jobs:
             exit 1
           fi
           echo "$KS" | base64 -d > "$RUNNER_TEMP/signing.keystore"
-      - name: Build signed APKs
+      - name: Build signed APKs (shard)
         env:
+          SHARD: ${{ matrix.shard }}
+          TOTAL: "10"
           SIGNING_KEYSTORE_PATH: ${{ runner.temp }}/signing.keystore
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: bash tools/build_chunks.sh
-      - name: Collect APKs and generate catalog
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks-shard-${{ matrix.shard }}
+          path: dist-apks/*.apk
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: apks-shard-*
+          path: dist-apks
+          merge-multiple: true
+      - name: Generate catalog
         env:
+          KS: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
         run: |
-          mkdir -p dist-apks
-          python3 - <<'PY'
-          import glob, os, shutil, sys
-          sys.path.insert(0, ".")
-          from tools.common import apk_name, find_extensions
-          built = glob.glob("src/*/*/build/outputs/apk/release/*.apk")
-          for m in find_extensions():
-              match = [b for b in built if f"/{m['lang']}/{m['slug']}/" in b]
-              if len(match) != 1:
-                  raise SystemExit(f"expected 1 apk for {m['pkg']}, got {match}")
-              shutil.copyfile(match[0], os.path.join("dist-apks", apk_name(m)))
-          PY
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/signing.keystore"
+          ls dist-apks | wc -l
           FP=$(keytool -list -v -keystore "$RUNNER_TEMP/signing.keystore" -alias "$SIGNING_KEY_ALIAS" -storepass "$SIGNING_STORE_PASSWORD" | grep -m1 "SHA256:" | sed 's/.*SHA256: //' | tr -d ':' | tr 'A-F' 'a-f')
           test -n "$FP"
           python3 tools/generate_index.py --apk-dir dist-apks --out repo-out --fingerprint "$FP"
