@@ -224,6 +224,7 @@ abstract class HentaiPawSource : HttpSource() {
             .distinctBy { it.first }
             .sortedBy { it.first }
             .map { it.second }
+            .toList()
         if (images.isEmpty()) {
             // Fallback: detail preview thumbnails (smaller, but
             // still the gallery pages in order).
