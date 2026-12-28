@@ -363,9 +363,6 @@ its respective owners; takedown requests via GitHub issues.
 | Kun Manga Online | English | MIXED | https://www.kunmanga.online |
 | KunManga.co.uk | English | MIXED | https://www.kunmanga.co.uk |
 | KuraManga | English | MIXED | https://kuramanga.com |
-| Lagoon Scans | English | SAFE | https://lagoonscans.net |
-| Lazy Monki Scans | English | MIXED | https://lazy-monki-scans.netlify.app |
-| League of Legends | English | SAFE | https://universe.leagueoflegends.com/en_us/comic |
 | Lector Hentai | English | NSFW | https://lectorhentai.com |
 | Leslie&Victims | English | SAFE | https://leslie-victims.pages.dev |
 | Lezhin Comics | English | MIXED | https://www.lezhinus.com |
@@ -997,7 +994,6 @@ its respective owners; takedown requests via GitHub issues.
 | GlobalComix | cs | MIXED | https://globalcomix.com |
 | HentaiHand | cs | NSFW | https://hentaihand.com |
 | Hitomi | cs | NSFW | https://hitomi.la |
-| League of Legends | cs | SAFE | https://universe.leagueoflegends.com/cs_cz/comic |
 | Manga Ball | cs | MIXED | https://mangaball.net |
 | Manga Boomers | cs | MIXED | https://manga-boomers.cz |
 | Manga Million | cs | SAFE | https://mangamillion.shueisha.co.jp |
@@ -1039,7 +1035,6 @@ its respective owners; takedown requests via GitHub issues.
 | Honeytoon | de | MIXED | https://honeytoon.com |
 | HotComics | de | NSFW | https://hotcomics.io |
 | IMHentai | de | NSFW | https://imhentai.xxx |
-| League of Legends | de | SAFE | https://universe.leagueoflegends.com/de_de/comic |
 | Lezhin | de | MIXED | https://www.lezhinde.com |
 | Luscious | de | NSFW | https://www.luscious.net |
 | Manga Ball | de | MIXED | https://mangaball.net |
@@ -1075,7 +1070,6 @@ its respective owners; takedown requests via GitHub issues.
 | Dragon Ball Multiverse | el | SAFE | https://www.dragonball-multiverse.com |
 | GlobalComix | el | MIXED | https://globalcomix.com |
 | HentaiHand | el | NSFW | https://hentaihand.com |
-| League of Legends | el | SAFE | https://universe.leagueoflegends.com/el_gr/comic |
 | Manga Ball | el | MIXED | https://mangaball.net |
 | Manga Million | el | SAFE | https://mangamillion.shueisha.co.jp |
 | MangaDex | el | MIXED | https://mangadex.org |
@@ -1174,7 +1168,6 @@ its respective owners; takedown requests via GitHub issues.
 | Kokkokutei Scan KT | es | MIXED | https://kokkokuteisukyankt.blogspot.com |
 | Komiwa | es | MIXED | https://www.komiwa.net |
 | Kumanga | es | MIXED | https://www.kumanga.com |
-| League of Legends | es | SAFE | https://universe.leagueoflegends.com/es_es/comic |
 | Lector Asteria | es | MIXED | https://visor.chifa-tong.online |
 | Lector Hentai | es | NSFW | https://lectorhentai.com |
 | LectorJPG | es | MIXED | https://visorjpg.lat |
@@ -1309,7 +1302,6 @@ its respective owners; takedown requests via GitHub issues.
 | 小黄书 | es | NSFW | https://es.xchina.co |
 | Comico.moe | es-419 | MIXED | https://comico.moe |
 | Dragon Ball Multiverse | es-419 | SAFE | https://www.dragonball-multiverse.com |
-| League of Legends | es-419 | SAFE | https://universe.leagueoflegends.com/es_mx/comic |
 | MangaDex | es-419 | MIXED | https://mangadex.org |
 | MangaDot | es-419 | MIXED | https://mangadot.to |
 | MangaFire | es-419 | MIXED | https://mangafire.to |
@@ -1404,7 +1396,6 @@ its respective owners; takedown requests via GitHub issues.
 | Kana Konoha (unoriginal) | fr | MIXED | https://kana-konoha.st |
 | Komiko | fr | SAFE | https://www.komiko.io |
 | LanorTrad | fr | SAFE | https://lanortrad.com |
-| League of Legends | fr | SAFE | https://universe.leagueoflegends.com/fr_fr/comic |
 | Lector Hentai | fr | NSFW | https://lectorhentai.com |
 | Lelmanga | fr | SAFE | https://www.lelmanga.com |
 | Lelscan-VF | fr | SAFE | https://www.lelscanfr.com |
@@ -1534,7 +1525,6 @@ its respective owners; takedown requests via GitHub issues.
 | GlobalComix | hu | MIXED | https://globalcomix.com |
 | HentaiHand | hu | NSFW | https://hentaihand.com |
 | Hitomi | hu | NSFW | https://hitomi.la |
-| League of Legends | hu | SAFE | https://universe.leagueoflegends.com/hu_hu/comic |
 | Manga Ball | hu | MIXED | https://mangaball.net |
 | Manga Million | hu | SAFE | https://mangamillion.shueisha.co.jp |
 | MangaDex | hu | MIXED | https://mangadex.org |
@@ -1609,7 +1599,6 @@ its respective owners; takedown requests via GitHub issues.
 | Hitomi | it | NSFW | https://hitomi.la |
 | Honeytoon | it | MIXED | https://honeytoon.com |
 | Juin Jutsu Team Reader | it | SAFE | https://www.juinjutsureader.ovh |
-| League of Legends | it | SAFE | https://universe.leagueoflegends.com/it_it/comic |
 | LupiTeam | it | SAFE | https://lupiteam.net |
 | Luscious | it | NSFW | https://www.luscious.net |
 | Manga Ball | it | MIXED | https://mangaball.net |
@@ -1735,7 +1724,6 @@ its respective owners; takedown requests via GitHub issues.
 | Kmansin09 | ja | SAFE | https://kmansin09.top |
 | Kumaraw | ja | MIXED | https://kumaraw.com |
 | Kurage Bunch | ja | MIXED | https://kuragebunch.com |
-| League of Legends | ja | SAFE | https://universe.leagueoflegends.com/ja_jp/comic |
 | Lezhin Comics | ja | MIXED | https://lezhin.jp |
 | Line Manga | ja | MIXED | https://manga.line.me |
 | Love4u | ja | MIXED | https://love4u.net |
@@ -1904,7 +1892,6 @@ its respective owners; takedown requests via GitHub issues.
 | Hitomi | ko | NSFW | https://hitomi.la |
 | IMHentai | ko | NSFW | https://imhentai.xxx |
 | KakaoPage | ko | MIXED | https://page.kakao.com |
-| League of Legends | ko | SAFE | https://universe.leagueoflegends.com/ko_kr/comic |
 | Lezhin Comics | ko | MIXED | https://www.lezhin.com |
 | Luscious | ko | NSFW | https://www.luscious.net |
 | Manga Ball | ko | MIXED | https://mangaball.net |
@@ -2070,7 +2057,6 @@ its respective owners; takedown requests via GitHub issues.
 | GlobalComix | pl | MIXED | https://globalcomix.com |
 | HentaiHand | pl | NSFW | https://hentaihand.com |
 | Hitomi | pl | NSFW | https://hitomi.la |
-| League of Legends | pl | SAFE | https://universe.leagueoflegends.com/pl_pl/comic |
 | Magical Translators | pl | SAFE | https://mahoushoujobu.com |
 | Manga Ball | pl | MIXED | https://mangaball.net |
 | Manga Million | pl | SAFE | https://mangamillion.shueisha.co.jp |
@@ -2173,7 +2159,6 @@ its respective owners; takedown requests via GitHub issues.
 | KariKari | pt-BR | MIXED | https://karikari.app |
 | KuroMangas | pt-BR | SAFE | https://kuromangas.com |
 | Lapkzone | pt-BR | NSFW | https://lapkzone.com |
-| League of Legends | pt-BR | SAFE | https://universe.leagueoflegends.com/pt_br/comic |
 | Lector Hentai | pt-BR | NSFW | https://lectorhentai.com |
 | Leitor de Mangas | pt-BR | MIXED | https://leitordemangas.com |
 | Leitor Reverse | pt-BR | SAFE | https://leitorreverse.blogspot.com |
@@ -2276,7 +2261,6 @@ its respective owners; takedown requests via GitHub issues.
 | Comico.moe | ro | MIXED | https://comico.moe |
 | Dragon Ball Multiverse | ro | SAFE | https://www.dragonball-multiverse.com |
 | GlobalComix | ro | MIXED | https://globalcomix.com |
-| League of Legends | ro | SAFE | https://universe.leagueoflegends.com/ro_ro/comic |
 | Manga Ball | ro | MIXED | https://mangaball.net |
 | Manga Million | ro | SAFE | https://mangamillion.shueisha.co.jp |
 | MangaDex | ro | MIXED | https://mangadex.org |
@@ -2308,7 +2292,6 @@ its respective owners; takedown requests via GitHub issues.
 | Hitomi | ru | NSFW | https://hitomi.la |
 | IMHentai | ru | NSFW | https://imhentai.xxx |
 | InkStory | ru | SAFE | https://inkstory.net |
-| League of Legends | ru | SAFE | https://universe.leagueoflegends.com/ru_ru/comic |
 | Lector Hentai | ru | NSFW | https://lectorhentai.com |
 | Manga Ball | ru | MIXED | https://mangaball.net |
 | Manga Club | ru | SAFE | https://www.mangaclub.net |
@@ -2554,7 +2537,6 @@ its respective owners; takedown requests via GitHub issues.
 | Koreli Scans | tr | SAFE | https://www.nabicix.com |
 | Kuroi Manga | tr | NSFW | https://www.kuroimanga.site |
 | Lavinia Fansub | tr | NSFW | https://laviniafansub.my |
-| League of Legends | tr | SAFE | https://universe.leagueoflegends.com/tr_tr/comic |
 | Lethe Scans | tr | MIXED | https://www.lethescans.com |
 | Limon Manga | tr | SAFE | https://limonmanga.com |
 | Luna Scans | tr | NSFW | https://tuhafscans.com |
