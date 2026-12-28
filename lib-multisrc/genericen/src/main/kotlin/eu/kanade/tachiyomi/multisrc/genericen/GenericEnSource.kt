@@ -792,7 +792,7 @@ abstract class GenericEnSource(
                     val name = option.text().trim()
                     if (!href.startsWith("http") || name.isBlank()) return@mapNotNull null
                     SChapter.create().apply {
-                        url = pathOf(href)
+                        this.url = pathOf(href)
                         this.name = name
                         chapter_number = CHAPTER_TEXT_REGEX.find(name)
                             ?.groupValues?.get(1)?.toFloatOrNull() ?: -1f
