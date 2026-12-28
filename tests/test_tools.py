@@ -1181,6 +1181,30 @@ class MegaUpdate20261228Test(unittest.TestCase):
             for meta in metas:
                 self.assertGreaterEqual(meta["versionCode"], 2, slug)
 
+    def test_mangabolt_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): MangaBolt Jelajahi
+        # "Hasil tidak ditemukan", detail Fairy Tail 0 bab HTTP 429.
+        # Generic engine probes 8 WordPress URLs before homepage on a
+        # custom site (/directory, /recent, /series/<id>/<slug>,
+        # /chapters/<id>), tripping rate limit; detail then 429s.
+        # Dedicated parser, live via impit_tls: featured cards home,
+        # .series-card directory/search, .release-row recent,
+        # li[data-chapter-entry] chapters, figure.page-slot reader.
+        src = self.read(
+            "lib-multisrc/mangabolt/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/mangabolt/MangaBoltSource.kt")
+        for needle in ("HostLock.verify()", "featured-card",
+                       ".series-card", ".release-row", "/directory",
+                       "/recent", "data-chapter-entry",
+                       "figure.page-slot", "series-description"):
+            self.assertIn(needle, src)
+        self.assertNotIn("m_orderby", src)
+        metas = [m for m in find_extensions() if m["slug"] == "mangabolt"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/mangabolt/build.gradle.kts")
+        self.assertIn("lib-multisrc:mangabolt", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
 if __name__ == "__main__":

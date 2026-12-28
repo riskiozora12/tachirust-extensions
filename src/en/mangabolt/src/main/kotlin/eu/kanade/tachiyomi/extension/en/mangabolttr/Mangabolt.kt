@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.en.mangabolttr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.mangabolt.MangaBoltSource
 
-/** MangaBolt: English source added 28 Dec 2026 from the Keiyoushi catalog
- * (user order: all English sources). Generic multi-theme engine; own icon. */
-class Mangabolt : GenericEnSource("MangaBolt", "https://mangabolt.com")
+/** MangaBolt: dedicated parser lib-multisrc/mangabolt since
+ * 28 Dec 2026 (generic engine probe storm -> HTTP 429, Jelajahi
+ * empty, detail 0 bab). Own icon. */
+class Mangabolt : MangaBoltSource()
