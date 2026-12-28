@@ -443,12 +443,7 @@ its respective owners; takedown requests via GitHub issues.
 | PALScans | English | SAFE | https://palscans.org |
 | PandaChaika | English | NSFW | https://panda.chaika.moe |
 | Paradise Scans | English | NSFW | https://paradisescans.com |
-| Paritehaber | English | NSFW | https://www.paritehaber.com |
-| Patch Friday | English | SAFE | https://patchfriday.com |
-| Petrotechsociety | English | NSFW | https://www.petrotechsociety.org |
-| Philia Scans | English | SAFE | https://philiascans.org |
 | Pixiv | English | MIXED | https://www.pixiv.net |
-| Plumics | English | SAFE | https://plumics.com |
 | PornComix | English | NSFW | https://bestporncomix.com |
 | Pornhwa.me | English | NSFW | https://pornhwa.me |
 | Pornhwa.pro | English | NSFW | https://pornhwa.pro |
@@ -458,7 +453,6 @@ its respective owners; takedown requests via GitHub issues.
 | PornPics | English | NSFW | https://www.pornpics.com |
 | Pururin | English | NSFW | https://pururin.me |
 | QiScans | English | SAFE | https://qimanga.com |
-| Qtoon (unoriginal) | English | MIXED | https://qtoon.org |
 | Questionable Content | English | SAFE | https://www.questionablecontent.net |
 | Rackus | English | SAFE | https://rackusreads.com |
 | Rage Scans | English | SAFE | https://ragescans.com |
@@ -1035,10 +1029,8 @@ its respective owners; takedown requests via GitHub issues.
 | Orcku Mangas | es | NSFW | https://orckumangas.com |
 | Platinum Lily Scan | es | MIXED | https://platinumlilyscan.com |
 | Plot Twist No Fansub | es | MIXED | https://plotnofansub.com |
-| Plumics | es | SAFE | https://plumics.com |
 | PornPics | es | NSFW | https://www.pornpics.com |
 | Pzykosis666HFansub | es | NSFW | https://lector.pzykosis666hfansub.com |
-| Qtoon (unoriginal) | es | MIXED | https://qtoon.org |
 | Ragna Scans | es | SAFE | https://lector.ragnascan.xyz |
 | Ragnarok Scanlation | es | SAFE | https://ragnarokscanlation.org |
 | Rakuen Translations | es | SAFE | https://rakuentranslations.com |
@@ -1211,11 +1203,9 @@ its respective owners; takedown requests via GitHub issues.
 | Onvatrad | fr | NSFW | https://onvatrad.net |
 | Ortega Scans | fr | NSFW | https://ortegascans.fr |
 | Pantheon Scan | fr | MIXED | https://pantheon-scan.com |
-| Plumics | fr | SAFE | https://plumics.com |
 | PornPics | fr | NSFW | https://www.pornpics.com |
 | Poseidon Scans | fr | SAFE | https://poseidon-scans.net |
 | Punk Records | fr | SAFE | https://punkrecordz.com |
-| Qtoon (unoriginal) | fr | MIXED | https://qtoon.org |
 | Rimu Scans | fr | SAFE | https://rimucomics.com |
 | Say Comics | fr | MIXED | https://saycomic.com |
 | SayManhwa | fr | MIXED | https://saymanhwa.net |
@@ -1647,7 +1637,6 @@ its respective owners; takedown requests via GitHub issues.
 | NHentai.to | ko | NSFW | https://nhentai.to |
 | PandaToons | ko | MIXED | https://pandatoons.com |
 | Pixiv | ko | MIXED | https://www.pixiv.net |
-| Qtoon | ko | MIXED | https://m.qtoon.co.kr |
 | RawDEX | ko | NSFW | https://rawdex.net |
 | RidiBooks | ko | MIXED | https://ridibooks.com |
 | Simply Hentai | ko | NSFW | https://www.simply-hentai.com |
@@ -1900,7 +1889,6 @@ its respective owners; takedown requests via GitHub issues.
 | PizzariaScan | pt-BR | MIXED | https://pizzariacomics.com |
 | Pluma Comics | pt-BR | SAFE | https://plumacomics.cloud |
 | Point Zero Toons | pt-BR | SAFE | https://kitsuneyako.com |
-| Qtoon (unoriginal) | pt-BR | MIXED | https://qtoon.org |
 | Quadrinhos de Sexo | pt-BR | NSFW | https://www.quadrinhosdesexo.com |
 | RF Dragon Scan | pt-BR | SAFE | https://rfdragonscan.net |
 | Risentoons | pt-BR | MIXED | https://risentoons.xyz |
