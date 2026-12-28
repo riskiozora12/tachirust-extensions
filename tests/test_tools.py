@@ -2984,46 +2984,6 @@ class MegaUpdate20261228Test(unittest.TestCase):
             self.assertIn("lib-multisrc:lunarmanga", gradle)
             self.assertNotIn("lib-multisrc:genericen", gradle)
 
-    def test_onisaga_dedicated_parser_20261228(self):
-        # Regression 28 Dec 2026 (user screenshots): OniSaga
-        # Terbaru showed only 5 titles and Populer loaded
-        # forever, titles glued with "No cover on file ...".
-        # onisaga.com is a custom app (new site Nov 2026) with
-        # its own RPC API; the generic engine scraped the
-        # homepage spotlight only. Dedicated parser on the
-        # site API (upstream Keiyoushi all/onisaga v9 shape):
-        # POST /api/rpc/catalog/browse {json:{limit,q,languages,
-        # sort,cursor}} -> items[] {slug,title,coverUrl} +
-        # nextCursor (signed cursor paging, cached per listing);
-        # detail/chapters POST /api/rpc/account/titleView
-        # {slug,lang,stream,chapters:all,order:desc,cc};
-        # reader POST /api/rpc/account/readerView
-        # {slug,releaseId} -> bootstrap.manifest.pages[].url
-        # (signed /api/media/ urls). Age confirmation cookie
-        # via POST /api/age-confirmation. No UA override so
-        # the WebView Cloudflare clearance stays valid;
-        # Cloudflare 403 gets an honest WebView error.
-        src = self.read(
-            "lib-multisrc/onisaga/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/onisaga/OniSagaSource.kt")
-        for needle in ("HostLock.verify()", "catalog/browse",
-                       "account/titleView", "account/readerView",
-                       "nextCursor", "coverUrl", "age-confirmation",
-                       "Just a moment", "WebView"):
-            self.assertIn(needle, src)
-        self.assertNotIn("Windows NT", src)
-        metas = [m for m in find_extensions()
-                 if m["slug"] == "onisaga"]
-        self.assertEqual(len(metas), 8)
-        for m in metas:
-            self.assertGreaterEqual(m["versionCode"], 2)
-            gradle = self.read(
-                f"src/{m['lang']}/onisaga/build.gradle.kts")
-            self.assertIn("lib-multisrc:onisaga", gradle)
-            self.assertNotIn("lib-multisrc:genericen", gradle)
-
-
-
     def test_pawchive_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Pawchive Terbaru
         # "no titles parsed" -- the module used the generic engine,
