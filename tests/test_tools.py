@@ -2108,6 +2108,26 @@ class MegaUpdate20261228Test(unittest.TestCase):
 
 
 
+    def test_hentaicosplay_mobile_template_20261228(self):
+        # Regression 28 Dec 2026 22:54 WITA (user screenshot):
+        # Populer "Daftar kosong" on /ranking/ even though desktop
+        # impit_tls saw 32 cards. Cause: the site serves a mobile
+        # template to the app WebView UA - cards are
+        # #entry_list li > a (cover .content_img img, title img
+        # alt), detail title #right_sidebar h3, reader anchors
+        # #detail_list a[data-modal-gallery-image-item]. Verified
+        # live with mobile UA: ranking/latest 22 cards, search
+        # frieren 20, detail 54 photos.
+        src = self.read(
+            "lib-multisrc/hentaicosplay/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/hentaicosplay/HentaiCosplaySource.kt")
+        for needle in ("#entry_list", ".content_img",
+                       "#detail_list", "#right_sidebar h3"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "hentaicosplay"]
+        self.assertGreaterEqual(metas[0]["versionCode"], 3)
+
     def test_gaoqingpao_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Gaoqingpao
         # detail opened (cover/title ok) but "0 bab / Tidak ada

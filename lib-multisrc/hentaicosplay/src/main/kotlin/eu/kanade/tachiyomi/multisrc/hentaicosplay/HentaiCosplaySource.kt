@@ -42,6 +42,13 @@ import java.net.URLEncoder
  *    #display_image_detail a[data-modal-gallery-image-item]
  *    (48 photos on the sampled gallery); related-gallery cards
  *    live outside that container, so they never leak in.
+ *
+ * Mobile template (app WebView UA, user screenshot 28 Dec 2026
+ * 22:54 WITA Populer empty): cards #entry_list li > a, cover
+ * .content_img img, detail title #right_sidebar h3, reader
+ * #detail_list a[data-modal-gallery-image-item]. Both templates
+ * parsed; desktop verified impit_tls, mobile verified live
+ * with mobile UA (ranking/latest 22, search 20, detail 54).
  * versionId = 2, host-locked, own icon.
  */
 abstract class HentaiCosplaySource : HttpSource() {
@@ -86,7 +93,7 @@ abstract class HentaiCosplaySource : HttpSource() {
         emptyIsError: Boolean = true,
     ): MangasPage {
         val doc = fetchDocument(baseUrl + path)
-        val mangas = doc.select(".image-list-item").mapNotNull { card ->
+        val desktop = doc.select(".image-list-item").mapNotNull { card ->
             val link = card.selectFirst(".image-list-item-title a[href*=/image/]")
                 ?: card.selectFirst(".image-list-item-image a[href*=/image/]")
                 ?: return@mapNotNull null
@@ -103,7 +110,26 @@ abstract class HentaiCosplaySource : HttpSource() {
                     ?.takeIf { it.startsWith("http") }
                     ?.replace("p=160x200/", "p=700/")
             }
-        }.distinctBy { it.url }
+        }
+        // Mobile template (app UA): #entry_list li > a cards.
+        val mobile = doc.select("#entry_list > li > a[href*=/image/]")
+            .mapNotNull { link ->
+                val img = link.selectFirst(".content_img img, img")
+                val title = img?.attr("alt")?.trim()
+                    ?.takeIf { it.isNotBlank() }
+                    ?: link.select("span").lastOrNull()?.text()?.trim()
+                        ?.takeIf { it.isNotBlank() }
+                    ?: return@mapNotNull null
+                SManga.create().also { manga ->
+                    manga.title = title
+                    manga.url = normalizeUrl(link.attr("href"))
+                    manga.thumbnail_url = img
+                        ?.let { it.attr("data-src").ifBlank { it.attr("src") } }
+                        ?.takeIf { it.startsWith("http") }
+                        ?.replace("p=160x200/", "p=700/")
+                }
+            }
+        val mangas = (desktop + mobile).distinctBy { it.url }
         if (mangas.isEmpty() && page == 1 && emptyIsError) {
             throw IOException("Daftar kosong / empty list \u2014 $baseUrl$path")
         }
@@ -126,6 +152,8 @@ abstract class HentaiCosplaySource : HttpSource() {
         val doc = fetchDocument(baseUrl + manga.url)
         val title = doc.selectFirst("#title h2")?.text()?.trim()
             ?.takeIf { it.isNotBlank() }
+            ?: doc.selectFirst("#right_sidebar h3")?.text()?.trim()
+                ?.takeIf { it.isNotBlank() }
             ?: doc.selectFirst("meta[property=og:title]")
                 ?.attr("content")?.removeSuffix(" - Hentai Cosplay")
                 ?.trim()?.takeIf { it.isNotBlank() }
@@ -186,11 +214,14 @@ abstract class HentaiCosplaySource : HttpSource() {
     }
 
     private fun pageImages(doc: Document): List<String> =
-        doc.select("#display_image_detail a[data-modal-gallery-image-item]")
+        doc.select(
+            "#display_image_detail a[data-modal-gallery-image-item], " +
+                "#detail_list a[data-modal-gallery-image-item]",
+        )
             .map { it.attr("href") }
             .filter { it.startsWith("http") }
             .ifEmpty {
-                doc.select("#display_image_detail img")
+                doc.select("#display_image_detail img, #detail_list img")
                     .map { img -> img.attr("data-src").ifBlank { img.attr("src") } }
                     .filter { it.startsWith("http") }
             }
