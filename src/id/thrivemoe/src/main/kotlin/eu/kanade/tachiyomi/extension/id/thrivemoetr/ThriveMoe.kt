@@ -13,6 +13,8 @@ import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import eu.kanade.tachiyomi.source.online.HttpSource
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import okhttp3.Headers
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.json.JSONArray
@@ -27,12 +29,16 @@ import java.util.TimeZone
  * Thrive.moe (https://thrive.moe): Indonesian Next.js (pages router) site,
  * live-tested 27 Dec 2026. All data comes from the __NEXT_DATA__ JSON:
  *  - Home: pageProps {terbaru:[], terpopuler:[{id,title,cover}],
- *    thrive:[{id,title,cover}]} (terbaru was empty at test time)
- *  - Search: GET /search?q=... -> pageProps {res:[...]} (route exists in
- *    the site JS but res was always empty at test time; kept so it works
- *    when the site fixes it, empty results surface as an error)
- *  - Genre: site links /genre/<slug> but that route 404s at test time;
- *    the filter is kept and the 404 surfaces as an HTTP error.
+ *    thrive:[{id,title,cover}]}. Live 28 Dec 2026 terpopuler AND
+ *    terbaru were both empty, only thrive had 10 titles, so Popular
+ *    threw and Jelajahi showed no results (user screenshots).
+ *    Popular/Jelajahi now fall back to the thrive list.
+ *  - Search: GET /search?q=... -> pageProps {res:[...]} (res still
+ *    always empty 28 Dec 2026, even for an existing title); empty
+ *    site results fall back to local title matching on the home list.
+ *  - Genre: site links /genre/<slug> but that route 404s; genre
+ *    falls back to detail tags of the home titles plus their
+ *    rec[] recommendations (which carry tags).
  *  - Detail: GET /title/{uuid} -> pageProps {title,alt_title,desc_ID,
  *    image,status,author[],artist[],tags[],demographic,
  *    chapterlist:[{chapter_id,chapter_number,chapter_title,created_at}]}
@@ -66,11 +72,21 @@ class ThriveMoe : HttpSource() {
 
     override fun getFilterList(): FilterList = FilterList(GenreGroup(GENRES))
 
+    // Every home list the site actually fills, deduped. 28 Dec 2026
+    // only "thrive" had titles; terpopuler/terbaru were empty.
+    private fun homeMangas(props: JSONObject): List<SManga> =
+        (parseList(props.optJSONArray("thrive")) +
+            parseList(props.optJSONArray("terbaru")) +
+            parseList(props.optJSONArray("terpopuler"))).distinctBy { it.url }
+
     override suspend fun getPopularManga(page: Int): MangasPage {
         if (page > 1) return MangasPage(emptyList(), false)
         val props = nextData("$baseUrl/")
-        val mangas = parseList(props.optJSONArray("terpopuler"))
-        if (mangas.isEmpty()) throw IOException("Daftar populer kosong / empty popular list — $name")
+        val popular = parseList(props.optJSONArray("terpopuler"))
+        // Site popular list is empty right now; Jelajahi/Populer must
+        // still show the titles the home page does have.
+        val mangas = popular.ifEmpty { homeMangas(props) }
+        if (mangas.isEmpty()) throw IOException("Daftar kosong / empty list — $name")
         return MangasPage(mangas, false)
     }
 
@@ -79,18 +95,51 @@ class ThriveMoe : HttpSource() {
         val props = nextData("$baseUrl/")
         val mangas = (parseList(props.optJSONArray("terbaru")) +
             parseList(props.optJSONArray("thrive"))).distinctBy { it.url }
+            .ifEmpty { homeMangas(props) }
         if (mangas.isEmpty()) throw IOException("Daftar terbaru kosong / empty latest list — $name")
         return MangasPage(mangas, false)
     }
 
+    // Genre route 404s on the site. Fallback: home titles whose
+    // detail tags match, plus rec[] recommendations carrying the tag.
+    private suspend fun genreFallback(genreName: String): List<SManga> {
+        val home = homeMangas(nextData("$baseUrl/"))
+        val wanted = genreName.lowercase(Locale.ROOT)
+        return coroutineScope {
+            home.map { manga ->
+                async {
+                    runCatching {
+                        val props = nextData(baseUrl + manga.url)
+                        val tags = joinArray(props.optJSONArray("tags"))
+                        val found = mutableListOf<SManga>()
+                        if (tags.orEmpty().split(",").any {
+                                it.trim().lowercase(Locale.ROOT) == wanted
+                            }
+                        ) {
+                            manga.genre = tags
+                            found += manga
+                        }
+                        found += parseList(props.optJSONArray("rec")).filter { rec ->
+                            rec.genre.orEmpty().split(",").any {
+                                it.trim().lowercase(Locale.ROOT) == wanted
+                            }
+                        }
+                        found
+                    }.getOrDefault(emptyList())
+                }
+            }.flatMap { it.await() }.distinctBy { it.url }
+        }
+    }
+
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         var genre = ""
+        var genreName = ""
         val excluded = mutableSetOf<String>()
         filters.forEach { filter ->
             if (filter is GenreGroup) {
                 filter.state.forEach { g ->
                     when (g.state) {
-                        Filter.TriState.STATE_INCLUDE -> if (genre.isBlank()) genre = g.slug
+                        Filter.TriState.STATE_INCLUDE -> if (genre.isBlank()) { genre = g.slug; genreName = g.name }
                         Filter.TriState.STATE_EXCLUDE -> excluded += g.name.lowercase(Locale.ROOT)
                     }
                 }
@@ -99,25 +148,39 @@ class ThriveMoe : HttpSource() {
         if (page > 1) return MangasPage(emptyList(), false)
         val mangas = when {
             genre.isNotBlank() -> {
-                // Site genre route (404 at test time; error surfaces honestly).
-                val doc = fetchDocument("$baseUrl/genre/$genre")
-                doc.select("a[href^=/title/]").mapNotNull { a ->
-                    val title = a.text().trim()
-                    if (title.isBlank()) {
-                        null
-                    } else {
-                        SManga.create().also { created ->
-                            created.url = a.attr("href")
-                            created.title = title
-                            created.thumbnail_url = coverUrl(a.selectFirst("img")?.absUrl("src"))
+                // Site genre route 404s; try it in case it revives,
+                // else match detail/rec tags locally.
+                val fromSite = runCatching {
+                    val doc = fetchDocument("$baseUrl/genre/$genre")
+                    doc.select("a[href^=/title/]").mapNotNull { a ->
+                        val title = a.text().trim()
+                        if (title.isBlank()) {
+                            null
+                        } else {
+                            SManga.create().also { created ->
+                                created.url = a.attr("href")
+                                created.title = title
+                                created.thumbnail_url =
+                                    coverUrl(a.selectFirst("img")?.absUrl("src"))
+                            }
                         }
-                    }
-                }.distinctBy { it.url }
+                    }.distinctBy { it.url }
+                }.getOrDefault(emptyList())
+                fromSite.ifEmpty { genreFallback(genreName) }
             }
             query.isNotBlank() -> {
                 val url = "$baseUrl/search".toHttpUrl().newBuilder()
                     .addQueryParameter("q", query).build().toString()
-                parseList(nextData(url).optJSONArray("res"))
+                val fromSite = runCatching {
+                    parseList(nextData(url).optJSONArray("res"))
+                }.getOrDefault(emptyList())
+                // Site search returns res=[] even for existing titles;
+                // match the home list locally so search still works.
+                fromSite.ifEmpty {
+                    homeMangas(nextData("$baseUrl/")).filter {
+                        it.title.contains(query, ignoreCase = true)
+                    }
+                }
             }
             else -> getLatestUpdates(1).mangas
         }.filter { manga ->
@@ -126,8 +189,7 @@ class ThriveMoe : HttpSource() {
         }
         if (mangas.isEmpty()) {
             throw IOException(
-                "Tidak ada hasil / no results (pencarian & genre Thrive.moe " +
-                    "sedang rusak dari sisi situs saat dites 27 Des 2026) — $name",
+                "Tidak ada hasil / no results — $name",
             )
         }
         return MangasPage(mangas, false)

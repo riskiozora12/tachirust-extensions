@@ -927,5 +927,21 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertGreaterEqual(src.count('Genre("'), 100)
 
 
+    def test_thrivemoe_popular_fallback_20261228(self):
+        # Live 28 Dec 2026 (impit): home __NEXT_DATA__ terpopuler=[]
+        # and terbaru=[], only thrive=[10 titles]; /search res=[]
+        # even for an existing title and /genre/<slug> 404s. Popular
+        # threw "empty popular list" and Jelajahi showed no results
+        # (user screenshots). Popular must fall back to the thrive
+        # list, search must fall back to local title matching, and
+        # genre must fall back to detail tags + rec[] tags instead
+        # of the dead site routes.
+        src = self.read("src/id/thrivemoe/src/main/kotlin/eu/kanade/"
+                        "tachiyomi/extension/id/thrivemoetr/ThriveMoe.kt")
+        for needle in ("homeMangas", "genreFallback", "rec"):
+            self.assertIn(needle, src)
+        self.assertNotIn('throw IOException("Daftar populer kosong', src)
+
+
 if __name__ == "__main__":
     unittest.main()
