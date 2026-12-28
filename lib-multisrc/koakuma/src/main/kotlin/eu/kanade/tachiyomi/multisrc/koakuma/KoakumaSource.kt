@@ -40,6 +40,13 @@ import java.time.Instant
  * a[rel=next] pagination) follow the upstream Keiyoushi
  * Koakuma source (Apache-2.0).
  *
+ * Anubis guards /browse, /popular, search and /g/<id>, but
+ * NOT the homepage (verified live 28 Dec 2026 22:47 WITA:
+ * /browse Anubis page, homepage 77 cards with the prefs
+ * cookie). So Popular/Latest page 1 fall back to the
+ * homepage sections when Anubis answers; detail/search
+ * still need the Anubis cookie earned by opening a gallery
+ * in WebView (the homepage alone earns none).
  * Anubis and the reader's daily Turnstile clearance are NOT
  * automated. The __Host-prefs adult cookie is merged in a
  * network interceptor (after OkHttp's cookie jar ran), so a
@@ -90,10 +97,10 @@ abstract class KoakumaSource : HttpSource() {
         .set("Accept-Language", "en-US,en;q=0.9")
 
     override suspend fun getPopularManga(page: Int): MangasPage =
-        listing(paged("/popular", page), page)
+        listing(paged("/popular", page), page, "popular-title")
 
     override suspend fun getLatestUpdates(page: Int): MangasPage =
-        listing(paged("/browse", page), page)
+        listing(paged("/browse", page), page, "latest-title")
 
     override suspend fun getSearchManga(
         page: Int,
@@ -114,10 +121,37 @@ abstract class KoakumaSource : HttpSource() {
     private suspend fun listing(
         path: String,
         page: Int,
+        homeSection: String? = null,
         emptyIsError: Boolean = true,
     ): MangasPage {
-        val doc = fetchDocument(baseUrl + path)
-        val mangas = doc.select("article[data-gallery-card]")
+        val doc = try {
+            fetchDocument(baseUrl + path)
+        } catch (e: VerificationException) {
+            // Anubis guards listing routes but not the homepage:
+            // serve its Popular / Latest uploads section instead
+            // of a dead error screen (page 1 only).
+            if (page != 1 || homeSection == null) throw e
+            val home = fetchDocument("$baseUrl/")
+            val mangas = parseCards(
+                home.select(
+                    "[aria-labelledby=$homeSection] " +
+                        "article[data-gallery-card]",
+                ),
+            )
+            if (mangas.isEmpty()) throw e
+            return MangasPage(mangas, false)
+        }
+        val mangas = parseCards(doc.select("article[data-gallery-card]"))
+        if (mangas.isEmpty() && page == 1 && emptyIsError) {
+            throw IOException("Daftar kosong / empty list — $baseUrl$path")
+        }
+        return MangasPage(mangas, doc.selectFirst("a[rel=next]") != null)
+    }
+
+    private fun parseCards(
+        cards: org.jsoup.select.Elements,
+    ): List<SManga> =
+        cards
             .mapNotNull { card ->
                 val link = card.selectFirst("figure a[title]")
                     ?: card.selectFirst("h3 a[href^=/g/]")
@@ -134,11 +168,6 @@ abstract class KoakumaSource : HttpSource() {
                         ?.attr("src")?.takeIf { it.startsWith("http") }
                 }
             }.distinctBy { it.url }
-        if (mangas.isEmpty() && page == 1 && emptyIsError) {
-            throw IOException("Daftar kosong / empty list — $baseUrl$path")
-        }
-        return MangasPage(mangas, doc.selectFirst("a[rel=next]") != null)
-    }
 
     override suspend fun getMangaUpdate(
         manga: SManga,
@@ -277,15 +306,19 @@ abstract class KoakumaSource : HttpSource() {
         if (doc.selectFirst("form[action=/age]") != null ||
             "not a bot" in title
         ) {
-            throw IOException(
+            throw VerificationException(
                 "Situs minta verifikasi / verification required — " +
-                    "buka Koakuma di WebView sekali (lewati halaman " +
-                    "umur/bot), lalu coba lagi / open Koakuma in " +
-                    "WebView once, then retry: $baseUrl",
+                    "buka Koakuma di WebView, ketuk satu galeri " +
+                    "sampai halamannya terbuka, lalu kembali dan " +
+                    "coba lagi / open Koakuma in WebView, tap a " +
+                    "gallery until it loads, then retry: $baseUrl",
             )
         }
         return doc
     }
+
+    private class VerificationException(message: String) :
+        IOException(message)
 
     companion object {
         private val GALLERY_REGEX = Regex("""/g/\d+""")

@@ -2659,7 +2659,16 @@ class MegaUpdate20261228Test(unittest.TestCase):
                  if m["slug"] == "koakuma"]
         self.assertEqual(len(metas), 1)
         meta = metas[0]
-        self.assertGreaterEqual(meta["versionCode"], 2)
+        self.assertGreaterEqual(meta["versionCode"], 3)
+        # 28 Dec 2026 22:47 WITA: Terbaru hit Anubis on /browse
+        # while WebView homepage worked. Homepage is not behind
+        # Anubis, so Popular/Latest fall back to its sections;
+        # detail/search errors must say tap a gallery in WebView
+        # (home alone earns no Anubis cookie).
+        for needle in ("aria-labelledby=$homeSection",
+                       '"popular-title"', '"latest-title"',
+                       "ketuk satu galeri"):
+            self.assertIn(needle, src)
         gradle = self.read("src/all/koakuma/build.gradle.kts")
         self.assertIn("lib-multisrc:koakuma", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
