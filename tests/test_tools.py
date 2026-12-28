@@ -4823,3 +4823,28 @@ if __name__ == "__main__":
         self.assertEqual(len(metas), 34)
         for meta in metas:
             self.assertGreaterEqual(meta["versionCode"], 3)
+    def test_comizy_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 (user screenshot): chapter names
+        # mangled "23Chapter 23Newjust now00", 15 chapters
+        # missing, numberless "Start Reading". Generic engine
+        # read detail anchors (latest 20 + Start Reading only).
+        # Dedicated parser (upstream Keiyoushi mangak theme,
+        # Apache-2.0): api.comizy.io/titles/search sort=
+        # views_today|latest, chapters api.comizy.io/titles/
+        # <id>/chapters (live: 36 clean "Chapter N", none
+        # missing), reader initialChapter.pages (live: 10).
+        src = self.read(
+            "lib-multisrc/comizy/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/comizy/ComizySource.kt")
+        for needle in ("HostLock.verify()",
+                       "https://api.comizy.io",
+                       "/titles/search?", "views_today",
+                       "/chapters?cv=", "initialManga",
+                       "initialChapter", "chapter_number"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions() if m["slug"] == "comizy"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/comizy/build.gradle.kts")
+        self.assertIn("lib-multisrc:comizy", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
