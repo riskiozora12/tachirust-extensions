@@ -154,22 +154,18 @@ its respective owners; takedown requests via GitHub issues.
 | Arven Scans | English | SAFE | https://arventoons.com |
 | AsmHentai | English | NSFW | https://asmhentai.com |
 | Asmodeus Scans | English | MIXED | https://asmotoon.com |
-| Assorted Scans | English | SAFE | https://assortedscans.com |
 | Aster Scans | English | SAFE | https://asterscans.com |
 | Asura Scans | English | SAFE | https://asurascans.com |
 | Asuratoons (unoriginal) | English | NSFW | https://www.asuratoons.info |
 | Athrea Scans | English | MIXED | https://athreascans.com |
 | Atsumaru | English | MIXED | https://atsu.moe |
-| Aurora | English | SAFE | https://comicaurora.com |
 | Babes Rater | English | NSFW | https://babesrater.com |
 | BabeSource | English | NSFW | https://babesource.com |
 | Baetoon | English | SAFE | https://baetoon.com |
-| Bakaloli | English | MIXED | https://bakaloli.eu |
 | Bbato | English | MIXED | https://bato1.co.uk |
 | BookWalker | English | MIXED | https://bookwalker.com |
 | Borat Scans | English | SAFE | https://boratscans.com |
 | BrainRotComics | English | SAFE | https://brainrotcomics.com |
-| Bun Manga | English | SAFE | https://bunmanga.com |
 | Buttsmithy | English | NSFW | https://incase.buttsmithy.com |
 | CapybaraTranslator | English | MIXED | https://capybaratranslator.com |
 | CartoonPorn | English | NSFW | https://cartoonporn.to |
@@ -772,7 +768,6 @@ its respective owners; takedown requests via GitHub issues.
 | Xiutaku | all | NSFW | https://xiutaku.com |
 | Yabai | all | NSFW | https://yabai.si |
 | YesPornPics | all | NSFW | https://yespornpics.com |
-| ZealPlane | all | SAFE | https://www.zealplane.com |
 | 杂志迷 | all | SAFE | https://www.zazhimi.net |
 | Manga Million | am | SAFE | https://mangamillion.shueisha.co.jp |
 | MangaDot | am | MIXED | https://mangadot.to |
