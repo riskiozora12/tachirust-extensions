@@ -1,0 +1,17 @@
+{
+  "name": "MangaRead.org",
+  "slug": "mangareadorg",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangareadorgtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaRead.org",
+      "lang": "en",
+      "baseUrl": "https://www.mangaread.org",
+      "versionId": 2
+    }
+  ]
+}

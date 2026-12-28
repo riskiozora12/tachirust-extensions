@@ -1,0 +1,17 @@
+{
+  "name": "Manga Trend",
+  "slug": "mangatrend",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangatrendtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Manga Trend",
+      "lang": "en",
+      "baseUrl": "https://mangatrend.org",
+      "versionId": 2
+    }
+  ]
+}

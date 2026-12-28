@@ -1,0 +1,17 @@
+{
+  "name": "ManhwaX (unoriginal)",
+  "slug": "manhwaxunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.en.manhwaxunoriginaltr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "ManhwaX (unoriginal)",
+      "lang": "en",
+      "baseUrl": "https://manhwax.pro",
+      "versionId": 2
+    }
+  ]
+}

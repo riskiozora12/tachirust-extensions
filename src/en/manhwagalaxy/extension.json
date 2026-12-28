@@ -1,0 +1,17 @@
+{
+  "name": "ManhwaGalaxy",
+  "slug": "manhwagalaxy",
+  "pkg": "eu.kanade.tachiyomi.extension.en.manhwagalaxytr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "ManhwaGalaxy",
+      "lang": "en",
+      "baseUrl": "https://manhwagalaxy.com",
+      "versionId": 2
+    }
+  ]
+}

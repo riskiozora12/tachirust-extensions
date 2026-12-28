@@ -1,0 +1,17 @@
+{
+  "name": "MangaReader.site",
+  "slug": "mangareadersite",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangareadersitetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaReader.site",
+      "lang": "en",
+      "baseUrl": "https://mangareader.site",
+      "versionId": 2
+    }
+  ]
+}

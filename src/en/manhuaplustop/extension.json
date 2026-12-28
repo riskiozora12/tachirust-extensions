@@ -1,0 +1,17 @@
+{
+  "name": "ManhuaPlus.top",
+  "slug": "manhuaplustop",
+  "pkg": "eu.kanade.tachiyomi.extension.en.manhuaplustoptr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "ManhuaPlus.top",
+      "lang": "en",
+      "baseUrl": "https://manhuaplus.top",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "ManhwaHub.to",
+  "slug": "manhwahubto",
+  "pkg": "eu.kanade.tachiyomi.extension.en.manhwahubtotr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "ManhwaHub.to",
+      "lang": "en",
+      "baseUrl": "https://manhwahub.to",
+      "versionId": 2
+    }
+  ]
+}

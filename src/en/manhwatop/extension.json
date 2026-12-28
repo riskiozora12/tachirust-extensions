@@ -1,0 +1,17 @@
+{
+  "name": "Manhwatop",
+  "slug": "manhwatop",
+  "pkg": "eu.kanade.tachiyomi.extension.en.manhwatoptr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manhwatop",
+      "lang": "en",
+      "baseUrl": "https://manhwatop.com",
+      "versionId": 2
+    }
+  ]
+}

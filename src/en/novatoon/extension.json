@@ -1,0 +1,17 @@
+{
+  "name": "Novatoon",
+  "slug": "novatoon",
+  "pkg": "eu.kanade.tachiyomi.extension.en.novatoontr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Novatoon",
+      "lang": "en",
+      "baseUrl": "https://novatoon.com",
+      "versionId": 2
+    }
+  ]
+}

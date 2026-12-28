@@ -1,0 +1,17 @@
+{
+  "name": "ManhwaBuddy",
+  "slug": "manhwabuddy",
+  "pkg": "eu.kanade.tachiyomi.extension.en.manhwabuddytr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "ManhwaBuddy",
+      "lang": "en",
+      "baseUrl": "https://manhwabuddy.com",
+      "versionId": 2
+    }
+  ]
+}

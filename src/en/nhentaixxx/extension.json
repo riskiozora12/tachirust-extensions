@@ -1,0 +1,17 @@
+{
+  "name": "NHentai.xxx",
+  "slug": "nhentaixxx",
+  "pkg": "eu.kanade.tachiyomi.extension.en.nhentaixxxtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "NHentai.xxx",
+      "lang": "en",
+      "baseUrl": "https://nhentai.xxx",
+      "versionId": 2
+    }
+  ]
+}

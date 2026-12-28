@@ -1,0 +1,17 @@
+{
+  "name": "MayoTune",
+  "slug": "mayotune",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mayotunetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MayoTune",
+      "lang": "en",
+      "baseUrl": "https://mayochuu.xyz",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Nyanu Kafe",
+  "slug": "nyanukafe",
+  "pkg": "eu.kanade.tachiyomi.extension.en.nyanukafetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Nyanu Kafe",
+      "lang": "en",
+      "baseUrl": "https://nyanukafe.com",
+      "versionId": 2
+    }
+  ]
+}

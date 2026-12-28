@@ -1,0 +1,17 @@
+{
+  "name": "MyAdultComics",
+  "slug": "myadultcomics",
+  "pkg": "eu.kanade.tachiyomi.extension.en.myadultcomicstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "MyAdultComics",
+      "lang": "en",
+      "baseUrl": "https://myadultcomics.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "MyHentaiGallery",
+  "slug": "myhentaigallery",
+  "pkg": "eu.kanade.tachiyomi.extension.en.myhentaigallerytr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "MyHentaiGallery",
+      "lang": "en",
+      "baseUrl": "https://myhentaigallery.com",
+      "versionId": 2
+    }
+  ]
+}

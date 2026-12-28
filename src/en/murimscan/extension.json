@@ -1,0 +1,17 @@
+{
+  "name": "MurimScan",
+  "slug": "murimscan",
+  "pkg": "eu.kanade.tachiyomi.extension.en.murimscantr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MurimScan",
+      "lang": "en",
+      "baseUrl": "https://www.murimscans.site",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "NineHentai",
+  "slug": "ninehentai",
+  "pkg": "eu.kanade.tachiyomi.extension.en.ninehentaitr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "NineHentai",
+      "lang": "en",
+      "baseUrl": "https://9hentai.so",
+      "versionId": 2
+    }
+  ]
+}

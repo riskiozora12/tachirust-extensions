@@ -1,0 +1,17 @@
+{
+  "name": "ManhwaUS",
+  "slug": "manhwaus",
+  "pkg": "eu.kanade.tachiyomi.extension.en.manhwaustr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "ManhwaUS",
+      "lang": "en",
+      "baseUrl": "https://manhwaus.net",
+      "versionId": 2
+    }
+  ]
+}

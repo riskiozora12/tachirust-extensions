@@ -1,0 +1,17 @@
+{
+  "name": "MyMangaList",
+  "slug": "mymangalist",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mymangalisttr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MyMangaList",
+      "lang": "en",
+      "baseUrl": "https://www5.mymangalist.org",
+      "versionId": 2
+    }
+  ]
+}

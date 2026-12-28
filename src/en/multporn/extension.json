@@ -1,0 +1,17 @@
+{
+  "name": "Multporn",
+  "slug": "multporn",
+  "pkg": "eu.kanade.tachiyomi.extension.en.multporntr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Multporn",
+      "lang": "en",
+      "baseUrl": "https://multporn.net",
+      "versionId": 2
+    }
+  ]
+}

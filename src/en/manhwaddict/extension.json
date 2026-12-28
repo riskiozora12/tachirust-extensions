@@ -1,0 +1,17 @@
+{
+  "name": "Manhwaddict",
+  "slug": "manhwaddict",
+  "pkg": "eu.kanade.tachiyomi.extension.en.manhwaddicttr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manhwaddict",
+      "lang": "en",
+      "baseUrl": "https://manhwaddict.com",
+      "versionId": 2
+    }
+  ]
+}

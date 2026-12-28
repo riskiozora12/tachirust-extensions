@@ -1,0 +1,17 @@
+{
+  "name": "ManhuaPlus (Unoriginal)",
+  "slug": "manhuaplusunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.en.manhuaplusunoriginaltr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "ManhuaPlus (Unoriginal)",
+      "lang": "en",
+      "baseUrl": "https://manhuaplus.org",
+      "versionId": 2
+    }
+  ]
+}

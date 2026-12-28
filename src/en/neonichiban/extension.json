@@ -1,0 +1,17 @@
+{
+  "name": "Neon Ichiban",
+  "slug": "neonichiban",
+  "pkg": "eu.kanade.tachiyomi.extension.en.neonichibantr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Neon Ichiban",
+      "lang": "en",
+      "baseUrl": "https://neonichiban.com",
+      "versionId": 2
+    }
+  ]
+}

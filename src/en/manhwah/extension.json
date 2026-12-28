@@ -1,0 +1,17 @@
+{
+  "name": "ManhwaH",
+  "slug": "manhwah",
+  "pkg": "eu.kanade.tachiyomi.extension.en.manhwahtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "ManhwaH",
+      "lang": "en",
+      "baseUrl": "https://manhwah.com",
+      "versionId": 2
+    }
+  ]
+}

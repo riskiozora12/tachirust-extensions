@@ -1,0 +1,17 @@
+{
+  "name": "Nyrax Manga",
+  "slug": "nyraxmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.en.nyraxmangatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Nyrax Manga",
+      "lang": "en",
+      "baseUrl": "https://nyraxmanga.com",
+      "versionId": 2
+    }
+  ]
+}

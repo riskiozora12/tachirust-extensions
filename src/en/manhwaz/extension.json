@@ -1,0 +1,17 @@
+{
+  "name": "ManhwaZ",
+  "slug": "manhwaz",
+  "pkg": "eu.kanade.tachiyomi.extension.en.manhwaztr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "ManhwaZ",
+      "lang": "en",
+      "baseUrl": "https://manhwaz.cc",
+      "versionId": 2
+    }
+  ]
+}

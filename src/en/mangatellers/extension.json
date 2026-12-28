@@ -1,0 +1,17 @@
+{
+  "name": "Mangatellers",
+  "slug": "mangatellers",
+  "pkg": "eu.kanade.tachiyomi.extension.en.mangatellerstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Mangatellers",
+      "lang": "en",
+      "baseUrl": "https://reader.mangatellers.gr",
+      "versionId": 2
+    }
+  ]
+}

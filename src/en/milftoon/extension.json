@@ -1,0 +1,17 @@
+{
+  "name": "Milftoon",
+  "slug": "milftoon",
+  "pkg": "eu.kanade.tachiyomi.extension.en.milftoontr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Milftoon",
+      "lang": "en",
+      "baseUrl": "https://milftoon.xxx",
+      "versionId": 2
+    }
+  ]
+}

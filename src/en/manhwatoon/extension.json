@@ -1,0 +1,17 @@
+{
+  "name": "Manhwa Toon",
+  "slug": "manhwatoon",
+  "pkg": "eu.kanade.tachiyomi.extension.en.manhwatoontr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manhwa Toon",
+      "lang": "en",
+      "baseUrl": "https://www.manhwatoon.com",
+      "versionId": 2
+    }
+  ]
+}
