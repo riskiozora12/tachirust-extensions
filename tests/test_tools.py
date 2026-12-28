@@ -2034,6 +2034,33 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
+    def test_coomer_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Coomer Terbaru
+        # "no titles parsed" -- the module used the generic engine,
+        # but coomer.st is a Vite SPA (empty HTML shell) backed by a
+        # JSON API. Verified live via curl: /api/v1/posts?o=,
+        # /api/v1/posts/popular?period=day&o=, /api/v1/posts?q=,
+        # /api/v1/{service}/user/{id}/profile + /posts?o= + /post/{id}
+        # (previews[] image server/path), all needing the site's
+        # "Accept: text/css" header. Creator = manga, post = chapter.
+        # The 220k-entry /creators list is NOT used (too heavy).
+        src = self.read(
+            "lib-multisrc/coomer/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/coomer/CoomerSource.kt")
+        for needle in ("HostLock.verify()", "Accept", "text/css",
+                       "/api/v1/posts/popular", "/api/v1/posts?q=",
+                       "/profile", "/posts?o=", "/post/",
+                       "previews", "img.coomer.st/icons"):
+            self.assertIn(needle, src)
+        self.assertNotIn("/api/v1/creators", src)
+        metas = [m for m in find_extensions() if m["slug"] == "coomer"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/all/coomer/build.gradle.kts")
+        self.assertIn("lib-multisrc:coomer", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
     def test_everiaclub_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Everia.club
         # Terbaru/Jelajahi showed only 1 album. The site is a
@@ -2670,6 +2697,26 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
+
+    def test_akuma_thumbnail_covers_20261228(self):
+        # Regression 28 Dec 2026 22:12 WITA (user screenshot): Akuma
+        # Populer listed titles but every cover was a placeholder.
+        # The default "minimal" listing carries no thumbnails at all;
+        # covers only come from the site's thumbnail view, switched
+        # by POST view=3 with the CSRF token (upstream Keiyoushi
+        # Akuma does the same). Verified live via Alveria + phone
+        # proxy: POST view=3 -> 60 items, 60 overlay-title, 60 img
+        # covers on s2.akuma.moe, cover loads 247x350 in browser.
+        src = self.read(
+            "lib-multisrc/akuma/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/akuma/AkumaSource.kt")
+        for needle in ('"view"', '"3"', "csrf-token", "X-CSRF-TOKEN",
+                       "X-Requested-With", "overlay-title", "POST("):
+            self.assertIn(needle, src)
+        ak = [m for m in find_extensions() if m["slug"] == "akuma"]
+        self.assertEqual(len(ak), 27)
+        for meta in ak:
+            self.assertGreaterEqual(meta["versionCode"], 3, meta["lang"])
 
     def test_koakuma_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Koakuma Terbaru

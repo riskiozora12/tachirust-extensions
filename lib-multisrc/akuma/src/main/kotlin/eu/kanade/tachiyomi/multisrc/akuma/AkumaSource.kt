@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
 import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.network.POST
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -11,6 +12,7 @@ import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import eu.kanade.tachiyomi.source.online.HttpSource
+import okhttp3.FormBody
 import okhttp3.Headers
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
@@ -34,9 +36,15 @@ import java.util.TimeZone
  *  - Lists: ul.post-loop > li, .title a -> /g/{id}, category link,
  *    flag-icon, time.date; 60 entries/page, cursor pagination via
  *    a.page-link[rel=next] (?q=...&cursor=...). The default
- *    "minimal" view has no thumbnails, so covers only appear after
- *    opening the gallery (thumbnail view is a site cookie; if the
- *    listing does carry an img it is used).
+ *    "minimal" view has NO thumbnails (user screenshot 28 Dec 2026
+ *    22:12: titles with placeholder covers), so listings are
+ *    fetched through the site's view switch -- POST view=3 with
+ *    the CSRF token, the same route upstream Keiyoushi Akuma uses
+ *    -- which answers in thumbnail view (.overlay-title + img
+ *    cover on s2.akuma.moe; verified live 28 Dec 2026 via Alveria
+ *    + phone proxy: 60 items, 60 covers, cover loads 247x350).
+ *    If that POST fails, fall back to the plain minimal listing
+ *    instead of erroring the whole screen.
  *  - Language: ?q=language:{tag} (english, indonesian and arabic
  *    verified live, 60 entries each). Search terms append to the
  *    same q, site syntax (category:, artist:, -female:...) passes
@@ -72,6 +80,8 @@ abstract class AkumaSource(
     // N-1. Cache it per listing key.
     private val nextUrls = mutableMapOf<String, String>()
 
+    private var csrfToken: String? = null
+
     override suspend fun getPopularManga(page: Int): MangasPage =
         searchPage(page, "")
 
@@ -97,7 +107,7 @@ abstract class AkumaSource(
         } else {
             "$baseUrl/?q=" + URLEncoder.encode(terms, "UTF-8")
         }
-        val doc = fetchDocument(url)
+        val doc = fetchListing(url)
         val mangas = parseList(doc)
         if (mangas.isEmpty()) {
             if (page == 1) {
@@ -115,11 +125,15 @@ abstract class AkumaSource(
 
     private fun parseList(doc: Document): List<SManga> =
         doc.select("ul.post-loop > li").mapNotNull { item ->
-            val link = item.selectFirst(".title a[href*=/g/]")
+            val link = item.selectFirst("a[href*=/g/]")
                 ?: return@mapNotNull null
             val href = link.attr("href")
             if (!GALLERY_REGEX.containsMatchIn(href)) return@mapNotNull null
-            val title = link.text().trim()
+            val title = item.selectFirst(".overlay-title")?.text()?.trim()
+                ?.takeIf { it.isNotBlank() }
+                ?: item.selectFirst(".title a")?.text()?.trim()
+                ?: link.selectFirst("img")?.attr("alt")?.trim()
+                ?: ""
             if (title.isBlank()) return@mapNotNull null
             SManga.create().also { manga ->
                 manga.title = title
@@ -130,6 +144,8 @@ abstract class AkumaSource(
                 }
                 manga.genre = item.selectFirst("a.category-minimal")
                     ?.text()?.trim()?.takeIf { it.isNotBlank() }
+                    ?: item.selectFirst(".overlay-category")?.text()
+                        ?.trim()?.takeIf { it.isNotBlank() }
             }
         }.distinctBy { it.url }
 
@@ -256,6 +272,53 @@ abstract class AkumaSource(
 
     override fun getMangaUrl(manga: SManga): String = baseUrl + manga.url
     override fun getChapterUrl(chapter: SChapter): String = baseUrl + chapter.url
+
+
+    // Thumbnail-view listing: POST view=3 + CSRF token (upstream
+    // Keiyoushi route). Any failure falls back to the minimal GET
+    // listing, which still has titles, rather than a dead screen.
+    private suspend fun fetchListing(url: String): Document {
+        try {
+            val doc = postThumbnailView(url)
+            if (doc.select("ul.post-loop > li").isNotEmpty()) return doc
+        } catch (e: IOException) {
+            if (e.message?.contains("DDoS-Guard") == true) throw e
+            csrfToken = null
+            try {
+                val doc = postThumbnailView(url)
+                if (doc.select("ul.post-loop > li").isNotEmpty()) {
+                    return doc
+                }
+            } catch (retry: IOException) {
+                if (retry.message?.contains("DDoS-Guard") == true) {
+                    throw retry
+                }
+            }
+        }
+        return fetchDocument(url)
+    }
+
+    private suspend fun postThumbnailView(url: String): Document {
+        val token = csrfToken ?: fetchDocument("$baseUrl/")
+            .selectFirst("head meta[name=csrf-token]")?.attr("content")
+            ?.takeIf { it.isNotBlank() }
+            ?.also { csrfToken = it }
+            ?: throw IOException("CSRF token tidak ditemukan — $baseUrl/")
+        val ajaxHeaders = headersBuilder()
+            .set("X-CSRF-TOKEN", token)
+            .set("X-Requested-With", "XMLHttpRequest")
+            .build()
+        val body = FormBody.Builder().add("view", "3").build()
+        val html = client.newCall(POST(url, ajaxHeaders, body))
+            .awaitSuccessRetry().use { it.body.string() }
+        if (html.contains("DDoS-Guard") || html.contains("Just a moment")) {
+            throw IOException(
+                "DDoS-Guard challenge — buka situs di WebView dulu / " +
+                    "open the site in WebView first: $url",
+            )
+        }
+        return Jsoup.parse(html, url)
+    }
 
     private suspend fun fetchDocument(url: String): Document = try {
         val body = client.newCall(GET(url, headers)).awaitSuccessRetry()
