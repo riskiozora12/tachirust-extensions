@@ -1,0 +1,17 @@
+{
+  "name": "PornSticky",
+  "slug": "pornsticky",
+  "pkg": "eu.kanade.tachiyomi.extension.all.pornstickytr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "PornSticky",
+      "lang": "all",
+      "baseUrl": "https://pornsticky.com",
+      "versionId": 2
+    }
+  ]
+}

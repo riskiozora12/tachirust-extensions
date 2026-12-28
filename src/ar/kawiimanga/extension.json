@@ -1,0 +1,17 @@
+{
+  "name": "Kawii Manga",
+  "slug": "kawiimanga",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.kawiimangatr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Kawii Manga",
+      "lang": "ar",
+      "baseUrl": "https://kawaiimanga.org",
+      "versionId": 2
+    }
+  ]
+}

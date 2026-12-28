@@ -1,0 +1,17 @@
+{
+  "name": "Manga Ai Land",
+  "slug": "mangaailand",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.mangaailandtr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Manga Ai Land",
+      "lang": "ar",
+      "baseUrl": "https://manga-ai-land.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

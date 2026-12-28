@@ -1,0 +1,17 @@
+{
+  "name": "Loner Translations",
+  "slug": "lonertranslations",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.lonertranslationstr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Loner Translations",
+      "lang": "ar",
+      "baseUrl": "https://loner-tl.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}

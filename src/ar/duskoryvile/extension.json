@@ -1,0 +1,17 @@
+{
+  "name": "Duskoryvile",
+  "slug": "duskoryvile",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.duskoryviletr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Duskoryvile",
+      "lang": "ar",
+      "baseUrl": "https://duskoryvile.com",
+      "versionId": 2
+    }
+  ]
+}

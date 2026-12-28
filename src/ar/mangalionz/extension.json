@@ -1,0 +1,17 @@
+{
+  "name": "MangaLionz",
+  "slug": "mangalionz",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.mangalionztr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MangaLionz",
+      "lang": "ar",
+      "baseUrl": "https://manga-lionz.org",
+      "versionId": 2
+    }
+  ]
+}

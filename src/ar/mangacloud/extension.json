@@ -1,0 +1,17 @@
+{
+  "name": "MangaCloud",
+  "slug": "mangacloud",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.mangacloudtr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MangaCloud",
+      "lang": "ar",
+      "baseUrl": "https://mangacloud.online",
+      "versionId": 2
+    }
+  ]
+}

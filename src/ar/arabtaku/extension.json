@@ -1,0 +1,17 @@
+{
+  "name": "Arabtaku",
+  "slug": "arabtaku",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.arabtakutr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Arabtaku",
+      "lang": "ar",
+      "baseUrl": "https://arabtaku.com",
+      "versionId": 2
+    }
+  ]
+}

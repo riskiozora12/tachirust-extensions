@@ -1,0 +1,17 @@
+{
+  "name": "Goon Scans",
+  "slug": "goonscans",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.goonscanstr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Goon Scans",
+      "lang": "ar",
+      "baseUrl": "https://goonscans.org",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "XArt Hunter",
+  "slug": "xarthunter",
+  "pkg": "eu.kanade.tachiyomi.extension.all.xarthuntertr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "XArt Hunter",
+      "lang": "all",
+      "baseUrl": "https://www.xarthunter.com",
+      "versionId": 2
+    }
+  ]
+}

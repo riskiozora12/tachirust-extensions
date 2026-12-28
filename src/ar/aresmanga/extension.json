@@ -1,0 +1,17 @@
+{
+  "name": "ARESManga",
+  "slug": "aresmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.aresmangatr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "ARESManga",
+      "lang": "ar",
+      "baseUrl": "https://fl-ares.com",
+      "versionId": 2
+    }
+  ]
+}

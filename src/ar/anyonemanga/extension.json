@@ -1,0 +1,17 @@
+{
+  "name": "Anyone Manga",
+  "slug": "anyonemanga",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.anyonemangatr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Anyone Manga",
+      "lang": "ar",
+      "baseUrl": "https://anyonemanga.com",
+      "versionId": 2
+    }
+  ]
+}

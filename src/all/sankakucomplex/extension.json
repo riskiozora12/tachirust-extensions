@@ -1,0 +1,17 @@
+{
+  "name": "Sankaku Complex",
+  "slug": "sankakucomplex",
+  "pkg": "eu.kanade.tachiyomi.extension.all.sankakucomplextr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Sankaku Complex",
+      "lang": "all",
+      "baseUrl": "https://sankaku.app",
+      "versionId": 2
+    }
+  ]
+}

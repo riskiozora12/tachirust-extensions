@@ -1,0 +1,17 @@
+{
+  "name": "Niji Translations",
+  "slug": "nijitranslations",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.nijitranslationstr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Niji Translations",
+      "lang": "ar",
+      "baseUrl": "https://niji-translations.com",
+      "versionId": 2
+    }
+  ]
+}

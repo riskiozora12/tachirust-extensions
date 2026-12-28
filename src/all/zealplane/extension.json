@@ -1,0 +1,17 @@
+{
+  "name": "ZealPlane",
+  "slug": "zealplane",
+  "pkg": "eu.kanade.tachiyomi.extension.all.zealplanetr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "ZealPlane",
+      "lang": "all",
+      "baseUrl": "https://www.zealplane.com",
+      "versionId": 2
+    }
+  ]
+}

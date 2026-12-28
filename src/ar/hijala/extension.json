@@ -1,0 +1,17 @@
+{
+  "name": "Hijala",
+  "slug": "hijala",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.hijalatr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Hijala",
+      "lang": "ar",
+      "baseUrl": "https://hijala.com",
+      "versionId": 2
+    }
+  ]
+}

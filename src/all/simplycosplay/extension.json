@@ -1,0 +1,17 @@
+{
+  "name": "Simply Cosplay",
+  "slug": "simplycosplay",
+  "pkg": "eu.kanade.tachiyomi.extension.all.simplycosplaytr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Simply Cosplay",
+      "lang": "all",
+      "baseUrl": "https://www.simply-cosplay.com",
+      "versionId": 2
+    }
+  ]
+}

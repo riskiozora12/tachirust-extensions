@@ -1,0 +1,17 @@
+{
+  "name": "SxyPix",
+  "slug": "sxypix",
+  "pkg": "eu.kanade.tachiyomi.extension.all.sxypixtr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "SxyPix",
+      "lang": "all",
+      "baseUrl": "https://www.sxypix.com",
+      "versionId": 2
+    }
+  ]
+}

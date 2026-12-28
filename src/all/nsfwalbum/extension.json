@@ -1,0 +1,17 @@
+{
+  "name": "NSFWalbum",
+  "slug": "nsfwalbum",
+  "pkg": "eu.kanade.tachiyomi.extension.all.nsfwalbumtr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "NSFWalbum",
+      "lang": "all",
+      "baseUrl": "https://nsfwalbum.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Azora",
+  "slug": "azora",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.azoratr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Azora",
+      "lang": "ar",
+      "baseUrl": "https://azorafly.com",
+      "versionId": 2
+    }
+  ]
+}

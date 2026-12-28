@@ -1,0 +1,17 @@
+{
+  "name": "ArbxComix",
+  "slug": "arbxcomix",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.arbxcomixtr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "ArbxComix",
+      "lang": "ar",
+      "baseUrl": "https://arbxcomix.com",
+      "versionId": 2
+    }
+  ]
+}

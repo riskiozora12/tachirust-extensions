@@ -1,0 +1,17 @@
+{
+  "name": "Project Suki",
+  "slug": "projectsuki",
+  "pkg": "eu.kanade.tachiyomi.extension.all.projectsukitr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Project Suki",
+      "lang": "all",
+      "baseUrl": "https://projectsuki.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "ComicsGate",
+  "slug": "comicsgate",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.comicsgatetr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "ComicsGate",
+      "lang": "ar",
+      "baseUrl": "https://www.comicsgate.net",
+      "versionId": 2
+    }
+  ]
+}

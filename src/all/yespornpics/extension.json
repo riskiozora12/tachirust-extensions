@@ -1,0 +1,17 @@
+{
+  "name": "YesPornPics",
+  "slug": "yespornpics",
+  "pkg": "eu.kanade.tachiyomi.extension.all.yespornpicstr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "YesPornPics",
+      "lang": "all",
+      "baseUrl": "https://yespornpics.com",
+      "versionId": 2
+    }
+  ]
+}

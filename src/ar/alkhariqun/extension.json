@@ -1,0 +1,17 @@
+{
+  "name": "Alkhariqun",
+  "slug": "alkhariqun",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.alkhariquntr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Alkhariqun",
+      "lang": "ar",
+      "baseUrl": "https://skrolls.alkhariqun.com",
+      "versionId": 2
+    }
+  ]
+}

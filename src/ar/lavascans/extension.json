@@ -1,0 +1,17 @@
+{
+  "name": "Lava Scans",
+  "slug": "lavascans",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.lavascanstr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Lava Scans",
+      "lang": "ar",
+      "baseUrl": "https://lavascans.com",
+      "versionId": 2
+    }
+  ]
+}

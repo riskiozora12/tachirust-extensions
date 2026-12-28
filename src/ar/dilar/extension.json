@@ -1,0 +1,17 @@
+{
+  "name": "Dilar",
+  "slug": "dilar",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.dilartr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Dilar",
+      "lang": "ar",
+      "baseUrl": "https://dilar.tube",
+      "versionId": 2
+    }
+  ]
+}

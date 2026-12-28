@@ -1,0 +1,17 @@
+{
+  "name": "Murim",
+  "slug": "murim",
+  "pkg": "eu.kanade.tachiyomi.extension.ar.murimtr",
+  "lang": "ar",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Murim",
+      "lang": "ar",
+      "baseUrl": "https://murim-manga.blogspot.com",
+      "versionId": 2
+    }
+  ]
+}
