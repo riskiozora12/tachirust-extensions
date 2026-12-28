@@ -1276,7 +1276,6 @@ its respective owners; takedown requests via GitHub issues.
 | NamiComi | id | SAFE | https://namicomi.com |
 | Ngomik (unoriginal) | id | SAFE | https://02.ngomik.cc |
 | PandaChaika | id | NSFW | https://panda.chaika.moe |
-| Pramramadhan | id | MIXED | https://01.pramramadhan.my.id |
 | Say Comics | id | MIXED | https://saycomic.com |
 | SayManhwa | id | MIXED | https://saymanhwa.net |
 | Swarm | id | MIXED | https://swarm.ws |
