@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.ptbr.fsicomicstr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.fsicomics.FsiComicsSource
 
-/** FSI Comics (pt-BR): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Fsicomics : GenericEnSource("FSI Comics", "https://pt.fsicomics.com", "pt-BR")
+/** FSI Comics (pt-BR): dedicated parser lib-multisrc/fsicomics
+ * since 29 Dec 2026 (generic engine probed /series/ -> 404).
+ * Own icon. */
+class Fsicomics : FsiComicsSource("https://pt.fsicomics.com", "pt-BR")

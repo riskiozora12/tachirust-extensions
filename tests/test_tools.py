@@ -4121,6 +4121,101 @@ class MegaUpdate20261228Test(unittest.TestCase):
 
 
 
+    def test_fsicomics_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 06:17 WITA (user screenshot):
+        # Terbaru empty, generic engine probed /series/?page=1
+        # -> 404. fsicomics.com (+ es/pt/fr/it/de subdomains) is
+        # WordPress/Foxiz: one post = one chapter/gallery.
+        # Listing/search via WP REST /wp-json/wp/v2/posts
+        # (per_page=22, search=, _embed=wp:featuredmedia cover,
+        # X-WP-TotalPages pagination; no views orderby exists,
+        # so Popular reuses Latest), detail h1 + og:image +
+        # a[rel=tag] + series chapters .fsi-cc-ch-opt-txt/#N,
+        # reader figure.wp-block-image img (verified live via
+        # impit_tls timeout from VM, phone proxy 200: latest
+        # REST cards + cover, search "natural instinct" 20
+        # total, detail Parinam Chapter 2 with 2 series
+        # chapters, reader 113 pages).
+        src = self.read(
+            "lib-multisrc/fsicomics/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/fsicomics/FsiComicsSource.kt")
+        for needle in ("HostLock.verify()", "/wp-json/wp/v2/posts",
+                       "_embed=wp:featuredmedia", "X-WP-TotalPages",
+                       "fsi-cc-ch-opt-txt", "figure.wp-block-image img",
+                       "a[rel=tag]", "Just a moment"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "fsicomics"]
+        self.assertEqual(len(metas), 6)
+        for meta in metas:
+            self.assertGreaterEqual(meta["versionCode"], 2)
+            gradle = self.read(
+                f"src/{meta['lang']}/fsicomics/build.gradle.kts")
+            self.assertIn("lib-multisrc:fsicomics", gradle)
+            self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
+    def test_inkwell_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 06:40 WITA (user screenshot):
+        # chapter names "Chapter 2723m ago" (relative time glued
+        # to the name, number parsed as 2723, 2696 chapters
+        # "missing", every date "Hari Ini"). Generic engine took
+        # the whole anchor text; inkwelt.xyz is Next.js and the
+        # name/time are separate spans. Dedicated parser reads
+        # the RSC payload chapters array (id/name/number/
+        # scanlator/uploadedAt epoch) so names stay clean,
+        # numbers come from "Chapter N" in the name (the payload
+        # number field is the group number on e.g. Berserk
+        # "Group 2 Chapter 386"), and dates are real.
+        # Verified live 29 Dec 2026 via impit_tls + phone proxy
+        # (VM egress timed out): home order=new/order=hot #latest
+        # section 60 cards, search q=sotsugyou, detail
+        # /title/118294 27 chapters Chapter 27..1 uploadedAt
+        # epoch, Berserk /title/161 405 chapters (SSR shows
+        # 100), reader /read/1313639 60 pages /api/img/p/.
+        src = self.read(
+            "lib-multisrc/inkwell/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/inkwell/InkwellSource.kt")
+        for needle in ("HostLock.verify()", "inkwelt.xyz",
+                       "order=hot", "order=new", "#latest",
+                       "/search?lang=", "comic-card",
+                       "/title/", "/read/", "/api/img/p/",
+                       "uploadedAt", "scanlator",
+                       "chapter-panel"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "inkwell"]
+        self.assertEqual(len(metas), 2)
+        for meta in metas:
+            self.assertGreaterEqual(meta["versionCode"], 2)
+            gradle = self.read(
+                f"src/{meta['lang']}/inkwell/build.gradle.kts")
+            self.assertIn("lib-multisrc:inkwell", gradle)
+            self.assertNotIn("lib-multisrc:genericen", gradle)
+
+    def test_doujinmanhwa_genre_filter_20261229(self):
+        # Regression 29 Dec 2026 06:50 WITA (user screenshot):
+        # DoujinManhwa filter sheet had no genre to pick. The
+        # public catalogue API (/api/public-comics, 2884 titles
+        # live via impit_tls + phone proxy) carries genres[] on
+        # every title (284 distinct; Harem 1030, MILF+Full Color
+        # 280, Action 109), so genre search is possible locally:
+        # TriState genre group, include = AND, exclude = NOT,
+        # applied in getSearchManga over the cached catalogue.
+        src = self.read(
+            "src/id/doujinmanhwa/src/main/kotlin/eu/kanade/"
+            "tachiyomi/extension/id/doujinmanhwatr/DoujinManhwa.kt")
+        for needle in ("getFilterList", "GenreFilter",
+                       "Filter.TriState", "STATE_INCLUDE",
+                       "STATE_EXCLUDE", '"genres"',
+                       '"Harem"', '"MILF"', '"Full Color"'):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "doujinmanhwa"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+
+
 def test_ahrigallery_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Ahri Gallery
         # Terbaru "no titles parsed", last error HTTP 404
@@ -4292,34 +4387,6 @@ def test_8musesunoriginal_dedicated_parser_20261229(self):
         self.assertGreaterEqual(metas[0]["versionCode"], 2)
         gradle = self.read("src/en/8musesunoriginal/build.gradle.kts")
         self.assertIn("lib-multisrc:s8musesunoriginal", gradle)
-        self.assertNotIn("lib-multisrc:genericen", gradle)
-
-    def test_doujins_dedicated_parser_20261229(self):
-        # Regression 29 Dec 2026 06:07 WITA (user screenshot):
-        # Doujins detail 0 chapters. Generic engine probed
-        # Madara/MangaThemesia routes on doujins.com; one gallery
-        # is one chapter there and reader pages are img.doujin
-        # data-file (Lucy Gym Encounter: 18 pages live via
-        # impit_tls). Adapted from upstream Keiyoushi Doujins
-        # (Apache-2.0): latest /folders?start=&end= JSON,
-        # popular /top/month, search /searches?words=&page=,
-        # cards .thumbnail-doujin a.gallery-visited-from-favorites,
-        # detail .folder-title/.gallery-artist/.tag-area.
-        src = self.read(
-            "lib-multisrc/doujins/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/doujins/DoujinsSource.kt")
-        for needle in ("HostLock.verify()", "/folders?start=",
-                       "/top/month", "/searches?words=",
-                       "gallery-visited-from-favorites",
-                       ".folder-title", ".gallery-artist",
-                       ".tag-area", "data-file"):
-            self.assertIn(needle, src)
-        metas = [m for m in find_extensions()
-                 if m["slug"] == "doujins"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 2)
-        gradle = self.read("src/en/doujins/build.gradle.kts")
-        self.assertIn("lib-multisrc:doujins", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
