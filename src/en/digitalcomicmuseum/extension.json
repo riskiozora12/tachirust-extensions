@@ -1,0 +1,17 @@
+{
+  "name": "Digital Comic Museum",
+  "slug": "digitalcomicmuseum",
+  "pkg": "eu.kanade.tachiyomi.extension.en.digitalcomicmuseumtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Digital Comic Museum",
+      "lang": "en",
+      "baseUrl": "https://digitalcomicmuseum.com",
+      "versionId": 2
+    }
+  ]
+}

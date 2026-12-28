@@ -1,0 +1,17 @@
+{
+  "name": "Comix",
+  "slug": "comix",
+  "pkg": "eu.kanade.tachiyomi.extension.en.comixtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Comix",
+      "lang": "en",
+      "baseUrl": "https://comix.li",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Dark Legacy Comics",
+  "slug": "darklegacycomics",
+  "pkg": "eu.kanade.tachiyomi.extension.en.darklegacycomicstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Dark Legacy Comics",
+      "lang": "en",
+      "baseUrl": "https://www.darklegacycomics.com",
+      "versionId": 2
+    }
+  ]
+}

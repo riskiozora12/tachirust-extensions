@@ -1,0 +1,17 @@
+{
+  "name": "Clown Corps",
+  "slug": "clowncorps",
+  "pkg": "eu.kanade.tachiyomi.extension.en.clowncorpstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Clown Corps",
+      "lang": "en",
+      "baseUrl": "https://clowncorps.net",
+      "versionId": 2
+    }
+  ]
+}

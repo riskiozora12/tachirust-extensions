@@ -67,3 +67,12 @@ dependencies {
 tasks.withType<KotlinCompile>().configureEach {
     compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
 }
+
+// Icon generated at build time from icon.png (all-languages batch).
+val generateIcon = tasks.register<Copy>("generateIcon") {
+    from("icon.png")
+    into(layout.buildDirectory.dir("generated/iconRes/mipmap-xxxhdpi"))
+    rename { "ic_launcher.png" }
+}
+android.sourceSets.getByName("main").res.srcDir(layout.buildDirectory.dir("generated/iconRes"))
+tasks.named("preBuild") { dependsOn(generateIcon) }

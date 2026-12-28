@@ -1,0 +1,17 @@
+{
+  "name": "Coffee Manga (Unoriginal)",
+  "slug": "coffeemangaunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.en.coffeemangaunoriginaltr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Coffee Manga (Unoriginal)",
+      "lang": "en",
+      "baseUrl": "https://coffeemanga.net",
+      "versionId": 2
+    }
+  ]
+}

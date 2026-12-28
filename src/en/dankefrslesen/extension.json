@@ -1,0 +1,17 @@
+{
+  "name": "Danke f\u00fcrs Lesen",
+  "slug": "dankefrslesen",
+  "pkg": "eu.kanade.tachiyomi.extension.en.dankefrslesentr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Danke f\u00fcrs Lesen",
+      "lang": "en",
+      "baseUrl": "https://danke.moe",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Elan School",
+  "slug": "elanschool",
+  "pkg": "eu.kanade.tachiyomi.extension.en.elanschooltr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Elan School",
+      "lang": "en",
+      "baseUrl": "https://elan.school",
+      "versionId": 2
+    }
+  ]
+}

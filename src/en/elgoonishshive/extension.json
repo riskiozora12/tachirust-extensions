@@ -1,0 +1,17 @@
+{
+  "name": "El Goonish Shive",
+  "slug": "elgoonishshive",
+  "pkg": "eu.kanade.tachiyomi.extension.en.elgoonishshivetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "El Goonish Shive",
+      "lang": "en",
+      "baseUrl": "https://www.egscomics.com",
+      "versionId": 2
+    }
+  ]
+}

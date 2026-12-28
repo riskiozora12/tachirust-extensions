@@ -1,0 +1,17 @@
+{
+  "name": "Collected Curios",
+  "slug": "collectedcurios",
+  "pkg": "eu.kanade.tachiyomi.extension.en.collectedcuriostr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Collected Curios",
+      "lang": "en",
+      "baseUrl": "https://www.collectedcurios.com",
+      "versionId": 2
+    }
+  ]
+}

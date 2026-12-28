@@ -1,0 +1,17 @@
+{
+  "name": "Comics Kingdom",
+  "slug": "comicskingdom",
+  "pkg": "eu.kanade.tachiyomi.extension.en.comicskingdomtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Comics Kingdom",
+      "lang": "en",
+      "baseUrl": "https://wp.comicskingdom.com",
+      "versionId": 2
+    }
+  ]
+}

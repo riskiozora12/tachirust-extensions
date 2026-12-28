@@ -1,0 +1,17 @@
+{
+  "name": "ComicLand",
+  "slug": "comicland",
+  "pkg": "eu.kanade.tachiyomi.extension.en.comiclandtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "ComicLand",
+      "lang": "en",
+      "baseUrl": "https://comicland.org",
+      "versionId": 2
+    }
+  ]
+}

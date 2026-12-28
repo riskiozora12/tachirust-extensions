@@ -1,0 +1,17 @@
+{
+  "name": "Eggporncomics",
+  "slug": "eggporncomics",
+  "pkg": "eu.kanade.tachiyomi.extension.en.eggporncomicstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Eggporncomics",
+      "lang": "en",
+      "baseUrl": "https://eggporncomics.com",
+      "versionId": 2
+    }
+  ]
+}

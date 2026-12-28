@@ -1,0 +1,17 @@
+{
+  "name": "Diva Scans",
+  "slug": "divascans",
+  "pkg": "eu.kanade.tachiyomi.extension.en.divascanstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Diva Scans",
+      "lang": "en",
+      "baseUrl": "https://divascans.org",
+      "versionId": 2
+    }
+  ]
+}

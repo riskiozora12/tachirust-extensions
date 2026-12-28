@@ -1,0 +1,17 @@
+{
+  "name": "Dream-Manga",
+  "slug": "dreammanga",
+  "pkg": "eu.kanade.tachiyomi.extension.en.dreammangatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Dream-Manga",
+      "lang": "en",
+      "baseUrl": "https://dream-manga.com",
+      "versionId": 2
+    }
+  ]
+}

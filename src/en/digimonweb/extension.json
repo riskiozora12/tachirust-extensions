@@ -1,0 +1,17 @@
+{
+  "name": "Digimon Web",
+  "slug": "digimonweb",
+  "pkg": "eu.kanade.tachiyomi.extension.en.digimonwebtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Digimon Web",
+      "lang": "en",
+      "baseUrl": "https://digimon.net",
+      "versionId": 2
+    }
+  ]
+}

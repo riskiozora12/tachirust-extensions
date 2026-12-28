@@ -1,0 +1,17 @@
+{
+  "name": "Ero18x",
+  "slug": "ero18x",
+  "pkg": "eu.kanade.tachiyomi.extension.en.ero18xtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Ero18x",
+      "lang": "en",
+      "baseUrl": "https://ero18x.com",
+      "versionId": 2
+    }
+  ]
+}

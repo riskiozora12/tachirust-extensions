@@ -1,0 +1,17 @@
+{
+  "name": "Erofus",
+  "slug": "erofus",
+  "pkg": "eu.kanade.tachiyomi.extension.en.erofustr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Erofus",
+      "lang": "en",
+      "baseUrl": "https://www.erofus.com",
+      "versionId": 2
+    }
+  ]
+}

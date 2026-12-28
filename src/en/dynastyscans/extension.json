@@ -1,0 +1,17 @@
+{
+  "name": "Dynasty Scans",
+  "slug": "dynastyscans",
+  "pkg": "eu.kanade.tachiyomi.extension.en.dynastyscanstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Dynasty Scans",
+      "lang": "en",
+      "baseUrl": "https://dynasty-scans.com",
+      "versionId": 2
+    }
+  ]
+}

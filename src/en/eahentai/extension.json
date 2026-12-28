@@ -1,0 +1,17 @@
+{
+  "name": "EAHentai",
+  "slug": "eahentai",
+  "pkg": "eu.kanade.tachiyomi.extension.en.eahentaitr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "EAHentai",
+      "lang": "en",
+      "baseUrl": "https://eahentai.com",
+      "versionId": 2
+    }
+  ]
+}
