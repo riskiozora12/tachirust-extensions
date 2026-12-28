@@ -4119,34 +4119,6 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("lib-multisrc:decadencescans", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
-    def test_kombatch_genre_chips_split_20261229(self):
-        # Regression 29 Dec 2026 06:34 WITA (user screenshot):
-        # detail genres merged into one chip
-        # "Adult,Ahegao,Femdom,..." plus a useless "N/A" chip.
-        # The kumapoi.cc API returns genres comma-joined with NO
-        # space after the comma (verified live via impit_tls +
-        # phone proxy: /api/series/dosukebe-bijin-yonshimai-
-        # harem-ni-youkoso genres="Adult,Ahegao,Femdom,Harem,
-        # Mature,Romance,School Girl,Threesome", type=Doujinshi,
-        # released=N/A, 6 chapters; latest 30 items/169 pages,
-        # search Dosukebe 30, reader ch.6 = 27 images). The app
-        # splits genre chips on ", ", so the parser must split
-        # on "," itself, trim, drop blanks/"N/A", dedupe, and
-        # rejoin with ", " in both list and detail.
-        src = self.read(
-            "src/id/kombatch/src/main/kotlin/eu/kanade/tachiyomi/"
-            "extension/id/kombatchtr/Kombatch.kt")
-        for needle in ("genreChips(", 'split(",")',
-                       'joinToString(", ")'):
-            self.assertIn(needle, src)
-        self.assertNotIn(
-            'listOf(item.optText("genres")', src)
-        self.assertNotIn(
-            'series.optText("genres").orEmpty(),', src)
-        metas = [m for m in find_extensions()
-                 if m["slug"] == "kombatch"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 6)
 
 
 def test_ahrigallery_dedicated_parser_20261228(self):
@@ -4409,4 +4381,92 @@ if __name__ == "__main__":
         self.assertGreaterEqual(metas[0]["versionCode"], 2)
         gradle = self.read("src/en/dreammanga/build.gradle.kts")
         self.assertIn("lib-multisrc:dreammanga", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+    def test_kombatch_genre_chips_split_20261229(self):
+        # Regression 29 Dec 2026 06:34 WITA (user screenshot):
+        # detail genres merged into one chip
+        # "Adult,Ahegao,Femdom,..." plus a useless "N/A" chip.
+        # The kumapoi.cc API returns genres comma-joined with NO
+        # space after the comma (verified live via impit_tls +
+        # phone proxy: /api/series/dosukebe-bijin-yonshimai-
+        # harem-ni-youkoso genres="Adult,Ahegao,Femdom,Harem,
+        # Mature,Romance,School Girl,Threesome", type=Doujinshi,
+        # released=N/A, 6 chapters; latest 30 items/169 pages,
+        # search Dosukebe 30, reader ch.6 = 27 images). The app
+        # splits genre chips on ", ", so the parser must split
+        # on "," itself, trim, drop blanks/"N/A", dedupe, and
+        # rejoin with ", " in both list and detail.
+        src = self.read(
+            "src/id/kombatch/src/main/kotlin/eu/kanade/tachiyomi/"
+            "extension/id/kombatchtr/Kombatch.kt")
+        for needle in ("genreChips(", 'split(",")',
+                       'joinToString(", ")'):
+            self.assertIn(needle, src)
+        self.assertNotIn(
+            'listOf(item.optText("genres")', src)
+        self.assertNotIn(
+            'series.optText("genres").orEmpty(),', src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "kombatch"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 6)
+
+
+    def test_emaqi_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 06:11 WITA (user screenshot):
+        # detail showed "no chapters found". emaqi.com is an
+        # official Next.js store; generic engine found no chapter
+        # links because volumes/chapters live only in the escaped
+        # RSC payload ("volumes":[...],"chapters":[...]).
+        # Live via impit_tls + phone proxy: /top/ranking popular,
+        # /top/new latest (164 cards), /search?q=knight (40),
+        # screenshot title 3 volumes, EXCEL SAGA 144 chapters
+        # (1-3 free). Web reader needs login/Premium/app, so
+        # locked entries are marked and reader errors honestly.
+        src = self.read(
+            "lib-multisrc/emaqi/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/emaqi/EmaqiSource.kt")
+        for needle in ("HostLock.verify()", "/top/ranking",
+                       "/top/new", "/search?q=",
+                       "a[href^=/manga/]", "_next/image",
+                       "volumes", "chapters", "chapterNumber",
+                       "volumeNumber", "WebView"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "emaqi"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/emaqi/build.gradle.kts")
+        self.assertIn("lib-multisrc:emaqi", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+    def test_doujinioj18_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 06:06 WITA (user screenshot):
+        # Terbaru empty, generic engine probing WordPress URLs.
+        # doujin.io is a Laravel + Vue SPA (empty shell); API read
+        # from site JS chunks and verified live: popular GET
+        # /api/mangas/popular (10), latest POST /api/mangas/newest
+        # {limit:20,offset} (20), search POST /api/mangas/search
+        # (3 for "trolls"), detail /api/mangas/<optimus_id>,
+        # chapters /api/chapters?manga_id= (1 chapter, 69 pages).
+        # Reader manifest is 401 for guests ("Join to Read" free
+        # login), so it errors honestly asking WebView login and
+        # parses readingOrder when logged in. POSTs need the
+        # Laravel CSRF token (X-CSRF-TOKEN, 419 refresh once).
+        src = self.read(
+            "lib-multisrc/doujinioj18/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/doujinioj18/DoujinIoJ18Source.kt")
+        for needle in ("HostLock.verify()", "/api/mangas/popular",
+                       "/api/mangas/newest", "/api/mangas/search",
+                       "/api/chapters?manga_id=", "/manifest",
+                       "X-CSRF-TOKEN", "HTTP 419", "HTTP 401",
+                       "optimus_id", "readingOrder", "WebView"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "doujinioj18"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/doujinioj18/build.gradle.kts")
+        self.assertIn("lib-multisrc:doujinioj18", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)

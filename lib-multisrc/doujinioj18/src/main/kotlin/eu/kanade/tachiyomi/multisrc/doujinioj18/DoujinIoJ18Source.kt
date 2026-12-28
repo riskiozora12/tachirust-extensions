@@ -1,0 +1,338 @@
+package eu.kanade.tachiyomi.multisrc.doujinioj18
+
+import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
+import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
+import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.network.POST
+import eu.kanade.tachiyomi.source.model.FilterList
+import eu.kanade.tachiyomi.source.model.MangasPage
+import eu.kanade.tachiyomi.source.model.Page
+import eu.kanade.tachiyomi.source.model.SChapter
+import eu.kanade.tachiyomi.source.model.SManga
+import eu.kanade.tachiyomi.source.model.SMangaUpdate
+import eu.kanade.tachiyomi.source.online.HttpSource
+import okhttp3.Headers
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.IOException
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
+
+/**
+ * Doujin.io - J18 (https://doujin.io) dedicated parser,
+ * 29 Dec 2026.
+ *
+ * User screenshot: Terbaru empty, generic engine probing
+ * Madara/MangaThemesia URLs. doujin.io is a Laravel + Vue SPA
+ * (empty <user-app/> shell, no cards in HTML); its JSON API was
+ * read from the site JS chunks and verified live 29 Dec 2026
+ * (skill impit_tls + session probe):
+ *  - Popular: GET /api/mangas/popular -> {data:[10 items]}
+ *    (one page only, "Popular This Week" on the home page).
+ *  - Latest: POST /api/mangas/newest {limit, offset} ->
+ *    {data:[items]}; the home store pages limit=5/offset+=5,
+ *    limit=20 verified live (20 items).
+ *  - Search: POST /api/mangas/search {keyword, tags:[],
+ *    page, sort:"published_at", sort_dir:"desc"} ->
+ *    {data:{current_page,last_page,per_page:10,data:[items]}}.
+ *  - Detail: GET /api/mangas/<optimus_id> -> {data:{title,
+ *    slug, description, subtitle, thumb, creator_name,
+ *    tags[{name}]}}.
+ *  - Chapters: GET /api/chapters?manga_id=<optimus_id> ->
+ *    {data:[{chapter_name, chapter_order, page_count,
+ *    optimus_id, manga_optimus_id, published_at}]}.
+ *  - Reader: GET /api/mangas/<manga>/<chapter>/manifest is
+ *    the XBReader WebPub manifest; guests get HTTP 401
+ *    {"message":"Unauthenticated."} (verified live) because
+ *    the site is "Join to Read (It's Free)". When the user is
+ *    logged in via WebView the manifest readingOrder hrefs
+ *    are returned as pages; otherwise an honest login error
+ *    is shown. Login itself is never automated.
+ * POSTs need the Laravel CSRF token from the home page meta
+ * (X-CSRF-TOKEN header; 419 = token stale, refreshed once).
+ * Item identity is optimus_id; manga URL keeps the site
+ * route /manga/<optimus_id>/<slug>.
+ * No desktop UA override: the app/WebView mobile UA stays,
+ * so a WebView login session remains valid for requests.
+ * versionId = 2, host-locked, own icon.
+ */
+open class DoujinIoJ18Source : HttpSource() {
+    init { HostLock.verify() }
+
+    override val name = "Doujin.io - J18"
+    override val baseUrl = "https://doujin.io"
+    override val lang = "en"
+    override val supportsLatest = true
+    override val versionId = 2
+
+    private var csrfToken: String? = null
+
+    override fun headersBuilder(): Headers.Builder = super.headersBuilder()
+        .set("Referer", "$baseUrl/")
+        .set("Accept", "application/json")
+        .set("X-Requested-With", "XMLHttpRequest")
+
+    override suspend fun getPopularManga(page: Int): MangasPage {
+        if (page > 1) return MangasPage(emptyList(), false)
+        val json = fetchJson("$baseUrl/api/mangas/popular")
+        val mangas = parseList(json.optJSONArray("data"))
+        if (mangas.isEmpty()) throw emptyError("Populer")
+        return MangasPage(mangas, false)
+    }
+
+    override suspend fun getLatestUpdates(page: Int): MangasPage {
+        val body = JSONObject()
+            .put("limit", LATEST_LIMIT)
+            .put("offset", (page - 1) * LATEST_LIMIT)
+        val json = postJson("$baseUrl/api/mangas/newest", body)
+        val mangas = parseList(json.optJSONArray("data"))
+        if (mangas.isEmpty()) {
+            if (page == 1) throw emptyError("Terbaru")
+            return MangasPage(emptyList(), false)
+        }
+        return MangasPage(mangas, mangas.size >= LATEST_LIMIT)
+    }
+
+    override suspend fun getSearchManga(
+        page: Int,
+        query: String,
+        filters: FilterList,
+    ): MangasPage {
+        val body = JSONObject()
+            .put("keyword", query.trim())
+            .put("tags", JSONArray())
+            .put("page", page)
+            .put("sort", "published_at")
+            .put("sort_dir", "desc")
+        val json = postJson("$baseUrl/api/mangas/search", body)
+        val data = json.optJSONObject("data")
+        val mangas = parseList(data?.optJSONArray("data"))
+        if (mangas.isEmpty()) {
+            if (page == 1) {
+                throw IOException(
+                    "Tidak ada hasil / no results — $name: ${query.trim()}",
+                )
+            }
+            return MangasPage(emptyList(), false)
+        }
+        val lastPage = data?.optInt("last_page", page) ?: page
+        return MangasPage(mangas, page < lastPage)
+    }
+
+    private fun parseList(items: JSONArray?): List<SManga> {
+        if (items == null) return emptyList()
+        return (0 until items.length()).mapNotNull { index ->
+            val item = items.optJSONObject(index) ?: return@mapNotNull null
+            val id = item.optLong("optimus_id", 0L).takeIf { it > 0 }
+                ?: return@mapNotNull null
+            val title = item.optText("title") ?: return@mapNotNull null
+            val slug = item.optText("slug")
+            SManga.create().also { manga ->
+                manga.title = title
+                manga.url = if (slug != null) "/manga/$id/$slug" else "/manga/$id"
+                manga.thumbnail_url = item.optText("thumb")
+                manga.author = item.optText("creator_name")
+            }
+        }.distinctBy { it.url }
+    }
+
+    override suspend fun getMangaUpdate(
+        manga: SManga,
+        chapters: List<SChapter>,
+        fetchDetails: Boolean,
+        fetchChapters: Boolean,
+    ): SMangaUpdate {
+        if (!fetchDetails && !fetchChapters) return SMangaUpdate(manga, chapters)
+        val mangaId = mangaIdFromUrl(manga.url)
+        val details = if (fetchDetails) {
+            val json = fetchJson("$baseUrl/api/mangas/$mangaId")
+            val data = json.optJSONObject("data")
+                ?: throw IOException("Judul tidak ditemukan / not found — ${manga.url}")
+            SManga.create().also { created ->
+                created.url = manga.url
+                created.title = data.optText("title") ?: manga.title
+                created.thumbnail_url = data.optText("thumb")
+                    ?: manga.thumbnail_url
+                created.author = data.optText("creator_name")
+                created.artist = data.optText("creator_name")
+                val tags = data.optJSONArray("tags")
+                created.genre = if (tags == null) {
+                    null
+                } else {
+                    (0 until tags.length()).mapNotNull { index ->
+                        tags.optJSONObject(index)?.optText("name")
+                    }.distinct().joinToString().takeIf { it.isNotBlank() }
+                }
+                created.description = listOfNotNull(
+                    data.optText("subtitle"),
+                    data.optText("description"),
+                ).joinToString("\n\n").takeIf { it.isNotBlank() }
+                created.status = SManga.UNKNOWN
+            }
+        } else {
+            manga
+        }
+        val chapterList = if (fetchChapters) {
+            val json = fetchJson("$baseUrl/api/chapters?manga_id=$mangaId")
+            val items = json.optJSONArray("data")
+            val parsed = if (items == null) {
+                emptyList()
+            } else {
+                (0 until items.length()).mapNotNull { index ->
+                    val item = items.optJSONObject(index)
+                        ?: return@mapNotNull null
+                    val chapterId = item.optLong("optimus_id", 0L)
+                        .takeIf { it > 0 } ?: return@mapNotNull null
+                    val ownerId = item.optLong("manga_optimus_id", 0L)
+                        .takeIf { it > 0 } ?: mangaId
+                    val order = item.optInt("chapter_order", index)
+                    SChapter.create().also { chapter ->
+                        chapter.url = "/manga/$ownerId/chapter/$chapterId"
+                        chapter.name = item.optText("chapter_name")
+                            ?: "Chapter ${order + 1}"
+                        chapter.chapter_number = (order + 1).toFloat()
+                        chapter.date_upload =
+                            parseDate(item.optText("published_at"))
+                    }
+                }
+            }
+            parsed.sortedByDescending { it.chapter_number }
+        } else {
+            chapters
+        }
+        return SMangaUpdate(details, chapterList)
+    }
+
+    override suspend fun getPageList(chapter: SChapter): List<Page> {
+        val segments = chapter.url.trim('/').split('/')
+        val mangaId = segments.getOrNull(1)?.toLongOrNull()
+        val chapterId = segments.getOrNull(3)?.toLongOrNull()
+        if (mangaId == null || chapterId == null) {
+            throw IOException("Bab tidak dikenal / unknown chapter — ${chapter.url}")
+        }
+        val manifestUrl = "$baseUrl/api/mangas/$mangaId/$chapterId/manifest"
+        val json = try {
+            fetchJson(manifestUrl)
+        } catch (e: IOException) {
+            if (e.message?.contains("HTTP 401") == true) {
+                throw IOException(
+                    "Situs minta login (gratis) / login required — " +
+                        "buka WebView, login dulu, lalu coba lagi: " +
+                        baseUrl + chapter.url,
+                )
+            }
+            throw e
+        }
+        val order = json.optJSONArray("readingOrder")
+            ?: json.optJSONArray("resources")
+        val images = if (order == null) {
+            emptyList()
+        } else {
+            (0 until order.length()).mapNotNull { index ->
+                val link = order.optJSONObject(index)
+                    ?: return@mapNotNull null
+                val href = link.optText("href") ?: return@mapNotNull null
+                val type = link.optText("type") ?: ""
+                if (type.isNotBlank() && !type.startsWith("image/")) {
+                    return@mapNotNull null
+                }
+                when {
+                    href.startsWith("http") -> href
+                    href.startsWith("/") -> baseUrl + href
+                    else -> "$baseUrl/$href"
+                }
+            }.distinct()
+        }
+        if (images.isEmpty()) {
+            throw IOException(
+                "Tidak ada halaman gambar / no page images — " +
+                    "buka di WebView: " + baseUrl + chapter.url,
+            )
+        }
+        return images.mapIndexed { index, imageUrl ->
+            Page(index, baseUrl + chapter.url, imageUrl)
+        }
+    }
+
+    override fun getMangaUrl(manga: SManga): String = baseUrl + manga.url
+    override fun getChapterUrl(chapter: SChapter): String = baseUrl + chapter.url
+
+    private fun mangaIdFromUrl(url: String): Long =
+        url.trim('/').split('/').getOrNull(1)?.toLongOrNull()
+            ?: throw IOException("Judul tidak dikenal / unknown title — $url")
+
+    private fun emptyError(what: String) = IOException(
+        "Tidak ada judul ditemukan / no titles parsed ($what) — $name",
+    )
+
+    private fun parseDate(value: String?): Long {
+        if (value.isNullOrBlank()) return 0L
+        val format = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US)
+        format.timeZone = TimeZone.getTimeZone("UTC")
+        return try {
+            format.parse(value.substringBefore('.'))?.time ?: 0L
+        } catch (e: Exception) {
+            0L
+        }
+    }
+
+    private suspend fun fetchCsrf(force: Boolean = false): String {
+        if (!force) csrfToken?.let { return it }
+        val html = client.newCall(
+            GET(
+                "$baseUrl/",
+                headersBuilder().set("Accept", "text/html").build(),
+            ),
+        ).awaitSuccessRetry().use { it.body.string() }
+        val token = CSRF_REGEX.find(html)?.groupValues?.getOrNull(1)
+            ?: throw IOException("CSRF token tidak ditemukan — $baseUrl/")
+        csrfToken = token
+        return token
+    }
+
+    private suspend fun postJson(url: String, body: JSONObject): JSONObject {
+        suspend fun attempt(forceCsrf: Boolean): JSONObject {
+            val requestHeaders = headersBuilder()
+                .set("X-CSRF-TOKEN", fetchCsrf(forceCsrf))
+                .build()
+            val text = client.newCall(
+                POST(url, requestHeaders, body.toString().toRequestBody(JSON_MEDIA)),
+            ).awaitSuccessRetry().use { it.body.string() }
+            return JSONObject(text)
+        }
+        return try {
+            attempt(false)
+        } catch (e: IOException) {
+            // Laravel 419 = CSRF token stale; refresh once, retry once.
+            if (e.message?.contains("HTTP 419") == true) {
+                csrfToken = null
+                attempt(true)
+            } else {
+                throw e
+            }
+        } catch (e: Exception) {
+            throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
+        }
+    }
+
+    private suspend fun fetchJson(url: String): JSONObject = try {
+        val body = client.newCall(GET(url, headers)).awaitSuccessRetry()
+            .use { it.body.string() }
+        JSONObject(body)
+    } catch (e: IOException) {
+        throw e
+    } catch (e: Exception) {
+        throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
+    }
+
+    companion object {
+        private const val LATEST_LIMIT = 20
+        private val JSON_MEDIA = "application/json".toMediaType()
+        private val CSRF_REGEX =
+            Regex("""name="csrf-token" content="([^"]+)"""")
+    }
+}
