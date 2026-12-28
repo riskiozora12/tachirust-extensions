@@ -104,7 +104,7 @@ class ToolsTest(unittest.TestCase):
         self.assertIn("admin-ajax.php", themesia)
         kuma = open(os.path.join(root, "src/id/kumopoi/src/main/kotlin/"
             "eu/kanade/tachiyomi/extension/id/kumopoitr/KumoPoi.kt")).read()
-        for needle in ("/api/latest", "/api/series/", "/api/read/", '"genre"'):
+        for needle in ("api.kumopoi.com/api/v1", "/comics", "/chapters?limit=", '"genre"'):
             self.assertIn(needle, kuma)
         slugs = {m["slug"] for m in find_extensions()}
         self.assertTrue({"astralscans", "kumopoi"} <= slugs)
