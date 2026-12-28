@@ -1407,5 +1407,35 @@ class MegaUpdate20261228Test(unittest.TestCase):
             self.assertNotIn("lib-multisrc:genericen", gradle, meta["lang"])
 
 
+    def test_ahrigallery_dedicated_parser_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): Ahri Gallery
+        # Terbaru "no titles parsed", last error HTTP 404 on the
+        # generic series-archive probe. ahri-gallery.com is a
+        # gallery site (route=comic/list, .gallery-group cards
+        # 100/page, route=comic/article&comic_id=&c_id= detail with
+        # tag table, route=comic/reader with Image_List/
+        # IMAGE_SERVER/IMAGE_FOLDER JS), not Madara/MangaThemesia.
+        # Search = search_key, popular = sort=fav, language per
+        # module via lang_filter cookie. One gallery = one chapter.
+        src = self.read(
+            "lib-multisrc/ahrigallery/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/ahrigallery/AhriGallerySource.kt")
+        for needle in ("HostLock.verify()", "route=comic/list",
+                       ".gallery-group", "search_key", "sort=fav",
+                       "lang_filter", "route=comic/reader",
+                       "Image_List", "IMAGE_SERVER", "IMAGE_FOLDER",
+                       "Gallery ("):
+            self.assertIn(needle, src)
+        self.assertNotIn("/series/", src)
+        metas = [m for m in find_extensions() if m["slug"] == "ahrigallery"]
+        self.assertEqual(len(metas), 16)
+        for meta in metas:
+            self.assertGreaterEqual(meta["versionCode"], 2, meta["lang"])
+            gradle = self.read(
+                f"src/{meta['lang']}/ahrigallery/build.gradle.kts")
+            self.assertIn("lib-multisrc:ahrigallery", gradle, meta["lang"])
+            self.assertNotIn("lib-multisrc:genericen", gradle, meta["lang"])
+
+
 if __name__ == "__main__":
     unittest.main()
