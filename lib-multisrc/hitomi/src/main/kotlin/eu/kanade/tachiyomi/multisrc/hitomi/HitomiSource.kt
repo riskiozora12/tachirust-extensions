@@ -124,7 +124,13 @@ abstract class HitomiSource(
         val clean = term.replace('_', ' ')
         val candidates = if (':' in clean) {
             val (area, value) = clean.split(':', limit = 2)
-            listOf("$area/${encodeTerm(value)}-$languageName.nozomi")
+            // female:/male: live under tag/ (tag/female:maid-...,
+            // verified 206; female/maid-... is 404, 29 Dec 2026).
+            if (area == "female" || area == "male") {
+                listOf("tag/$area:${encodeTerm(value)}-$languageName.nozomi")
+            } else {
+                listOf("$area/${encodeTerm(value)}-$languageName.nozomi")
+            }
         } else {
             listOf(
                 "tag/female:${encodeTerm(clean)}-$languageName.nozomi",
@@ -302,7 +308,12 @@ abstract class HitomiSource(
     private fun imageUrl(file: JSONObject, hash: String, gg: Gg): String {
         val g = (hash.takeLast(1) + hash.substring(hash.length - 3, hash.length - 1))
             .toInt(16)
-        val sub = 1 + if (g in gg.cases) 1 else 0
+        // gg.js gg.m(g): o defaults to 1, the case set sets o = 0;
+        // subdomain is 1 + o, so case hashes live on w1/a1/1 and
+        // the rest on w2/a2/2. Inverting this 404s every page
+        // (user screenshot 29 Dec 2026, Hitomi ID reader 2/26:
+        // w2.../987/<hash>.webp 404, w1 same path 206).
+        val sub = if (g in gg.cases) 1 else 2
         val path = "${gg.b}$g/$hash"
         return when {
             // Absent haswebp = webp always generated (verified 200).

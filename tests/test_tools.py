@@ -2666,6 +2666,31 @@ class MegaUpdate20261228Test(unittest.TestCase):
             self.assertNotIn("lib-multisrc:genericen", gradle, meta["lang"])
 
 
+
+    def test_hitomi_id_reader_subdomain_20261229(self):
+        # Regression 29 Dec 2026 06:46 WITA (user screenshot):
+        # Hitomi (ID) reader HTTP 404 page 2/26, WebView
+        # w2.gold-usergeneratedcontent.net 503. Gallery 4380962
+        # page 2 hash ...adb3 -> g=987, in the gg.js case set.
+        # gg.m(g): o defaults to 1, cases set o = 0, subdomain
+        # = 1 + o, so case hashes are on w1, rest on w2. Parser
+        # had it inverted (w2.../987/<hash>.webp 404 live, w1
+        # same path 206 image/webp via impit_tls + phone
+        # proxy). female:/male: search prefixes live under
+        # tag/ (tag/female:maid-indonesian 206, female/maid
+        # 404). Only id module bumped (1.6.3); shared lib fix
+        # reaches other languages on their next bump.
+        src = self.read(
+            "lib-multisrc/hitomi/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/hitomi/HitomiSource.kt")
+        self.assertIn("val sub = if (g in gg.cases) 1 else 2", src)
+        self.assertNotIn("1 + if (g in gg.cases) 1 else 0", src)
+        self.assertIn('"tag/$area:', src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "hitomi" and m["lang"] == "id"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 3)
+
     def test_mangadex_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): MangaDex Populer
         # "no titles parsed (popular; tried: Madara views, ...,
