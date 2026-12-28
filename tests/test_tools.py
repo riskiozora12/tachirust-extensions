@@ -1081,6 +1081,26 @@ class MegaUpdate20261228Test(unittest.TestCase):
             self.assertIn("lib-multisrc:ehentai", gradle)
             self.assertNotIn("lib-multisrc:genericen", gradle)
 
+    def test_ehentai_other_none_language_20261228(self):
+        # Regression 28 Dec 2026 (user screenshot): E-Hentai "other"
+        # Terbaru "Tidak ada hasil — language:other". Live via impit:
+        # language:other and language:none both "No hits found" (no
+        # such tags); language:english/speechless 25 cards. "other"
+        # must query translated minus the 15 known languages (25
+        # cards, mostly ukrainian etc.), "none" = speechless.
+        src = self.read(
+            "lib-multisrc/ehentai/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/ehentai/EHentaiSource.kt")
+        self.assertIn('"other" ->', src)
+        self.assertIn("language:translated", src)
+        self.assertIn("-language:english", src)
+        self.assertIn('"none" -> "language:speechless"', src)
+        self.assertNotIn('"language:$languageTag"', src)
+        for lang in ("other", "none"):
+            meta = json.loads(self.read(
+                f"src/{lang}/ehentai/extension.json"))
+            self.assertGreaterEqual(meta["versionCode"], 3)
+
     def test_luscious_album_chapter_20261228(self):
         # Regression 28 Dec 2026 (user screenshot, Christmas Special):
         # detail showed "0 bab / Tidak ada bab yang ditemukan". All 12

@@ -108,8 +108,28 @@ abstract class EHentaiSource(
                 }
             }
         }
-        val terms = listOf("language:$languageTag", query.trim())
+        // "other"/"none" are not E-Hentai language tags (live 28 Dec
+        // 2026: language:other and language:none = "No hits found",
+        // user screenshot Terbaru empty). "other" = translated minus
+        // the 15 languages that have their own module; "none" =
+        // speechless (no text). Exclusion-only queries are ignored
+        // by the site, so "other" needs the translated anchor.
+        val languageTerms = when (languageTag) {
+            "other" -> "language:translated " +
+                "-language:english -language:japanese " +
+                "-language:chinese -language:korean " +
+                "-language:spanish -language:russian " +
+                "-language:portuguese -language:french " +
+                "-language:italian -language:thai " +
+                "-language:vietnamese -language:german " +
+                "-language:polish -language:hungarian " +
+                "-language:dutch"
+            "none" -> "language:speechless"
+            else -> "language:" + languageTag
+        }
+        val terms = listOf(languageTerms, query.trim())
             .filter { it.isNotBlank() }.joinToString(" ")
+        
         val key = "$terms|$excludeCats"
         val url = buildString {
             append(baseUrl).append("/?f_search=")
