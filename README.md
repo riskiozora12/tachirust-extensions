@@ -566,7 +566,6 @@ its respective owners; takedown requests via GitHub issues.
 | WebtoonXYZ | English | MIXED | https://www.webtoon.xyz |
 | Weeb Central | English | MIXED | https://weebcentral.com |
 | Wildtoon | English | NSFW | https://wildtoon.com |
-| Writer Scans | English | SAFE | https://writerscans.com |
 | XCOMIC | English | MIXED | https://xcomic.me |
 | XlecX | English | NSFW | https://xlecx.one |
 | XoManga | English | MIXED | https://www.xomanga.site |
@@ -574,8 +573,6 @@ its respective owners; takedown requests via GitHub issues.
 | YakshaComics | English | SAFE | https://yakshacomics.com |
 | Yurivan | English | MIXED | https://www.yurivan.com |
 | Zazamanga | English | MIXED | https://www.zazamanga.com |
-| ZinManga.art | English | MIXED | https://www.zinmanga.art |
-| Zinmanga.net | English | MIXED | https://www.zinmanga.net |
 | ZipComic | English | SAFE | https://www.zipcomic.com |
 
 ## All languages (28 Dec 2026)
