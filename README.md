@@ -149,7 +149,6 @@ its respective owners; takedown requests via GitHub issues.
 | Aqua Manga | English | SAFE | https://aquamanga.io |
 | Arena Scans | English | MIXED | https://arenascan.com |
 | Art Lapsa | English | MIXED | https://artlapsa.com |
-| Arven Scans | English | SAFE | https://arventoons.com |
 | AsmHentai | English | NSFW | https://asmhentai.com |
 | Asmodeus Scans | English | MIXED | https://asmotoon.com |
 | Aster Scans | English | SAFE | https://asterscans.com |
