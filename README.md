@@ -693,14 +693,12 @@ its respective owners; takedown requests via GitHub issues.
 | AsmHentai | all | NSFW | https://asmhentai.com |
 | Buon Dua | all | NSFW | https://buondua.com |
 | Cin.blue | all | NSFW | https://cin.blue |
-| Comic Growl | all | SAFE | https://comic-growl.com |
 | Comick (Unoriginal) | all | MIXED | https://comick.live |
 | Coomer | all | NSFW | https://coomer.st |
 | CosplayRule34 | all | NSFW | https://cosplayrule34.com |
 | CosplayTele | all | NSFW | https://cosplaytele.com |
 | Cubari | all | SAFE | https://cubari.moe |
 | Danbooru | all | NSFW | https://danbooru.donmai.us |
-| DB New Hope | all | SAFE | https://dbnewhope.com |
 | DeviantArt | all | MIXED | https://www.deviantart.com |
 | DouDouDoujin | all | MIXED | https://doudoudoujin.com |
 | Doujiva | all | NSFW | https://doujiva.com |
