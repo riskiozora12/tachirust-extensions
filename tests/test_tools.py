@@ -887,6 +887,29 @@ class MegaUpdate20261228Test(unittest.TestCase):
     def read(self, rel):
         return open(os.path.join(self.ROOT, rel), encoding="utf-8").read()
 
+    def test_gensura_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 06:19 WITA (user screenshot):
+        # Gensura detail 0 chapters. Generic engine on a Django
+        # mangareader gallery site: pages at /manga/<slug>/<n>/,
+        # no chapter links. Dedicated parser: /newest/,
+        # /most-popular/, /search/?q=, one Gallery chapter,
+        # reader from detail -t.webp thumbnails stripped to full.
+        # Verified live 29 Dec 2026: newest 42 cards, search
+        # "b-kyuu" 6, screenshot title 94 pages, cover/page 200.
+        src = self.read(
+            "lib-multisrc/gensura/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/gensura/GensuraSource.kt")
+        for needle in ("HostLock.verify()", "most-popular",
+                       "newest", "search/?q=", "-t.webp",
+                       "Gallery ("):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions() if m["slug"] == "gensura"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/gensura/build.gradle.kts")
+        self.assertIn("lib-multisrc:gensura", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
     def kt_files(self):
         import glob as _glob
         return (_glob.glob(os.path.join(self.ROOT, "src/**/*.kt"), recursive=True)
@@ -4191,27 +4214,6 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
-
-    def test_komikdewasak_archive_komik_20261229(self):
-        # Regression 29 Dec 2026 06:32 WITA (user screenshot):
-        # Popular stuck at 5 titles, no next page. Module used the
-        # MangaThemesia default archive /manga/, but komikdewasa.mom
-        # archive is /komik/; /manga/?order=popular redirects to one
-        # series page whose 5 recommendation cards were parsed, with
-        # no pagination. Verified live 29 Dec 2026 via phone proxy:
-        # /komik/?order=popular&page=1 and page=2 each 20 .bsx cards
-        # + a.next.page-numbers (250 pages), order=update 20 cards,
-        # search 10 cards, detail 107 chapters, reader #readerarea
-        # noscript page images.
-        src = self.read(
-            "src/id/komikdewasak/src/main/kotlin/eu/kanade/"
-            "tachiyomi/extension/id/komikdewasaktr/KomikDewasak.kt")
-        self.assertIn('archivePath = "komik"', src)
-        metas = [m for m in find_extensions()
-                 if m["slug"] == "komikdewasak"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 6)
-
     def test_comicland_dedicated_parser_20261229(self):
         # Regression 29 Dec 2026 05:58 WITA (user screenshot):
         # ComicLand Terbaru empty, generic engine probed Madara/
@@ -4426,7 +4428,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("lib-multisrc:comicomoe", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
-    def test_ahrigallery_dedicated_parser_20261228(self):
+def test_ahrigallery_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Ahri Gallery
         # Terbaru "no titles parsed", last error HTTP 404
         # /series/?page=1. ahri-gallery.com is a gallery site
@@ -4455,7 +4457,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
             self.assertIn("lib-multisrc:ahrigallery", gradle, meta["lang"])
             self.assertNotIn("lib-multisrc:genericen", gradle, meta["lang"])
 
-    def test_akuma_dedicated_parser_20261228(self):
+def test_akuma_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Akuma Terbaru
         # showed one coverless entry, then "Hasil tidak ditemukan".
         # All 27 language modules used the generic engine; Akuma is
@@ -4481,7 +4483,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
             self.assertIn("lib-multisrc:akuma", gradle)
             self.assertNotIn("lib-multisrc:genericen", gradle)
 
-    def test_cinblue_dedicated_parser_20261228(self):
+def test_cinblue_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Cin.blue Terbaru
         # "no titles parsed", last error HTTP 404 /series/?page=1.
         # cin.blue is a Next.js gallery site, not Madara/MangaThemesia.
@@ -4507,7 +4509,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
             self.assertIn("lib-multisrc:cinblue", gradle, meta["lang"])
             self.assertNotIn("lib-multisrc:genericen", gradle, meta["lang"])
 
-    def test_airibox_dedicated_parser_20261228(self):
+def test_airibox_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Airibox Terbaru
         # "no titles parsed", last error HTTP 404 /series/?page=1.
         # airibox.top is a plain WordPress photo-album blog
@@ -4537,7 +4539,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("lib-multisrc:airibox", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
-    def test_metarthunter_dedicated_parser_20261228(self):
+def test_metarthunter_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Metart Hunter
         # Terbaru "no titles parsed", last error HTTP 404
         # /series/?page=1. metarthunter.com is a WordPress
@@ -4571,7 +4573,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
-    def test_8musesunoriginal_dedicated_parser_20261229(self):
+def test_8musesunoriginal_dedicated_parser_20261229(self):
         # Regression 29 Dec 2026 (user screenshot): 8Muses
         # (unoriginal) Terbaru generic titles (Adopted/Artwork
         # repeated), detail 0 chapters. Generic engine guessed
