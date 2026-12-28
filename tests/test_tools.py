@@ -4611,6 +4611,34 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("lib-multisrc:apcomics", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
+    def test_erisscans_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 (user screenshot): reader "no page
+        # images found" on /chapter/663b2e1e47a-663b2f9329c/ and
+        # blank cover. erisscans.com (cdn.meowing.org family)
+        # renders covers as background-image divs and reader pages
+        # as img.myImage[uid] placeholders loaded from
+        # cdn.meowing.org/uploads/<uid>; the generic engine found
+        # neither. Live: Trending 6, Latest Updates 12, library
+        # 401 cards, detail 12 chapters (11-12 locked c=100),
+        # reader 12 pages.
+        src = self.read(
+            "lib-multisrc/erisscans/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/erisscans/ErisScansSource.kt")
+        for needle in ("HostLock.verify()", '"Trending"',
+                       '"Latest Updates"', "/library",
+                       "button[id][title]", "background-image",
+                       "a[href^=/chapter/][title]",
+                       "img.myImage[uid]",
+                       "https://cdn.meowing.org/uploads/"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "erisscans"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/erisscans/build.gradle.kts")
+        self.assertIn("lib-multisrc:erisscans", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
     def test_baetoon_dedicated_parser_20261229(self):
         # Regression 29 Dec 2026 (user screenshot): detail showed
         # 0 chapters. Baetoon is a Next.js site; generic engine
