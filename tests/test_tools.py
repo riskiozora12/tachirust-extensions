@@ -4204,3 +4204,33 @@ def test_8musesunoriginal_dedicated_parser_20261229(self):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_apcomics_chapters_own_slug_only_20261229(self):
+        # Regression 29 Dec 2026 (user screenshot): AP Comics
+        # "Sinful Lust" showed 14 chapters that were CHAPTER-1 of
+        # many different artists. Madara detail page renders no
+        # chapter list (empty #manga-chapters-holder, AJAX-loaded)
+        # but its sidebar latest-releases widget links other
+        # series; the generic engine scanned those (live via
+        # impit_tls: 15 foreign chapter links, 0 own). Dedicated
+        # parser takes chapters ONLY from POST
+        # <manga>/ajax/chapters/ filtered to the series slug
+        # (live: 14 own chapters). Listing /manga/?m_orderby=
+        # views|latest .page-item-detail, search
+        # /?s=&post_type=wp-manga, reader .reading-content img.
+        src = self.read(
+            "lib-multisrc/apcomics/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/apcomics/ApComicsSource.kt")
+        for needle in ("HostLock.verify()", "/ajax/chapters/",
+                       "li.wp-manga-chapter a[href]",
+                       '"/manga/$slug/"', ".page-item-detail",
+                       "m_orderby=", "post_type=wp-manga",
+                       ".reading-content img"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "apcomics"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/apcomics/build.gradle.kts")
+        self.assertIn("lib-multisrc:apcomics", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)

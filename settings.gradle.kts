@@ -14,6 +14,7 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "tachirust-extensions"
+include(":lib-multisrc:apcomics")
 include(":lib-multisrc:hostlock")
 include(":lib-multisrc:nhentaito")
 include(":lib-multisrc:nhentaixxx")
