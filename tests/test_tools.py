@@ -4351,3 +4351,35 @@ if __name__ == "__main__":
         gradle = self.read("src/en/baetoon/build.gradle.kts")
         self.assertIn("lib-multisrc:baetoon", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
+
+    def test_dreammanga_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 (user screenshot): Latest titles
+        # became dates ("28.12.2026 of"), detail title carried the
+        # chapter ("Contract Admission - Chapter 34") and only
+        # 1 chapter showed. dream-manga.com redirects to
+        # read.dream-manga.com (DLE): homepage li.latest cards
+        # (.latest__title a = clean series title, chapter link
+        # /reader/<id>/<ch> carries the date), Popular shelf
+        # [data-shelf-panel=popular] a.poster, search /search/<q>
+        # .readed cards, detail chapters in __DATA__ JSON
+        # (47 chapters live for Contract Admission), reader
+        # img.reader__item cut at .chapter-separator (88 pages
+        # chapter 1, next chapter appended after separator).
+        src = self.read(
+            "lib-multisrc/dreammanga/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/dreammanga/DreamMangaSource.kt")
+        for needle in ("HostLock.verify()", "read.dream-manga.com",
+                       "li.latest", ".latest__title a",
+                       "data-shelf-panel=popular", "a.poster",
+                       "/search/", ".readed__title a", "__DATA__",
+                       "chapter-separator", "img.reader__item",
+                       ".page__text", ".page__tags a"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "dreammanga"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/dreammanga/build.gradle.kts")
+        self.assertIn("lib-multisrc:dreammanga", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
