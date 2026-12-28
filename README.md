@@ -179,7 +179,6 @@ its respective owners; takedown requests via GitHub issues.
 | Coolmic | English | MIXED | https://coolmic.me |
 | Cutie Comics | English | NSFW | https://cutiecomics.com |
 | Cyrisia | English | MIXED | https://cyrisia.com |
-| D9 Comics | English | SAFE | https://d9comics.com |
 | Danke fürs Lesen | English | MIXED | https://danke.moe |
 | Decadence Scans | English | MIXED | https://reader.decadencescans.com |
 | Diva Scans | English | MIXED | https://divascans.org |
@@ -869,7 +868,6 @@ its respective owners; takedown requests via GitHub issues.
 | Comico.moe | es | MIXED | https://comico.moe |
 | Comics18 | es | NSFW | https://comics18.org |
 | Comikey | es | SAFE | https://comikey.com |
-| D9 Comics | es | SAFE | https://d9comics.com |
 | Dark Room Fansub | es | NSFW | https://lector-darkroomfansub.blogspot.com |
 | Dat-Gar Scan | es | SAFE | https://datgarscanlation.blogspot.com |
 | DoujinHentai | es | NSFW | https://doujinhentai.net |
@@ -1713,7 +1711,6 @@ its respective owners; takedown requests via GitHub issues.
 | Comikey | pt-BR | SAFE | https://comikey.com |
 | Comikey Brasil | pt-BR | SAFE | https://br.comikey.com |
 | Coven Scan | pt-BR | NSFW | https://covendasbruxonas.com |
-| D9 Comics | pt-BR | SAFE | https://d9comics.com |
 | Drope Scan | pt-BR | SAFE | https://beta.dropescan.com |
 | Duo Scans | pt-BR | SAFE | https://duoscanlators.blogspot.com |
 | E-Hentai | pt-BR | NSFW | https://e-hentai.org |
