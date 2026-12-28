@@ -638,7 +638,6 @@ its respective owners; takedown requests via GitHub issues.
 | Project Suki | all | SAFE | https://projectsuki.com |
 | Pururin | all | NSFW | https://pururin.me |
 | Roku Hentai | all | NSFW | https://rokuhentai.com |
-| Rule34 | all | NSFW | https://rule34.xxx |
 | Simply Cosplay | all | NSFW | https://www.simply-cosplay.com |
 | SxyPix | all | NSFW | https://www.sxypix.com |
 | ToonLook | all | NSFW | https://toonlook.com |

@@ -3056,35 +3056,6 @@ class MegaUpdate20261228Test(unittest.TestCase):
 
 
 
-    def test_rule34_dedicated_parser_20261228(self):
-        # Regression 28 Dec 2026 (user screenshot): Rule34 Terbaru
-        # CloudflareException, homepage fine in WebView. rule34.xxx
-        # is a Gelbooru image board, not a manga theme: generic
-        # engine probing + old installed 1.6.1. Dedicated parser:
-        # index.php?page=post&s=list&tags=...&pid= offset cards
-        # span.thumb, detail s=view&id=, one post = one chapter,
-        # reader img#image / Original image. No UA override so
-        # WebView Cloudflare clearance stays valid, one request
-        # per screen, no probing burst.
-        src = self.read(
-            "lib-multisrc/rule34/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/rule34/Rule34Source.kt")
-        for needle in ("HostLock.verify()", "page=post&s=list",
-                       "span.thumb", "s=view&id=", "sort:score",
-                       "Post (1 picture)", "Just a moment"):
-            self.assertIn(needle, src)
-        self.assertNotIn("Windows NT", src)
-        self.assertNotIn("/series/", src)
-        metas = [m for m in find_extensions()
-                 if m["slug"] == "rule34"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 2)
-        gradle = self.read("src/all/rule34/build.gradle.kts")
-        self.assertIn("lib-multisrc:rule34", gradle)
-        self.assertNotIn("lib-multisrc:genericen", gradle)
-
-
-
     def test_pandachaika_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): PandaChaika
         # Terbaru "no titles parsed", last error HTTP 404
@@ -3824,35 +3795,6 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertGreaterEqual(metas[0]["versionCode"], 2)
         gradle = self.read("src/all/simplycosplay/build.gradle.kts")
         self.assertIn("lib-multisrc:simplycosplay", gradle)
-        self.assertNotIn("lib-multisrc:genericen", gradle)
-
-
-
-    def test_rule34_dedicated_parser_20261228(self):
-        # Regression 28 Dec 2026 (user screenshot): Rule34 Terbaru
-        # CloudflareException, homepage fine in WebView. rule34.xxx
-        # is a Gelbooru image board, not a manga theme: generic
-        # engine probing + old installed 1.6.1. Dedicated parser:
-        # index.php?page=post&s=list&tags=...&pid= offset cards
-        # span.thumb, detail s=view&id=, one post = one chapter,
-        # reader img#image / Original image. No UA override so
-        # WebView Cloudflare clearance stays valid, one request
-        # per screen, no probing burst.
-        src = self.read(
-            "lib-multisrc/rule34/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/rule34/Rule34Source.kt")
-        for needle in ("HostLock.verify()", "page=post&s=list",
-                       "span.thumb", "s=view&id=", "sort:score",
-                       "Post (1 picture)", "Just a moment"):
-            self.assertIn(needle, src)
-        self.assertNotIn("Windows NT", src)
-        self.assertNotIn("/series/", src)
-        metas = [m for m in find_extensions()
-                 if m["slug"] == "rule34"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 2)
-        gradle = self.read("src/all/rule34/build.gradle.kts")
-        self.assertIn("lib-multisrc:rule34", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
