@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.extension.en.hentaifoxtr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.hentaifox.HentaiFoxSource
 
-/** HentaiFox: English source added 28 Dec 2026 from the Keiyoushi catalog
- * (user order: all English sources). Generic multi-theme engine; own icon. */
-class Hentaifox : GenericEnSource("HentaiFox", "https://hentaifox.com")
+/** HentaiFox (en): dedicated gallery parser since 28 Dec 2026
+ * (generic engine showed "0 bab"); own icon, host-locked. */
+class Hentaifox : HentaiFoxSource("en")
