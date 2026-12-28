@@ -4383,3 +4383,31 @@ if __name__ == "__main__":
         self.assertIn("lib-multisrc:dreammanga", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
+    def test_kombatch_genre_chips_split_20261229(self):
+        # Regression 29 Dec 2026 06:34 WITA (user screenshot):
+        # detail genres merged into one chip
+        # "Adult,Ahegao,Femdom,..." plus a useless "N/A" chip.
+        # The kumapoi.cc API returns genres comma-joined with NO
+        # space after the comma (verified live via impit_tls +
+        # phone proxy: /api/series/dosukebe-bijin-yonshimai-
+        # harem-ni-youkoso genres="Adult,Ahegao,Femdom,Harem,
+        # Mature,Romance,School Girl,Threesome", type=Doujinshi,
+        # released=N/A, 6 chapters; latest 30 items/169 pages,
+        # search Dosukebe 30, reader ch.6 = 27 images). The app
+        # splits genre chips on ", ", so the parser must split
+        # on "," itself, trim, drop blanks/"N/A", dedupe, and
+        # rejoin with ", " in both list and detail.
+        src = self.read(
+            "src/id/kombatch/src/main/kotlin/eu/kanade/tachiyomi/"
+            "extension/id/kombatchtr/Kombatch.kt")
+        for needle in ("genreChips(", 'split(",")',
+                       'joinToString(", ")'):
+            self.assertIn(needle, src)
+        self.assertNotIn(
+            'listOf(item.optText("genres")', src)
+        self.assertNotIn(
+            'series.optText("genres").orEmpty(),', src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "kombatch"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 6)

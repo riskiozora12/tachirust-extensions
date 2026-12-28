@@ -147,9 +147,7 @@ class Kombatch : HttpSource() {
             this.title = title
             thumbnail_url = absolute(item.optText("cover_image").orEmpty())
             author = item.optText("author").orEmpty().ifBlank { null }
-            genre = listOf(item.optText("genres").orEmpty(), item.optText("type").orEmpty())
-                .filter { it.isNotBlank() }.joinToString()
-                .ifBlank { null }
+            genre = genreChips(item.optText("genres"), item.optText("type"))
             status = parseStatus(item.optText("status").orEmpty())
         }
     }
@@ -161,6 +159,22 @@ class Kombatch : HttpSource() {
         text.contains("cancel", true) || text.contains("dropped", true) -> SManga.CANCELLED
         else -> SManga.UNKNOWN
     }
+
+    /**
+     * The API joins genres with "," and no following space
+     * ("Adult,Ahegao,Femdom,..."), while the app splits genre
+     * chips on ", " — passing the raw string merged every genre
+     * into one chip (user screenshot 29 Dec 2026). Split on ","
+     * ourselves, trim, drop blanks and placeholder "N/A"
+     * (released is often "N/A"), dedupe, rejoin with ", ".
+     */
+    private fun genreChips(vararg raw: String?): String? = raw
+        .flatMap { it.orEmpty().split(",") }
+        .map { it.trim() }
+        .filter { it.isNotBlank() && !it.equals("N/A", ignoreCase = true) }
+        .distinctBy { it.lowercase(Locale.ROOT) }
+        .joinToString(", ")
+        .ifBlank { null }
 
     private fun absolute(path: String): String? = when {
         path.isBlank() -> null
@@ -196,11 +210,11 @@ class Kombatch : HttpSource() {
                     series.optText("alt_title").orEmpty().ifBlank { null }
                         ?.let { "Judul alternatif: $it" },
                 ).joinToString("\n\n").ifBlank { null }
-                genre = listOf(
-                    series.optText("genres").orEmpty(),
-                    series.optText("type").orEmpty(),
-                    series.optText("released").orEmpty(),
-                ).filter { it.isNotBlank() }.joinToString().ifBlank { null }
+                genre = genreChips(
+                    series.optText("genres"),
+                    series.optText("type"),
+                    series.optText("released"),
+                )
                 status = parseStatus(series.optText("status").orEmpty())
                 initialized = true
             }
