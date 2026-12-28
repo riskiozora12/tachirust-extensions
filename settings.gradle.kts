@@ -2527,3 +2527,5 @@ include(":src:id:doujinmanhwa")
 include(":lib-multisrc:onlyhaven")
 include(":lib-multisrc:onisaga")
 include(":lib-multisrc:kiutaku")
+
+include(":lib-multisrc:joymiihub")
