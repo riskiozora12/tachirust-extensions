@@ -1,0 +1,17 @@
+{
+  "name": "MangaBox",
+  "slug": "mangabox",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.mangaboxtr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaBox",
+      "lang": "ja",
+      "baseUrl": "https://www.mangabox.me",
+      "versionId": 2
+    }
+  ]
+}

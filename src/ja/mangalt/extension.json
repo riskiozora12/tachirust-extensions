@@ -1,0 +1,17 @@
+{
+  "name": "Mangalt",
+  "slug": "mangalt",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.mangalttr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Mangalt",
+      "lang": "ja",
+      "baseUrl": "https://mangalt.jp",
+      "versionId": 2
+    }
+  ]
+}

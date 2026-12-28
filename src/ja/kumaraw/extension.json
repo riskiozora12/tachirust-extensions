@@ -1,0 +1,17 @@
+{
+  "name": "Kumaraw",
+  "slug": "kumaraw",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.kumarawtr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Kumaraw",
+      "lang": "ja",
+      "baseUrl": "https://kumaraw.com",
+      "versionId": 2
+    }
+  ]
+}

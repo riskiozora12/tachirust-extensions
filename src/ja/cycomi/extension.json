@@ -1,0 +1,17 @@
+{
+  "name": "CyComi",
+  "slug": "cycomi",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.cycomitr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "CyComi",
+      "lang": "ja",
+      "baseUrl": "https://cycomi.com",
+      "versionId": 2
+    }
+  ]
+}

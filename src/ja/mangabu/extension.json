@@ -1,0 +1,17 @@
+{
+  "name": "MangaBu",
+  "slug": "mangabu",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.mangabutr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MangaBu",
+      "lang": "ja",
+      "baseUrl": "https://mangabu.jp",
+      "versionId": 2
+    }
+  ]
+}

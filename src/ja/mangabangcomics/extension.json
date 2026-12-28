@@ -1,0 +1,17 @@
+{
+  "name": "MangaBang Comics",
+  "slug": "mangabangcomics",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.mangabangcomicstr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MangaBang Comics",
+      "lang": "ja",
+      "baseUrl": "https://comics.manga-bang.com",
+      "versionId": 2
+    }
+  ]
+}

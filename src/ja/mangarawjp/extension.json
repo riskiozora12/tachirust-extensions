@@ -1,0 +1,17 @@
+{
+  "name": "MangaRawJP",
+  "slug": "mangarawjp",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.mangarawjptr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaRawJP",
+      "lang": "ja",
+      "baseUrl": "https://mangarawjp.net",
+      "versionId": 2
+    }
+  ]
+}

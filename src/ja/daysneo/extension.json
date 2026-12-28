@@ -1,0 +1,17 @@
+{
+  "name": "DAYS NEO",
+  "slug": "daysneo",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.daysneotr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "DAYS NEO",
+      "lang": "ja",
+      "baseUrl": "https://daysneo.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "MangaNo",
+  "slug": "mangano",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.manganotr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MangaNo",
+      "lang": "ja",
+      "baseUrl": "https://manga-no.com",
+      "versionId": 2
+    }
+  ]
+}

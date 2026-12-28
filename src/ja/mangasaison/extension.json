@@ -1,0 +1,17 @@
+{
+  "name": "Manga Saison",
+  "slug": "mangasaison",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.mangasaisontr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manga Saison",
+      "lang": "ja",
+      "baseUrl": "https://mechacomi.jp",
+      "versionId": 2
+    }
+  ]
+}

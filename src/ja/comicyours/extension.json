@@ -1,0 +1,17 @@
+{
+  "name": "Comic Y-OURs",
+  "slug": "comicyours",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.comicyourstr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Comic Y-OURs",
+      "lang": "ja",
+      "baseUrl": "https://comic-y-ours.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Jmanga.at",
+  "slug": "jmangaat",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.jmangaattr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Jmanga.at",
+      "lang": "ja",
+      "baseUrl": "https://jmanga.at",
+      "versionId": 2
+    }
+  ]
+}

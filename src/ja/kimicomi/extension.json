@@ -1,0 +1,17 @@
+{
+  "name": "KimiComi",
+  "slug": "kimicomi",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.kimicomitr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "KimiComi",
+      "lang": "ja",
+      "baseUrl": "https://kimicomi.com",
+      "versionId": 2
+    }
+  ]
+}

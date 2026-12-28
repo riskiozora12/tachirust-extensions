@@ -1,0 +1,17 @@
+{
+  "name": "Manga Rw",
+  "slug": "mangarw",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.mangarwtr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Manga Rw",
+      "lang": "ja",
+      "baseUrl": "https://mangarw.com",
+      "versionId": 2
+    }
+  ]
+}

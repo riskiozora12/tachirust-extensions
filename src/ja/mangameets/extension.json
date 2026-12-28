@@ -1,0 +1,17 @@
+{
+  "name": "MangaMeets",
+  "slug": "mangameets",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.mangameetstr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MangaMeets",
+      "lang": "ja",
+      "baseUrl": "https://manga-meets.jp",
+      "versionId": 2
+    }
+  ]
+}

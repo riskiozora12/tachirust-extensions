@@ -1,0 +1,17 @@
+{
+  "name": "Line Manga",
+  "slug": "linemanga",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.linemangatr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Line Manga",
+      "lang": "ja",
+      "baseUrl": "https://manga.line.me",
+      "versionId": 2
+    }
+  ]
+}

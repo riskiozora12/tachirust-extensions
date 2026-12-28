@@ -1,0 +1,17 @@
+{
+  "name": "Jestful",
+  "slug": "jestful",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.jestfultr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Jestful",
+      "lang": "ja",
+      "baseUrl": "https://jestful.net",
+      "versionId": 2
+    }
+  ]
+}

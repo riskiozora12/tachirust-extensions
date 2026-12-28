@@ -1,0 +1,17 @@
+{
+  "name": "Corocoro Online",
+  "slug": "corocoroonline",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.corocoroonlinetr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Corocoro Online",
+      "lang": "ja",
+      "baseUrl": "https://www.corocoro.jp",
+      "versionId": 2
+    }
+  ]
+}

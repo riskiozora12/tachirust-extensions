@@ -1,0 +1,17 @@
+{
+  "name": "Manga One",
+  "slug": "mangaone",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.mangaonetr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Manga One",
+      "lang": "ja",
+      "baseUrl": "https://manga-one.com",
+      "versionId": 2
+    }
+  ]
+}

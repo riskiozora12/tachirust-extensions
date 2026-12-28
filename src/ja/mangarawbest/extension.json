@@ -1,0 +1,17 @@
+{
+  "name": "Mangaraw.best",
+  "slug": "mangarawbest",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.mangarawbesttr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Mangaraw.best",
+      "lang": "ja",
+      "baseUrl": "https://mangaraw.best",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "MangaKuro",
+  "slug": "mangakuro",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.mangakurotr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaKuro",
+      "lang": "ja",
+      "baseUrl": "https://mangakuro.net",
+      "versionId": 2
+    }
+  ]
+}

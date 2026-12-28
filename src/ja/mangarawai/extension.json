@@ -1,0 +1,17 @@
+{
+  "name": "Mangaraw.ai",
+  "slug": "mangarawai",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.mangarawaitr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Mangaraw.ai",
+      "lang": "ja",
+      "baseUrl": "https://mangaraw.ai",
+      "versionId": 2
+    }
+  ]
+}

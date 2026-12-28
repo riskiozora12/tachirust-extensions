@@ -1,0 +1,17 @@
+{
+  "name": "HAYA Comic",
+  "slug": "hayacomic",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.hayacomictr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "HAYA Comic",
+      "lang": "ja",
+      "baseUrl": "https://hayacomic.jp",
+      "versionId": 2
+    }
+  ]
+}

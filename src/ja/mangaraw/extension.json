@@ -1,0 +1,17 @@
+{
+  "name": "MangaRaw",
+  "slug": "mangaraw",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.mangarawtr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaRaw",
+      "lang": "ja",
+      "baseUrl": "https://mangaraw.co.uk",
+      "versionId": 2
+    }
+  ]
+}

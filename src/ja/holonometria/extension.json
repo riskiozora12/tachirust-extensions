@@ -1,0 +1,17 @@
+{
+  "name": "HOLONOMETRIA",
+  "slug": "holonometria",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.holonometriatr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "HOLONOMETRIA",
+      "lang": "ja",
+      "baseUrl": "https://holoearth.com",
+      "versionId": 2
+    }
+  ]
+}

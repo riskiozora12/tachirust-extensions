@@ -1,0 +1,17 @@
+{
+  "name": "Jmanga",
+  "slug": "jmanga",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.jmangatr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Jmanga",
+      "lang": "ja",
+      "baseUrl": "https://jmanga.review",
+      "versionId": 2
+    }
+  ]
+}

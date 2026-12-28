@@ -1,0 +1,17 @@
+{
+  "name": "Docomo",
+  "slug": "docomo",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.docomotr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Docomo",
+      "lang": "ja",
+      "baseUrl": "https://dbook.docomo.ne.jp",
+      "versionId": 2
+    }
+  ]
+}

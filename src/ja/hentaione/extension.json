@@ -1,0 +1,17 @@
+{
+  "name": "Hentai-One",
+  "slug": "hentaione",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.hentaionetr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Hentai-One",
+      "lang": "ja",
+      "baseUrl": "https://hentai-one.com",
+      "versionId": 2
+    }
+  ]
+}

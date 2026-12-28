@@ -1,0 +1,17 @@
+{
+  "name": "Dokiraw",
+  "slug": "dokiraw",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.dokirawtr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Dokiraw",
+      "lang": "ja",
+      "baseUrl": "https://dokiraw.site",
+      "versionId": 2
+    }
+  ]
+}

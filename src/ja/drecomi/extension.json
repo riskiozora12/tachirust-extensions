@@ -1,0 +1,17 @@
+{
+  "name": "DreComi+",
+  "slug": "drecomi",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.drecomitr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "DreComi+",
+      "lang": "ja",
+      "baseUrl": "https://drecomi-plus.jp",
+      "versionId": 2
+    }
+  ]
+}

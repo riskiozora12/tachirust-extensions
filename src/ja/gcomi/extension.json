@@ -1,0 +1,17 @@
+{
+  "name": "G-Comi",
+  "slug": "gcomi",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.gcomitr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "G-Comi",
+      "lang": "ja",
+      "baseUrl": "https://g-comi.jp",
+      "versionId": 2
+    }
+  ]
+}

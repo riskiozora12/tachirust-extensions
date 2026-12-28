@@ -1,0 +1,17 @@
+{
+  "name": "Comic Trail",
+  "slug": "comictrail",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.comictrailtr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Comic Trail",
+      "lang": "ja",
+      "baseUrl": "https://comic-trail.com",
+      "versionId": 2
+    }
+  ]
+}

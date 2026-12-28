@@ -1,0 +1,17 @@
+{
+  "name": "Kurage Bunch",
+  "slug": "kuragebunch",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.kuragebunchtr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Kurage Bunch",
+      "lang": "ja",
+      "baseUrl": "https://kuragebunch.com",
+      "versionId": 2
+    }
+  ]
+}

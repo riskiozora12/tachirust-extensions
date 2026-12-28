@@ -1,0 +1,17 @@
+{
+  "name": "Mangaruu",
+  "slug": "mangaruu",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.mangaruutr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Mangaruu",
+      "lang": "ja",
+      "baseUrl": "https://mangaruu.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "MangaMee",
+  "slug": "mangamee",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.mangameetr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MangaMee",
+      "lang": "ja",
+      "baseUrl": "https://manga-mee.jp",
+      "versionId": 2
+    }
+  ]
+}

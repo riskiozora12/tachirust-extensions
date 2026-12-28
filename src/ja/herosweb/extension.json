@@ -1,0 +1,17 @@
+{
+  "name": "HERO'S Web",
+  "slug": "herosweb",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.heroswebtr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "HERO'S Web",
+      "lang": "ja",
+      "baseUrl": "https://heros-web.com",
+      "versionId": 2
+    }
+  ]
+}

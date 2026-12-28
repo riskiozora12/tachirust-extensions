@@ -1,0 +1,17 @@
+{
+  "name": "Mangaraw.ink",
+  "slug": "mangarawink",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.mangarawinktr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Mangaraw.ink",
+      "lang": "ja",
+      "baseUrl": "https://mangaraw.ink",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Comic Seasons",
+  "slug": "comicseasons",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.comicseasonstr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Comic Seasons",
+      "lang": "ja",
+      "baseUrl": "https://comic-seasons.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "MAGCOMI",
+  "slug": "magcomi",
+  "pkg": "eu.kanade.tachiyomi.extension.ja.magcomitr",
+  "lang": "ja",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "MAGCOMI",
+      "lang": "ja",
+      "baseUrl": "https://magcomi.com",
+      "versionId": 2
+    }
+  ]
+}
