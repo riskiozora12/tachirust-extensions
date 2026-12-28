@@ -1,0 +1,17 @@
+{
+  "name": "Ngomik (unoriginal)",
+  "slug": "ngomikunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.id.ngomikunoriginaltr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Ngomik (unoriginal)",
+      "lang": "id",
+      "baseUrl": "https://02.ngomik.cc",
+      "versionId": 2
+    }
+  ]
+}

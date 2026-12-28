@@ -1,0 +1,17 @@
+{
+  "name": "MANGA Plus TV (unoriginal)",
+  "slug": "mangaplustvunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.id.mangaplustvunoriginaltr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MANGA Plus TV (unoriginal)",
+      "lang": "id",
+      "baseUrl": "https://mangaplus.shueisha.tv",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "XCOMIC",
+  "slug": "xcomic",
+  "pkg": "eu.kanade.tachiyomi.extension.ga.xcomictr",
+  "lang": "ga",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "XCOMIC",
+      "lang": "ga",
+      "baseUrl": "https://xcomic.me",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "IndiManga",
+  "slug": "indimanga",
+  "pkg": "eu.kanade.tachiyomi.extension.hi.indimangatr",
+  "lang": "hi",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "IndiManga",
+      "lang": "hi",
+      "baseUrl": "https://indimanga.in",
+      "versionId": 2
+    }
+  ]
+}

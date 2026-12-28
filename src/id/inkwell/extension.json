@@ -1,0 +1,17 @@
+{
+  "name": "Inkwell",
+  "slug": "inkwell",
+  "pkg": "eu.kanade.tachiyomi.extension.id.inkwelltr",
+  "lang": "id",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Inkwell",
+      "lang": "id",
+      "baseUrl": "https://inkwelt.xyz",
+      "versionId": 2
+    }
+  ]
+}
