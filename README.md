@@ -329,7 +329,6 @@ its respective owners; takedown requests via GitHub issues.
 | Mangabat | English | MIXED | https://www.mangabats.com |
 | MangaBlaze | English | MIXED | https://mangablaze.com |
 | MangaBolt | English | SAFE | https://mangabolt.com |
-| MangaCherri | English | SAFE | https://mangacherri.com |
 | Mangack | English | SAFE | https://mangack.com |
 | MangaCloud | English | SAFE | https://mangacloud.org |
 | MangaDE | English | MIXED | https://mangade.io |
