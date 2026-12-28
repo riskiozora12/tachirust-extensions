@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.extension.ja.pururintr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.pururin.PururinSource
 
-/** Pururin (ja): source added 28 Dec 2026 from the Cursed catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Pururin : GenericEnSource("Pururin", "https://pururin.me", "ja")
+/** Pururin (ja): dedicated gallery parser, 28 Dec 2026. */
+class Pururin : PururinSource("ja")
