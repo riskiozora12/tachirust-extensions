@@ -867,6 +867,27 @@ class MegaUpdate20261228Test(unittest.TestCase):
     def read(self, rel):
         return open(os.path.join(self.ROOT, rel), encoding="utf-8").read()
 
+    def test_komikdewasak_archive_komik_20261229(self):
+        # Regression 29 Dec 2026 06:32 WITA (user screenshot):
+        # Popular stuck at 5 titles, no next page. Module used the
+        # MangaThemesia default archive /manga/, but komikdewasa.mom
+        # archive is /komik/; /manga/?order=popular redirects to one
+        # series page whose 5 recommendation cards were parsed, with
+        # no pagination. Verified live 29 Dec 2026 via phone proxy:
+        # /komik/?order=popular&page=1 and page=2 each 20 .bsx cards
+        # + a.next.page-numbers (250 pages), order=update 20 cards,
+        # search 10 cards, detail 107 chapters, reader #readerarea
+        # noscript page images.
+        src = self.read(
+            "src/id/komikdewasak/src/main/kotlin/eu/kanade/"
+            "tachiyomi/extension/id/komikdewasaktr/KomikDewasak.kt")
+        self.assertIn('archivePath = "komik"', src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "komikdewasak"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 6)
+
+
     def test_gensura_dedicated_parser_20261229(self):
         # Regression 29 Dec 2026 06:19 WITA (user screenshot):
         # Gensura detail 0 chapters. Generic engine on a Django
