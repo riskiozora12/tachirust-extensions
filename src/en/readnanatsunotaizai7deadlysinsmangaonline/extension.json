@@ -1,0 +1,17 @@
+{
+  "name": "Read Nanatsu no Taizai 7 Deadly Sins Manga Online",
+  "slug": "readnanatsunotaizai7deadlysinsmangaonline",
+  "pkg": "eu.kanade.tachiyomi.extension.en.readnanatsunotaizai7deadlysinsmangaonlinetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Read Nanatsu no Taizai 7 Deadly Sins Manga Online",
+      "lang": "en",
+      "baseUrl": "https://ww8.read7deadlysins.com",
+      "versionId": 2
+    }
+  ]
+}

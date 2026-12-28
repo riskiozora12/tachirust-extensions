@@ -1,0 +1,17 @@
+{
+  "name": "SUPER MEGA",
+  "slug": "supermega",
+  "pkg": "eu.kanade.tachiyomi.extension.en.supermegatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "SUPER MEGA",
+      "lang": "en",
+      "baseUrl": "https://www.supermegacomics.com",
+      "versionId": 2
+    }
+  ]
+}

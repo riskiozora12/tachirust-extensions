@@ -1,0 +1,17 @@
+{
+  "name": "Read Tokyo Ghoul Re & Tokyo Ghoul Manga Online",
+  "slug": "readtokyoghoulretokyoghoulmangaonline",
+  "pkg": "eu.kanade.tachiyomi.extension.en.readtokyoghoulretokyoghoulmangaonlinetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Read Tokyo Ghoul Re & Tokyo Ghoul Manga Online",
+      "lang": "en",
+      "baseUrl": "https://ww12.tokyoghoulre.com",
+      "versionId": 2
+    }
+  ]
+}

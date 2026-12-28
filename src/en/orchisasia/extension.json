@@ -1,0 +1,17 @@
+{
+  "name": "Orchisasia",
+  "slug": "orchisasia",
+  "pkg": "eu.kanade.tachiyomi.extension.en.orchisasiatr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Orchisasia",
+      "lang": "en",
+      "baseUrl": "https://www.orchisasia.org",
+      "versionId": 2
+    }
+  ]
+}

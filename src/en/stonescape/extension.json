@@ -1,0 +1,17 @@
+{
+  "name": "StoneScape",
+  "slug": "stonescape",
+  "pkg": "eu.kanade.tachiyomi.extension.en.stonescapetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "StoneScape",
+      "lang": "en",
+      "baseUrl": "https://stonescape.xyz",
+      "versionId": 2
+    }
+  ]
+}

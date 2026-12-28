@@ -1,0 +1,17 @@
+{
+  "name": "Rolia Scan",
+  "slug": "roliascan",
+  "pkg": "eu.kanade.tachiyomi.extension.en.roliascantr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Rolia Scan",
+      "lang": "en",
+      "baseUrl": "https://roliascan.com",
+      "versionId": 2
+    }
+  ]
+}

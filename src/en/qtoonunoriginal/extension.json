@@ -1,0 +1,17 @@
+{
+  "name": "Qtoon (unoriginal)",
+  "slug": "qtoonunoriginal",
+  "pkg": "eu.kanade.tachiyomi.extension.en.qtoonunoriginaltr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Qtoon (unoriginal)",
+      "lang": "en",
+      "baseUrl": "https://qtoon.org",
+      "versionId": 2
+    }
+  ]
+}

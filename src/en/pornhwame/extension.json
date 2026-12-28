@@ -1,0 +1,17 @@
+{
+  "name": "Pornhwa.me",
+  "slug": "pornhwame",
+  "pkg": "eu.kanade.tachiyomi.extension.en.pornhwametr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Pornhwa.me",
+      "lang": "en",
+      "baseUrl": "https://pornhwa.me",
+      "versionId": 2
+    }
+  ]
+}

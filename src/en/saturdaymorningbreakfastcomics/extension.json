@@ -1,0 +1,17 @@
+{
+  "name": "Saturday Morning Breakfast Comics",
+  "slug": "saturdaymorningbreakfastcomics",
+  "pkg": "eu.kanade.tachiyomi.extension.en.saturdaymorningbreakfastcomicstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Saturday Morning Breakfast Comics",
+      "lang": "en",
+      "baseUrl": "https://smbc-comics.com",
+      "versionId": 2
+    }
+  ]
+}

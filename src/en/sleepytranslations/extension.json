@@ -1,0 +1,17 @@
+{
+  "name": "Sleepy Translations",
+  "slug": "sleepytranslations",
+  "pkg": "eu.kanade.tachiyomi.extension.en.sleepytranslationstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Sleepy Translations",
+      "lang": "en",
+      "baseUrl": "https://sleepytranslations.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Rackus",
+  "slug": "rackus",
+  "pkg": "eu.kanade.tachiyomi.extension.en.rackustr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Rackus",
+      "lang": "en",
+      "baseUrl": "https://rackusreads.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Rule34Comic",
+  "slug": "rule34comic",
+  "pkg": "eu.kanade.tachiyomi.extension.en.rule34comictr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Rule34Comic",
+      "lang": "en",
+      "baseUrl": "https://rule34comic.party",
+      "versionId": 2
+    }
+  ]
+}

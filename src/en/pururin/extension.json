@@ -1,0 +1,17 @@
+{
+  "name": "Pururin",
+  "slug": "pururin",
+  "pkg": "eu.kanade.tachiyomi.extension.en.pururintr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Pururin",
+      "lang": "en",
+      "baseUrl": "https://pururin.me",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Sabrina Online",
+  "slug": "sabrinaonline",
+  "pkg": "eu.kanade.tachiyomi.extension.en.sabrinaonlinetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Sabrina Online",
+      "lang": "en",
+      "baseUrl": "https://www.sabrina-online.com",
+      "versionId": 2
+    }
+  ]
+}

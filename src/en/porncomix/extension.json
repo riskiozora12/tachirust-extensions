@@ -1,0 +1,17 @@
+{
+  "name": "PornComix",
+  "slug": "porncomix",
+  "pkg": "eu.kanade.tachiyomi.extension.en.porncomixtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "PornComix",
+      "lang": "en",
+      "baseUrl": "https://bestporncomix.com",
+      "versionId": 2
+    }
+  ]
+}

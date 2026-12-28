@@ -1,0 +1,17 @@
+{
+  "name": "SeraphicDeviltry",
+  "slug": "seraphicdeviltry",
+  "pkg": "eu.kanade.tachiyomi.extension.en.seraphicdeviltrytr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "SeraphicDeviltry",
+      "lang": "en",
+      "baseUrl": "https://seraphic-deviltry.com",
+      "versionId": 2
+    }
+  ]
+}

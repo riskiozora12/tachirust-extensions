@@ -1,0 +1,17 @@
+{
+  "name": "RokariComics",
+  "slug": "rokaricomics",
+  "pkg": "eu.kanade.tachiyomi.extension.en.rokaricomicstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "RokariComics",
+      "lang": "en",
+      "baseUrl": "https://rokaricomics.com",
+      "versionId": 2
+    }
+  ]
+}

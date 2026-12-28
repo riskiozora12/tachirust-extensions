@@ -1,0 +1,17 @@
+{
+  "name": "OriYami",
+  "slug": "oriyami",
+  "pkg": "eu.kanade.tachiyomi.extension.en.oriyamitr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "OriYami",
+      "lang": "en",
+      "baseUrl": "https://oriyami.com",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Patch Friday",
+  "slug": "patchfriday",
+  "pkg": "eu.kanade.tachiyomi.extension.en.patchfridaytr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Patch Friday",
+      "lang": "en",
+      "baseUrl": "https://patchfriday.com",
+      "versionId": 2
+    }
+  ]
+}

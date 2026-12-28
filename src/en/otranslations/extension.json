@@ -1,0 +1,17 @@
+{
+  "name": "O Translations",
+  "slug": "otranslations",
+  "pkg": "eu.kanade.tachiyomi.extension.en.otranslationstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "O Translations",
+      "lang": "en",
+      "baseUrl": "https://otl.moe",
+      "versionId": 2
+    }
+  ]
+}

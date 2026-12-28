@@ -1,0 +1,17 @@
+{
+  "name": "Rage Scans",
+  "slug": "ragescans",
+  "pkg": "eu.kanade.tachiyomi.extension.en.ragescanstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Rage Scans",
+      "lang": "en",
+      "baseUrl": "https://ragescans.com",
+      "versionId": 2
+    }
+  ]
+}

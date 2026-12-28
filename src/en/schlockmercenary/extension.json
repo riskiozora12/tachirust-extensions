@@ -1,0 +1,17 @@
+{
+  "name": "Schlock Mercenary",
+  "slug": "schlockmercenary",
+  "pkg": "eu.kanade.tachiyomi.extension.en.schlockmercenarytr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Schlock Mercenary",
+      "lang": "en",
+      "baseUrl": "https://www.schlockmercenary.com",
+      "versionId": 2
+    }
+  ]
+}

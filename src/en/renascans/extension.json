@@ -1,0 +1,17 @@
+{
+  "name": "Renascans",
+  "slug": "renascans",
+  "pkg": "eu.kanade.tachiyomi.extension.en.renascanstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Renascans",
+      "lang": "en",
+      "baseUrl": "https://renascans.net",
+      "versionId": 2
+    }
+  ]
+}

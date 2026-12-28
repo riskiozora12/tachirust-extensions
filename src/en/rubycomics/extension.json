@@ -1,0 +1,17 @@
+{
+  "name": "Ruby Comics",
+  "slug": "rubycomics",
+  "pkg": "eu.kanade.tachiyomi.extension.en.rubycomicstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Ruby Comics",
+      "lang": "en",
+      "baseUrl": "https://rubycomics.net",
+      "versionId": 2
+    }
+  ]
+}

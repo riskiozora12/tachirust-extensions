@@ -1,0 +1,17 @@
+{
+  "name": "Pixiv",
+  "slug": "pixiv",
+  "pkg": "eu.kanade.tachiyomi.extension.en.pixivtr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "Pixiv",
+      "lang": "en",
+      "baseUrl": "https://www.pixiv.net",
+      "versionId": 2
+    }
+  ]
+}

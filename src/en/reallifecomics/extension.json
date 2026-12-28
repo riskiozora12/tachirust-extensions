@@ -1,0 +1,17 @@
+{
+  "name": "Real Life Comics",
+  "slug": "reallifecomics",
+  "pkg": "eu.kanade.tachiyomi.extension.en.reallifecomicstr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Real Life Comics",
+      "lang": "en",
+      "baseUrl": "https://reallifecomics.com",
+      "versionId": 2
+    }
+  ]
+}

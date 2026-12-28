@@ -1,0 +1,17 @@
+{
+  "name": "Reinbach Art",
+  "slug": "reinbachart",
+  "pkg": "eu.kanade.tachiyomi.extension.en.reinbacharttr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Reinbach Art",
+      "lang": "en",
+      "baseUrl": "https://reinbachart.com",
+      "versionId": 2
+    }
+  ]
+}

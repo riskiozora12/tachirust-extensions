@@ -1,0 +1,17 @@
+{
+  "name": "Pornhwa18",
+  "slug": "pornhwa18",
+  "pkg": "eu.kanade.tachiyomi.extension.en.pornhwa18tr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Pornhwa18",
+      "lang": "en",
+      "baseUrl": "https://pornhwa18.com",
+      "versionId": 2
+    }
+  ]
+}

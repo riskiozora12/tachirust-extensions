@@ -1,0 +1,17 @@
+{
+  "name": "SilentQuill",
+  "slug": "silentquill",
+  "pkg": "eu.kanade.tachiyomi.extension.en.silentquilltr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "SilentQuill",
+      "lang": "en",
+      "baseUrl": "https://silentquill.net",
+      "versionId": 2
+    }
+  ]
+}

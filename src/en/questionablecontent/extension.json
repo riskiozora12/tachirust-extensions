@@ -1,0 +1,17 @@
+{
+  "name": "Questionable Content",
+  "slug": "questionablecontent",
+  "pkg": "eu.kanade.tachiyomi.extension.en.questionablecontenttr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Questionable Content",
+      "lang": "en",
+      "baseUrl": "https://www.questionablecontent.net",
+      "versionId": 2
+    }
+  ]
+}

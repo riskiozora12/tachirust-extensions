@@ -1,0 +1,17 @@
+{
+  "name": "Solar and Sundry",
+  "slug": "solarandsundry",
+  "pkg": "eu.kanade.tachiyomi.extension.en.solarandsundrytr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Solar and Sundry",
+      "lang": "en",
+      "baseUrl": "https://sas-api.fly.dev",
+      "versionId": 2
+    }
+  ]
+}

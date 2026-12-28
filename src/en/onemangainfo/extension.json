@@ -1,0 +1,17 @@
+{
+  "name": "OneManga.info",
+  "slug": "onemangainfo",
+  "pkg": "eu.kanade.tachiyomi.extension.en.onemangainfotr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "OneManga.info",
+      "lang": "en",
+      "baseUrl": "https://onemanga.info",
+      "versionId": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "RuriDragon Manga Online",
+  "slug": "ruridragonmangaonline",
+  "pkg": "eu.kanade.tachiyomi.extension.en.ruridragonmangaonlinetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "RuriDragon Manga Online",
+      "lang": "en",
+      "baseUrl": "https://w2.ruridragon.com",
+      "versionId": 2
+    }
+  ]
+}

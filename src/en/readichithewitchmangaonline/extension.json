@@ -1,0 +1,17 @@
+{
+  "name": "Read Ichi the Witch Manga Online",
+  "slug": "readichithewitchmangaonline",
+  "pkg": "eu.kanade.tachiyomi.extension.en.readichithewitchmangaonlinetr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "SAFE",
+  "sources": [
+    {
+      "name": "Read Ichi the Witch Manga Online",
+      "lang": "en",
+      "baseUrl": "https://ww2.readichithewitch.com",
+      "versionId": 2
+    }
+  ]
+}

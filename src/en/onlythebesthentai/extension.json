@@ -1,0 +1,17 @@
+{
+  "name": "Only The Best Hentai",
+  "slug": "onlythebesthentai",
+  "pkg": "eu.kanade.tachiyomi.extension.en.onlythebesthentaitr",
+  "lang": "en",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "NSFW",
+  "sources": [
+    {
+      "name": "Only The Best Hentai",
+      "lang": "en",
+      "baseUrl": "https://onlythebesthentai.com",
+      "versionId": 2
+    }
+  ]
+}
