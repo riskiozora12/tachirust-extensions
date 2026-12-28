@@ -4000,6 +4000,41 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("lib-multisrc:onemangaco", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
+    def test_achymanga_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 (user screenshot): AchyManga
+        # detail renders but "no chapters found". The en/es
+        # modules used the generic engine; achymanga.online is
+        # a custom Astro site: catalogue a[data-series-card]
+        # (data-title/data-cover/data-idioma/data-tipo),
+        # /populares ranked cards without data-series-card,
+        # detail chapters #grid-caps a[data-num] ->
+        # /manga/<hash>/<slug>/capitulo-<n> (43 on the
+        # screenshot title), reader pages in an XOR manifest
+        # #datos-manifiesto-d (key + PERMUTACION_16 in the
+        # inline script; 23 plain pages capitulo-1, scrambled
+        # ?s=1 pages on other titles descrambled 4x4).
+        # Verified live 29 Dec 2026 via impit_tls; logic
+        # adapted from upstream Keiyoushi AchyManga (Apache-2.0).
+        src = self.read(
+            "lib-multisrc/achymanga/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/achymanga/AchyMangaSource.kt")
+        for needle in ("HostLock.verify()", "a[data-series-card]",
+                       "data-idioma", "/populares", "#grid-caps",
+                       "a[data-num]", "#datos-manifiesto-d",
+                       "CLAVE_XOR", "PERMUTACION_16",
+                       "descrambleImage"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "achymanga"]
+        self.assertEqual(len(metas), 2)
+        for meta in metas:
+            self.assertGreaterEqual(meta["versionCode"], 2, meta["lang"])
+            gradle = self.read(
+                f"src/{meta['lang']}/achymanga/build.gradle.kts")
+            self.assertIn("lib-multisrc:achymanga", gradle, meta["lang"])
+            self.assertNotIn("lib-multisrc:genericen", gradle, meta["lang"])
+
+
 def test_ahrigallery_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): Ahri Gallery
         # Terbaru "no titles parsed", last error HTTP 404
