@@ -355,7 +355,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaMachina | English | MIXED | https://mangamachina.com |
 | MangaMelon | English | MIXED | https://mangamelon.com |
 | MangaMikan (unoriginal) | English | SAFE | https://mangamikan.com |
-| Mangamo | English | SAFE | https://www.mangamo.com |
 | Manganato | English | MIXED | https://www.saiyanmanga.com |
 | MangaNel | English | MIXED | https://manganel.me |
 | MangaNow | English | MIXED | https://manganow.to |
