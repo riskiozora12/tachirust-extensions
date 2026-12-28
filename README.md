@@ -545,8 +545,6 @@ its respective owners; takedown requests via GitHub issues.
 | Tsuki Comics | English | SAFE | https://tsukicomics.com |
 | Uncensored Manga | English | NSFW | https://uncensoredmanga.com |
 | Valir Scans | English | SAFE | https://valirscans.org |
-| vgperson | English | SAFE | https://vgperson.com |
-| Vinnie Veritas - CCC | English | SAFE | https://ccc.vinnieveritas.com |
 | Violet Scans | English | SAFE | https://violetmanga.com |
 | W Porn Comics | English | NSFW | https://wporncomics.com |
 | Webcomics | English | SAFE | https://webcomicsapp.com |
@@ -1059,7 +1057,6 @@ its respective owners; takedown requests via GitHub issues.
 | UnderTranslations | es | SAFE | https://undertranslations.com |
 | VCP | es | NSFW | https://vercomicsporno.com |
 | Ver Manhwas | es | NSFW | https://vermanhwa.com |
-| Vinnie Veritas - CCC | es | SAFE | https://ccc.vinnieveritas.com |
 | VisorManga (unoriginal) | es | MIXED | https://visormanga.com |
 | VMP | es | NSFW | https://vermangasporno.com |
 | W Porn Comics | es | NSFW | https://es.wporncomics.com |
