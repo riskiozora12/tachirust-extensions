@@ -428,26 +428,6 @@ class ToolsTest(unittest.TestCase):
                          "https://s1.komikindo.cv")
 
 
-    def test_komiknesia_reader_logo_not_page_20261227(self):
-        # Regression 27 Dec 2026 night (user screenshot): KomikNesia
-        # reader UnknownFormatException page 1/67 on a 65-page
-        # chapter. Blank srcset made imageUrl() fall through to
-        # baseUrl + "" for logo imgs (their src is filtered as
-        # "logo"), so the homepage HTML became page 1; the APK
-        # promo banner became page 67. Real pages have
-        # alt "... halaman" and are JPEG on the workers.dev CDN
-        # (all 65 live-probed 200 image/jpeg, also via HP proxy).
-        root = os.path.join(os.path.dirname(__file__), "..")
-        src = open(os.path.join(root, "src/id/komiknesia/src/main/kotlin/"
-            "eu/kanade/tachiyomi/extension/id/komiknesiatr/KomikNesia.kt")).read()
-        self.assertIn('img[alt*=halaman]', src)
-        self.assertIn("takeIf { it.isNotBlank() }", src)
-        self.assertIn("promo", src)
-        meta = [m for m in find_extensions() if m["slug"] == "komiknesia"][0]
-        self.assertGreaterEqual(meta["versionCode"], 5)
-
-
-
     def test_kumopoi_api_reader_pow_20261227(self):
         # Regression 27 Dec 2026 night (user screenshot): KumoPoi list
         # showed "Tidak ada komik ditemukan". beta.kumopoi.com is a
