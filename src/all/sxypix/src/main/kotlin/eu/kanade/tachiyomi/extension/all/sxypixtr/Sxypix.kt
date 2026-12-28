@@ -1,7 +1,8 @@
 package eu.kanade.tachiyomi.extension.all.sxypixtr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.sxypix.SxyPixSource
 
-/** SxyPix (all): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Sxypix : GenericEnSource("SxyPix", "https://www.sxypix.com", "all")
+/** SxyPix (all): dedicated photo-gallery parser
+ * (lib-multisrc/sxypix); the generic engine found no manga-theme
+ * archive on this site (28 Dec 2026). Own icon. */
+class Sxypix : SxyPixSource()
