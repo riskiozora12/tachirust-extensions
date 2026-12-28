@@ -633,7 +633,6 @@ its respective owners; takedown requests via GitHub issues.
 | PandaChaika | all | NSFW | https://panda.chaika.moe |
 | Pawchive | all | NSFW | https://pawchive.pw |
 | Photos18 | all | NSFW | https://www.photos18.com |
-| Playmate Hunter | all | NSFW | https://pmatehunter.com |
 | PornSticky | all | NSFW | https://pornsticky.com |
 | Project Suki | all | SAFE | https://projectsuki.com |
 | Pururin | all | NSFW | https://pururin.me |
