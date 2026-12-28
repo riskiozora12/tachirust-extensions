@@ -4849,3 +4849,69 @@ if __name__ == "__main__":
         self.assertEqual(len(metas), 34)
         for meta in metas:
             self.assertGreaterEqual(meta["versionCode"], 3)
+
+    def test_gedecomix_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 06:19 WITA (user screenshot):
+        # Terbaru empty, generic engine probed /series/?page=1
+        # -> 404. gedecomix.com is Madara (wp-manga) with a
+        # custom mc- template: listing /porn-comics/?m_orderby=
+        # views|latest (page N /porn-comics/page/N/), 24 cards
+        # article.mc-card .mc-card__title a + img.mc-card__img,
+        # search /?s=&post_type=wp-manga (page N /page/N/),
+        # detail h1.mc-hero__title + img.mc-hero__img +
+        # .mc-tag--status + dl.mc-terms, chapters
+        # .mc-chapter-list .mc-chapter filtered to the series
+        # slug, reader img.mc-rpage__img (verified live via
+        # impit_tls + phone proxy: latest/popular 24 cards,
+        # search "maid" 18 cards, detail 1 chapter, reader
+        # 132 pages, page image HTTP 200 WebP).
+        src = self.read(
+            "lib-multisrc/gedecomix/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/gedecomix/GedeComixSource.kt")
+        for needle in ("HostLock.verify()", "/porn-comics/",
+                       "m_orderby=views", "m_orderby=latest",
+                       "post_type=wp-manga", "article.mc-card",
+                       ".mc-card__title a", "h1.mc-hero__title",
+                       ".mc-chapter-list .mc-chapter",
+                       "img.mc-rpage__img", "Just a moment"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "gedecomix"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 2)
+        gradle = self.read("src/en/gedecomix/build.gradle.kts")
+        self.assertIn("lib-multisrc:gedecomix", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+    def test_fsicomics_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 06:17 WITA (user screenshot):
+        # Terbaru empty, generic engine probed /series/?page=1
+        # -> 404. fsicomics.com (+ es/pt/fr/it/de subdomains) is
+        # WordPress/Foxiz: one post = one chapter/gallery.
+        # Listing/search via WP REST /wp-json/wp/v2/posts
+        # (per_page=22, search=, _embed=wp:featuredmedia cover,
+        # X-WP-TotalPages pagination; no views orderby exists,
+        # so Popular reuses Latest), detail h1 + og:image +
+        # a[rel=tag] + series chapters .fsi-cc-ch-opt-txt/#N,
+        # reader figure.wp-block-image img (verified live via
+        # impit_tls timeout from VM, phone proxy 200: latest
+        # REST cards + cover, search "natural instinct" 20
+        # total, detail Parinam Chapter 2 with 2 series
+        # chapters, reader 113 pages).
+        src = self.read(
+            "lib-multisrc/fsicomics/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/fsicomics/FsiComicsSource.kt")
+        for needle in ("HostLock.verify()", "/wp-json/wp/v2/posts",
+                       "_embed=wp:featuredmedia", "X-WP-TotalPages",
+                       "fsi-cc-ch-opt-txt", "figure.wp-block-image img",
+                       "a[rel=tag]", "Just a moment"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "fsicomics"]
+        self.assertEqual(len(metas), 6)
+        for meta in metas:
+            self.assertGreaterEqual(meta["versionCode"], 2)
+            gradle = self.read(
+                f"src/{meta['lang']}/fsicomics/build.gradle.kts")
+            self.assertIn("lib-multisrc:fsicomics", gradle)
+            self.assertNotIn("lib-multisrc:genericen", gradle)
