@@ -673,7 +673,6 @@ its respective owners; takedown requests via GitHub issues.
 | ZinManga.art | English | MIXED | https://www.zinmanga.art |
 | Zinmanga.net | English | MIXED | https://www.zinmanga.net |
 | ZipComic | English | SAFE | https://www.zipcomic.com |
-| 小黄书 | English | NSFW | https://en.xchina.co |
 
 ## All languages (28 Dec 2026)
 
@@ -1263,7 +1262,6 @@ its respective owners; takedown requests via GitHub issues.
 | ZonaTMO.net (unoriginal) | es | MIXED | https://zonatmo.net |
 | ZonaTMO.org (unoriginal) | es | MIXED | https://zonatmo.org |
 | Zonatmo.to (unoriginal) | es | MIXED | https://zonatmo.to |
-| 小黄书 | es | NSFW | https://es.xchina.co |
 | Comico.moe | es-419 | MIXED | https://comico.moe |
 | Dragon Ball Multiverse | es-419 | SAFE | https://www.dragonball-multiverse.com |
 | MangaDex | es-419 | MIXED | https://mangadex.org |
@@ -1883,7 +1881,6 @@ its respective owners; takedown requests via GitHub issues.
 | ToonSpace | ko | NSFW | https://toon.space |
 | Toptoon | ko | MIXED | https://toptoon.com |
 | XCOMIC | ko | MIXED | https://xcomic.me |
-| 小黄书 | ko | NSFW | https://kr.xchina.co |
 | 고래툰 (unoriginal) | ko | MIXED | https://010.grtoon.com |
 | 나미툰 | ko | MIXED | https://namee134.asia |
 | 뉴툰 (unoriginal) | ko | MIXED | https://newtoon336.asia |
@@ -2853,7 +2850,6 @@ its respective owners; takedown requests via GitHub issues.
 | Say Comics | zh-Hans | MIXED | https://saycomic.com |
 | SayManhwa | zh-Hans | MIXED | https://saymanhwa.net |
 | Toomics | zh-Hans | NSFW | https://global.toomics.com |
-| 小黄书 | zh-Hans | NSFW | https://xchina.co |
 | 快看漫画 | zh-Hans | SAFE | https://www.kuaikanmanhua.com |
 | 爱奇艺叭嗒 | zh-Hans | SAFE | https://bud.m.iqiyi.com |
 | 腾讯动漫 | zh-Hans | MIXED | https://m.ac.qq.com |
@@ -2872,7 +2868,6 @@ its respective owners; takedown requests via GitHub issues.
 | Webtoons.com | zh-Hant | SAFE | https://www.webtoons.com |
 | XCOMIC | zh-Hant | MIXED | https://xcomic.me |
 | 咕咚漫畫 | zh-Hant | MIXED | https://www.kutoon.com |
-| 小黄书 | zh-Hant | NSFW | https://tw.xchina.co |
 | Manga Million | zh-TW | SAFE | https://mangamillion.shueisha.co.jp |
 | MangaDot | zh-tw | MIXED | https://mangadot.to |
 | Pixiv | zh-tw | MIXED | https://www.pixiv.net |
