@@ -657,7 +657,6 @@ its respective owners; takedown requests via GitHub issues.
 | Xiutaku | all | NSFW | https://xiutaku.com |
 | Yabai | all | NSFW | https://yabai.si |
 | YesPornPics | all | NSFW | https://yespornpics.com |
-| 杂志迷 | all | SAFE | https://www.zazhimi.net |
 | MangaDot | am | MIXED | https://mangadot.to |
 | 3Hentai | ar | NSFW | https://3hentai.net |
 | Akuma | ar | NSFW | https://akuma.moe |
