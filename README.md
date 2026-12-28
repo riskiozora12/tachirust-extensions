@@ -554,7 +554,6 @@ its respective owners; takedown requests via GitHub issues.
 | VIZ Shonen Jump | English | SAFE | https://www.viz.com |
 | Vortex Scans | English | SAFE | https://vortexscans.org |
 | VoyceMe | English | SAFE | https://www.voyce.me |
-| VyvyManga | English | MIXED | https://mangavyvy.net |
 | W Porn Comics | English | NSFW | https://wporncomics.com |
 | Webcomics | English | SAFE | https://webcomicsapp.com |
 | Webdex Scans | English | SAFE | https://webdexscans.com |
