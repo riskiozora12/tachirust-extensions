@@ -50,7 +50,6 @@ https://raw.githubusercontent.com/riskiozora12/tachirust-extensions/repo/index.m
 | Kiryuu | Indonesia | MIXED | https://v8.kiryuu.to |
 | Komik Station | Indonesia | SAFE | https://komikstation.org |
 | Komiktap | Indonesia | NSFW | https://komiktap.info |
-| LepoyTL | Indonesia | SAFE | https://www.lepoytl.my.id |
 | Maid - Manga | Indonesia | MIXED | https://www.maid.my.id |
 | MangaDex (TachiRust) | Indonesia | MIXED | https://mangadex.org |
 | Mangapoi | Indonesia | NSFW | https://mangapoi.io |
