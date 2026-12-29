@@ -5629,6 +5629,13 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertEqual(len(metas), 1)
         self.assertGreaterEqual(metas[0]["versionCode"], 6)
 
+    def test_westmanga_paginator_per_page_20261229(self):
+        root = os.path.join(os.path.dirname(__file__), "..")
+        west = open(os.path.join(root, "src/id/westmanga/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/westmangatr/WestManga.kt")).read()
+        self.assertIn('optJSONObject("paginator")', west)
+        self.assertIn("PER_PAGE = 25", west)
+
 if __name__ == "__main__":
     unittest.main()
 

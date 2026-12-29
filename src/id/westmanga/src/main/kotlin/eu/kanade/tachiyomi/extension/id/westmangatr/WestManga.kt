@@ -190,7 +190,12 @@ class WestManga : HttpSource() {
         val mangas = (0 until data.length()).mapNotNull { i ->
             data.optJSONObject(i)?.let { parseManga(it) }
         }
-        val pagination = json.optJSONObject("pagination")
+        // Regression 29 Dec 2026: the API names this object
+        // "paginator" (not "pagination") and caps per_page at 25, so
+        // PER_PAGE=40 + the old key made hasNext always false and
+        // Terbaru/Populer stopped after one page (25 titles).
+        val pagination = json.optJSONObject("paginator")
+            ?: json.optJSONObject("pagination")
         val lastPage = pagination?.let {
             listOf("last_page", "lastPage", "total_pages", "totalPages")
                 .firstNotNullOfOrNull { key -> it.optInt(key, 0).takeIf { v -> v > 0 } }
@@ -390,7 +395,7 @@ class WestManga : HttpSource() {
     }
 
     companion object {
-        private const val PER_PAGE = 40
+        private const val PER_PAGE = 25
 
         // Numeric genre ids + names from GET /api/contents/genres
         // (86 genres, fetched 27 Dec 2026).
