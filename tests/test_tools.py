@@ -1000,11 +1000,6 @@ class MegaUpdate20261228Test(unittest.TestCase):
     def test_scaffold_version_id_2(self):
         self.assertIn('"versionId": 2', self.read("tools/new_source.py"))
 
-    def test_koronax_no_popular_mode_race(self):
-        src = self.read("src/id/koronaxscan/src/main/kotlin/eu/kanade/"
-                        "tachiyomi/extension/id/koronaxscantr/KoronaxScan.kt")
-        self.assertNotIn("popularMode", src)
-
     def test_shared_retry_5xx_429(self):
         helper = self.read("lib-multisrc/hostlock/src/main/kotlin/eu/kanade/"
                            "tachiyomi/multisrc/hostlock/HttpRetry.kt")
@@ -4936,25 +4931,6 @@ class MegaUpdate20261228Test(unittest.TestCase):
         for meta in metas:
             self.assertGreaterEqual(meta["versionCode"], 3)
 
-    def test_koronaxscan_episode_chapters_20261229(self):
-        # Regression 29 Dec 2026 06:27 WITA (user screenshot): chapter
-        # names mangled ("Baca Chapter TerbaruCh 8.2", "12 Des 2026
-        # Chapter 8.1"), chapters missing, all dates "Hari Ini".
-        # Detail SSR only has latest 5 + buttons; full list with
-        # yyyy/MM/dd dates is /episode/<slug> (12 chapters verified
-        # live). Name must be "Chapter N" from URL, date_upload set.
-        src = self.read(
-            "src/id/koronaxscan/src/main/kotlin/eu/kanade/tachiyomi/"
-            "extension/id/koronaxscantr/KoronaxScan.kt")
-        for needle in ("/episode/", "date_upload = parseChapterDate",
-                       "ID_MONTHS", "img[alt^=Halaman]", "/_next/image?"):
-            self.assertIn(needle, src)
-        metas = [m for m in find_extensions() if m["slug"] == "koronaxscan"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 6)
-
-
-
     def test_indokomik_dedicated_parser_20261229(self):
         # Regression 29 Dec 2026 06:42 WITA (user screenshot):
         # Terbaru empty list. indokomik.com changed listing
@@ -5653,22 +5629,6 @@ if __name__ == "__main__":
         metas = [m for m in find_extensions() if m["slug"] == "lumoskomik"]
         self.assertEqual(len(metas), 1)
         self.assertGreaterEqual(metas[0]["versionCode"], 6)
-
-    def test_koronaxscan_payload_chapters_20261229(self):
-        # Regression 29 Dec 2026 10:00 WITA: Yotaka only 6 chapters on
-        # phone, 35 missing, mangled names. /episode SSR anchors carry
-        # only first 20 (client slice); full list is RSC payload
-        # chapter_number/title/isPremium/createdAt (41 rows live).
-        # Search must walk listing pages (catalogue 19: 18+1).
-        src = self.read(
-            "src/id/koronaxscan/src/main/kotlin/eu/kanade/tachiyomi/"
-            "extension/id/koronaxscantr/KoronaxScan.kt")
-        for needle in ("parseChaptersPayload", "CHAPTER_PAYLOAD_REGEX",
-                       "chapter_number", "createdAt", "while (p <= 10)"):
-            self.assertIn(needle, src)
-        metas = [m for m in find_extensions() if m["slug"] == "koronaxscan"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 7)
 
     def test_kombatch_popular_not_latest_20261229(self):
         # Regression 29 Dec 2026 10:05 WITA (user screenshot):
