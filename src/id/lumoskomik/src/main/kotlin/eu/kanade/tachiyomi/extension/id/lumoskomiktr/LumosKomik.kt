@@ -50,28 +50,32 @@ class LumosKomik : HttpSource() {
     override fun getFilterList(): FilterList = FilterList(GenreFilter())
 
     override suspend fun getPopularManga(page: Int): MangasPage {
-        return browse(page, "", "")
+        // Site sort: /browse?sort=popular differs from sort=latest
+        // (live 29 Dec 2026); both used to call plain browse, so
+        // Populer/Terbaru/Jelajahi were identical (user screenshot).
+        return browse(page, "", "", "popular")
     }
 
     override suspend fun getLatestUpdates(page: Int): MangasPage {
-        return browse(page, "", "")
+        return browse(page, "", "", "latest")
     }
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         var genre = ""
         filters.forEach { if (it is GenreFilter) genre = it.value }
-        return browse(page, query, genre)
+        return browse(page, query, genre, "latest")
     }
 
-    private fun listUrl(page: Int, query: String, genre: String): String {
+    private fun listUrl(page: Int, query: String, genre: String, sort: String): String {
         val b = "$baseUrl/browse".toHttpUrl().newBuilder().addQueryParameter("page", page.toString())
+            .addQueryParameter("sort", sort)
         if (query.isNotBlank()) b.addQueryParameter("q", query)
         if (genre.isNotBlank()) b.addQueryParameter("genre", genre)
         return b.build().toString()
     }
 
-    private suspend fun browse(page: Int, query: String, genre: String): MangasPage {
-        val doc = fetchDocument(listUrl(page, query, genre))
+    private suspend fun browse(page: Int, query: String, genre: String, sort: String): MangasPage {
+        val doc = fetchDocument(listUrl(page, query, genre, sort))
         val mangas = parseCards(doc)
         if (mangas.isEmpty() && page == 1) {
             throw IOException("Tidak ada komik ditemukan / no manga found — $name")
@@ -164,38 +168,59 @@ class LumosKomik : HttpSource() {
         } else {
             manga
         }
-        val chapterList = if (fetchChapters) parseChapters(doc) else chapters
+        val chapterList = if (fetchChapters) parseChapters(doc, manga.url) else chapters
         if (fetchChapters && chapterList.isEmpty()) {
             throw IOException("Tidak ada chapter ditemukan / no chapters — ${manga.url}")
         }
         return SMangaUpdate(details, chapterList)
     }
 
-    private fun parseChapters(doc: Document): List<SChapter> {
+    private fun parseChapters(doc: Document, mangaUrl: String): List<SChapter> {
+        val slug = mangaUrl.trim('/').substringAfterLast('/')
         val seen = mutableSetOf<String>()
         val result = mutableListOf<SChapter>()
         for (a in doc.select("a[href]")) {
             val path = pathOf(a.attr("abs:href").ifBlank { a.attr("href") })
             if (!CHAPTER_REGEX.matches(path)) continue
+            // Only this title's chapters (drops honeypot/recommendations).
+            if (slug.isNotBlank() && !path.startsWith("/read/$slug/")) continue
             if (!seen.add(path)) continue
-            val number = Regex("(?i)chapter[- ]?(\\d+(?:\\.\\d+)?)").find(path)
-                ?.groupValues?.get(1)?.toFloatOrNull()
-                ?: Regex("(?i)chapter\\s+(\\d+(?:\\.\\d+)?)").find(a.text())
-                    ?.groupValues?.get(1)?.toFloatOrNull()
-                ?: path.trim('/').substringAfterLast('/').toFloatOrNull()
-                ?: -1f
-            val label = a.text().replace(Regex("\\s+"), " ").trim()
+            val number = Regex("(?i)chapter[- ](\\d+(?:\\.\\d+)?)").find(path)
+                ?.groupValues?.get(1)?.toFloatOrNull() ?: -1f
+            // Row text merges views + relative date ("Chapter 9 56
+            // 6 bulan lalu", user screenshot 29 Dec 2026); the clean
+            // name is the heading span, date is the relative text.
+            val heading = a.selectFirst("span.text-heading")?.text()?.trim().orEmpty()
+            val rowText = a.text().replace(Regex("\\s+"), " ").trim()
             result += SChapter.create().apply {
                 url = path
                 name = when {
-                    label.contains("chapter", true) && label.length <= 60 -> label
+                    heading.contains("chapter", true) && heading.length <= 60 -> heading
                     number >= 0 -> "Chapter " + trimNumber(number)
                     else -> "Chapter"
                 }
                 chapter_number = number
+                date_upload = parseRelativeDate(rowText)
             }
         }
         return result.sortedByDescending { it.chapter_number }
+    }
+
+    private fun parseRelativeDate(text: String): Long {
+        val now = System.currentTimeMillis()
+        if (text.contains("baru saja", true)) return now
+        val m = Regex("(\\d+)\\s*(menit|jam|hari|minggu|bulan|tahun)\\s+lalu", RegexOption.IGNORE_CASE)
+            .find(text) ?: return 0L
+        val n = m.groupValues[1].toLongOrNull() ?: return 0L
+        val unitMs = when (m.groupValues[2].lowercase(Locale.ROOT)) {
+            "menit" -> 60_000L
+            "jam" -> 3_600_000L
+            "hari" -> 86_400_000L
+            "minggu" -> 7 * 86_400_000L
+            "bulan" -> 30 * 86_400_000L
+            else -> 365 * 86_400_000L
+        }
+        return now - n * unitMs
     }
 
     private fun trimNumber(n: Float): String =

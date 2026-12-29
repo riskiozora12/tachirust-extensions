@@ -5629,3 +5629,20 @@ if __name__ == "__main__":
         self.assertEqual(len(metas), 13)
         for m in metas:
             self.assertGreaterEqual(m["versionCode"], 2)
+
+    def test_lumoskomik_sort_chapter_name_date_20261229(self):
+        # Regression 29 Dec 2026 09:57 WITA (user screenshot): Terbaru
+        # sama Jelajahi (Popular=Latest plain browse), nama bab
+        # kegabung "Chapter 9 56 6 bulan lalu", tanggal Hari Ini.
+        # Live: sort=popular/latest 25/page differ, p2 differs,
+        # detail Absolute Regression 134 chapters, heading span clean,
+        # relative date parsed.
+        src = self.read(
+            "src/id/lumoskomik/src/main/kotlin/eu/kanade/tachiyomi/"
+            "extension/id/lumoskomiktr/LumosKomik.kt")
+        for needle in ('"popular"', '"latest"', "text-heading",
+                       "parseRelativeDate", "date_upload"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions() if m["slug"] == "lumoskomik"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 6)

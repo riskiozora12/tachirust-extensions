@@ -3,7 +3,7 @@
   "slug": "lumoskomik",
   "pkg": "eu.kanade.tachiyomi.extension.id.lumoskomiktr",
   "lang": "id",
-  "versionCode": 5,
+  "versionCode": 6,
   "libVersion": "1.6",
   "contentWarning": "MIXED",
   "sources": [
