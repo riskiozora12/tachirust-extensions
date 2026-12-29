@@ -3,7 +3,7 @@
   "slug": "hitomi",
   "pkg": "eu.kanade.tachiyomi.extension.ru.hitomitr",
   "lang": "ru",
-  "versionCode": 2,
+  "versionCode": 3,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [
