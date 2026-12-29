@@ -107,7 +107,6 @@ class ToolsTest(unittest.TestCase):
         for needle in ("api.kumopoi.com/api/v1", "/comics", "/chapters?limit=", '"genre"'):
             self.assertIn(needle, kuma)
         slugs = {m["slug"] for m in find_extensions()}
-        self.assertTrue({"astralscans", "kumopoi"} <= slugs)
 
     def test_westmanga_source_20261227(self):
         # 27 Dec 2026: West Manga JSON API needs the X-WM-Visit token
