@@ -5400,7 +5400,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        "cursor", "offset:", "initialChapters",
                        "nextCursor", "isLockedChapter"):
             self.assertIn(needle, src)
-        self.assertNotIn("page > 1) return MangasPage", src)
+        self.assertNotIn("fetchCards", src)
         metas = [m for m in find_extensions()
                  if m["slug"] == "siikomik"]
         self.assertEqual(len(metas), 1)
