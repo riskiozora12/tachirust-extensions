@@ -39,6 +39,13 @@ import java.util.Locale
  * via the single `q` parameter plus client-side title filtering.
  * versionId = 2. Own extension + site logo icon (Google favicon index
  * for themanga.site, origin blocked by Cloudflare from the VM).
+ * Fixed 29 Dec 2026 (user screenshot: Martial Peak showed 1 chapter):
+ * chapter rows are div.chapter-row[data-href], not anchors — the old
+ * a[href*=chapter] matched only the "Chapter 1" button. Detail shows
+ * latest 20 rows; the full list loads from ?all=1&page=1 ("Muat
+ * semua" button), verified live: Martial Peak 3,864 rows. Genre/
+ * author/status come from the JSON-LD block. Browse/search verified
+ * live: /?sort=popular|newest&page=N (12 cards/page), /?q= search.
  */
 class TheManga : HttpSource() {
     init { HostLock.verify() }
@@ -195,30 +202,32 @@ class TheManga : HttpSource() {
                     ?.attr("content")?.ifBlank { null }
                     ?: doc.select("p").map { it.text().trim() }
                         .filter { it.length > 80 }.maxByOrNull { it.length }
-                created.genre = doc.select("a[href*=/genre/]")
-                    .map { it.text().trim() }.filter { it.isNotBlank() }
-                    .distinct().joinToString().ifBlank { null }
+                val ld = doc.select("script[type=application/ld+json]")
+                    .joinToString(" ") { it.data() }
+                created.genre = Regex("\"genre\"\\s*:\\s*\\[([^\\]]*)\\]")
+                    .find(ld)?.groupValues?.get(1)
+                    ?.let { Regex("\"([^\"]+)\"").findAll(it).map { m -> m.groupValues[1] } }
+                    ?.distinct()?.joinToString()?.ifBlank { null }
+                    ?: doc.select("a[href*=/genre/]")
+                        .map { it.text().trim() }.filter { it.isNotBlank() }
+                        .distinct().joinToString().ifBlank { null }
+                created.author = Regex("\"author\"\\s*:\\s*\\{[^}]*\"name\"\\s*:\\s*\"([^\"]+)\"")
+                    .find(ld)?.groupValues?.get(1)?.ifBlank { null }
                 created.status = parseStatus(doc.body().text())
             }
         } else {
             manga
         }
         val chapterList = if (fetchChapters) {
-            doc.select("a[href*=chapter]").mapNotNull { a ->
-                val href = a.attr("href").substringAfter("themanga.site")
-                val text = a.text().trim()
-                val number = Regex("chapter[-/ ]?([0-9]+(?:\\.[0-9]+)?)", RegexOption.IGNORE_CASE)
-                    .find(href)?.groupValues?.get(1)?.toFloatOrNull()
-                    ?: Regex("Chapter\\s+([0-9]+(?:\\.[0-9]+)?)")
-                        .find(text)?.groupValues?.get(1)?.toFloatOrNull()
-                if (href.isBlank() || number == null) return@mapNotNull null
-                SChapter.create().also { created ->
-                    created.url = if (href.startsWith("http")) href else href
-                    created.name = "Chapter ${trimNumber(number)}"
-                    created.chapter_number = number
-                    created.date_upload = parseDate(a.parent()?.text().orEmpty())
-                }
-            }.distinctBy { it.url }
+            // Detail page lists only the latest ~20 rows; the site's
+            // own "Muat semua" button loads ?all=1&page=1 with every
+            // chapter row (Martial Peak: 3,864).
+            val chapterDoc = if (doc.selectFirst("#chapter-load-all") != null) {
+                fetchDocument(baseUrl + manga.url + "?all=1&page=1")
+            } else {
+                doc
+            }
+            parseChapters(chapterDoc, manga.url)
         } else {
             chapters
         }
@@ -226,6 +235,48 @@ class TheManga : HttpSource() {
             throw IOException("Tidak ada chapter ditemukan / no chapters — ${manga.url}")
         }
         return SMangaUpdate(details, chapterList)
+    }
+
+    private fun parseChapters(doc: Document, mangaUrl: String): List<SChapter> {
+        val slug = mangaUrl.trim('/').substringAfterLast('/')
+        val rows = doc.select(".chapter-row[data-href]").mapNotNull { row ->
+            val href = row.attr("data-href").substringAfter("themanga.site")
+            if (!href.contains("/manga/$slug/chapter/")) return@mapNotNull null
+            val number = Regex("/chapter/([0-9]+(?:\\.[0-9]+)?)")
+                .find(href)?.groupValues?.get(1)?.toFloatOrNull()
+                ?: return@mapNotNull null
+            SChapter.create().also { created ->
+                created.url = href
+                created.name = row.selectFirst(".chapter-title")?.text()?.trim()
+                    ?.ifBlank { null } ?: "Chapter ${trimNumber(number)}"
+                created.chapter_number = number
+                created.date_upload = row.selectFirst("span[data-local-time]")
+                    ?.attr("data-local-time")?.let { parseIsoDate(it) }
+                    ?.takeIf { it > 0 } ?: parseDate(row.text())
+            }
+        }
+        if (rows.isNotEmpty()) return rows.distinctBy { it.url }
+        // Fallback for any template variant using real anchors.
+        return doc.select("a[href*=chapter]").mapNotNull { a ->
+            val href = a.attr("href").substringAfter("themanga.site")
+            if (!href.contains("/manga/$slug/chapter/")) return@mapNotNull null
+            val number = Regex("/chapter/([0-9]+(?:\\.[0-9]+)?)")
+                .find(href)?.groupValues?.get(1)?.toFloatOrNull()
+                ?: return@mapNotNull null
+            SChapter.create().also { created ->
+                created.url = href
+                created.name = "Chapter ${trimNumber(number)}"
+                created.chapter_number = number
+                created.date_upload = parseDate(a.parent()?.text().orEmpty())
+            }
+        }.distinctBy { it.url }
+    }
+
+    private fun parseIsoDate(value: String): Long = try {
+        java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US)
+            .parse(value)?.time ?: 0L
+    } catch (e: Exception) {
+        0L
     }
 
     private fun trimNumber(value: Float): String =
@@ -263,7 +314,8 @@ class TheManga : HttpSource() {
         ).mapNotNull { img ->
             img.absUrl("src").ifBlank { img.absUrl("data-src") }.ifBlank { null }
         }.filter {
-            !it.contains("logo", true) && !it.contains("avatar", true) &&
+            !it.contains("\${") &&
+                !it.contains("logo", true) && !it.contains("avatar", true) &&
                 !it.contains("favicon", true) && !it.contains("banner", true)
         }.distinct()
         if (urls.isEmpty()) {

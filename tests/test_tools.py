@@ -5325,3 +5325,18 @@ class MegaUpdate20261228Test(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_themanga_chapter_rows_20261229(self):
+        # Regression 29 Dec 2026 09:05 WITA (user screenshot): Martial
+        # Peak showed 1 chapter. Rows are div.chapter-row[data-href],
+        # not anchors; detail lists latest 20, full list ?all=1&page=1
+        # (verified live: 3,864 rows, reader 19 pages, cover 200).
+        src = self.read(
+            "src/id/themanga/src/main/kotlin/eu/kanade/tachiyomi/"
+            "extension/id/themangatr/TheManga.kt")
+        for needle in ("chapter-row[data-href]", "?all=1&page=1",
+                       "data-local-time", "application/ld+json"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions() if m["slug"] == "themanga"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 6)
