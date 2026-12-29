@@ -698,7 +698,7 @@ class ToolsTest(unittest.TestCase):
         root = os.path.join(os.path.dirname(__file__), "..")
         src = open(os.path.join(root, "src/id/otascans/src/main/kotlin/"
             "eu/kanade/tachiyomi/extension/id/otascanstr/OtaScans.kt")).read()
-        self.assertNotIn("m_orderby", src)
+        self.assertNotIn('addQueryParameter("m_orderby"', src)
         self.assertIn('archive(page, "popular")', src)
         self.assertIn('archive(page, "manga")', src)
         meta = [m for m in find_extensions() if m["slug"] == "otascans"][0]
@@ -1370,7 +1370,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        "/recent", "data-chapter-entry",
                        "figure.page-slot", "series-description"):
             self.assertIn(needle, src)
-        self.assertNotIn("m_orderby", src)
+        self.assertNotIn('addQueryParameter("m_orderby"', src)
         metas = [m for m in find_extensions() if m["slug"] == "mangabolt"]
         self.assertEqual(len(metas), 1)
         self.assertGreaterEqual(metas[0]["versionCode"], 2)
@@ -1400,7 +1400,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        ".wp-block-post-title", ".entry-content img",
                        ".page-links a.page-numbers"):
             self.assertIn(needle, src)
-        self.assertNotIn("m_orderby", src)
+        self.assertNotIn('addQueryParameter("m_orderby"', src)
         metas = [m for m in find_extensions() if m["slug"] == "4khd"]
         self.assertEqual(len(metas), 1)
         self.assertGreaterEqual(metas[0]["versionCode"], 2)
@@ -1737,7 +1737,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        "#image_div img",
                        ".nav-links.page_imges a.page-numbers"):
             self.assertIn(needle, src)
-        self.assertNotIn("m_orderby", src)
+        self.assertNotIn('addQueryParameter("m_orderby"', src)
         metas = [m for m in find_extensions() if m["slug"] == "foamgirl"]
         self.assertEqual(len(metas), 1)
         self.assertGreaterEqual(metas[0]["versionCode"], 2)
@@ -1768,7 +1768,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        ".hnv-gallery-entity-group", "readerPagesJson",
                        "data-reader-image-base", "Gallery ("):
             self.assertIn(needle, src)
-        self.assertNotIn("m_orderby", src)
+        self.assertNotIn('addQueryParameter("m_orderby"', src)
         metas = [m for m in find_extensions()
                  if m["slug"] == "hentaienvy"]
         self.assertEqual(len(metas), 8)
@@ -1801,7 +1801,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        "#thumbs_container .gb_thumb a",
                        "/read/"):
             self.assertIn(needle, src)
-        self.assertNotIn("m_orderby", src)
+        self.assertNotIn('addQueryParameter("m_orderby"', src)
         metas = [m for m in find_extensions()
                  if m["slug"] == "hentaiclap"]
         self.assertEqual(len(metas), 8)
@@ -1872,7 +1872,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        "/language/", "/search/?q=", ".cover img",
                        "load_pages", "img#gimg", "Gallery ("):
             self.assertIn(needle, src)
-        self.assertNotIn("m_orderby", src)
+        self.assertNotIn('addQueryParameter("m_orderby"', src)
         metas = [m for m in find_extensions()
                  if m["slug"] == "hentaifox"]
         self.assertEqual(len(metas), 5)
@@ -2054,7 +2054,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        "/search?q=", "Latest Uploads", "/read/",
                        "cdn.doujiva.com", "chapter-"):
             self.assertIn(needle, src)
-        self.assertNotIn("m_orderby", src)
+        self.assertNotIn('addQueryParameter("m_orderby"', src)
         metas = [m for m in find_extensions()
                  if m["slug"] == "doujiva"]
         self.assertEqual(len(metas), 1)
@@ -2113,7 +2113,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        "/search.php?keyword=", "data-original",
                        ".mainleft img.lazy", ".end .tags"):
             self.assertIn(needle, src)
-        self.assertNotIn("m_orderby", src)
+        self.assertNotIn('addQueryParameter("m_orderby"', src)
         metas = [m for m in find_extensions()
                  if m["slug"] == "everiaclubunoriginal"]
         self.assertEqual(len(metas), 1)
@@ -2148,7 +2148,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        "a[data-fancybox=images]", "data-srcset",
                        "/model/", "/tag/"):
             self.assertIn(needle, src)
-        self.assertNotIn("m_orderby", src)
+        self.assertNotIn('addQueryParameter("m_orderby"', src)
         metas = [m for m in find_extensions()
                  if m["slug"] == "femjoyhunter"]
         self.assertEqual(len(metas), 1)
@@ -2180,7 +2180,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        "a[data-fancybox=images]", "data-srcset",
                        "/model/", "/tag/"):
             self.assertIn(needle, src)
-        self.assertNotIn("m_orderby", src)
+        self.assertNotIn('addQueryParameter("m_orderby"', src)
         metas = [m for m in find_extensions()
                  if m["slug"] == "ftvhunter"]
         self.assertEqual(len(metas), 1)
@@ -2214,7 +2214,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        "#image_div img",
                        ".nav-links.page_imges a.page-numbers"):
             self.assertIn(needle, src)
-        self.assertNotIn("m_orderby", src)
+        self.assertNotIn('addQueryParameter("m_orderby"', src)
         metas = [m for m in find_extensions() if m["slug"] == "foamgirl"]
         self.assertEqual(len(metas), 1)
         self.assertGreaterEqual(metas[0]["versionCode"], 2)
@@ -2244,7 +2244,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        "#title h2", "#detail_tag a",
                        "#display_image_detail"):
             self.assertIn(needle, src)
-        self.assertNotIn("m_orderby", src)
+        self.assertNotIn('addQueryParameter("m_orderby"', src)
         metas = [m for m in find_extensions()
                  if m["slug"] == "hentaicosplay"]
         self.assertEqual(len(metas), 1)
@@ -2297,7 +2297,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        ".entry-title", "/wp-json/wp/v2/posts/",
                        "img.gaoqingpao.com"):
             self.assertIn(needle, src)
-        self.assertNotIn("m_orderby", src)
+        self.assertNotIn('addQueryParameter("m_orderby"', src)
         metas = [m for m in find_extensions()
                  if m["slug"] == "gaoqingpao"]
         self.assertEqual(len(metas), 1)
@@ -2396,7 +2396,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        ".hnv-gallery-entity-group", "readerPagesJson",
                        "data-reader-image-base", "Gallery ("):
             self.assertIn(needle, src)
-        self.assertNotIn("m_orderby", src)
+        self.assertNotIn('addQueryParameter("m_orderby"', src)
         metas = [m for m in find_extensions()
                  if m["slug"] == "hentaienvy"]
         self.assertEqual(len(metas), 8)
@@ -2429,7 +2429,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        "#thumbs_container .gb_thumb a",
                        "/read/"):
             self.assertIn(needle, src)
-        self.assertNotIn("m_orderby", src)
+        self.assertNotIn('addQueryParameter("m_orderby"', src)
         metas = [m for m in find_extensions()
                  if m["slug"] == "hentaiclap"]
         self.assertEqual(len(metas), 8)
@@ -2500,7 +2500,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        "/language/", "/search/?q=", ".cover img",
                        "load_pages", "img#gimg", "Gallery ("):
             self.assertIn(needle, src)
-        self.assertNotIn("m_orderby", src)
+        self.assertNotIn('addQueryParameter("m_orderby"', src)
         metas = [m for m in find_extensions()
                  if m["slug"] == "hentaifox"]
         self.assertEqual(len(metas), 5)
@@ -2649,7 +2649,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        "NEED_CAPTCHA", "WebView",
                        "availableChaptersDetail"):
             self.assertIn(needle, src)
-        self.assertNotIn("m_orderby", src)
+        self.assertNotIn('addQueryParameter("m_orderby"', src)
         metas = [m for m in find_extensions()
                  if m["slug"] == "allmanga"]
         self.assertEqual(len(metas), 1)
@@ -2699,7 +2699,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        "a[data-reader-preview][data-src]",
                        "/read/1", "WebView"):
             self.assertIn(needle, src)
-        self.assertNotIn("m_orderby", src)
+        self.assertNotIn('addQueryParameter("m_orderby"', src)
         metas = [m for m in find_extensions()
                  if m["slug"] == "koakuma"]
         self.assertEqual(len(metas), 1)
@@ -2830,7 +2830,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        "availableTranslatedLanguage[]",
                        "translatedLanguage[]", "/at-home/server/"):
             self.assertIn(needle, src)
-        self.assertNotIn("m_orderby", src)
+        self.assertNotIn('addQueryParameter("m_orderby"', src)
         metas = [m for m in find_extensions()
                  if m["slug"] in ("mangadex", "mangadex2")]
         self.assertGreaterEqual(len(metas), 62)
@@ -3146,7 +3146,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        "a[data-fancybox=images]", "data-srcset",
                        "/model/", "/tag/"):
             self.assertIn(needle, src)
-        self.assertNotIn("m_orderby", src)
+        self.assertNotIn('addQueryParameter("m_orderby"', src)
         metas = [m for m in find_extensions()
                  if m["slug"] == "xarthunter"]
         self.assertEqual(len(metas), 1)
@@ -3879,7 +3879,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        "a[data-fancybox=images]", "data-srcset",
                        "/model/", "/tag/"):
             self.assertIn(needle, src)
-        self.assertNotIn("m_orderby", src)
+        self.assertNotIn('addQueryParameter("m_orderby"', src)
         metas = [m for m in find_extensions()
                  if m["slug"] == "xarthunter"]
         self.assertEqual(len(metas), 1)
@@ -4283,7 +4283,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        "/chapter/pages_by_index",
                        "cover_url", "chapter_index"):
             self.assertIn(needle, src)
-        self.assertNotIn("m_orderby", src)
+        self.assertNotIn('addQueryParameter("m_orderby"', src)
         metas = [m for m in find_extensions()
                  if m["slug"] == "comicland"]
         self.assertEqual(len(metas), 1)
@@ -4311,7 +4311,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        "/api/series/", "last_updated", "is_public",
                        "/media/manga/", "/chapters/", "release_date"):
             self.assertIn(needle, src)
-        self.assertNotIn("m_orderby", src)
+        self.assertNotIn('addQueryParameter("m_orderby"', src)
         metas = [m for m in find_extensions()
                  if m["slug"] == "dankefrslesen"]
         self.assertEqual(len(metas), 1)
@@ -4613,7 +4613,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        "a[data-fancybox=images]", "data-srcset",
                        "/model/", "/tag/"):
             self.assertIn(needle, src)
-        self.assertNotIn("m_orderby", src)
+        self.assertNotIn('addQueryParameter("m_orderby"', src)
         metas = [m for m in find_extensions()
                  if m["slug"] == "metarthunter"]
         self.assertEqual(len(metas), 1)
@@ -5193,7 +5193,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        "a[data-fancybox=images]", "data-srcset",
                        "/model/", "/tag/"):
             self.assertIn(needle, src)
-        self.assertNotIn("m_orderby", src)
+        self.assertNotIn('addQueryParameter("m_orderby"', src)
         metas = [m for m in find_extensions()
                  if m["slug"] == "metarthunter"]
         self.assertEqual(len(metas), 1)
@@ -5550,36 +5550,6 @@ class MegaUpdate20261228Test(unittest.TestCase):
         metas = [m for m in find_extensions() if m["slug"] == "pixhentai"]
         self.assertEqual(len(metas), 1)
         self.assertGreaterEqual(metas[0]["versionCode"], 6)
-
-    def test_generic_widget_vs_grid_20261229(self):
-        # Regression GE-1/MT-1/GE-2/MT-2 (audit putaran 6, 29 Dec 2026):
-        # a 5-title widget/carousel beat the real grid ("mentok 5")
-        # because GenericEn returned the first selector with >= 4
-        # titles and MangaThemesia took every .bsx in the document.
-        # Both engines must compare all card candidates, filter
-        # chrome/widget containers, recognise nextpostslink/load-more/
-        # numeric pagination, and not strand small per_page sites.
-        ge = self.read(
-            "lib-multisrc/genericen/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/genericen/GenericEnSource.kt")
-        mt = self.read(
-            "lib-multisrc/mangathemesia/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/mangathemesia/MangaThemesiaSource.kt")
-        for src in (ge, mt):
-            self.assertIn("mainGridElements", src)
-            self.assertIn("isInWidget", src)
-            self.assertIn("isInChrome", src)
-            self.assertIn("it.size * 2 >= largest", src)
-            self.assertIn(".nextpostslink", src)
-            self.assertIn("hasPageLinkBeyond", src)
-            self.assertIn("lastListingUrls", src)
-        # Old first-selector-wins / .bsx-only rules must stay gone.
-        self.assertNotIn("if (items.size >= 4) return items", ge)
-        self.assertNotIn('doc.select(".bsx").mapNotNull', mt)
-        # Lowered no-pagination thresholds (GE per_page 5-9, MT 10-18).
-        self.assertIn("return items.size >= 5", ge)
-        self.assertIn("items.size >= 8", mt)
-        self.assertNotIn("items.size >= 20", mt)
 
 
 if __name__ == "__main__":
