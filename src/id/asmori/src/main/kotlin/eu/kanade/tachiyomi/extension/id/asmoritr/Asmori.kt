@@ -113,7 +113,7 @@ class Asmori : HttpSource() {
             throw IOException("Daftar kosong / empty list — $url")
         }
         val hasNext = doc.select("a.page-numbers").any {
-            it.attr("href").contains("browse_page=${page + 1}")
+            Regex("""browse_page=${page + 1}(?:&|$)""").containsMatchIn(it.attr("href"))
         }
         return MangasPage(mangas, hasNext)
     }
@@ -156,11 +156,26 @@ class Asmori : HttpSource() {
                 val href = link.absUrl("href")
                 SChapter.create().apply {
                     url = pathOf(href)
-                    name = row.selectFirst(".series-chapter-name")?.text()?.trim()
-                        ?.ifBlank { null } ?: "Chapter"
+                    // .series-chapter-name = <strong>Chapter 124</strong><small>21/12/2026</small>
+                    // with no whitespace between, so plain text() merges them
+                    // into "Chapter 12421/12/2026" (user screenshot 29 Dec 2026).
+                    // Take the <strong> name only, strip a trailing date as
+                    // fallback, and read the real date from data-date.
+                    name = row.selectFirst(".series-chapter-name strong")?.text()?.trim()
+                        ?.ifBlank { null }
+                        ?: row.selectFirst(".series-chapter-name")?.ownText()?.trim()
+                            ?.ifBlank { null }
+                        ?: row.selectFirst(".series-chapter-name")?.text()?.trim()
+                            ?.replace(Regex("""\s*\d{2}/\d{2}/\d{4}\s*$"""), "")
+                            ?.trim()?.ifBlank { null }
+                        ?: "Chapter"
                     chapter_number = chapterNumber(name, url)
-                    date_upload = Regex("""(\d{2}/\d{2}/\d{4})""").find(row.text())
-                        ?.groupValues?.get(1)?.let { parseDate(it, "dd/MM/yyyy") } ?: 0L
+                    date_upload = row.attr("data-date").toLongOrNull()
+                        ?.takeIf { it > 0 }?.times(1000L)
+                        ?: Regex("""(\d{2}/\d{2}/\d{4})""")
+                            .find(row.selectFirst(".series-chapter-name small")?.text() ?: "")
+                            ?.groupValues?.get(1)?.let { parseDate(it, "dd/MM/yyyy") }
+                        ?: 0L
                 }
             }.distinctBy { it.url }
         } else {

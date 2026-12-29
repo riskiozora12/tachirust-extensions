@@ -5717,3 +5717,20 @@ if __name__ == "__main__":
         metas = [m for m in find_extensions() if m["slug"] == "komikav"]
         self.assertEqual(len(metas), 1)
         self.assertGreaterEqual(metas[0]["versionCode"], 8)
+
+    def test_asmori_chapter_name_date_20261229(self):
+        # Regression 29 Dec 2026 10:09 WITA (user screenshot): nama bab
+        # kegabung tanggal "Chapter 12421/12/2026" karena
+        # .series-chapter-name = <strong>Chapter 124</strong><small>21/12/2026</small>
+        # tanpa spasi. Live: detail 125 bab, nama strong bersih,
+        # tanggal asli data-date, Populer/Terbaru beda 24/page,
+        # cari ketemu, reader 14 halaman.
+        src = self.read(
+            "src/id/asmori/src/main/kotlin/eu/kanade/tachiyomi/"
+            "extension/id/asmoritr/Asmori.kt")
+        for needle in (".series-chapter-name strong", "data-date",
+                       "date_upload"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions() if m["slug"] == "asmori"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 6)
