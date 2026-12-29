@@ -40,7 +40,6 @@ https://raw.githubusercontent.com/riskiozora12/tachirust-extensions/repo/index.m
 | Aarlas | Indonesia | MIXED | https://www.arlas.online |
 | CrotPedia | Indonesia | NSFW | https://crotpedia.net |
 | Dojing.net | Indonesia | NSFW | https://dojing.net |
-| IniOtaku | Indonesia | MIXED | https://www.iniotaku2.com |
 | Kanzenin | Indonesia | NSFW | https://kanzenin.info |
 | Komik Dewasak | Indonesia | NSFW | https://komikdewasa.mom |
 | Komikindo | Indonesia | NSFW | https://komikindo.blog |
