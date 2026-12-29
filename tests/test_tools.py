@@ -966,7 +966,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
         # made search page 2+ repeat page 1 on all 26 themesia sources.
         src = self.read("lib-multisrc/mangathemesia/src/main/kotlin/eu/kanade/"
                         "tachiyomi/multisrc/mangathemesia/MangaThemesiaSource.kt")
-        search = src.split("getSearchManga")[1].split("browseUrl")[0]
+        search = src.split("getSearchManga")[1].split("private fun browseUrl")[0]
         self.assertIn('addQueryParameter("paged"', search)
         self.assertNotIn('addQueryParameter("page"', search)
 
