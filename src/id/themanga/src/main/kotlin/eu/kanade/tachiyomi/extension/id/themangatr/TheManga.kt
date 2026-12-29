@@ -103,7 +103,7 @@ class TheManga : HttpSource() {
         var sort = "newest"
         var type = ""
         var status = ""
-        var genre = ""
+        val included = mutableListOf<String>()
         val excluded = mutableSetOf<String>()
         filters.forEach { filter ->
             when (filter) {
@@ -112,14 +112,17 @@ class TheManga : HttpSource() {
                 is StatusFilter -> status = filter.value
                 is GenreGroup -> filter.state.forEach { g ->
                     when (g.state) {
-                        Filter.TriState.STATE_INCLUDE -> if (genre.isBlank()) genre = g.slug
+                        Filter.TriState.STATE_INCLUDE -> included += g.slug
                         Filter.TriState.STATE_EXCLUDE -> excluded += g.name.lowercase(Locale.ROOT)
                     }
                 }
                 else -> Unit
             }
         }
-        return browse(page, sort, query, type, status, genre, excluded)
+        return browse(
+            page, sort, query, type, status,
+            included.firstOrNull().orEmpty(), excluded, included.drop(1),
+        )
     }
 
     private suspend fun browse(
@@ -130,6 +133,7 @@ class TheManga : HttpSource() {
         status: String = "",
         genre: String = "",
         excluded: Set<String> = emptySet(),
+        extraGenres: List<String> = emptyList(),
     ): MangasPage {
         val builder = "$baseUrl/".toHttpUrl().newBuilder()
             .addQueryParameter("sort", sort)
@@ -147,17 +151,23 @@ class TheManga : HttpSource() {
                 .ifEmpty { mangas }
         }
         mangas = mangas.filter { manga ->
-            excluded.isEmpty() || manga.genre.orEmpty().split(",")
-                .none { it.trim().lowercase(Locale.ROOT) in excluded }
+            val genres = manga.genre.orEmpty().split(",")
+                .map { it.trim().lowercase(Locale.ROOT).replace(' ', '-') }
+            (excluded.isEmpty() ||
+                genres.none { it.replace('-', ' ') in excluded }) &&
+                (extraGenres.isEmpty() || genres.containsAll(extraGenres))
         }
-        if (page == 1 && mangas.isEmpty()) {
+        if (page == 1 && mangas.isEmpty() && query.isBlank() && genre.isBlank()) {
             throw IOException(
                 "Tidak ada hasil / no results (situs di belakang Cloudflare; " +
                     "buka WebView sekali bila kena challenge) — $name",
             )
         }
-        val hasNext = doc.select("a[href*='page=${page + 1}']").isNotEmpty()
-        return MangasPage(mangas, hasNext)
+        val hasNext = doc.select("a[href]").any { a ->
+            Regex("[?&]page=(\\d+)").find(a.attr("href"))
+                ?.groupValues?.get(1)?.toIntOrNull() == page + 1
+        }
+        return MangasPage(mangas, mangas.isNotEmpty() && hasNext)
     }
 
     private fun parseCards(doc: Document): List<SManga> =

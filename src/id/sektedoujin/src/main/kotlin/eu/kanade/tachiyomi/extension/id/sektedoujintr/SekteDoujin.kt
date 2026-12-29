@@ -159,7 +159,7 @@ class SekteDoujin : HttpSource() {
     }
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        var genre = ""
+        val included = mutableListOf<String>()
         var type = ""
         var status = ""
         val excluded = mutableSetOf<String>()
@@ -169,14 +169,17 @@ class SekteDoujin : HttpSource() {
                 is TypeFilter -> type = filter.value
                 is GenreGroup -> filter.state.forEach { g ->
                     when (g.state) {
-                        Filter.TriState.STATE_INCLUDE -> if (genre.isBlank()) genre = g.name
+                        Filter.TriState.STATE_INCLUDE -> included += g.name
                         Filter.TriState.STATE_EXCLUDE -> excluded += g.name.lowercase(Locale.ROOT)
                     }
                 }
                 else -> Unit
             }
         }
-        return browse(page, query, genre, type, status, excluded)
+        return browse(
+            page, query, included.firstOrNull().orEmpty(),
+            type, status, excluded, included.drop(1),
+        )
     }
 
     private suspend fun browse(
@@ -186,6 +189,7 @@ class SekteDoujin : HttpSource() {
         type: String = "",
         status: String = "",
         excluded: Set<String> = emptySet(),
+        extraGenres: List<String> = emptyList(),
     ): MangasPage {
         val builder = "$baseUrl/api/latest".toHttpUrl().newBuilder()
             .addQueryParameter("page", page.toString())
@@ -199,15 +203,22 @@ class SekteDoujin : HttpSource() {
         val mangas = (0 until items.length()).mapNotNull { i ->
             val item = items.optJSONObject(i) ?: return@mapNotNull null
             val genres = item.optText("genres").orEmpty()
-            if (excluded.isNotEmpty() &&
-                genres.split(",").any { it.trim().lowercase(Locale.ROOT) in excluded }
+            val genreSet = genres.split(",")
+                .map { it.trim().lowercase(Locale.ROOT) }.toSet()
+            if (genreSet.any { it in excluded }) {
+                return@mapNotNull null
+            }
+            if (extraGenres.isNotEmpty() &&
+                !genreSet.containsAll(
+                    extraGenres.map { it.lowercase(Locale.ROOT) },
+                )
             ) {
                 return@mapNotNull null
             }
             parseManga(item)
         }
         val totalPages = json.optInt("totalPages", page)
-        return MangasPage(mangas, page < totalPages)
+        return MangasPage(mangas, mangas.isNotEmpty() && page < totalPages)
     }
 
     private fun parseManga(item: JSONObject): SManga? {
@@ -219,10 +230,7 @@ class SekteDoujin : HttpSource() {
             created.title = title
             created.thumbnail_url = absolute(item.optText("cover_image").orEmpty())
             created.author = item.optText("author").orEmpty().ifBlank { null }
-            created.genre = genreList(
-                item.optText("genres").orEmpty(),
-                item.optText("type").orEmpty(),
-            )
+            created.genre = genreList(item.optText("genres").orEmpty())
             created.status = parseStatus(item.optText("status").orEmpty())
         }
     }
@@ -281,11 +289,7 @@ class SekteDoujin : HttpSource() {
                     series.optText("alt_title").orEmpty().ifBlank { null }
                         ?.let { "Judul alternatif: $it" },
                 ).joinToString("\n\n").ifBlank { null }
-                created.genre = genreList(
-                    series.optText("genres").orEmpty(),
-                    series.optText("type").orEmpty(),
-                    series.optText("released").orEmpty(),
-                )
+                created.genre = genreList(series.optText("genres").orEmpty())
                 created.status = parseStatus(series.optText("status").orEmpty())
             }
         } else {
@@ -308,7 +312,7 @@ class SekteDoujin : HttpSource() {
             chapters
         }
         if (fetchChapters && chapterList.isEmpty()) {
-            throw IOException("Tidak ada chapter ditemukan / no chapters — ${manga.url}")
+            return SMangaUpdate(details, emptyList())
         }
         return SMangaUpdate(details, chapterList)
     }

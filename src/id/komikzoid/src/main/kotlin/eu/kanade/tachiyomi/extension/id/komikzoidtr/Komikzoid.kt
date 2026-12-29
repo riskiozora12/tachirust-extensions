@@ -101,11 +101,16 @@ class Komikzoid : HttpSource() {
         filters: FilterList,
     ): MangasPage {
         var sort = "view"
+        var genre = ""
         filters.forEach { filter ->
-            if (filter is OrderFilter) sort = filter.value
+            when (filter) {
+                is OrderFilter -> sort = filter.value
+                is GenreFilter -> genre = filter.value
+                else -> Unit
+            }
         }
         // Zero search results is legitimate, not an error.
-        return listing(page, query.trim(), sort, emptyIsError = false)
+        return listing(page, query.trim(), sort, emptyIsError = false, genre = genre)
     }
 
     private suspend fun listing(
@@ -113,11 +118,13 @@ class Komikzoid : HttpSource() {
         query: String,
         sort: String,
         emptyIsError: Boolean,
+        genre: String = "",
     ): MangasPage {
         val url = "$baseUrl/manga".toHttpUrl().newBuilder()
             .addQueryParameter("page", page.toString())
             .addQueryParameter("sort", sort)
             .addQueryParameter("search", query)
+            .apply { if (genre.isNotBlank()) addQueryParameter("genre", genre) }
             .build().toString()
         val doc = fetchDocument(url)
         val items = parseList(doc)
@@ -237,7 +244,7 @@ class Komikzoid : HttpSource() {
             artist = infoOf("artist", "ilustrator", "illustrator")
             description = element.select("p").joinToString("\n\n") { it.text().trim() }
                 .ifBlank { null }
-            genre = (genres + listOfNotNull(infoOf("type", "tipe")))
+            genre = genres
                 .distinct().joinToString().ifBlank { null }
             status = when {
                 statusText == null -> SManga.UNKNOWN
@@ -271,7 +278,7 @@ class Komikzoid : HttpSource() {
                 this.name = name
                 chapter_number = CHAPTER_NUMBER_REGEX.find(name)
                     ?.groupValues?.get(1)?.toFloatOrNull() ?: -1f
-                date_upload = 0L
+                date_upload = parseChapterDate(link.parent()?.text().orEmpty())
             }
         }.distinctBy { it.url }
         if (chapters.isEmpty()) {
@@ -280,10 +287,40 @@ class Komikzoid : HttpSource() {
                     "(.anime__details__episodes) — $mangaUrl",
             )
         }
+        // EXT-9.6: dates parsed per row when present; embedded
+        // timestamp only fills the newest when its row has none.
         // List is newest first in this theme; only the newest chapter
         // carries the embedded timestamp.
-        if (latestTime > 0L) chapters.first().date_upload = latestTime
+        if (latestTime > 0L && chapters.first().date_upload == 0L) {
+            chapters.first().date_upload = latestTime
+        }
         return chapters
+    }
+
+    private fun parseChapterDate(text: String): Long {
+        val lower = text.lowercase(Locale.ROOT)
+        val now = System.currentTimeMillis()
+        Regex("(\\d+)\\s*(jam|hari|minggu|bulan|tahun|hours?|days?|weeks?|months?|years?)")
+            .find(lower)?.let { m ->
+                val amount = m.groupValues[1].toLongOrNull() ?: return@let
+                val unit = when (m.groupValues[2]) {
+                    "jam", "hour", "hours" -> 3_600_000L
+                    "hari", "day", "days" -> 86_400_000L
+                    "minggu", "week", "weeks" -> 7 * 86_400_000L
+                    "bulan", "month", "months" -> 30 * 86_400_000L
+                    else -> 365 * 86_400_000L
+                }
+                val t = now - amount * unit
+                return if (unit >= 86_400_000L) t - t % 86_400_000L else t - t % 3_600_000L
+            }
+        Regex("(\\d{1,2})[/-](\\d{1,2})[/-](\\d{4})").find(lower)?.let { m ->
+            return runCatching {
+                java.text.SimpleDateFormat("d/M/yyyy", Locale.US)
+                    .parse("${m.groupValues[1]}/${m.groupValues[2]}/${m.groupValues[3]}")
+                    ?.time ?: 0L
+            }.getOrDefault(0L)
+        }
+        return 0L
     }
 
     // ------------------------------------------------------------- reader
@@ -316,7 +353,22 @@ class Komikzoid : HttpSource() {
 
     // ------------------------------------------------------------- filters
 
-    override fun getFilterList(): FilterList = FilterList(OrderFilter())
+    private class GenreFilter : Filter.Select<String>(
+        "Genre",
+        arrayOf("Semua", "Action", "Adventure", "Comedy", "Drama", "Ecchi",
+            "Fantasy", "Harem", "Historical", "Horror", "Isekai", "Josei",
+            "Magic", "Martial Arts", "Mature", "Mystery", "Psychological",
+            "Romance", "School Life", "Sci-Fi", "Seinen", "Shoujo",
+            "Shounen", "Slice of Life", "Sports", "Supernatural",
+            "Thriller", "Tragedy", "Yuri"),
+    ) {
+        val value: String
+            get() = if (state == 0) "" else values[state]
+                .lowercase(Locale.ROOT).replace(' ', '-')
+    }
+
+    override fun getFilterList(): FilterList =
+        FilterList(OrderFilter(), GenreFilter())
 
     private class OrderFilter :
         Filter.Select<String>(

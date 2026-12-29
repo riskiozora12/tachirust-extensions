@@ -44,7 +44,19 @@ class BacaKomikPics : HttpSource() {
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
 
-    override fun getFilterList(): FilterList = FilterList()
+    private class GenreFilter : Filter.Select<String>(
+        "Genre",
+        arrayOf("Semua", "Action", "Adventure", "Comedy", "Drama", "Ecchi",
+            "Fantasy", "Harem", "Historical", "Horror", "Isekai", "Josei",
+            "Magic", "Martial Arts", "Mature", "Mystery", "Psychological",
+            "Romance", "School Life", "Sci-Fi", "Seinen", "Shoujo",
+            "Shounen", "Slice of Life", "Sports", "Supernatural",
+            "Thriller", "Tragedy", "Yuri"),
+    ) {
+        val value: String get() = if (state == 0) "" else values[state]
+    }
+
+    override fun getFilterList(): FilterList = FilterList(GenreFilter())
 
     override suspend fun getPopularManga(page: Int): MangasPage {
         if (page > 1) return MangasPage(emptyList(), false)
@@ -65,8 +77,13 @@ class BacaKomikPics : HttpSource() {
 
     override suspend fun getLatestUpdates(page: Int): MangasPage = restList(page, "")
 
-    override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage =
-        restList(page, query)
+    override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
+        val genre = filters.filterIsInstance<GenreFilter>()
+            .firstOrNull()?.value.orEmpty()
+        val term = listOf(query.trim(), genre)
+            .filter { it.isNotBlank() }.joinToString(" ")
+        return restList(page, term)
+    }
 
     private suspend fun restList(page: Int, query: String): MangasPage {
         val url = "$baseUrl/wp-json/wp/v2/komik_series".toHttpUrl().newBuilder()
@@ -92,7 +109,7 @@ class BacaKomikPics : HttpSource() {
         if (mangas.isEmpty() && page == 1 && query.isBlank()) {
             throw IOException("Daftar kosong / empty list — $url")
         }
-        return MangasPage(mangas, mangas.size >= 30)
+        return MangasPage(mangas, mangas.isNotEmpty() && array.length() >= 30)
     }
 
     private fun featuredImage(item: JSONObject): String? {

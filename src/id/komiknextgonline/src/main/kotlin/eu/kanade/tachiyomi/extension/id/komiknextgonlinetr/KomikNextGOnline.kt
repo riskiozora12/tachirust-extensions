@@ -51,7 +51,8 @@ class KomikNextGOnline : HttpSource() {
 
     override fun getFilterList(): FilterList = FilterList(TagFilter())
 
-    override suspend fun getPopularManga(page: Int): MangasPage = browse(page, "", 0)
+    override suspend fun getPopularManga(page: Int): MangasPage =
+        browse(page, "", 0, orderBy = "comment_count")
     override suspend fun getLatestUpdates(page: Int): MangasPage = browse(page, "", 0)
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
@@ -60,11 +61,18 @@ class KomikNextGOnline : HttpSource() {
         return browse(page, query, tag)
     }
 
-    private suspend fun browse(page: Int, query: String, tag: Int): MangasPage {
+    private suspend fun browse(
+        page: Int,
+        query: String,
+        tag: Int,
+        orderBy: String = "modified",
+    ): MangasPage {
         val builder = "$baseUrl/wp-json/wp/v2/comic".toHttpUrl().newBuilder()
             .addQueryParameter("per_page", "30")
             .addQueryParameter("page", page.toString())
-            .addQueryParameter("_embed", "wp:featuredmedia")
+            .addQueryParameter("_embed", "wp:featuredmedia,wp:term")
+            .addQueryParameter("orderby", orderBy)
+            .addQueryParameter("order", "desc")
         if (query.isNotBlank()) builder.addQueryParameter("search", query)
         if (tag > 0) builder.addQueryParameter("comic_tags", tag.toString())
         val body = fetchBody(builder.build().toString())
@@ -85,13 +93,26 @@ class KomikNextGOnline : HttpSource() {
                 thumbnail_url = item.optJSONObject("_embedded")
                     ?.optJSONArray("wp:featuredmedia")?.optJSONObject(0)
                     ?.optText("source_url").orEmpty()?.ifBlank { null }
-                status = SManga.COMPLETED
+                genre = item.optJSONObject("_embedded")
+                    ?.optJSONArray("wp:term")?.let { groups ->
+                        (0 until groups.length()).flatMap { g ->
+                            val terms = groups.optJSONArray(g)
+                            if (terms == null) {
+                                emptyList()
+                            } else {
+                                (0 until terms.length()).mapNotNull { t ->
+                                    terms.optJSONObject(t)?.optText("name")
+                                }
+                            }
+                        }
+                    }?.distinct()?.joinToString()?.ifBlank { null }
+                status = SManga.UNKNOWN
             }
         }
-        if (mangas.isEmpty() && page == 1) {
+        if (mangas.isEmpty() && page == 1 && query.isBlank()) {
             throw IOException("Tidak ada komik ditemukan / no manga found — $name")
         }
-        return MangasPage(mangas, array.length() >= 30)
+        return MangasPage(mangas, mangas.isNotEmpty() && array.length() >= 30)
     }
 
     override suspend fun getMangaUpdate(
@@ -111,8 +132,10 @@ class KomikNextGOnline : HttpSource() {
                     ?.attr("content")?.ifBlank { null } ?: manga.thumbnail_url
                 description = doc.selectFirst("meta[name=description]")
                     ?.attr("content")?.trim()?.ifBlank { null }
-                genre = "Komik Anak"
-                status = SManga.COMPLETED
+                genre = doc.select("a[href*=/comic_tags/], a[href*=/tag/]")
+                    .map { it.text().trim() }.filter { it.isNotBlank() }
+                    .distinct().joinToString().ifBlank { null }
+                status = SManga.UNKNOWN
                 initialized = true
             }
         } else {

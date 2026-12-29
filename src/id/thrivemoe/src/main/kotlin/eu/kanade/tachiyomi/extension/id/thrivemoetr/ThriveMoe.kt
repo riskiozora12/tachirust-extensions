@@ -148,19 +148,21 @@ class ThriveMoe : HttpSource() {
     }
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        var genre = ""
-        var genreName = ""
+        val included = mutableListOf<Pair<String, String>>()
         val excluded = mutableSetOf<String>()
         filters.forEach { filter ->
             if (filter is GenreGroup) {
                 filter.state.forEach { g ->
                     when (g.state) {
-                        Filter.TriState.STATE_INCLUDE -> if (genre.isBlank()) { genre = g.slug; genreName = g.name }
+                        Filter.TriState.STATE_INCLUDE -> included += g.slug to g.name
                         Filter.TriState.STATE_EXCLUDE -> excluded += g.name.lowercase(Locale.ROOT)
                     }
                 }
             }
         }
+        val genre = included.firstOrNull()?.first.orEmpty()
+        val genreName = included.firstOrNull()?.second.orEmpty()
+        val extraGenres = included.drop(1).map { it.first }
         // Genre route is alive and paginated: data=100/page with
         // count + maxPage (romance: 3625 titles, 37 pages live).
         if (genre.isNotBlank()) {
@@ -170,13 +172,22 @@ class ThriveMoe : HttpSource() {
                 val maxPage = props.optInt("maxPage", page)
                 if (data.isEmpty()) null else MangasPage(data, page < maxPage)
             }.getOrNull()
-            if (fromSite != null) return fromSite
-            if (page > 1) return MangasPage(emptyList(), false)
-            val fallback = genreFallback(genreName)
-            if (fallback.isEmpty()) {
-                throw IOException("Tidak ada hasil / no results — $name")
+            val pool = fromSite?.mangas ?: if (page > 1) {
+                return MangasPage(emptyList(), false)
+            } else {
+                genreFallback(genreName)
             }
-            return paginate(fallback, page)
+            val filtered = pool.filter { manga ->
+                val genres = manga.genre.orEmpty().split(",")
+                    .map { it.trim().lowercase(Locale.ROOT).replace(' ', '-') }
+                (extraGenres.isEmpty() || genres.containsAll(extraGenres)) &&
+                    genres.none { it.replace('-', ' ') in excluded } &&
+                    (query.isBlank() || manga.title.contains(query.trim(), true))
+            }
+            return MangasPage(
+                filtered,
+                filtered.isNotEmpty() && (fromSite?.hasNextPage ?: false),
+            )
         }
         if (query.isBlank()) return getLatestUpdates(page)
         // Site search API (res capped at 100, no server paging);

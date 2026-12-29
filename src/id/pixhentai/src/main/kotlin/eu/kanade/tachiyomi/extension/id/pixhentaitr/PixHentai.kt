@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import eu.kanade.tachiyomi.source.online.HttpSource
+import java.util.Locale
 import okhttp3.Headers
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.jsoup.Jsoup
@@ -54,22 +55,38 @@ class PixHentai : HttpSource() {
     override suspend fun getLatestUpdates(page: Int): MangasPage = fetchList(listUrl(page))
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        var genre = ""
+        val included = mutableListOf<String>()
+        val excluded = mutableSetOf<String>()
         filters.forEach { filter ->
             if (filter is GenreGroup) {
                 filter.state.forEach { g ->
-                    if (g.state == Filter.TriState.STATE_INCLUDE && genre.isBlank()) genre = g.slug
+                    when (g.state) {
+                        Filter.TriState.STATE_INCLUDE -> included += g.slug
+                        Filter.TriState.STATE_EXCLUDE ->
+                            excluded += g.name.lowercase(Locale.ROOT)
+                    }
                 }
             }
         }
+        val genre = included.firstOrNull().orEmpty()
         val url = when {
+            genre.isNotBlank() -> if (page > 1) "$baseUrl/genre/$genre/page/$page/" else "$baseUrl/genre/$genre/"
             query.isNotBlank() -> listUrl(page).toHttpUrl().newBuilder()
                 .addQueryParameter("s", query)
                 .build().toString()
-            genre.isNotBlank() -> if (page > 1) "$baseUrl/genre/$genre/page/$page/" else "$baseUrl/genre/$genre/"
             else -> listUrl(page)
         }
-        return fetchList(url)
+        val result = fetchList(url, emptyIsError = query.isBlank() && genre.isBlank())
+        val extra = included.drop(1)
+        val filtered = result.mangas.filter { manga ->
+            val genres = manga.genre.orEmpty().split(",")
+                .map { it.trim().lowercase(Locale.ROOT).replace(' ', '-') }
+            (extra.isEmpty() || genres.containsAll(extra)) &&
+                genres.none { it.replace('-', ' ') in excluded } &&
+                (genre.isBlank() || query.isBlank() ||
+                    manga.title.contains(query.trim(), true))
+        }
+        return MangasPage(filtered, result.hasNextPage)
     }
 
     private fun listUrl(page: Int): String = if (page > 1) "$baseUrl/page/$page/" else "$baseUrl/"
@@ -77,7 +94,10 @@ class PixHentai : HttpSource() {
     private fun popularUrl(page: Int): String =
         listUrl(page) + "?orderby=comment_count&order=desc"
 
-    private suspend fun fetchList(url: String): MangasPage {
+    private suspend fun fetchList(
+        url: String,
+        emptyIsError: Boolean = true,
+    ): MangasPage {
         val doc = fetchDocument(url)
         val mangas = doc.select("article.entry").mapNotNull { article ->
             val link = article.selectFirst("h2.blog-entry-title a, .blog-entry-title a, h2.entry-title a, h2 a") ?: return@mapNotNull null
@@ -94,12 +114,12 @@ class PixHentai : HttpSource() {
                     .filter { it.startsWith("category-") }
                     .joinToString { it.removePrefix("category-").replace('-', ' ') }
                     .ifBlank { null }
-                created.status = SManga.COMPLETED
+                created.status = SManga.UNKNOWN
             }
         }.distinctBy { it.url }
-        if (mangas.isEmpty()) throw IOException("Tidak ada hasil / no results — $url")
+        if (mangas.isEmpty() && emptyIsError) throw IOException("Tidak ada hasil / no results — $url")
         val hasNext = doc.selectFirst("a.next.page-numbers, .pagination a.next") != null
-        return MangasPage(mangas, hasNext)
+        return MangasPage(mangas, mangas.isNotEmpty() && hasNext)
     }
 
     override suspend fun getMangaUpdate(
@@ -119,7 +139,7 @@ class PixHentai : HttpSource() {
                     .ifBlank { null }
                 created.genre = doc.select("a[href*=/genre/]").map { it.text().trim() }
                     .filter { it.isNotBlank() }.distinct().joinToString().ifBlank { null }
-                created.status = SManga.COMPLETED
+                created.status = SManga.UNKNOWN
             }
         } else {
             manga

@@ -92,9 +92,10 @@ class Comicaso : HttpSource() {
                 else -> Unit
             }
         }
-        val url = if (genre.isNotBlank() && query.isBlank()) {
+        val url = if (genre.isNotBlank()) {
             "$baseUrl/genres".toHttpUrl().newBuilder()
                 .addQueryParameter("genre", genre)
+                .addQueryParameter("sort", sort)
                 .apply { if (page > 1) addQueryParameter("page", page.toString()) }
                 .build().toString()
         } else {
@@ -114,10 +115,20 @@ class Comicaso : HttpSource() {
                 thumbnail_url = abs(item.selectFirst("img")?.attr("src"))
             }
         }.distinctBy { it.url }
-        if (mangas.isEmpty() && page == 1 && query.isBlank()) {
+        if (mangas.isEmpty() && page == 1 && query.isBlank() && genre.isBlank()) {
             throw IOException("Daftar kosong / empty list — $url")
         }
-        return MangasPage(mangas, mangas.size >= 20)
+        val filtered = if (genre.isNotBlank() && query.isNotBlank()) {
+            mangas.filter { it.title.contains(query.trim(), true) }
+        } else {
+            mangas
+        }
+        val hasNext = mangas.isNotEmpty() && doc.select("a[href]").any { a ->
+            Regex("[?&]page=(\\d+)").find(a.attr("href"))
+                ?.groupValues?.get(1)?.toIntOrNull()?.let { it > page } == true ||
+                a.text().contains("Berikutnya", true)
+        }
+        return MangasPage(filtered, hasNext)
     }
 
     override suspend fun getMangaUpdate(

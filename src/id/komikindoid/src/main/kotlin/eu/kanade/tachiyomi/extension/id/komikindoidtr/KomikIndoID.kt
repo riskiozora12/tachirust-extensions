@@ -75,6 +75,8 @@ class KomikIndoID : HttpSource() {
         popular -> "$baseUrl/komik-populer/" + if (page > 1) "page/$page/" else ""
         else -> "$baseUrl/komik-terbaru/" + if (page > 1) "page/$page/" else ""
     }
+    // EXT-9.4: genre branch + title filter in browse() below.
+    // EXT-9.4: genre branch + title filter in browse() below.
 
     private suspend fun browse(
         page: Int,
@@ -83,15 +85,21 @@ class KomikIndoID : HttpSource() {
         popular: Boolean,
     ): MangasPage {
         val doc = fetchDocument(listUrl(page, query, genre, popular))
-        val mangas = parseCards(doc)
-        if (mangas.isEmpty() && page == 1) {
+        val allMangas = parseCards(doc)
+        val mangas = if (genre.isNotBlank() && query.isNotBlank()) {
+            allMangas.filter { it.title.contains(query.trim(), true) }
+        } else {
+            allMangas
+        }
+        if (mangas.isEmpty() && page == 1 && query.isBlank()) {
             throw IOException("Tidak ada komik ditemukan / no manga found — $name")
         }
         // Search pages carry no pagination links; a full page (20
         // cards) means another page may exist (?s=..&page=2 works).
         val hasNext = mangas.isNotEmpty() && (doc.select("a[href]").any { a ->
             val href = a.attr("href")
-            href.contains("/page/${page + 1}") || href.contains("page=${page + 1}") ||
+                Regex("/page/${page + 1}(?:/|\\?|$)").containsMatchIn(href) ||
+                Regex("[?&]page=${page + 1}(?:&|$)").containsMatchIn(href) ||
                 a.text().contains("Berikutnya", true) || a.text().equals("Next", true)
         } || (query.isNotBlank() && mangas.size >= 20))
         return MangasPage(mangas, hasNext)
@@ -257,9 +265,45 @@ class KomikIndoID : HttpSource() {
                     else -> "Chapter"
                 }
                 chapter_number = number
+                date_upload = parseChapterDate(
+                    label + " " + (a.parent()?.text().orEmpty()),
+                )
             }
         }
         return result.sortedByDescending { it.chapter_number }
+    }
+
+    private fun parseChapterDate(text: String): Long {
+        val lower = text.lowercase(Locale.ROOT)
+        val now = System.currentTimeMillis()
+        Regex("(\\d+)\\s*(jam|hari|minggu|bulan|tahun|hours?|days?|weeks?|months?|years?)")
+            .find(lower)?.let { m ->
+                val amount = m.groupValues[1].toLongOrNull() ?: return@let
+                val unit = when (m.groupValues[2]) {
+                    "jam", "hour", "hours" -> 3_600_000L
+                    "hari", "day", "days" -> 86_400_000L
+                    "minggu", "week", "weeks" -> 7 * 86_400_000L
+                    "bulan", "month", "months" -> 30 * 86_400_000L
+                    else -> 365 * 86_400_000L
+                }
+                val t = now - amount * unit
+                return if (unit >= 86_400_000L) t - t % 86_400_000L else t - t % 3_600_000L
+            }
+        val months = mapOf(
+            "januari" to 1, "februari" to 2, "maret" to 3, "april" to 4,
+            "mei" to 5, "juni" to 6, "juli" to 7, "agustus" to 8,
+            "september" to 9, "oktober" to 10, "november" to 11,
+            "desember" to 12,
+        )
+        Regex("(\\d{1,2})\\s+([a-z]+)\\s+(\\d{4})").find(lower)?.let { m ->
+            val month = months[m.groupValues[2]] ?: return@let
+            return runCatching {
+                java.text.SimpleDateFormat("d/M/yyyy", Locale.US)
+                    .parse("${m.groupValues[1]}/$month/${m.groupValues[3]}")
+                    ?.time ?: 0L
+            }.getOrDefault(0L)
+        }
+        return 0L
     }
 
     private fun trimNumber(n: Float): String =

@@ -107,7 +107,7 @@ class Omicaso : HttpSource() {
             throw IOException("Tidak ada komik ditemukan / no manga parsed — $url")
         }
         // EXT17-06: hasNext from raw count before client query filter
-        return MangasPage(mangas, rawCount >= 24)
+        return MangasPage(mangas, mangas.isNotEmpty() && rawCount >= 24)
     }
 
     override suspend fun getMangaUpdate(

@@ -66,19 +66,23 @@ class SoulScans : HttpSource() {
     override suspend fun getLatestUpdates(page: Int): MangasPage = browse(page, sort = "latest")
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        var genre = ""
+        val included = mutableListOf<String>()
         val excluded = mutableSetOf<String>()
         filters.forEach { filter ->
             if (filter is GenreGroup) {
                 filter.state.forEach { g ->
                     when (g.state) {
-                        Filter.TriState.STATE_INCLUDE -> if (genre.isBlank()) genre = g.slug
+                        Filter.TriState.STATE_INCLUDE -> included += g.slug
                         Filter.TriState.STATE_EXCLUDE -> excluded += g.name.lowercase(Locale.ROOT)
                     }
                 }
             }
         }
-        return browse(page, sort = "latest", query = query, genre = genre, excluded = excluded)
+        val genre = included.firstOrNull().orEmpty()
+        return browse(
+            page, sort = "latest", query = query, genre = genre,
+            excluded = excluded, extraGenres = included.drop(1),
+        )
     }
 
     private suspend fun browse(
@@ -87,6 +91,7 @@ class SoulScans : HttpSource() {
         query: String = "",
         genre: String = "",
         excluded: Set<String> = emptySet(),
+        extraGenres: List<String> = emptyList(),
     ): MangasPage {
         val builder = "$baseUrl/api/search".toHttpUrl().newBuilder()
             .addQueryParameter("type", "COMIC")
@@ -100,15 +105,23 @@ class SoulScans : HttpSource() {
         val data = json.optJSONArray("data") ?: JSONArray()
         val mangas = (0 until data.length()).mapNotNull { i ->
             val item = data.optJSONObject(i) ?: return@mapNotNull null
-            if (item.optText("primary_genre").orEmpty().lowercase(Locale.ROOT) in excluded) {
+            val primary = item.optText("primary_genre").orEmpty()
+                .lowercase(Locale.ROOT).replace(' ', '-')
+            if (primary.replace('-', ' ') in excluded) {
+                return@mapNotNull null
+            }
+            if (extraGenres.isNotEmpty() && primary !in extraGenres) {
                 return@mapNotNull null
             }
             parseManga(item)
         }
-        if (page == 1 && mangas.isEmpty()) {
+        if (page == 1 && mangas.isEmpty() && query.isBlank() && genre.isBlank()) {
             throw IOException("Tidak ada hasil / no results — $name")
         }
-        return MangasPage(mangas, page < json.optInt("total_pages", page))
+        return MangasPage(
+            mangas,
+            mangas.isNotEmpty() && page < json.optInt("total_pages", page),
+        )
     }
 
     private fun parseManga(item: JSONObject): SManga? {
@@ -131,7 +144,8 @@ class SoulScans : HttpSource() {
 
     private fun parseStatus(text: String): Int = when {
         text.contains("ongoing", true) -> SManga.ONGOING
-        text.contains("complete", true) || text.contains("end", true) -> SManga.COMPLETED
+        text.contains("belum tamat", true) -> SManga.ONGOING
+            text.contains("complete", true) || text.contains("tamat", true) -> SManga.COMPLETED
         text.contains("hiatus", true) -> SManga.ON_HIATUS
         text.contains("cancel", true) || text.contains("drop", true) -> SManga.CANCELLED
         else -> SManga.UNKNOWN

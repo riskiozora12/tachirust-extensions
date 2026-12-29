@@ -115,7 +115,7 @@ class Asmori : HttpSource() {
         val hasNext = doc.select("a.page-numbers").any {
             Regex("""browse_page=${page + 1}(?:&|$)""").containsMatchIn(it.attr("href"))
         }
-        return MangasPage(mangas, hasNext)
+        return MangasPage(mangas, mangas.isNotEmpty() && hasNext)
     }
 
     override suspend fun getMangaUpdate(
@@ -143,7 +143,7 @@ class Asmori : HttpSource() {
                     ?: doc.selectFirst("meta[property=og:description]")?.attr("content")
                         ?.ifBlank { null }
                 genre = doc.select(".series-genres a, .genre-list a")
-                    .joinToString { it.text().trim() }.ifBlank { facts["format"] }
+                    .joinToString { it.text().trim() }.ifBlank { null }
                 status = parseStatus(facts["status"] ?: "")
                 initialized = true
             }
@@ -198,7 +198,9 @@ class Asmori : HttpSource() {
                 )
             }
             .filter { !it.contains("Logo.png", true) }
-            .distinct()
+            .let { list ->
+                list.filterIndexed { i, u -> i == 0 || list[i - 1] != u }
+            }
         if (urls.isEmpty()) throw IOException("Tidak ada halaman gambar / no pages — ${chapter.url}")
         return urls.mapIndexed { index, imageUrl -> Page(index, getChapterUrl(chapter), imageUrl) }
     }
@@ -240,6 +242,11 @@ class Asmori : HttpSource() {
     protected fun chapterNumber(name: String, url: String): Float =
         Regex("""chapter[- ]?(\d+(?:\.\d+)?)""", RegexOption.IGNORE_CASE)
             .find(url)?.groupValues?.get(1)?.toFloatOrNull()
+            // P11-216: "Season 2 Chapter 10" is 10, not 2.
+            ?: Regex(
+                """(?:chapter|bab|episode)[- ]?(\d+(?:\.\d+)?)""",
+                RegexOption.IGNORE_CASE,
+            ).find(name)?.groupValues?.get(1)?.toFloatOrNull()
             ?: Regex("""(\d+(?:\.\d+)?)""").find(name)?.groupValues?.get(1)?.toFloatOrNull()
             ?: -1f
 

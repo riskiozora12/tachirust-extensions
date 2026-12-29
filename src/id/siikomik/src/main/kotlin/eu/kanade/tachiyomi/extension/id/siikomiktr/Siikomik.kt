@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import eu.kanade.tachiyomi.source.online.HttpSource
+import java.util.Locale
 import okhttp3.Headers
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.json.JSONObject
@@ -71,16 +72,35 @@ class Siikomik : HttpSource() {
         fetchCatalog(page, sort = "latest")
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        var genre = ""
+        val included = mutableListOf<String>()
+        val excluded = mutableSetOf<String>()
         filters.forEach { filter ->
             if (filter is GenreGroup) {
                 filter.state.forEach { g ->
-                    if (g.state == Filter.TriState.STATE_INCLUDE && genre.isBlank()) genre = g.slug
+                    when (g.state) {
+                        Filter.TriState.STATE_INCLUDE -> included += g.slug
+                        Filter.TriState.STATE_EXCLUDE ->
+                            excluded += g.name.lowercase(Locale.ROOT)
+                    }
                 }
             }
         }
-        if (query.isBlank() && genre.isBlank()) return getLatestUpdates(page)
-        return fetchCatalog(page, sort = "latest", query = query, genre = genre)
+        val genre = included.firstOrNull().orEmpty()
+        if (query.isBlank() && genre.isBlank() && excluded.isEmpty()) {
+            return getLatestUpdates(page)
+        }
+        val result = fetchCatalog(
+            page, sort = "latest", query = query, genre = genre,
+            emptyIsError = false,
+        )
+        val extra = included.drop(1)
+        val filtered = result.mangas.filter { manga ->
+            val genres = manga.genre.orEmpty().split(",")
+                .map { it.trim().lowercase(Locale.ROOT).replace(' ', '-') }
+            (extra.isEmpty() || genres.containsAll(extra)) &&
+                genres.none { it.replace('-', ' ') in excluded }
+        }
+        return MangasPage(filtered, result.hasNextPage)
     }
 
     private suspend fun fetchCatalog(
@@ -88,6 +108,7 @@ class Siikomik : HttpSource() {
         sort: String,
         query: String = "",
         genre: String = "",
+        emptyIsError: Boolean = true,
     ): MangasPage {
         val url = "$baseUrl/api/v1/comic".toHttpUrl().newBuilder()
             .addQueryParameter("limit", PAGE_SIZE.toString())
@@ -118,10 +139,10 @@ class Siikomik : HttpSource() {
             }
         }
         if (mangas.isEmpty()) {
-            if (page > 1) return MangasPage(emptyList(), false)
+            if (page > 1 || !emptyIsError) return MangasPage(emptyList(), false)
             throw IOException("Tidak ada hasil / no results — $url")
         }
-        return MangasPage(mangas, root.text("nextCursor") != null)
+        return MangasPage(mangas, mangas.isNotEmpty() && root.text("nextCursor") != null)
     }
 
     override suspend fun getMangaUpdate(
@@ -140,7 +161,8 @@ class Siikomik : HttpSource() {
                     ?.ifBlank { null } ?: manga.thumbnail_url
                 created.description = doc.select("p").map { it.text().trim() }
                     .filter { it.length > 40 }.maxByOrNull { it.length }
-                created.genre = doc.select("a[href*=genre=]").map { it.text().trim() }
+                created.genre = doc.select("a[href*=genre=]")
+                    .filter { it.closest("nav, header, footer") == null }.map { it.text().trim() }
                     .filter { it.isNotBlank() }.distinct().joinToString().ifBlank { null }
                 val text = doc.body().text()
                 created.status = when {

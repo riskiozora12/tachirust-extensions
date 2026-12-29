@@ -119,7 +119,13 @@ class Natsu : HttpSource() {
         }
         val doc = Jsoup.parse(html, baseUrl)
         val seen = mutableSetOf<String>()
-        val mangas = doc.select("a[href*=/manga/]").mapNotNull { link ->
+        val rawLinks = doc.select("a[href*=/manga/]")
+        val rawCount = rawLinks.count { link ->
+            SERIES_REGEX.containsMatchIn(
+                link.absUrl("href").ifBlank { link.attr("href") },
+            )
+        }
+        val mangas = rawLinks.mapNotNull { link ->
             val href = link.absUrl("href").ifBlank { link.attr("href") }
             if (!SERIES_REGEX.containsMatchIn(href)) return@mapNotNull null
             val path = pathOf(href)
@@ -136,10 +142,10 @@ class Natsu : HttpSource() {
                 }
             }
         }
-        if (mangas.isEmpty() && page == 1 && query.isBlank()) {
+        if (mangas.isEmpty() && page == 1 && query.isBlank() && genres.isEmpty()) {
             throw IOException("Tidak ada komik ditemukan / no manga parsed (advanced_search) — $baseUrl/library/")
         }
-        return MangasPage(mangas, mangas.size >= 24)
+        return MangasPage(mangas, mangas.isNotEmpty() && rawCount >= 24)
     }
 
     override suspend fun getMangaUpdate(

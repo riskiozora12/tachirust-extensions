@@ -80,7 +80,16 @@ class Riztranslation : HttpSource() {
             }
         }
         if (query.isBlank() && included.isEmpty() && excluded.isEmpty()) return browse(1)
-        val all = fetchBooks(1, 200)
+        // P7-105: walk every API page, not only the first 200 books.
+        val all = mutableListOf<JSONObject>()
+        var apiPage = 1
+        while (apiPage <= 50) {
+            val batch = fetchBooks(apiPage, 200)
+            if (batch.isEmpty()) break
+            all += batch
+            if (batch.size < 200) break
+            apiPage++
+        }
         val mangas = all.mapNotNull { book ->
             val title = book.optText("judul").orEmpty()
             val alt = book.optText("alt_judul").orEmpty()
@@ -121,7 +130,7 @@ class Riztranslation : HttpSource() {
             created.thumbnail_url = book.optText("cover").orEmpty().ifBlank { null }
             created.author = book.optText("author").orEmpty().ifBlank { null }
             created.artist = book.optText("artist").orEmpty().ifBlank { null }
-            created.genre = (genreNames(book) + listOfNotNull(book.optText("type").orEmpty().ifBlank { null }))
+            created.genre = genreNames(book)
                 .joinToString().ifBlank { null }
             created.status = parseStatus(book.optText("status").orEmpty())
         }

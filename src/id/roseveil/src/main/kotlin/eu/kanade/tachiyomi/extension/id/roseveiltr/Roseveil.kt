@@ -62,15 +62,29 @@ class Roseveil : HttpSource() {
     override suspend fun getLatestUpdates(page: Int): MangasPage = browse(page, "latest")
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        var genre = ""
+        val included = mutableListOf<String>()
+        val excluded = mutableSetOf<String>()
         filters.forEach { filter ->
             if (filter is GenreGroup) {
                 filter.state.forEach { g ->
-                    if (g.state == Filter.TriState.STATE_INCLUDE && genre.isBlank()) genre = g.slug
+                    when (g.state) {
+                        Filter.TriState.STATE_INCLUDE -> included += g.slug
+                        Filter.TriState.STATE_EXCLUDE ->
+                            excluded += g.name.lowercase(Locale.ROOT)
+                    }
                 }
             }
         }
-        return browse(page, "latest", query, genre)
+        val genre = included.firstOrNull().orEmpty()
+        val result = browse(page, "latest", query, genre)
+        val extra = included.drop(1)
+        val filtered = result.mangas.filter { manga ->
+            val genres = manga.genre.orEmpty().split(",")
+                .map { it.trim().lowercase(Locale.ROOT).replace(' ', '-') }
+            (extra.isEmpty() || genres.containsAll(extra)) &&
+                genres.none { it.replace('-', ' ') in excluded }
+        }
+        return MangasPage(filtered, result.hasNextPage)
     }
 
     private suspend fun browse(
@@ -90,10 +104,10 @@ class Roseveil : HttpSource() {
         val data = json.optJSONArray("data") ?: JSONArray()
         val mangas = (0 until data.length()).mapNotNull { parseManga(data.optJSONObject(it)) }
             .distinctBy { it.url }
-        if (mangas.isEmpty() && page == 1) {
+        if (mangas.isEmpty() && page == 1 && query.isBlank() && genre.isBlank()) {
             throw IOException("Tidak ada hasil / no results — $query")
         }
-        return MangasPage(mangas, page < json.optInt("total_pages", page))
+        return MangasPage(mangas, mangas.isNotEmpty() && page < json.optInt("total_pages", page))
     }
 
     private fun parseManga(item: JSONObject?): SManga? {
@@ -109,11 +123,8 @@ class Roseveil : HttpSource() {
             )
             created.author = item.optText("author_name").orEmpty().ifBlank { null }
             created.artist = item.optText("artist_name").orEmpty().ifBlank { null }
-            created.genre = listOf(
-                item.optText("primary_genre").orEmpty(),
-                item.optText("comic_subtype").orEmpty(),
-                item.optText("release_year").orEmpty(),
-            ).filter { it.isNotBlank() && it != "0" }.joinToString().ifBlank { null }
+            created.genre = item.optText("primary_genre").orEmpty()
+                .ifBlank { null }
             created.status = parseStatus(
                 item.optText("comic_status").orEmpty().ifBlank { item.optText("series_status").orEmpty() },
             )
@@ -122,6 +133,7 @@ class Roseveil : HttpSource() {
 
     private fun parseStatus(text: String): Int = when {
         text.contains("ongoing", true) -> SManga.ONGOING
+        text.contains("belum tamat", true) -> SManga.ONGOING
         text.contains("complete", true) || text.contains("tamat", true) -> SManga.COMPLETED
         text.contains("hiatus", true) -> SManga.ON_HIATUS
         text.contains("cancel", true) || text.contains("dropped", true) -> SManga.CANCELLED

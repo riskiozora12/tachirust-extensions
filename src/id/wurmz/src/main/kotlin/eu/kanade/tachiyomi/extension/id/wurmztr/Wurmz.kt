@@ -100,7 +100,7 @@ class Wurmz : HttpSource() {
         var sort = "update"
         var type = ""
         var status = ""
-        var genre = ""
+        val included = mutableListOf<String>()
         val excluded = mutableSetOf<String>()
         filters.forEach { filter ->
             when (filter) {
@@ -109,21 +109,25 @@ class Wurmz : HttpSource() {
                 is StatusFilter -> status = filter.value
                 is GenreGroup -> filter.state.forEach { g ->
                     when (g.state) {
-                        Filter.TriState.STATE_INCLUDE -> if (genre.isBlank()) genre = g.name
+                        Filter.TriState.STATE_INCLUDE -> included += g.name
                         Filter.TriState.STATE_EXCLUDE -> excluded += g.name.lowercase(Locale.ROOT)
                     }
                 }
                 else -> Unit
             }
         }
+        val genre = included.firstOrNull().orEmpty()
+        val extraGenres = included.drop(1).map { it.lowercase(Locale.ROOT) }
         if (genre.isNotBlank()) {
             // EXT17-01: genre + query combine (title client-side)
             val encoded = URLEncoder.encode(genre, "UTF-8").replace("+", "%20")
             val url = if (page > 1) "$baseUrl/genre/$encoded?page=$page" else "$baseUrl/genre/$encoded"
             val doc = fetchDocument(url)
             val mangas = parseCards(doc).filter { manga ->
-                manga.genre.orEmpty().split(",")
-                    .none { it.trim().lowercase(Locale.ROOT) in excluded } &&
+                val genres = manga.genre.orEmpty().split(",")
+                    .map { it.trim().lowercase(Locale.ROOT) }
+                genres.none { it in excluded } &&
+                    (extraGenres.isEmpty() || genres.containsAll(extraGenres)) &&
                     (query.isBlank() || manga.title.contains(query.trim(), true))
             }
             if (page == 1 && mangas.isEmpty() && query.isBlank()) {
@@ -160,7 +164,10 @@ class Wurmz : HttpSource() {
     }
 
     private fun hasNextPage(doc: Document, page: Int): Boolean =
-        doc.select("a[href*='page=${page + 1}']").isNotEmpty()
+        doc.select("a[href]").any { a ->
+            Regex("[?&]page=(\\d+)").find(a.attr("href"))
+                ?.groupValues?.get(1)?.toIntOrNull() == page + 1
+        }
 
     private fun parseCards(doc: Document): List<SManga> =
         doc.select("article.comic-card").mapNotNull { card ->
@@ -173,7 +180,8 @@ class Wurmz : HttpSource() {
                 created.url = href
                 created.title = title
                 created.thumbnail_url = card.selectFirst("img")?.absUrl("src")?.ifBlank { null }
-                created.genre = card.selectFirst("span.type-badge")?.text()?.trim()?.ifBlank { null }
+                created.genre = card.select("a[href^=/genre/], .genre-chip")
+                    .joinToString { it.text().trim() }.ifBlank { null }
             }
         }.distinctBy { it.url }
 

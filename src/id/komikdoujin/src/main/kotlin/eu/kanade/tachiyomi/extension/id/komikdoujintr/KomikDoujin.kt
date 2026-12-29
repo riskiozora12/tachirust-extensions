@@ -69,17 +69,26 @@ class KomikDoujin : HttpSource() {
             }
         }
         val url = when {
+            genre.isNotBlank() ->
+                if (page == 1) "$baseUrl/genre/$genre/" else "$baseUrl/genre/$genre/page/$page/"
             query.isNotBlank() -> "$baseUrl/".toHttpUrl().newBuilder()
                 .addQueryParameter("s", query)
                 .apply { if (page > 1) addPathSegment("page").addPathSegment(page.toString()) }
                 .build().toString()
-            genre.isNotBlank() ->
-                if (page == 1) "$baseUrl/genre/$genre/" else "$baseUrl/genre/$genre/page/$page/"
             type.isNotBlank() ->
                 if (page == 1) "$baseUrl/$type/" else "$baseUrl/$type/page/$page/"
             else -> if (page == 1) "$baseUrl/manga/" else "$baseUrl/manga/page/$page/"
         }
-        return listing(url, emptyIsError = query.isBlank())
+        val result = listing(url, emptyIsError = query.isBlank() && genre.isBlank())
+        // EXT-9.4: query+genre/type combine (title client-side).
+        val filtered = result.mangas.filter { manga ->
+            (genre.isBlank() || query.isBlank() ||
+                manga.title.contains(query.trim(), true)) &&
+                (type.isBlank() || genre.isBlank() ||
+                    manga.genre.orEmpty().contains(type, true) ||
+                    manga.url.contains("/$type/"))
+        }
+        return MangasPage(filtered, result.hasNextPage)
     }
 
     private suspend fun listing(url: String, emptyIsError: Boolean = true): MangasPage {
@@ -100,9 +109,14 @@ class KomikDoujin : HttpSource() {
         if (mangas.isEmpty() && emptyIsError) {
             throw IOException("Daftar kosong / empty list — $url")
         }
-        val hasNext = doc.select("a.next, .pagination a").any {
-            it.text().contains("next", true) || it.attr("href").contains("/page/")
-        } && mangas.isNotEmpty()
+        val hasNext = mangas.isNotEmpty() &&
+            doc.select("a.next, .pagination a[href]").any { a ->
+                a.text().contains("next", true) ||
+                    Regex("/page/(\\d+)").find(a.attr("href"))
+                        ?.groupValues?.get(1)?.toIntOrNull()
+                        ?.let { it > 1 } == true &&
+                    a.attr("href").contains("/page/")
+            }
         return MangasPage(mangas, hasNext)
     }
 

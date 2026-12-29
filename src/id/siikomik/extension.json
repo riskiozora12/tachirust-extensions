@@ -3,7 +3,7 @@
   "slug": "siikomik",
   "pkg": "eu.kanade.tachiyomi.extension.id.siikomiktr",
   "lang": "id",
-  "versionCode": 6,
+  "versionCode": 7,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [

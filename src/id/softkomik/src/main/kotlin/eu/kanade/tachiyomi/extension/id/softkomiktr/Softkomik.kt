@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import eu.kanade.tachiyomi.source.online.HttpSource
+import java.util.Locale
 import okhttp3.Headers
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.json.JSONArray
@@ -58,31 +59,66 @@ class Softkomik : HttpSource() {
 
     override fun getFilterList(): FilterList = FilterList(GenreGroup(GENRES))
 
-    override suspend fun getPopularManga(page: Int): MangasPage =
-        fetchCards("$baseUrl/komik/list?page=$page", page)
+    override suspend fun getPopularManga(page: Int): MangasPage {
+        // EXT-9.3: homepage "Populer Hari Ini" section; the list
+        // endpoint ignores sort params (live-checked 29 Dec 2026).
+        if (page > 1) return MangasPage(emptyList(), false)
+        val doc = fetchDocument("$baseUrl/")
+        val heading = doc.select("h1, h2, h3, div, span").firstOrNull {
+            it.ownText().contains("Populer Hari Ini", true)
+        }
+        val section = heading?.parents()?.firstOrNull { parent ->
+            parent.select("a[href*=-bahasa-indonesia]").size >= 3
+        }
+        val mangas = if (section != null) {
+            parseCards(org.jsoup.Jsoup.parse(section.html(), baseUrl))
+        } else {
+            parseCards(doc)
+        }
+        if (mangas.isEmpty()) {
+            throw IOException("Tidak ada hasil populer / no popular results — $baseUrl/")
+        }
+        return MangasPage(mangas, false)
+    }
 
     override suspend fun getLatestUpdates(page: Int): MangasPage =
         fetchCards("$baseUrl/komik/list?page=$page", page)
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        var genre = ""
+        val included = mutableListOf<String>()
+        val excluded = mutableSetOf<String>()
         filters.forEach { filter ->
             if (filter is GenreGroup) {
                 filter.state.forEach { g ->
-                    if (g.state == Filter.TriState.STATE_INCLUDE && genre.isBlank()) genre = g.name
+                    when (g.state) {
+                        Filter.TriState.STATE_INCLUDE -> included += g.name
+                        Filter.TriState.STATE_EXCLUDE ->
+                            excluded += g.name.lowercase(Locale.ROOT)
+                    }
                 }
             }
         }
+        val genre = included.firstOrNull().orEmpty()
         val url = when {
+            genre.isNotBlank() -> "$baseUrl/komik/genre/${genre.replace(" ", "%20")}" +
+                if (page > 1) "?page=$page" else ""
             query.isNotBlank() -> "$baseUrl/komik/list".toHttpUrl().newBuilder()
                 .addQueryParameter("name", query)
                 .apply { if (page > 1) addQueryParameter("page", page.toString()) }
                 .build().toString()
-            genre.isNotBlank() -> "$baseUrl/komik/genre/${genre.replace(" ", "%20")}" +
-                if (page > 1) "?page=$page" else ""
             else -> "$baseUrl/komik/list?page=$page"
         }
-        return fetchCards(url, page)
+        val result = fetchCards(url, page)
+        val extra = included.drop(1).map { it.lowercase(Locale.ROOT) }
+        val filtered = result.mangas.filter { manga ->
+            val genres = manga.genre.orEmpty().split(",")
+                .map { it.trim().lowercase(Locale.ROOT) }
+            (extra.isEmpty() || genres.containsAll(extra)) &&
+                genres.none { it in excluded } &&
+                (genre.isBlank() || query.isBlank() ||
+                    manga.title.contains(query.trim(), true))
+        }
+        return MangasPage(filtered, result.hasNextPage)
     }
 
     private suspend fun fetchCards(url: String, page: Int): MangasPage {
@@ -92,7 +128,10 @@ class Softkomik : HttpSource() {
             if (page == 1) throw IOException("Tidak ada hasil / no results — $url")
             return MangasPage(emptyList(), false)
         }
-        val hasNext = doc.selectFirst("a[href*=page=${page + 1}]") != null || mangas.size >= 24
+        val hasNext = doc.select("a[href]").any { a ->
+            Regex("[?&]page=(\\d+)").find(a.attr("href"))
+                ?.groupValues?.get(1)?.toIntOrNull() == page + 1
+        }
         return MangasPage(mangas, hasNext)
     }
 

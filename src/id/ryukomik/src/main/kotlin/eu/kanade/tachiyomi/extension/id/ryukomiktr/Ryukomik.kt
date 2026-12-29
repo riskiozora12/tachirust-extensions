@@ -13,6 +13,7 @@ import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import eu.kanade.tachiyomi.source.online.HttpSource
+import java.util.Locale
 import okhttp3.Headers
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.json.JSONArray
@@ -69,18 +70,34 @@ class Ryukomik : HttpSource() {
         fetchApiCards("https://api.ryukomik.com/kiryuu/pustaka?page=$page")
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        var genre = ""
+        val included = mutableListOf<String>()
+        val excluded = mutableSetOf<String>()
         filters.forEach { filter ->
             if (filter is GenreGroup) {
                 filter.state.forEach { g ->
-                    if (g.state == Filter.TriState.STATE_INCLUDE && genre.isBlank()) genre = g.slug
+                    when (g.state) {
+                        Filter.TriState.STATE_INCLUDE -> included += g.slug
+                        Filter.TriState.STATE_EXCLUDE ->
+                            excluded += g.name.lowercase(Locale.ROOT)
+                    }
                 }
             }
         }
-        if (query.isBlank() && genre.isNotBlank()) {
-            return fetchApiCards(
+        val genre = included.firstOrNull().orEmpty()
+        if (genre.isNotBlank()) {
+            val result = fetchApiCards(
                 "https://api.ryukomik.com/kiryuu/pustaka-filter?page=$page&orderby=modified&genre=$genre",
+                emptyIsError = false,
             )
+            val extra = included.drop(1)
+            val filtered = result.mangas.filter { manga ->
+                val genres = manga.genre.orEmpty().split(",")
+                    .map { it.trim().lowercase(Locale.ROOT).replace(' ', '-') }
+                (extra.isEmpty() || genres.containsAll(extra)) &&
+                    genres.none { it.replace('-', ' ') in excluded } &&
+                    (query.isBlank() || manga.title.contains(query.trim(), true))
+            }
+            return MangasPage(filtered, result.hasNextPage)
         }
         if (page > 1 || query.isBlank()) return getLatestUpdates(page)
         val url = "https://api.ryukomik.com/kiryuu/search".toHttpUrl().newBuilder()
@@ -97,11 +114,13 @@ class Ryukomik : HttpSource() {
                 created.thumbnail_url = item.optText("image").orEmpty().ifBlank { null }
             }
         }.distinctBy { it.url }
-        if (mangas.isEmpty()) throw IOException("Tidak ada hasil / no results — $query")
         return MangasPage(mangas, false)
     }
 
-    private suspend fun fetchApiCards(url: String): MangasPage {
+    private suspend fun fetchApiCards(
+        url: String,
+        emptyIsError: Boolean = true,
+    ): MangasPage {
         val json = apiGet(url)
         val data = json.optJSONArray("data") ?: JSONArray()
         val mangas = (0 until data.length()).mapNotNull { i ->
@@ -116,9 +135,9 @@ class Ryukomik : HttpSource() {
                 created.thumbnail_url = item.optText("image").orEmpty().ifBlank { null }
             }
         }.distinctBy { it.url }
-        if (mangas.isEmpty()) throw IOException("Tidak ada hasil / no results — $url")
+        if (mangas.isEmpty() && emptyIsError) throw IOException("Tidak ada hasil / no results — $url")
         val hasNext = if (json.has("hasMore")) json.optBoolean("hasMore") else mangas.size >= 24
-        return MangasPage(mangas, hasNext)
+        return MangasPage(mangas, mangas.isNotEmpty() && hasNext)
     }
 
     override suspend fun getMangaUpdate(
@@ -136,7 +155,8 @@ class Ryukomik : HttpSource() {
                     ?.ifBlank { null } ?: manga.thumbnail_url
                 created.description = doc.select("p").map { it.text().trim() }
                     .filter { it.length > 40 }.maxByOrNull { it.length }
-                created.genre = doc.select("a[href*=/genre/]").map { it.text().trim() }
+                created.genre = doc.select("a[href*=/genre/]")
+                    .filter { it.closest("nav, header, footer") == null }.map { it.text().trim() }
                     .filter { it.isNotBlank() }.distinct().joinToString().ifBlank { null }
                 created.status = SManga.UNKNOWN
             }

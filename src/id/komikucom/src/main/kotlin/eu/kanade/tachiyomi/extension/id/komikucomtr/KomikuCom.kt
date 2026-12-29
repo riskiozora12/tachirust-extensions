@@ -65,14 +65,21 @@ class KomikuCom : HttpSource() {
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         var genre = ""
         filters.forEach { if (it is GenreFilter) genre = it.value }
+        if (query.isNotBlank() && genre.isNotBlank()) {
+            val result = browse(page, genre)
+            return MangasPage(
+                result.mangas.filter {
+                    it.title.contains(query.trim(), true)
+                },
+                result.hasNextPage,
+            )
+        }
         if (query.isNotBlank() && genre.isBlank()) {
             if (page > 1) return MangasPage(emptyList(), false)
             val url = "$baseUrl/api/v2/comics/search".toHttpUrl().newBuilder()
                 .addQueryParameter("q", query).build().toString()
             val mangas = parseItems(apiGetArray(url))
-            if (mangas.isEmpty()) {
-                throw IOException("Tidak ada hasil untuk \"$query\" / no results — $name")
-            }
+            // Empty search is a result, not an error.
             return MangasPage(mangas, false)
         }
         return browse(page, genre)
@@ -107,8 +114,7 @@ class KomikuCom : HttpSource() {
             thumbnail_url = item.optText("coverUrl").orEmpty().ifBlank { null }
             author = item.optText("author").orEmpty().ifBlank { null }
             artist = item.optText("artist").orEmpty().ifBlank { null }
-            genre = (jsonArrayStrings(item.optJSONArray("genres")) +
-                listOfNotNull(item.optText("type").orEmpty().ifBlank { null }))
+            genre = jsonArrayStrings(item.optJSONArray("genres"))
                 .joinToString().ifBlank { null }
             status = parseStatus(item.optText("status").orEmpty())
         }
@@ -172,6 +178,7 @@ class KomikuCom : HttpSource() {
                     name = ch.optText("title").orEmpty().ifBlank { "Chapter ${trimNumber(number)}" }
                     chapter_number = number
                     date_upload = ch.optLong("releasedAt", 0L)
+                        .let { if (it in 1..9_999_999_999L) it * 1000L else it }
                 }
             }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
         } else {

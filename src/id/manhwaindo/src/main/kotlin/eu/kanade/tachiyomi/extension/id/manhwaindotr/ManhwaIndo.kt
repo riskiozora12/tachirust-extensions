@@ -68,28 +68,43 @@ class ManhwaIndo : HttpSource() {
         fetchExplore(page, sort = "modified", emptyIsError = true)
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        if (query.isNotBlank()) {
-            val path = if (page > 1) "$baseUrl/page/$page/" else "$baseUrl/"
-            val url = path.toHttpUrl().newBuilder()
-                .addQueryParameter("s", query.trim()).build().toString()
-            return fetchCards(url, false)
-        }
         var sort = "views"
         var status = ""
         var type = ""
         val genres = mutableListOf<String>()
+        val excluded = mutableSetOf<String>()
         filters.forEach { filter ->
             when (filter) {
                 is SortFilter -> sort = filter.value
                 is StatusFilter -> status = filter.value
                 is TypeFilter -> type = filter.value
                 is GenreGroup -> filter.state.forEach {
-                    if (it.state == Filter.TriState.STATE_INCLUDE) genres += it.slug
+                    when (it.state) {
+                        Filter.TriState.STATE_INCLUDE -> genres += it.slug
+                        Filter.TriState.STATE_EXCLUDE ->
+                            excluded += it.name.lowercase(Locale.ROOT)
+                    }
                 }
                 else -> Unit
             }
         }
-        return fetchExplore(page, sort, genres, status, type, emptyIsError = false)
+        val hasFilter = genres.isNotEmpty() || status.isNotEmpty() ||
+            type.isNotEmpty() || excluded.isNotEmpty()
+        if (query.isNotBlank() && !hasFilter) {
+            val path = if (page > 1) "$baseUrl/page/$page/" else "$baseUrl/"
+            val url = path.toHttpUrl().newBuilder()
+                .addQueryParameter("s", query.trim()).build().toString()
+            return fetchCards(url, false)
+        }
+        // P11-210: filters stay server-side, query filters titles,
+        // exclude filters card genres when present.
+        val result = fetchExplore(page, sort, genres, status, type, emptyIsError = false)
+        val filtered = result.mangas.filter { manga ->
+            (query.isBlank() || manga.title.contains(query.trim(), true)) &&
+                manga.genre.orEmpty().split(",")
+                    .none { it.trim().lowercase(Locale.ROOT) in excluded }
+        }
+        return MangasPage(filtered, result.hasNextPage)
     }
 
     private suspend fun fetchExplore(
@@ -176,7 +191,7 @@ class ManhwaIndo : HttpSource() {
             artist = meta["artist"]
             description = doc.select(".bm-synopsis__body p").joinToString("\n\n") { it.text().trim() }
                 .takeIf { it.isNotBlank() }
-            genre = (genres + badges.take(1)).distinct().joinToString()
+            genre = genres.distinct().joinToString()
                 .takeIf { it.isNotBlank() }
             status = when {
                 badges.any { it.contains("ongoing", true) } -> SManga.ONGOING
@@ -197,19 +212,40 @@ class ManhwaIndo : HttpSource() {
             if (body != null) {
                 val arr = runCatching { JSONArray(body) }.getOrNull()
                 if (arr != null && arr.length() > 0) {
-                    return (0 until arr.length()).mapNotNull { i ->
+                    val parsed = (0 until arr.length()).mapNotNull { i ->
                         val item = arr.optJSONObject(i) ?: return@mapNotNull null
                         val href = item.optText("url").orEmpty()
                         val chapter = item.optText("chapter").orEmpty()
                         if (href.isBlank() || chapter.isBlank()) return@mapNotNull null
+                        // P11-216: chapter may be "Chapter 10" text.
                         val number = chapter.toFloatOrNull()
+                            ?: Regex("(?i)(?:chapter|bab)\\s*(\\d+(?:\\.\\d+)?)")
+                                .find(chapter)?.groupValues?.get(1)
+                                ?.toFloatOrNull()
                         SChapter.create().apply {
                             url = pathOf(href)
-                            name = if (number != null) "Chapter $chapter" else chapter
+                            name = if (number != null) {
+                                "Chapter " + if (number % 1f == 0f) {
+                                    number.toInt().toString()
+                                } else {
+                                    number.toString()
+                                }
+                            } else {
+                                chapter
+                            }
                             chapter_number = number ?: -1f
                             date_upload = item.optLong("date", 0L) * 1000L
                         }
-                    }
+                    }.distinctBy { it.url }
+                        .sortedByDescending {
+                            if (it.chapter_number < 0f) {
+                                Float.NEGATIVE_INFINITY
+                            } else {
+                                it.chapter_number
+                            }
+                        }
+                    // P11-206: all-invalid API falls back to HTML.
+                    if (parsed.isNotEmpty()) return parsed
                 }
             }
         }
@@ -234,7 +270,9 @@ class ManhwaIndo : HttpSource() {
         val doc = fetchDocument(url)
         val images = doc.select(".reader-area p img")
             .mapNotNull { photon(it.attr("abs:src")) }
-            .distinct()
+            .let { list ->
+                list.filterIndexed { i, u -> i == 0 || list[i - 1] != u }
+            }
         if (images.isEmpty()) throw IOException("Tidak ada halaman gambar — $url")
         return images.mapIndexed { index, imageUrl -> Page(index, url, imageUrl) }
     }

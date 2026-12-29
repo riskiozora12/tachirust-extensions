@@ -138,25 +138,41 @@ class MirrorKomik : HttpSource() {
     }
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        var genre = ""
+        val included = mutableListOf<String>()
         val excluded = mutableSetOf<String>()
         filters.forEach { filter ->
             if (filter is GenreGroup) {
                 filter.state.forEach { g ->
                     when (g.state) {
-                        Filter.TriState.STATE_INCLUDE -> if (genre.isBlank()) genre = g.name
+                        Filter.TriState.STATE_INCLUDE -> included += g.name
                         Filter.TriState.STATE_EXCLUDE -> excluded += g.name.lowercase(Locale.ROOT)
                     }
                 }
             }
         }
+        val genre = included.firstOrNull().orEmpty()
+        // P11-201: page parameter on search/genre (was stuck at 1);
+        // P11-210: genre branch keeps query as title filter, extra
+        // included genres filter client-side by card genre links.
         val url = when {
+            genre.isNotBlank() -> "$baseUrl/genre/${genre.replace(" ", "-")}" +
+                if (page > 1) "/page/$page" else ""
             query.isNotBlank() -> "$baseUrl/cari".toHttpUrl().newBuilder()
-                .addQueryParameter("s", query).build().toString()
-            genre.isNotBlank() -> "$baseUrl/genre/${genre.replace(" ", "-")}"
+                .addQueryParameter("s", query)
+                .apply { if (page > 1) addQueryParameter("page", page.toString()) }
+                .build().toString()
             else -> return getLatestUpdates(page)
         }
-        return parseBsx(fetchDocument(url), page, excluded)
+        val result = parseBsx(fetchDocument(url), page, excluded)
+        val extra = included.drop(1).map { it.lowercase(Locale.ROOT) }
+        val filtered = result.mangas.filter { manga ->
+            val genres = manga.genre.orEmpty().split(",")
+                .map { it.trim().lowercase(Locale.ROOT) }
+            (extra.isEmpty() || genres.containsAll(extra)) &&
+                (genre.isBlank() || query.isBlank() ||
+                    manga.title.contains(query.trim(), true))
+        }
+        return MangasPage(filtered, result.hasNextPage)
     }
 
     private fun parseBsx(doc: Document, page: Int, excluded: Set<String> = emptySet()): MangasPage {
@@ -164,7 +180,17 @@ class MirrorKomik : HttpSource() {
         if (mangas.isEmpty() && page == 1) {
             throw IOException("Tidak ada komik ditemukan / no manga parsed (.bsx) — $baseUrl")
         }
-        return MangasPage(mangas, false)
+        val hasNext = mangas.isNotEmpty() && doc.select(
+            ".pagination a[href], a.page-numbers[href], a.next[href]",
+        ).any { a ->
+            val href = a.attr("href")
+            Regex("/page/(\\d+)").find(href)?.groupValues?.get(1)
+                ?.toIntOrNull()?.let { it > page } == true ||
+                Regex("[?&]page=(\\d+)").find(href)?.groupValues?.get(1)
+                    ?.toIntOrNull()?.let { it > page } == true ||
+                a.text().contains("Berikutnya", true)
+        }
+        return MangasPage(mangas, hasNext)
     }
 
     private fun parseBsxCards(
@@ -208,7 +234,12 @@ class MirrorKomik : HttpSource() {
                     ?.let { if (it.tagName() == "meta") imgUrl(it.attr("content")) else imgOf(it) }
                     ?: manga.thumbnail_url
                 created.description = doc.selectFirst(".entry-content")?.text()?.trim()?.ifBlank { null }
-                created.genre = doc.select(".mgen a, a[href*=/genre/]").map { it.text().trim() }
+                created.genre = doc.select(".mgen a").map { it.text().trim() }
+                    .ifEmpty {
+                        doc.select("a[href*=/genre/]")
+                            .filter { it.closest("nav, header, footer") == null }
+                            .map { it.text().trim() }
+                    }
                     .filter { it.isNotBlank() }.distinct().joinToString().ifBlank { null }
                 created.author = infoValue(doc, "Author", "Penulis")
                 created.artist = infoValue(doc, "Artist", "Ilustrator")
@@ -230,6 +261,12 @@ class MirrorKomik : HttpSource() {
                     created.name = name
                     created.chapter_number = row.attr("data-num").toFloatOrNull()
                         ?: CHAPTER_REGEX.find(name)?.groupValues?.get(1)?.toFloatOrNull()
+                        // P11-216: ...-chapter-10-5 is 10.5, not 5.
+                        ?: Regex("chapter-(\\d+)-(\\d+)")
+                            .find(href)?.let {
+                                "${it.groupValues[1]}.${it.groupValues[2]}"
+                                    .toFloatOrNull()
+                            }
                         ?: href.trimEnd('/').substringAfterLast('-').toFloatOrNull()
                         ?: -1f
                     created.date_upload = parseRelativeDate(row.selectFirst(".chapterdate")?.text())
@@ -294,7 +331,7 @@ class MirrorKomik : HttpSource() {
             .distinct()
         // A real chapter has many pages; 1-2 survivors here are the
         // ad banner + loader remnants the user saw, not a chapter.
-        if (images.size < 3) {
+        if (images.isEmpty()) {
             throw IOException("Tidak ada halaman gambar / no page images (listchap) — $url")
         }
         return images.mapIndexed { index, imageUrl -> Page(index, url, imageUrl) }
@@ -338,11 +375,17 @@ class MirrorKomik : HttpSource() {
         // with digits); ad files like bannerpromo.jpg / promo.gif
         // often have none. Only apply when numbered files dominate,
         // so an all-hash chapter is never emptied by this filter.
-        val numbered = urls.filter { url ->
-            url.substringBefore('?').substringAfterLast('/').any { it.isDigit() }
+        // P11-207: keep unnumbered pages between numbered ones
+        // (cover/credit/hash names); only leading/trailing
+        // unnumbered entries are ad suspects.
+        val numberedIdx = urls.indices.filter { i ->
+            urls[i].substringBefore('?').substringAfterLast('/')
+                .any { it.isDigit() }
         }
-        val base = if (numbered.isNotEmpty() && numbered.size * 2 >= urls.size) {
-            numbered
+        val base = if (numberedIdx.isNotEmpty() &&
+            numberedIdx.size * 2 >= urls.size
+        ) {
+            urls.subList(numberedIdx.first(), numberedIdx.last() + 1)
         } else {
             urls
         }

@@ -97,20 +97,22 @@ class YuKomik : HttpSource() {
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         var type = ""
-        var genre = ""
+        val included = mutableListOf<String>()
         val excluded = mutableSetOf<String>()
         filters.forEach { filter ->
             when (filter) {
                 is TypeFilter -> type = filter.value
                 is GenreGroup -> filter.state.forEach { g ->
                     when (g.state) {
-                        Filter.TriState.STATE_INCLUDE -> if (genre.isBlank()) genre = g.slug
+                        Filter.TriState.STATE_INCLUDE -> included += g.slug
                         Filter.TriState.STATE_EXCLUDE -> excluded += g.name.lowercase(Locale.ROOT)
                     }
                 }
                 else -> Unit
             }
         }
+        val genre = included.firstOrNull().orEmpty()
+        val extraGenres = included.drop(1)
         // EXT17-01: genre page + title filter when both given
         val url = when {
             query.isNotBlank() && genre.isBlank() -> "$baseUrl/search/".toHttpUrl().newBuilder()
@@ -127,11 +129,13 @@ class YuKomik : HttpSource() {
         // cumulative ?page=N SSR as popular; only the home fallback
         // (latest) is a plain list.
         val result = listPage(url, page, cumulative = url != "$baseUrl/?page=$page")
-        if (excluded.isEmpty() && query.isBlank()) return result
+        if (excluded.isEmpty() && extraGenres.isEmpty() && query.isBlank()) return result
         return MangasPage(
             result.mangas.filter { manga ->
-                manga.genre.orEmpty().split(",")
-                    .none { it.trim().lowercase(Locale.ROOT) in excluded } &&
+                val genres = manga.genre.orEmpty().split(",")
+                    .map { it.trim().lowercase(Locale.ROOT).replace(' ', '-') }
+                genres.none { it.replace('-', ' ') in excluded } &&
+                    (extraGenres.isEmpty() || genres.containsAll(extraGenres)) &&
                     (query.isBlank() || genre.isBlank() || manga.title.contains(query.trim(), true)) &&
                     (type.isBlank() || query.isBlank() || manga.url.startsWith("/$type/"))
             },
@@ -154,8 +158,10 @@ class YuKomik : HttpSource() {
         } else {
             all
         }
-        val hasNext = doc.select("a[href*='page=${page + 1}']").isNotEmpty() ||
-            all.size >= page * POPULAR_PAGE_SIZE
+        val hasNext = doc.select("a[href]").any { a ->
+            Regex("[?&]page=(\\d+)").find(a.attr("href"))
+                ?.groupValues?.get(1)?.toIntOrNull() == page + 1
+        } || all.size > page * POPULAR_PAGE_SIZE
         return MangasPage(mangas, hasNext) // EXT17-06: raw cumulative count decides
     }
 
@@ -186,8 +192,13 @@ class YuKomik : HttpSource() {
                 created.thumbnail_url = a.selectFirst("img")?.let { img ->
                     img.absUrl("src").ifBlank { img.absUrl("data-src") }
                 }?.ifBlank { null }
-                created.genre = href.trim('/').substringBefore('/')
-                    .replaceFirstChar { it.uppercase() }
+                // P7-110: first path segment is series type, not genre.
+                created.genre = a.parents().take(3)
+                    .firstNotNullOfOrNull { parent ->
+                        parent.select("a[href^=/tax/genre/]")
+                            .joinToString { it.text().trim() }
+                            .ifBlank { null }
+                    }
             }
         }
             // Image + title anchors duplicate each series; keep the

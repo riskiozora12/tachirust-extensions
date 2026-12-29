@@ -70,15 +70,20 @@ class BacaKomik : HttpSource() {
             }
         }
         val url = when {
+            genre.isNotEmpty() -> paged("/genres/$genre/", page)
             query.isNotBlank() -> {
                 val path = if (page > 1) "$baseUrl/page/$page/" else "$baseUrl/"
                 path.toHttpUrl().newBuilder().addQueryParameter("s", query.trim()).build().toString()
             }
-            genre.isNotEmpty() -> paged("/genres/$genre/", page)
             type.isNotEmpty() -> paged("/baca-$type/", page)
             else -> paged("/komik-populer/", page)
         }
-        return fetchPage(url, false)
+        val result = fetchPage(url, false)
+        val filtered = result.mangas.filter { manga ->
+            genre.isEmpty() || query.isBlank() ||
+                manga.title.contains(query.trim(), true)
+        }
+        return MangasPage(filtered, result.hasNextPage)
     }
 
     private fun paged(path: String, page: Int): String =
@@ -94,7 +99,11 @@ class BacaKomik : HttpSource() {
             SManga.create().apply {
                 this.url = pathOf(href)
                 this.title = title
-                thumbnail_url = card.selectFirst(".limit img")?.let { imgUrl(it.attr("abs:data-lazy-src")) }
+                thumbnail_url = card.selectFirst(".limit img")?.let { img ->
+                        imgUrl(img.attr("abs:data-lazy-src"))
+                            ?: imgUrl(img.attr("abs:data-src"))
+                            ?: imgUrl(img.attr("abs:src"))
+                    }
                 initialized = false
             }
         }.distinctBy { it.url }
@@ -148,7 +157,7 @@ class BacaKomik : HttpSource() {
             artist = info["artis"]
             description = doc.selectFirst(".desc .entry-content")?.text()?.trim()
                 ?.takeIf { it.isNotBlank() }
-            genre = (genres + listOfNotNull(info["jenis komik"])).distinct()
+            genre = genres.distinct()
                 .joinToString().takeIf { it.isNotBlank() }
             status = when {
                 info["status"]?.contains("berjalan", true) == true -> SManga.ONGOING

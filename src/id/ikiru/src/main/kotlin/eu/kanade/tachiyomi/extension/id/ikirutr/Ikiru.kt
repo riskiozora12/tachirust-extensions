@@ -89,19 +89,34 @@ class Ikiru : HttpSource() {
     override suspend fun getLatestUpdates(page: Int): MangasPage = listing(page, LATEST_URL, "", "")
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        var genre = ""
+        val included = mutableListOf<String>()
+        val excluded = mutableSetOf<String>()
         filters.forEach { filter ->
             if (filter is GenreGroup) {
-                filter.state.firstOrNull { it.state == Filter.TriState.STATE_INCLUDE }
-                    ?.let { genre = it.slug }
+                filter.state.forEach { g ->
+                    when (g.state) {
+                        Filter.TriState.STATE_INCLUDE -> included += g.slug
+                        Filter.TriState.STATE_EXCLUDE ->
+                            excluded += g.name.lowercase(Locale.ROOT)
+                    }
+                }
             }
         }
+        val genre = included.firstOrNull().orEmpty()
         val template = when {
             genre.isNotBlank() && GENRE_URL.isNotBlank() -> GENRE_URL
             query.isNotBlank() -> SEARCH_URL
             else -> POPULAR_URL
         }
-        return listing(page, template, query.trim(), genre)
+        val result = listing(page, template, query.trim(), genre)
+        val extra = included.drop(1)
+        val filtered = result.mangas.filter { manga ->
+            val genres = manga.genre.orEmpty().split(",")
+                .map { it.trim().lowercase(Locale.ROOT).replace(' ', '-') }
+            (extra.isEmpty() || genres.containsAll(extra)) &&
+                genres.none { it.replace('-', ' ') in excluded }
+        }
+        return MangasPage(filtered, result.hasNextPage)
     }
 
     private suspend fun listing(page: Int, template: String, query: String, genre: String): MangasPage {
@@ -125,7 +140,8 @@ class Ikiru : HttpSource() {
         val hasNext = PAGED && items.isNotEmpty() && (
             doc.select("a[href]").any { a ->
                 val href = a.attr("href")
-                href.contains("page=${page + 1}") || href.contains("/page/${page + 1}")
+                Regex("[?&]page=${page + 1}(?:&|$)").containsMatchIn(href) ||
+                Regex("/page/${page + 1}(?:/|\\?|$)").containsMatchIn(href)
             } || items.size >= 20
             )
         return MangasPage(items, hasNext)
@@ -246,6 +262,7 @@ class Ikiru : HttpSource() {
             ?: doc.selectFirst("meta[property=og:title]")?.attr("content")?.trim()
             ?: manga.title
         val genres = doc.select("a[href*=/genre/], a[href*=/category/], a[href*=/tag/], a[href*=/tax/]")
+            .filter { it.closest("nav, header, footer") == null }
             .map { it.text().trim() }
             .filter { it.isNotBlank() && it.length < 40 }
             .distinct()
@@ -264,6 +281,7 @@ class Ikiru : HttpSource() {
             this.description = description?.takeIf { it.isNotBlank() }
             genre = genres.joinToString().takeIf { it.isNotBlank() }
             status = when {
+                "belum tamat" in body -> SManga.ONGOING
                 "completed" in body || "tamat" in body -> SManga.COMPLETED
                 "hiatus" in body -> SManga.ON_HIATUS
                 "ongoing" in body || "berjalan" in body -> SManga.ONGOING

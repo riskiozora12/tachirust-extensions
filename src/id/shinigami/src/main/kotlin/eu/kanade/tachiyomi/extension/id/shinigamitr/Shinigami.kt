@@ -62,15 +62,29 @@ class Shinigami : HttpSource() {
     override suspend fun getLatestUpdates(page: Int): MangasPage = browse(page, sort = "latest")
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        var genre = ""
+        val included = mutableListOf<String>()
+        val excluded = mutableSetOf<String>()
         filters.forEach { filter ->
             if (filter is GenreGroup) {
                 filter.state.forEach { g ->
-                    if (g.state == Filter.TriState.STATE_INCLUDE && genre.isBlank()) genre = g.slug
+                    when (g.state) {
+                        Filter.TriState.STATE_INCLUDE -> included += g.slug
+                        Filter.TriState.STATE_EXCLUDE ->
+                            excluded += g.name.lowercase(Locale.ROOT)
+                    }
                 }
             }
         }
-        return browse(page, sort = "latest", query = query, genre = genre)
+        val genre = included.firstOrNull().orEmpty()
+        val result = browse(page, sort = "latest", query = query, genre = genre)
+        val extra = included.drop(1)
+        val filtered = result.mangas.filter { manga ->
+            val genres = manga.genre.orEmpty().split(",")
+                .map { it.trim().lowercase(Locale.ROOT).replace(' ', '-') }
+            (extra.isEmpty() || genres.containsAll(extra)) &&
+                genres.none { it.replace('-', ' ') in excluded }
+        }
+        return MangasPage(filtered, result.hasNextPage)
     }
 
     private suspend fun browse(
@@ -88,11 +102,11 @@ class Shinigami : HttpSource() {
         val data = json.optJSONArray("data") ?: JSONArray()
         val mangas = (0 until data.length()).mapNotNull { parseManga(data.optJSONObject(it)) }
             .distinctBy { it.url }
-        if (mangas.isEmpty() && page == 1) {
+        if (mangas.isEmpty() && page == 1 && query.isBlank() && genre.isBlank()) {
             throw IOException("Tidak ada hasil / no results — $query")
         }
         val hasNext = json.optJSONObject("meta")?.optBoolean("has_next") ?: false
-        return MangasPage(mangas, hasNext)
+        return MangasPage(mangas, mangas.isNotEmpty() && hasNext)
     }
 
     private fun taxonomyNames(item: JSONObject, type: String): List<String> {
@@ -114,7 +128,7 @@ class Shinigami : HttpSource() {
                 .ifBlank { item.optText("cover_image_url").orEmpty() }.ifBlank { null }
             created.author = taxonomyNames(item, "Author").joinToString().ifBlank { null }
             created.artist = taxonomyNames(item, "Artist").joinToString().ifBlank { null }
-            created.genre = (taxonomyNames(item, "Genre") + taxonomyNames(item, "Format"))
+            created.genre = taxonomyNames(item, "Genre")
                 .joinToString().ifBlank { null }
             created.status = when (item.optInt("status", -1)) {
                 1 -> SManga.ONGOING
