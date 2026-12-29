@@ -16,7 +16,7 @@ import java.util.Locale
  * banners) inside the article body, so the shared MangaThemesia generic
  * reader scan returns pages + ads and wins the largest-list pick in
  * getPageList. Real chapter pages on this site always live under
- * /uploads/manga-images/<slug>/chapter-*/<n>.jpg (verified live 29 Dec
+ * /uploads/manga-images/<slug>/chapter-<n>/<page>.jpg (verified live 29 Dec
  * 2026 on three chapters: Dingin ch.01 = 16 pages, Aku Menginginkanmu
  * ch.07 = 18, Ayah Tunggal ch.30 = 31, ads on go.linksaya.com /
  * img7.linksaya.com storage / i*.wp.com thumbnails). When that set is
