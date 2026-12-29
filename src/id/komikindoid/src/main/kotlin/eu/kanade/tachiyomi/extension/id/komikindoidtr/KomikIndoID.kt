@@ -376,8 +376,11 @@ class KomikIndoID : HttpSource() {
         private val CHAPTER_REGEX = Regex("^/[^/]+-chapter-[^/]+/$")
         private val RESERVED_REGEX = Regex("(?i)daftar-genre")
         private val PAGE_EXCLUDE = Regex("(?i)logo|mark\\.svg|belum-ada-gambar|\\.svg|\\.gif|avatar|dmca")
-        private val GENRE_NAMES = arrayOf("Semua", "Action", "Adventure", "Comedy", "Drama", "Fantasy", "Historical", "Horror", "Isekai", "Mystery", "Psychological", "Romance", "Sci-Fi", "Shounen", "Slice of Life", "Thriller", "Tragedy", "Wuxia", "Yuri")
+        // Genre list from s1.komikindo.cv/daftar-genre/
+        // (verified live 29 Dec 2026 via Alveria); previous
+        // 18-genre list did not match detail tags.
+        private val GENRE_NAMES = arrayOf("Semua", "Action", "Adult", "Adventure", "Boys' Love", "Comedy", "Crime", "Demons", "Drama", "Drama Supernatural", "Ecchi", "Fantasi", "Game", "Gender Bender", "Girls' Love", "Harem", "Historical", "Horor", "Isekai", "Josei", "Life", "Magic", "Magical Girls", "Martial Arts", "Mature", "Mecha", "Medical", "Music", "Misteri", "Philosophical", "Psychological", "Romance", "School", "School Life", "Sci-Fi", "Seinen", "Shoujo", "Shoujo Ai", "Shounen", "Shounen Ai", "Keseharian", "Smut", "Sports", "Superhero", "Supernatural", "Thriller", "Traged", "Tragedy", "Wuxia", "Yaoi", "Yuri")
         // s1 genre route uses slugs: /genres/action/
-        private val GENRE_VALUES = arrayOf("", "action", "adventure", "comedy", "drama", "fantasy", "historical", "horror", "isekai", "mystery", "psychological", "romance", "sci-fi", "shounen", "slice-of-life", "thriller", "tragedy", "wuxia", "yuri")
+        private val GENRE_VALUES = arrayOf("", "action", "adult", "adventure", "boys-love", "comedy", "crime", "demons", "drama", "drama-supernatural", "ecchi", "fantasy", "game", "gender-bender", "girls-love", "harem", "historical", "horror", "isekai", "josei", "life", "magic", "magical-girls", "martial-arts", "mature", "mecha", "medical", "music", "mystery", "philosophical", "psychological", "romance", "school", "school-life", "sci-fi", "seinen", "shoujo", "shoujo-ai", "shounen", "shounen-ai", "slice-of-life", "smut", "sports", "superhero", "supernatural", "thriller", "traged", "tragedy", "wuxia", "yaoi", "yuri")
     }
 }

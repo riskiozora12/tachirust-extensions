@@ -366,16 +366,9 @@ class Kombatch : HttpSource() {
         @Volatile private var popularPool: List<SManga> = emptyList()
         @Volatile private var popularPoolAt: Long = 0L
 
-        private val GENRES = listOf(
-            "Action", "Adult", "Adventure", "Ahegao", "Big Breasts", "Comedy",
-            "Demons", "Doujinshi", "Drama", "Ecchi", "Fantasy", "Gender Bender",
-            "Gore", "Harem", "Historical", "Horror", "Isekai", "Josei", "Magic",
-            "Martial Arts", "Mature", "Mecha", "Military", "Murim", "Mystery",
-            "Nakadashi", "Oneshot", "Psychological", "Regression", "Reincarnation",
-            "Romance", "School Life", "Sci-fi", "Seinen", "Shoujo", "Shoujo Ai",
-            "Shounen", "Shounen Ai", "Slice of Life", "Smut", "Sports",
-            "Supernatural", "Thriller", "Tragedy", "Villainess", "Webtoon",
-            "Wuxia", "Yaoi", "Yuri",
-        )
+        // Top genres harvested from kumapoi.cc API items
+        // (500 items, 29 Dec 2026); genre=MILF verified live
+        // (total 1697). Generic list did not match detail tags.
+        private val GENRES = listOf("MILF", "Adult", "Big Breasts", "Mature", "Nakadashi", "Drama", "Cheating", "Romance", "Seinen", "Ahegao", "Sole Male", "Netorare", "Big Ass", "Blowjob", "Sole Female", "Femdom", "Harem", "Smut", "Huge breasts", "hairy", "Incest", "Manhwa", "Big Areolae", "Virgin", "Comedy", "Group", "Beauty Mark", "Rape", "Shotacon", "Glasses", "Paizuri", "Ecchi", "Dilf", "Impregnation", "Stockings", "Big Dick", "Ffm threesome", "Pregnant", "School Girl", "Big Penis", "Fantasy", "Blackmail", "Short Hair", "Squirting", "School girl uniform", "Bbw", "Gyaru", "Mother", "Kissing", "HouseWife", "Anal", "Threesome", "Deepthroat", "Bald", "Condom", "Pubic hair", "Teacher", "Swimsuit", "Vanilla", "Cunnilingus", "Bbm", "Oyakodon", "Tankoubon", "Lingerie", "Ponytail", "Full Color", "Dark skin", "School Life", "Bikini", "Twintails", "Collar", "Exhibitionism", "Aunt", "Double Penetration", "Blowjob Face", "Ntr", "Mmf Threesome", "Filming", "Fingering", "Kemonomimi", "Handjob", "Uncensored", "Cowgirl", "Lactation", "Masturbation", "Ugly Bastard", "Parody", "Tall girl", "Cosplay", "Supernatural", "Inverted Nipples", "Pantyhose", "Widow", "Mating Press", "Bukkake", "Busty", "Creampie", "Defloration", "Tomboy", "Sex toys")
     }
 }

@@ -204,14 +204,19 @@ abstract class ZMangaSource(
 
     override fun getFilterList(): FilterList = FilterList(GenreFilter())
 
-    private class GenreFilter : Filter.Select<String>(
+    // Sites override with their own genre list (CrotPedia tags
+    // do not match the generic list, user report 29 Dec 2026).
+    protected open val genreList: List<Pair<String, String>>
+        get() = GENRE_LIST
+
+    private inner class GenreFilter : Filter.Select<String>(
         "Genre",
-        arrayOf("Semua") + GENRE_LIST.map { it.first }.toTypedArray(),
+        arrayOf("Semua") + genreList.map { it.first }.toTypedArray(),
     )
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         val genre = filters.filterIsInstance<GenreFilter>().firstOrNull()
-            ?.let { GENRE_LIST.getOrNull(it.state - 1) }
+            ?.let { genreList.getOrNull(it.state - 1) }
         if (query.isBlank() && genre == null) return getPopularManga(page)
         if (query.isBlank() && genre != null) {
             // Classic archive /genres/{slug}/, new variant /genre/{slug}/.

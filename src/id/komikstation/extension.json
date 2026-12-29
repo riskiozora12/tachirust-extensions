@@ -3,7 +3,7 @@
   "slug": "komikstation",
   "pkg": "eu.kanade.tachiyomi.extension.id.komikstationtr",
   "lang": "id",
-  "versionCode": 7,
+  "versionCode": 8,
   "libVersion": "1.6",
   "contentWarning": "SAFE",
   "sources": [

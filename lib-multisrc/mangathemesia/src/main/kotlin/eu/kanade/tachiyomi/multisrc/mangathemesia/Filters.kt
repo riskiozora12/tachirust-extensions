@@ -113,10 +113,12 @@ internal val GENRES: List<Pair<String, String>> = listOf(
     "Tower" to "tower",
 )
 
-internal fun mangaThemesiaFilters(): FilterList = FilterList(
+internal fun mangaThemesiaFilters(
+    genres: List<Pair<String, String>> = GENRES,
+): FilterList = FilterList(
     OrderFilter(),
     StatusFilter(),
     TypeFilter(),
     Filter.Separator(),
-    GenreGroup(GENRES),
+    GenreGroup(genres),
 )

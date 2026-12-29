@@ -239,11 +239,9 @@ class KomikDoujin : HttpSource() {
     override fun getChapterUrl(chapter: SChapter): String = baseUrl + chapter.url
 
     companion object {
-        private val GENRES = arrayOf(
-            "Semua", "Adult", "Big Ass", "Big Breasts", "Cheating", "Comedy",
-            "Doujinshi", "Drama", "Ecchi", "Full Color", "Harem", "MILF",
-            "Netorare", "Romance", "School Life", "Sole Female", "Sole Male",
-            "Uncensored", "Vanilla",
-        )
+        // Top 100 genres by count from komikdoujin.com/genre/
+        // (939 total, verified live 29 Dec 2026); previous
+        // 18-genre list did not match detail tags.
+        private val GENRES = arrayOf("Semua", "Adult", "Doujinshi", "Full Color", "Nakadashi", "Blowjob", "Big Breast", "Uncensored", "Sole Female", "Big Breasts", "Ahegao", "MILF", "Sole Male", "Cheating", "Drama", "Webtoon", "NTR", "Romance", "Big Ass", "Mature", "Smut", "Big Penis", "Seinen", "Group", "Manga", "Explicit Sex", "Incest", "X-Ray", "Paizuri", "Komik Indo", "Harem", "Huge Breasts", "Netorare", "Anal", "Masturbation", "Doujin", "Impregnation", "Big Cock", "Hairy", "Comedy", "Glasses", "Borderline H", "Strip X", "Story Arc", "Fingering", "Manhwa", "Hijab", "Brutal Sex", "Schoolgirl Uniform", "Mother", "Condom", "Cunnilingus", "Defloration", "Dark Skin", "DILF", "Parody", "Handjob", "Inseki", "Filming", "Femdom", "School Life", "School Uniform", "Sex Toys", "Teacher", "Fantasy", "Pregnant", "Webtoons", "Sweating", "Stocking", "Shota", "Bondage", "Stockings", "Mind Break", "Exhibitionism", "Collar", "Lactation", "Gyaru", "Tanpa Text", "Multi-work Series", "Blackmail", "Swimsuit", "Image CG", "Kissing", "Double Penetration", "Virginity", "Bikini", "Muscle", "Beauty Mark", "Shotacon", "Lingerie", "Rape", "Ecchi", "Forced", "Prostitution", "Females Only", "Mind Control", "Big Areolae", "Huge Breast", "Unusual Pupils", "MMF Threesome", "Bald")
     }
 }

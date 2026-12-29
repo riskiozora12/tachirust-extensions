@@ -67,6 +67,10 @@ abstract class MangaThemesiaSource(
     // chapter yet (newly posted), not a parse failure. Leave false for
     // AJAX-loaded lists (Astral Scans) so a broken AJAX stays an error.
     private val emptyChapterListIsValid: Boolean = false,
+    // Per-site genre list; generic GENRES does not match adult
+    // sites' tags (user reports 29 Dec 2026: Kanzenin, Komik
+    // Dewasak, Komik Station, KomikIndo).
+    private val genreList: List<Pair<String, String>>? = null,
 ) : HttpSource() {
     init { HostLock.verify() }
 
@@ -81,7 +85,8 @@ abstract class MangaThemesiaSource(
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
 
-    override fun getFilterList(): FilterList = mangaThemesiaFilters()
+    override fun getFilterList(): FilterList =
+        mangaThemesiaFilters(genreList ?: GENRES)
 
     // ------------------------------------------------------------------
     // HTTP

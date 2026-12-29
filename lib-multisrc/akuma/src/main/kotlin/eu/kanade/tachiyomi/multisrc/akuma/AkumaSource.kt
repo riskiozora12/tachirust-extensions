@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.POST
+import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -74,11 +75,31 @@ abstract class AkumaSource(
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "en-US,en;q=0.9")
 
-    private class TagFilter : eu.kanade.tachiyomi.source.model.Filter.Text(
-        "Tag / kategori (sintaks situs, mis. category:doujinshi)",
+    // Genre checkbox (user screenshot 29 Dec 2026: filter was a
+    // bare text box). Site syntax verified live via Alveria +
+    // phone proxy: category:doujinshi, female:"big breasts"
+    // (60 galleries, different from home), female:"zzzzqqq"
+    // (0 galleries), detail tags female:/other:/artist:.
+    private class CategoryCheck(name: String) : Filter.TriState(name)
+
+    private class CategoryFilter : Filter.Group<CategoryCheck>(
+        "Kategori",
+        listOf("doujinshi", "manga", "artist cg").map { CategoryCheck(it) },
     )
 
-    override fun getFilterList(): FilterList = FilterList(TagFilter())
+    private class GenreCheck(name: String) : Filter.TriState(name)
+
+    private class GenreFilter : Filter.Group<GenreCheck>(
+        "Genre / Tag",
+        GENRE_TAGS.map { GenreCheck(it) },
+    )
+
+    private class TagFilter : Filter.Text(
+        "Tag lain (opsional, mis. artist:\"nama\")",
+    )
+
+    override fun getFilterList(): FilterList =
+        FilterList(CategoryFilter(), GenreFilter(), TagFilter())
 
     // Cursor pagination: page N>1 needs the rel=next URL of page
     // N-1. Cache it per listing key.
@@ -102,8 +123,29 @@ abstract class AkumaSource(
     ): MangasPage {
         val tag = filters.filterIsInstance<TagFilter>().firstOrNull()
             ?.state?.trim().orEmpty()
-        val combined = listOf(query.trim(), tag).filter { it.isNotBlank() }
-            .joinToString(" ")
+        val categoryTerms = filters.filterIsInstance<CategoryFilter>()
+            .firstOrNull()?.state.orEmpty().mapNotNull { check ->
+                when (check.state) {
+                    Filter.TriState.STATE_INCLUDE ->
+                        "category:\"${check.name}\""
+                    Filter.TriState.STATE_EXCLUDE ->
+                        "-category:\"${check.name}\""
+                    else -> null
+                }
+            }
+        val genreTerms = filters.filterIsInstance<GenreFilter>()
+            .firstOrNull()?.state.orEmpty().mapNotNull { check ->
+                when (check.state) {
+                    Filter.TriState.STATE_INCLUDE ->
+                        "female:\"${check.name}\""
+                    Filter.TriState.STATE_EXCLUDE ->
+                        "-female:\"${check.name}\""
+                    else -> null
+                }
+            }
+        val combined = (listOf(query.trim(), tag) +
+            categoryTerms + genreTerms)
+            .filter { it.isNotBlank() }.joinToString(" ")
         return searchPage(page, combined, mode = "search", emptyIsError = false)
     }
 
@@ -373,7 +415,8 @@ abstract class AkumaSource(
         throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
     }
 
-    companion object {
+    private companion object {
+        val GENRE_TAGS = listOf("big breasts", "sole female", "blowjob", "nakadashi", "ahegao", "anal", "paizuri", "milf", "incest", "rape", "cheating", "netorare", "schoolgirl uniform", "maid", "nun", "nurse", "teacher", "mother", "sister", "daughter", "glasses", "stockings", "pantyhose", "swimsuit", "bikini", "lingerie", "apron", "kimono", "chinese dress", "bunny girl", "catgirl", "elf", "demon girl", "succubus", "futanari", "pregnant", "lactation", "bondage", "femdom", "footjob", "handjob", "fingering", "masturbation", "toys", "exhibitionism", "blackmail", "mind control", "corruption", "defloration", "group", "yuri", "big ass", "big nipples", "dark skin", "tanlines", "sweat", "smell", "facesitting", "cunnilingus", "deepthroat", "bukkake", "group sex")
         private const val MAX_PAGES = 2000
         private val GALLERY_REGEX = Regex("""/g/[A-Za-z0-9]+/?$""")
     }

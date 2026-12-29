@@ -5579,6 +5579,45 @@ class MegaUpdate20261228Test(unittest.TestCase):
         for meta in metas:
             self.assertGreaterEqual(meta["versionCode"], 4)
 
+
+    def test_genre_checkbox_batch_20261229(self):
+        # Regression 29 Dec 2026 (user screenshots/reports):
+        # Akuma/Hitomi genre was a bare text box; CrotPedia,
+        # Indokomik, Kanzenin, Kombatch, Komik Dewasak, Komik
+        # Station, KomikDoujin, KomikIndo, KomikIndo.id genre
+        # lists did not match detail tags. HentaiHand Indonesia
+        # deleted (all/en kept).
+        checks = [
+            ("lib-multisrc/akuma/src/main/kotlin/eu/kanade/"
+             "tachiyomi/multisrc/akuma/AkumaSource.kt",
+             ("CategoryFilter", "GenreFilter", "Filter.TriState",
+              'female:\\"', "-female:")),
+            ("lib-multisrc/hitomi/src/main/kotlin/eu/kanade/"
+             "tachiyomi/multisrc/hitomi/HitomiSource.kt",
+             ("GenreFilter", "Filter.TriState", "excludeTags")),
+            ("lib-multisrc/crotpedia/src/main/kotlin/eu/kanade/"
+             "tachiyomi/multisrc/crotpedia/CrotPediaSource.kt",
+             ("genreList", '"Milf" to "milf"')),
+            ("lib-multisrc/arsipbab/src/main/kotlin/eu/kanade/"
+             "tachiyomi/multisrc/arsipbab/ArsipBabSource.kt",
+             ('"Milf" to "milf"', "/page/$page")),
+        ]
+        for path, needles in checks:
+            src = self.read(path)
+            for needle in needles:
+                self.assertIn(needle, src, path)
+        metas = {(m["lang"], m["slug"]): m for m in find_extensions()}
+        self.assertNotIn(("id", "hentaihand"), metas)
+        self.assertIn(("all", "hentaihand"), metas)
+        self.assertIn(("en", "hentaihand"), metas)
+        for key in (("all","akuma"),("en","akuma"),("id","akuma"),
+                    ("id","crotpedia"),("id","hitomi"),
+                    ("id","indokomik"),("id","kanzenin"),
+                    ("id","kombatch"),("id","komikdewasak"),
+                    ("id","komikstation"),("id","komikdoujin"),
+                    ("id","komikindo"),("id","komikindoid")):
+            self.assertIn(key, metas)
+
 if __name__ == "__main__":
     unittest.main()
 

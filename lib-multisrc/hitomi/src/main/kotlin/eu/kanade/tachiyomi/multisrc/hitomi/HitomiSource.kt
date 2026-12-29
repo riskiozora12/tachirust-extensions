@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -73,6 +74,18 @@ abstract class HitomiSource(
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Referer", "$baseUrl/")
 
+    // Genre checkbox (29 Dec 2026): filter was a bare text box.
+    // Tag nozomi verified live: tag/female:big breasts-indonesian
+    // .nozomi HTTP 200 via impit + phone proxy.
+    private class GenreCheck(name: String) : Filter.TriState(name)
+
+    private class GenreFilter : Filter.Group<GenreCheck>(
+        "Genre / Tag",
+        GENRE_TAGS.map { GenreCheck(it) },
+    )
+
+    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+
     override suspend fun getPopularManga(page: Int): MangasPage =
         nozomiPage("popular/today-$languageName.nozomi", page, fallbackToLatest = true)
 
@@ -84,9 +97,19 @@ abstract class HitomiSource(
         query: String,
         filters: FilterList,
     ): MangasPage {
+        val checks = filters.filterIsInstance<GenreFilter>()
+            .firstOrNull()?.state.orEmpty()
+        val includeTags = checks
+            .filter { it.state == Filter.TriState.STATE_INCLUDE }
+            .map { "female:" + it.name.replace(' ', '_') }
+        val excludeTags = checks
+            .filter { it.state == Filter.TriState.STATE_EXCLUDE }
+            .map { "female:" + it.name.replace(' ', '_') }
         val terms = query.trim().lowercase()
-            .split(Regex("\\s+")).filter { it.isNotBlank() }
-        if (terms.isEmpty()) return getLatestUpdates(page)
+            .split(Regex("\\s+")).filter { it.isNotBlank() } + includeTags
+        if (terms.isEmpty() && excludeTags.isEmpty()) {
+            return getLatestUpdates(page)
+        }
         val paths = terms.map { term ->
             resolveTermPath(term)
                 ?: throw IOException(
@@ -95,7 +118,9 @@ abstract class HitomiSource(
                         "mis. female:maid / artist:<nama>)",
                 )
         }
-        if (paths.size == 1) return nozomiPage(paths[0], page)
+        if (paths.size == 1 && excludeTags.isEmpty()) {
+            return nozomiPage(paths[0], page)
+        }
         // Intersect term id sets, newest (largest id) first.
         var ids: List<Int>? = null
         for (path in paths) {
@@ -108,7 +133,23 @@ abstract class HitomiSource(
             }
             if (ids.isEmpty()) break
         }
-        val all = (ids ?: emptyList()).sortedDescending()
+        if (ids == null) {
+            // Exclude-only: start from the language index. Refuse
+            // the all-language index (huge) honestly.
+            if (languageName == "all") {
+                throw IOException(
+                    "Pilih minimal satu genre include / pick at " +
+                        "least one included genre — $name",
+                )
+            }
+            ids = fetchNozomiIds("index-$languageName.nozomi", null)
+        }
+        var all = ids.sortedDescending()
+        for (term in excludeTags) {
+            val path = resolveTermPath(term) ?: continue
+            val drop = fetchNozomiIds(path, null).toHashSet()
+            all = all.filter { it !in drop }
+        }
         if (all.isEmpty()) {
             if (page == 1) {
                 throw IOException("Tidak ada hasil / no results — $name: $query")
@@ -390,6 +431,7 @@ abstract class HitomiSource(
             .use { it.body.string() }
 
     companion object {
+        val GENRE_TAGS = listOf("big breasts", "sole female", "blowjob", "nakadashi", "ahegao", "anal", "paizuri", "milf", "incest", "rape", "cheating", "netorare", "schoolgirl uniform", "maid", "nun", "nurse", "teacher", "mother", "sister", "daughter", "glasses", "stockings", "pantyhose", "swimsuit", "bikini", "lingerie", "apron", "kimono", "chinese dress", "bunny girl", "catgirl", "elf", "demon girl", "succubus", "futanari", "pregnant", "lactation", "bondage", "femdom", "footjob", "handjob", "fingering", "masturbation", "toys", "exhibitionism", "blackmail", "mind control", "corruption", "defloration", "group", "yuri", "big ass", "big nipples", "dark skin", "tanlines", "sweat", "smell", "facesitting", "cunnilingus", "deepthroat", "bukkake", "group sex")
         private const val DOMAIN2 = "gold-usergeneratedcontent.net"
         private const val LTN = "https://ltn.$DOMAIN2"
         private const val PAGE_SIZE = 25
