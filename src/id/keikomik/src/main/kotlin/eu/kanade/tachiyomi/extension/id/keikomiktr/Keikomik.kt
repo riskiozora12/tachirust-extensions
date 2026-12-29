@@ -158,9 +158,9 @@ class Keikomik : HttpSource() {
 
     private suspend fun apiSearch(page: Int, query: String): MangasPage {
         if (page > 1) return MangasPage(emptyList(), false)
-        val url = "$baseUrl/api/search".toHttpUrl().newBuilder()
+        val searchUrl = "$baseUrl/api/search".toHttpUrl().newBuilder()
             .addQueryParameter("q", query).build().toString()
-        val array = fetchJsonArray(url)
+        val array = fetchJsonArray(searchUrl)
         val items = mutableListOf<SManga>()
         for (i in 0 until array.length()) {
             val obj = array.optJSONObject(i) ?: continue
@@ -230,7 +230,7 @@ class Keikomik : HttpSource() {
         val genreArray = item?.optJSONArray("genre")
         val genres = if (genreArray != null) {
             (0 until genreArray.length()).mapNotNull {
-                genreArray.optString(it).trim().takeIf { g -> g.isNotBlank() }
+                (genreArray.opt(it) as? String)?.trim()?.takeIf { g -> g.isNotBlank() }
             }.distinct()
         } else {
             doc.select("a[href*=/genre/], a[href*=/category/], a[href*=/tag/], a[href*=/tax/]")
