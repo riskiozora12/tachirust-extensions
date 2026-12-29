@@ -1069,6 +1069,24 @@ class MegaUpdate20261228Test(unittest.TestCase):
             self.assertIn(needle, src)
         self.assertNotIn('throw IOException("Daftar populer kosong', src)
 
+    def test_thrivemoe_paging_api_detail_20261229(self):
+        # Regression 29 Dec 2026 (user screenshots): Terbaru mentok
+        # (page>1 returned empty though home terbaru=88 titles),
+        # detail Yane no Shita no Artemis only chapters 9-12.
+        # Live: /genre/<slug>?page=N data=100 count/maxPage,
+        # /api/search res, /api/manga/{id} fresher (chapter 13;
+        # chapters 1-8 have no Indonesian release anywhere).
+        src = self.read("src/id/thrivemoe/src/main/kotlin/eu/kanade/"
+                        "tachiyomi/extension/id/thrivemoetr/ThriveMoe.kt")
+        for needle in ("paginate", "PAGE_SIZE", "maxPage",
+                       "/api/search", "/api/manga/", "scanlator",
+                       "sortedByDescending"):
+            self.assertIn(needle, src)
+        listing = src[src.index("getPopularManga"):src.index("genreFallback")]
+        self.assertNotIn("page > 1", listing)
+        meta = [m for m in find_extensions() if m["slug"] == "thrivemoe"][0]
+        self.assertGreaterEqual(meta["versionCode"], 8)
+
     def test_sektekomik_colorlib_grid_20261228(self):
         # Regression 28 Dec 2026 (user screenshots): Sekte Komik
         # Populer/Terbaru/Jelajahi all empty ("Tidak ada hasil" on

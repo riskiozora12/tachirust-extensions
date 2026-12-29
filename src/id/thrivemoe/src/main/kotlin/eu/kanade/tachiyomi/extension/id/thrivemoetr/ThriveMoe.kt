@@ -36,9 +36,17 @@ import java.util.TimeZone
  *  - Search: GET /search?q=... -> pageProps {res:[...]} (res still
  *    always empty 28 Dec 2026, even for an existing title); empty
  *    site results fall back to local title matching on the home list.
- *  - Genre: site links /genre/<slug> but that route 404s; genre
- *    falls back to detail tags of the home titles plus their
- *    rec[] recommendations (which carry tags).
+ *  - Genre: /genre/<slug>?page=N works again (live 29 Dec 2026):
+ *    pageProps {data:[100 titles], count, page, maxPage}. Falls
+ *    back to detail/rec tags if the route dies again.
+ *  - Listing paging (29 Dec 2026, user "mentok"): home terbaru has
+ *    88 titles and terpopuler 50, but page>1 returned empty. Lists
+ *    are now paged locally PAGE_SIZE at a time with hasNext.
+ *  - Detail prefers GET /api/manga/{uuid} (same shape, fresher:
+ *    Yane no Shita no Artemis chapter 13 there while the cached
+ *    __NEXT_DATA__ stopped at 12; chapters ascending there).
+ *    Chapters 1-8 of that title exist in no Indonesian release
+ *    (MangaDex id feed is 9-13 only), so they cannot be shown.
  *  - Detail: GET /title/{uuid} -> pageProps {title,alt_title,desc_ID,
  *    image,status,author[],artist[],tags[],demographic,
  *    chapterlist:[{chapter_id,chapter_number,chapter_title,created_at}]}
@@ -79,25 +87,33 @@ class ThriveMoe : HttpSource() {
             parseList(props.optJSONArray("terbaru")) +
             parseList(props.optJSONArray("terpopuler"))).distinctBy { it.url }
 
+    // Home lists are long (terbaru 88, terpopuler 50 live) but the
+    // site has no listing route beyond them; page locally so
+    // Terbaru/Populer keep scrolling instead of stopping (mentok).
+    private fun paginate(mangas: List<SManga>, page: Int): MangasPage {
+        val from = (page - 1) * PAGE_SIZE
+        if (from >= mangas.size) return MangasPage(emptyList(), false)
+        val slice = mangas.subList(from, minOf(from + PAGE_SIZE, mangas.size))
+        return MangasPage(slice, from + PAGE_SIZE < mangas.size)
+    }
+
     override suspend fun getPopularManga(page: Int): MangasPage {
-        if (page > 1) return MangasPage(emptyList(), false)
         val props = nextData("$baseUrl/")
         val popular = parseList(props.optJSONArray("terpopuler"))
-        // Site popular list is empty right now; Jelajahi/Populer must
-        // still show the titles the home page does have.
+        // Site popular list was empty 28 Dec 2026; Jelajahi/Populer
+        // must still show the titles the home page does have.
         val mangas = popular.ifEmpty { homeMangas(props) }
         if (mangas.isEmpty()) throw IOException("Daftar kosong / empty list — $name")
-        return MangasPage(mangas, false)
+        return paginate(mangas, page)
     }
 
     override suspend fun getLatestUpdates(page: Int): MangasPage {
-        if (page > 1) return MangasPage(emptyList(), false)
         val props = nextData("$baseUrl/")
         val mangas = (parseList(props.optJSONArray("terbaru")) +
             parseList(props.optJSONArray("thrive"))).distinctBy { it.url }
             .ifEmpty { homeMangas(props) }
         if (mangas.isEmpty()) throw IOException("Daftar terbaru kosong / empty latest list — $name")
-        return MangasPage(mangas, false)
+        return paginate(mangas, page)
     }
 
     // Genre route 404s on the site. Fallback: home titles whose
@@ -145,54 +161,50 @@ class ThriveMoe : HttpSource() {
                 }
             }
         }
-        if (page > 1) return MangasPage(emptyList(), false)
-        val mangas = when {
-            genre.isNotBlank() -> {
-                // Site genre route 404s; try it in case it revives,
-                // else match detail/rec tags locally.
-                val fromSite = runCatching {
-                    val doc = fetchDocument("$baseUrl/genre/$genre")
-                    doc.select("a[href^=/title/]").mapNotNull { a ->
-                        val title = a.text().trim()
-                        if (title.isBlank()) {
-                            null
-                        } else {
-                            SManga.create().also { created ->
-                                created.url = a.attr("href")
-                                created.title = title
-                                created.thumbnail_url =
-                                    coverUrl(a.selectFirst("img")?.absUrl("src"))
-                            }
-                        }
-                    }.distinctBy { it.url }
-                }.getOrDefault(emptyList())
-                fromSite.ifEmpty { genreFallback(genreName) }
+        // Genre route is alive and paginated: data=100/page with
+        // count + maxPage (romance: 3625 titles, 37 pages live).
+        if (genre.isNotBlank()) {
+            val fromSite = runCatching {
+                val props = nextData("$baseUrl/genre/$genre?page=$page")
+                val data = parseList(props.optJSONArray("data"))
+                val maxPage = props.optInt("maxPage", page)
+                if (data.isEmpty()) null else MangasPage(data, page < maxPage)
+            }.getOrNull()
+            if (fromSite != null) return fromSite
+            if (page > 1) return MangasPage(emptyList(), false)
+            val fallback = genreFallback(genreName)
+            if (fallback.isEmpty()) {
+                throw IOException("Tidak ada hasil / no results — $name")
             }
-            query.isNotBlank() -> {
-                val url = "$baseUrl/search".toHttpUrl().newBuilder()
+            return paginate(fallback, page)
+        }
+        if (query.isBlank()) return getLatestUpdates(page)
+        // Site search API (res capped at 100, no server paging);
+        // page the result locally. Falls back to the search page
+        // payload, then to local home-title matching.
+        val url = "$baseUrl/api/search".toHttpUrl().newBuilder()
+            .addQueryParameter("q", query).build().toString()
+        val fromSite = runCatching {
+            parseList(fetchJson(url).optJSONArray("res"))
+        }.getOrDefault(emptyList()).ifEmpty {
+            runCatching {
+                val pageUrl = "$baseUrl/search".toHttpUrl().newBuilder()
                     .addQueryParameter("q", query).build().toString()
-                val fromSite = runCatching {
-                    parseList(nextData(url).optJSONArray("res"))
-                }.getOrDefault(emptyList())
-                // Site search returns res=[] even for existing titles;
-                // match the home list locally so search still works.
-                fromSite.ifEmpty {
-                    homeMangas(nextData("$baseUrl/")).filter {
-                        it.title.contains(query, ignoreCase = true)
-                    }
-                }
+                parseList(nextData(pageUrl).optJSONArray("res"))
+            }.getOrDefault(emptyList())
+        }
+        val mangas = fromSite.ifEmpty {
+            homeMangas(nextData("$baseUrl/")).filter {
+                it.title.contains(query, ignoreCase = true)
             }
-            else -> getLatestUpdates(1).mangas
         }.filter { manga ->
             excluded.isEmpty() ||
                 manga.genre.orEmpty().split(",").none { it.trim().lowercase(Locale.ROOT) in excluded }
         }
-        if (mangas.isEmpty()) {
-            throw IOException(
-                "Tidak ada hasil / no results — $name",
-            )
+        if (mangas.isEmpty() && page == 1) {
+            throw IOException("Tidak ada hasil / no results — $name")
         }
-        return MangasPage(mangas, false)
+        return paginate(mangas, page)
     }
 
     // __NEXT_DATA__ covers point at uploads.mangadex.org, which serves an
@@ -241,7 +253,13 @@ class ThriveMoe : HttpSource() {
         fetchChapters: Boolean,
     ): SMangaUpdate {
         if (!fetchDetails && !fetchChapters) return SMangaUpdate(manga, chapters)
-        val props = nextData(baseUrl + manga.url)
+        // /api/manga/{uuid} is fresher than the cached title page
+        // (chapter 13 vs 12 live); same shape, chapters ascending.
+        val mangaId = manga.url.substringAfterLast("/")
+        val props = runCatching { fetchJson("$baseUrl/api/manga/$mangaId") }
+            .getOrNull()
+            ?.takeIf { it.optText("title").orEmpty().isNotBlank() }
+            ?: nextData(baseUrl + manga.url)
         if (props.optText("title").orEmpty().isBlank()) {
             throw IOException("Detail tidak ditemukan / series not found — ${manga.url}")
         }
@@ -283,8 +301,10 @@ class ThriveMoe : HttpSource() {
                     ).filter { it.isNotBlank() }.joinToString(" - ")
                     created.chapter_number = number.toFloatOrNull() ?: -1f
                     created.date_upload = parseIsoDate(ch.optText("created_at").orEmpty())
+                    created.scanlator = ch.optText("scanlator").orEmpty().ifBlank { null }
                 }
             }.distinctBy { it.url }
+                .sortedByDescending { it.chapter_number }
         } else {
             chapters
         }
@@ -331,6 +351,19 @@ class ThriveMoe : HttpSource() {
     override fun getMangaUrl(manga: SManga): String = baseUrl + manga.url
     override fun getChapterUrl(chapter: SChapter): String = baseUrl + chapter.url
 
+    private suspend fun fetchJson(url: String): JSONObject {
+        val body = try {
+            client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
+        } catch (e: Exception) {
+            throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
+        }
+        return try {
+            JSONObject(body)
+        } catch (e: Exception) {
+            throw IOException("Data bukan JSON / non-JSON data — $url", e)
+        }
+    }
+
     private suspend fun nextData(url: String): JSONObject {
         val doc = fetchDocument(url)
         val script = doc.selectFirst("script#__NEXT_DATA__")?.data()
@@ -369,6 +402,8 @@ class ThriveMoe : HttpSource() {
     }
 
     companion object {
+        private const val PAGE_SIZE = 30
+
         // Genre links shown on the site home page, 27 Dec 2026 (name to slug).
         private val GENRES = listOf(
             "Action" to "action", "Adventure" to "adventure", "Boys Love" to "boys-love",
