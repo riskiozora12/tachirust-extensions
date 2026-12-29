@@ -383,7 +383,6 @@ its respective owners; takedown requests via GitHub issues.
 | MyHentaiGallery | English | NSFW | https://myhentaigallery.com |
 | MyMangaList | English | MIXED | https://www5.mymangalist.org |
 | MyReadingComic | English | NSFW | https://myreadingcomic.com |
-| MyReadingManga | English | NSFW | https://myreadingmanga.info |
 | NexComic | English | MIXED | https://nexcomic.com |
 | NHentai | English | NSFW | https://nhentai.net |
 | nHentai.com (unoriginal) | English | NSFW | https://nhentai.com |
@@ -657,7 +656,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaTuk | ar | MIXED | https://mangatuk.com |
 | Manhatok | ar | SAFE | https://manhatok.blogspot.com |
 | Murim | ar | SAFE | https://murim-manga.blogspot.com |
-| MyReadingManga | ar | NSFW | https://myreadingmanga.info |
 | nHentai.com (unoriginal) | ar | NSFW | https://nhentai.com |
 | Niji Translations | ar | SAFE | https://niji-translations.com |
 | Oduto | ar | SAFE | https://nb19u.blogspot.com |
@@ -759,7 +757,6 @@ its respective owners; takedown requests via GitHub issues.
 | Manga Club | de | SAFE | https://www.mangaclub.net |
 | Manga Tube | de | SAFE | https://manga-tube.me |
 | MangaDex | de | MIXED | https://mangadex.org |
-| MyReadingManga | de | NSFW | https://myreadingmanga.info |
 | Niadd | de | MIXED | https://de.niadd.com |
 | PALScans | de | SAFE | https://palscans.org |
 | PornPics | de | NSFW | https://www.pornpics.com |
@@ -905,7 +902,6 @@ its respective owners; takedown requests via GitHub issues.
 | Minus Creators | es | MIXED | https://minuscreators.com |
 | Monopoly Scan | es | SAFE | https://monopolymanhua.com |
 | Mundo Manhwa | es | NSFW | https://mundomanhwa.com |
-| MyReadingManga | es | NSFW | https://myreadingmanga.info |
 | Nanase Project | es | MIXED | https://nanaseproject.com |
 | NekoScans | es | MIXED | https://nekoproject.org |
 | NexusScanlation | es | NSFW | https://nexusscanlation.com |
@@ -1136,7 +1132,6 @@ its respective owners; takedown requests via GitHub issues.
 | Manga Club | id | SAFE | https://www.mangaclub.net |
 | MangaDex | id | MIXED | https://mangadex.org |
 | ManhwaLand.baby (unoriginal) | id | NSFW | https://www.manhwaland.baby |
-| MyReadingManga | id | NSFW | https://myreadingmanga.info |
 | Ngomik (unoriginal) | id | SAFE | https://02.ngomik.cc |
 | PandaChaika | id | NSFW | https://panda.chaika.moe |
 | SayManhwa | id | MIXED | https://saymanhwa.net |
@@ -1171,7 +1166,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaDex | it | MIXED | https://mangadex.org |
 | Mangaworld | it | SAFE | https://www.mangaworld.me |
 | MangaworldAdult | it | NSFW | https://www.mangaworldadult.org |
-| MyReadingManga | it | NSFW | https://myreadingmanga.info |
 | Niadd | it | MIXED | https://it.niadd.com |
 | NIFTeam | it | SAFE | https://read-nifteam.info |
 | PelaTeam | it | SAFE | https://pelateam.org |
@@ -1316,7 +1310,6 @@ its respective owners; takedown requests via GitHub issues.
 | Mokuro | ja | MIXED | https://mokuro.moe |
 | momon:GA | ja | NSFW | https://momon-ga.la |
 | Music Book Japan | ja | MIXED | https://music-book.jp |
-| MyReadingManga | ja | NSFW | https://myreadingmanga.info |
 | Nami Comic | ja | MIXED | https://namicomic.jp |
 | NHentai | ja | NSFW | https://nhentai.net |
 | nHentai.com (unoriginal) | ja | NSFW | https://nhentai.com |
@@ -1434,7 +1427,6 @@ its respective owners; takedown requests via GitHub issues.
 | Mcomics | ko | MIXED | https://www.mcomics.co.kr |
 | MooToon | ko | MIXED | https://m.mootoon.co.kr |
 | Mr. Blue | ko | MIXED | https://m.mrblue.com |
-| MyReadingManga | ko | NSFW | https://myreadingmanga.info |
 | Naver Webtoon | ko | SAFE | https://comic.naver.com |
 | Naver Webtoon Best Challenge | ko | SAFE | https://comic.naver.com |
 | Naver Webtoon Challenge | ko | SAFE | https://comic.naver.com |
@@ -1634,7 +1626,6 @@ its respective owners; takedown requests via GitHub issues.
 | Mugiwaras Oficial | pt-BR | MIXED | https://mugiwarasoficial.org |
 | Muito Hentai | pt-BR | NSFW | https://www.muitohentai.com |
 | Mundo Hentai | pt-BR | NSFW | https://mundohentaioficial.com |
-| MyReadingManga | pt-BR | NSFW | https://myreadingmanga.info |
 | Nebulosa Scan | pt-BR | MIXED | https://nebulosascan.com |
 | Nexus Mangás | pt-BR | MIXED | https://www.nexusmangas.com |
 | Nexus Toons | pt-BR | MIXED | https://nexustoons.com |
@@ -1725,7 +1716,6 @@ its respective owners; takedown requests via GitHub issues.
 | MangaMen | ru | SAFE | https://mangamen.com |
 | MangaPoisk | ru | MIXED | https://mangapoisk.dev |
 | MintManga | ru | MIXED | https://2.mintmanga.one |
-| MyReadingManga | ru | NSFW | https://myreadingmanga.info |
 | Niadd | ru | MIXED | https://ru.niadd.com |
 | NineGrid | ru | SAFE | https://9grid.cc |
 | Nude-Moon | ru | NSFW | https://nude-moon.org |
@@ -1924,7 +1914,6 @@ its respective owners; takedown requests via GitHub issues.
 | Minda Fansub | tr | NSFW | https://mindafansub.nl |
 | Mono Manga | tr | MIXED | https://monomanga.com.tr |
 | Moon Daisy Scans | tr | NSFW | https://moondaisyscans.xyz |
-| MyReadingManga | tr | NSFW | https://myreadingmanga.info |
 | Nairatoon | tr | NSFW | https://nairatoon.com |
 | Nemesisscans | tr | MIXED | https://nemesisscans.com |
 | nHentai.com (unoriginal) | tr | NSFW | https://nhentai.com |
@@ -2052,7 +2041,6 @@ its respective owners; takedown requests via GitHub issues.
 | MinoTruyen Manga | vi | MIXED | https://minotruyenv5.xyz |
 | MoeTruyen | vi | MIXED | https://moetruyen.net |
 | MToon | vi | MIXED | https://mtoon.win |
-| MyReadingManga | vi | NSFW | https://myreadingmanga.info |
 | NavyTeam | vi | MIXED | https://navyteams.com |
 | NetTruyenCO (unoriginal) | vi | SAFE | https://nettruyenar.com |
 | NetTruyenS (unoriginal) | vi | MIXED | https://nettruyen17s.com |
@@ -2132,7 +2120,6 @@ its respective owners; takedown requests via GitHub issues.
 | Manwame | zh | MIXED | https://manwame.com |
 | MOJOIN | zh | MIXED | https://mojoin.com |
 | MyComic | zh | MIXED | https://mycomic.com |
-| MyReadingManga | zh | NSFW | https://myreadingmanga.info |
 | NHentai | zh | NSFW | https://nhentai.net |
 | nHentai.com (unoriginal) | zh | NSFW | https://nhentai.com |
 | NHentai.to | zh | NSFW | https://nhentai.to |
