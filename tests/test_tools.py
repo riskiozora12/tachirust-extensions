@@ -124,6 +124,22 @@ class ToolsTest(unittest.TestCase):
         slugs = {m["slug"] for m in find_extensions()}
         self.assertIn("westmanga", slugs)
 
+
+    def test_reyume_popular_latest_differ_20261229(self):
+        # Regression 29 Dec 2026 (user screenshot): Jelajahi = Terbaru.
+        # Shared ZeistManga Series feed published==updated on this site,
+        # so popular/latest were identical. Popular must read the
+        # homepage PopularPosts2 widget, latest chapter activity.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "src/id/reyume/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/reyumetr/Reyume.kt")).read()
+        self.assertIn("override suspend fun getPopularManga", src)
+        self.assertIn("#PopularPosts2 article", src)
+        self.assertIn("override suspend fun getLatestUpdates", src)
+        self.assertIn('feedEntries("Chapter"', src)
+        meta = [m for m in find_extensions() if m["slug"] == "reyume"][0]
+        self.assertGreaterEqual(meta["versionCode"], 8)
+
     def test_webtoons_class_package_matches_pkg(self):
         # Regression 27 Dec 2026: pkg ...id.webtoonstr but class package
         # ...id.webtoontr (missing s) -> ClassNotFoundException on device.
