@@ -891,6 +891,27 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertEqual(len(metas), 1)
         self.assertGreaterEqual(metas[0]["versionCode"], 6)
 
+    def test_komikdewasak_reader_ads_20261229(self):
+        # Regression 29 Dec 2026 16:22 WITA (user screenshot): slot
+        # banners inside the reader pages. komikdewasa.mom wraps
+        # #readerarea in sponsor blocks (go.linksaya.com, Biolink,
+        # .gif banners) inside the article body, so the shared
+        # generic reader scan returned pages + ads and won the
+        # largest-list pick. Real pages live under
+        # /uploads/manga-images/ (verified live: 16/18/31 pages on
+        # three chapters, ads excluded). Fix is scoped to this
+        # module only; the shared lib is untouched.
+        src = self.read(
+            "src/id/komikdewasak/src/main/kotlin/eu/kanade/"
+            "tachiyomi/extension/id/komikdewasaktr/KomikDewasak.kt")
+        self.assertIn("override suspend fun getPageList", src)
+        self.assertIn("/uploads/manga-images/", src)
+        self.assertIn("go.linksaya.com", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "komikdewasak"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 8)
+
 
     def test_gensura_dedicated_parser_20261229(self):
         # Regression 29 Dec 2026 06:19 WITA (user screenshot):
