@@ -5554,3 +5554,17 @@ class MegaUpdate20261228Test(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_narasininja_hasnext_search_20261229(self):
+        # Regression 29 Dec 2026 09:22 WITA (user screenshot): Terbaru
+        # mentok. Empty JS-filled #pagination-container.hpage defeats
+        # the shared hasNext fallback; live p1/p2/p3 21 cards differ,
+        # Populer differs, /search/<q>?page=N 20/page.
+        src = self.read(
+            "src/id/narasininja/src/main/kotlin/eu/kanade/tachiyomi/"
+            "extension/id/narasininjatr/NarasiNinja.kt")
+        for needle in ("getLatestUpdates", "withHasNext", "/search/"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions() if m["slug"] == "narasininja"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 6)
