@@ -3,7 +3,7 @@
   "slug": "akuma",
   "pkg": "eu.kanade.tachiyomi.extension.ko.akumatr",
   "lang": "ko",
-  "versionCode": 3,
+  "versionCode": 4,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [

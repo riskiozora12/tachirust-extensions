@@ -1,14 +1,14 @@
 {
-  "name": "Tsundoku Tradu\u00e7\u00f5es",
+  "name": "Tsundoku Traduções",
   "slug": "tsundokutradues",
   "pkg": "eu.kanade.tachiyomi.extension.ptbr.tsundokutraduestr",
   "lang": "pt-BR",
-  "versionCode": 1,
+  "versionCode": 2,
   "libVersion": "1.6",
   "contentWarning": "MIXED",
   "sources": [
     {
-      "name": "Tsundoku Tradu\u00e7\u00f5es",
+      "name": "Tsundoku Traduções",
       "lang": "pt-BR",
       "baseUrl": "https://tsundoku.com.br",
       "versionId": 2

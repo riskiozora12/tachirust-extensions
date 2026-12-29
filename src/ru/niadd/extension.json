@@ -3,7 +3,7 @@
   "slug": "niadd",
   "pkg": "eu.kanade.tachiyomi.extension.ru.niaddtr",
   "lang": "ru",
-  "versionCode": 1,
+  "versionCode": 2,
   "libVersion": "1.6",
   "contentWarning": "MIXED",
   "sources": [

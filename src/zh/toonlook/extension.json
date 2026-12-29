@@ -3,7 +3,7 @@
   "slug": "toonlook",
   "pkg": "eu.kanade.tachiyomi.extension.zh.toonlooktr",
   "lang": "zh",
-  "versionCode": 2,
+  "versionCode": 3,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [

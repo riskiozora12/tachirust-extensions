@@ -3,7 +3,7 @@
   "slug": "cinblue",
   "pkg": "eu.kanade.tachiyomi.extension.all.cinbluetr",
   "lang": "all",
-  "versionCode": 2,
+  "versionCode": 3,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [

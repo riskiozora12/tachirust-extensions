@@ -3,7 +3,7 @@
   "slug": "pururin",
   "pkg": "eu.kanade.tachiyomi.extension.ja.pururintr",
   "lang": "ja",
-  "versionCode": 2,
+  "versionCode": 3,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [

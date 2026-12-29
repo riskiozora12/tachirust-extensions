@@ -3,7 +3,7 @@
   "slug": "onisaga",
   "pkg": "eu.kanade.tachiyomi.extension.ptbr.onisagatr",
   "lang": "pt-BR",
-  "versionCode": 2,
+  "versionCode": 3,
   "libVersion": "1.6",
   "contentWarning": "MIXED",
   "sources": [

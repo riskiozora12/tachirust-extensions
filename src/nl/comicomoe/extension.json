@@ -3,7 +3,7 @@
   "slug": "comicomoe",
   "pkg": "eu.kanade.tachiyomi.extension.nl.comicomoetr",
   "lang": "nl",
-  "versionCode": 3,
+  "versionCode": 4,
   "libVersion": "1.6",
   "contentWarning": "MIXED",
   "sources": [

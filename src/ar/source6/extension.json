@@ -1,14 +1,14 @@
 {
-  "name": "\u0634\u0628\u0643\u0629 \u0643\u0648\u0646\u0627\u0646 \u0627\u0644\u0639\u0631\u0628\u064a\u0629",
+  "name": "شبكة كونان العربية",
   "slug": "source6",
   "pkg": "eu.kanade.tachiyomi.extension.ar.source6tr",
   "lang": "ar",
-  "versionCode": 1,
+  "versionCode": 2,
   "libVersion": "1.6",
   "contentWarning": "SAFE",
   "sources": [
     {
-      "name": "\u0634\u0628\u0643\u0629 \u0643\u0648\u0646\u0627\u0646 \u0627\u0644\u0639\u0631\u0628\u064a\u0629",
+      "name": "شبكة كونان العربية",
       "lang": "ar",
       "baseUrl": "https://manga.detectiveconanar.com",
       "versionId": 2

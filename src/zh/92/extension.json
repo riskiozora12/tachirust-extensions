@@ -1,14 +1,14 @@
 {
-  "name": "92\u6f2b\u753b",
+  "name": "92漫画",
   "slug": "92",
   "pkg": "eu.kanade.tachiyomi.extension.zh.s92tr",
   "lang": "zh",
-  "versionCode": 1,
+  "versionCode": 2,
   "libVersion": "1.6",
   "contentWarning": "MIXED",
   "sources": [
     {
-      "name": "92\u6f2b\u753b",
+      "name": "92漫画",
       "lang": "zh",
       "baseUrl": "https://www.92mh.com",
       "versionId": 2

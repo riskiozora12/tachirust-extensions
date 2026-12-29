@@ -1,14 +1,14 @@
 {
-  "name": "\u82b1\u5494\u6f2b\u756b",
+  "name": "花咔漫畫",
   "slug": "source18",
   "pkg": "eu.kanade.tachiyomi.extension.zh.source18tr",
   "lang": "zh",
-  "versionCode": 1,
+  "versionCode": 2,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [
     {
-      "name": "\u82b1\u5494\u6f2b\u756b",
+      "name": "花咔漫畫",
       "lang": "zh",
       "baseUrl": "https://app.huakacomic.com",
       "versionId": 2

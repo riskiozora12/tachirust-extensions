@@ -1,14 +1,14 @@
 {
-  "name": "\u0645\u0627\u0646\u062c\u0627 \u0627\u0648\u0646 \u0644\u0627\u064a\u0646",
+  "name": "مانجا اون لاين",
   "slug": "source13",
   "pkg": "eu.kanade.tachiyomi.extension.ar.source13tr",
   "lang": "ar",
-  "versionCode": 1,
+  "versionCode": 2,
   "libVersion": "1.6",
   "contentWarning": "SAFE",
   "sources": [
     {
-      "name": "\u0645\u0627\u0646\u062c\u0627 \u0627\u0648\u0646 \u0644\u0627\u064a\u0646",
+      "name": "مانجا اون لاين",
       "lang": "ar",
       "baseUrl": "https://www.onma.me",
       "versionId": 2

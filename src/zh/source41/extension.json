@@ -1,14 +1,14 @@
 {
-  "name": "\u9e1f\u9e1f\u97e9\u6f2b",
+  "name": "鸟鸟韩漫",
   "slug": "source41",
   "pkg": "eu.kanade.tachiyomi.extension.zh.source41tr",
   "lang": "zh",
-  "versionCode": 1,
+  "versionCode": 2,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [
     {
-      "name": "\u9e1f\u9e1f\u97e9\u6f2b",
+      "name": "鸟鸟韩漫",
       "lang": "zh",
       "baseUrl": "https://nnhanman.xyz",
       "versionId": 2

@@ -1,14 +1,14 @@
 {
-  "name": "\u6f2b\u753bmanga",
+  "name": "漫画manga",
   "slug": "manga",
   "pkg": "eu.kanade.tachiyomi.extension.zh.mangatr",
   "lang": "zh",
-  "versionCode": 1,
+  "versionCode": 2,
   "libVersion": "1.6",
   "contentWarning": "MIXED",
   "sources": [
     {
-      "name": "\u6f2b\u753bmanga",
+      "name": "漫画manga",
       "lang": "zh",
       "baseUrl": "https://www.mh03.com",
       "versionId": 2

@@ -1,14 +1,14 @@
 {
-  "name": "\u6f2b\u753b1234",
+  "name": "漫画1234",
   "slug": "1234",
   "pkg": "eu.kanade.tachiyomi.extension.zh.s1234tr",
   "lang": "zh",
-  "versionCode": 1,
+  "versionCode": 2,
   "libVersion": "1.6",
   "contentWarning": "SAFE",
   "sources": [
     {
-      "name": "\u6f2b\u753b1234",
+      "name": "漫画1234",
       "lang": "zh",
       "baseUrl": "https://m.wmh1234.com",
       "versionId": 2

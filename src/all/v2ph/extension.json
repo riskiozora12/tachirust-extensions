@@ -3,7 +3,7 @@
   "slug": "v2ph",
   "pkg": "eu.kanade.tachiyomi.extension.all.v2phtr",
   "lang": "all",
-  "versionCode": 2,
+  "versionCode": 3,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [

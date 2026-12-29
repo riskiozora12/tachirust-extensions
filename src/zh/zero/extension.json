@@ -1,14 +1,14 @@
 {
-  "name": "zero\u642c\u8fd0\u7f51",
+  "name": "zero搬运网",
   "slug": "zero",
   "pkg": "eu.kanade.tachiyomi.extension.zh.zerotr",
   "lang": "zh",
-  "versionCode": 1,
+  "versionCode": 2,
   "libVersion": "1.6",
   "contentWarning": "MIXED",
   "sources": [
     {
-      "name": "zero\u642c\u8fd0\u7f51",
+      "name": "zero搬运网",
       "lang": "zh",
       "baseUrl": "https://www.zerobyw33.com",
       "versionId": 2

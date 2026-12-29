@@ -3,7 +3,7 @@
   "slug": "rimacomiplus",
   "pkg": "eu.kanade.tachiyomi.extension.ja.rimacomiplustr",
   "lang": "ja",
-  "versionCode": 1,
+  "versionCode": 2,
   "libVersion": "1.6",
   "contentWarning": "SAFE",
   "sources": [

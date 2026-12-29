@@ -1,14 +1,14 @@
 {
-  "name": "\u300a\u5d29\u574f3\u300bIP\u7ad9",
+  "name": "《崩坏3》IP站",
   "slug": "3ip",
   "pkg": "eu.kanade.tachiyomi.extension.zh.s3iptr",
   "lang": "zh",
-  "versionCode": 1,
+  "versionCode": 2,
   "libVersion": "1.6",
   "contentWarning": "SAFE",
   "sources": [
     {
-      "name": "\u300a\u5d29\u574f3\u300bIP\u7ad9",
+      "name": "《崩坏3》IP站",
       "lang": "zh",
       "baseUrl": "https://comic.bh3.com",
       "versionId": 2

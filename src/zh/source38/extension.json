@@ -1,14 +1,14 @@
 {
-  "name": "\u55b5\u8da3\u6f2b\u753b",
+  "name": "喵趣漫画",
   "slug": "source38",
   "pkg": "eu.kanade.tachiyomi.extension.zh.source38tr",
   "lang": "zh",
-  "versionCode": 1,
+  "versionCode": 2,
   "libVersion": "1.6",
   "contentWarning": "SAFE",
   "sources": [
     {
-      "name": "\u55b5\u8da3\u6f2b\u753b",
+      "name": "喵趣漫画",
       "lang": "zh",
       "baseUrl": "https://www.miaoqumh.org",
       "versionId": 2

@@ -1,14 +1,14 @@
 {
-  "name": "\u6f2b\u6f2b\u6f2b\u753b",
+  "name": "漫漫漫画",
   "slug": "source33",
   "pkg": "eu.kanade.tachiyomi.extension.zh.source33tr",
   "lang": "zh",
-  "versionCode": 1,
+  "versionCode": 2,
   "libVersion": "1.6",
   "contentWarning": "SAFE",
   "sources": [
     {
-      "name": "\u6f2b\u6f2b\u6f2b\u753b",
+      "name": "漫漫漫画",
       "lang": "zh",
       "baseUrl": "https://www.manmanapp.com",
       "versionId": 2

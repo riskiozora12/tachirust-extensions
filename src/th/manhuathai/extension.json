@@ -3,7 +3,7 @@
   "slug": "manhuathai",
   "pkg": "eu.kanade.tachiyomi.extension.th.manhuathaitr",
   "lang": "th",
-  "versionCode": 1,
+  "versionCode": 2,
   "libVersion": "1.6",
   "contentWarning": "SAFE",
   "sources": [

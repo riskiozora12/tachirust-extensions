@@ -1,14 +1,14 @@
 {
-  "name": "\u9f99\u7981\u6f2b",
+  "name": "龙禁漫",
   "slug": "source26",
   "pkg": "eu.kanade.tachiyomi.extension.zh.source26tr",
   "lang": "zh",
-  "versionCode": 1,
+  "versionCode": 2,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [
     {
-      "name": "\u9f99\u7981\u6f2b",
+      "name": "龙禁漫",
       "lang": "zh",
       "baseUrl": "https://long52.com",
       "versionId": 2

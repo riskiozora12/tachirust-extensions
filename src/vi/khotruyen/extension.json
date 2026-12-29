@@ -3,7 +3,7 @@
   "slug": "khotruyen",
   "pkg": "eu.kanade.tachiyomi.extension.vi.khotruyentr",
   "lang": "vi",
-  "versionCode": 1,
+  "versionCode": 2,
   "libVersion": "1.6",
   "contentWarning": "MIXED",
   "sources": [

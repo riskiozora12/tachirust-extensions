@@ -3,7 +3,7 @@
   "slug": "luscious",
   "pkg": "eu.kanade.tachiyomi.extension.it.luscioustr",
   "lang": "it",
-  "versionCode": 2,
+  "versionCode": 3,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [
