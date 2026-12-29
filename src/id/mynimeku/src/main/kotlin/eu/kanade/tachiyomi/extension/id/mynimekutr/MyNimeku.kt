@@ -164,7 +164,7 @@ class MyNimeku : HttpSource() {
                 created.thumbnail_url = card.selectFirst("img")?.let { imgOf(it) }
                 created.genre = genres.filter { it.isNotBlank() }.joinToString().ifBlank { null }
             }
-        }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
+        }.distinctBy { it.url }
         if (mangas.isEmpty() && page == 1) {
             throw IOException("Tidak ada komik ditemukan / no komik parsed — $url")
         }
@@ -219,7 +219,7 @@ class MyNimeku : HttpSource() {
                         row.selectFirst(".komik-series-chapter-item__date")?.text(),
                     )
                 }
-            }.distinctBy { it.url }
+            }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
         } else {
             chapters
         }

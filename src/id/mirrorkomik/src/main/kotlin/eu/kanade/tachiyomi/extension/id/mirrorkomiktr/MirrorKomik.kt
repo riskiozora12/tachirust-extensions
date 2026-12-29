@@ -132,7 +132,7 @@ class MirrorKomik : HttpSource() {
                 created.title = title
                 created.thumbnail_url = card.selectFirst("img")?.let { imgOf(it) }
             }
-        }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
+        }.distinctBy { it.url }
         if (mangas.isEmpty()) return parseBsx(doc, page)
         return MangasPage(mangas, mangas.size >= 15)
     }
@@ -271,7 +271,7 @@ class MirrorKomik : HttpSource() {
                         ?: -1f
                     created.date_upload = parseRelativeDate(row.selectFirst(".chapterdate")?.text())
                 }
-            }.distinctBy { it.url }
+            }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
         } else {
             chapters
         }
