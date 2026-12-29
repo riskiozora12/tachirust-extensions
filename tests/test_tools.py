@@ -144,6 +144,24 @@ class ToolsTest(unittest.TestCase):
         for meta in wc:
             self.assertGreaterEqual(meta["versionCode"], 3)
 
+    def test_webcomics_cover_regex_java_valid_20261229(self):
+        # User screenshot 29 Dec 2026: extension fails to load,
+        # PatternSyntaxException missing closing bracket. In Java
+        # [^"\] never closes (nested [0-9a-f] class), so the whole
+        # source class dies at init. Fixed class excludes quote
+        # and backslash: [^"\\].
+        root = os.path.join(os.path.dirname(__file__), "..")
+        source = open(os.path.join(root,
+            "lib-multisrc/webcomics/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/webcomics/WebcomicsSource.kt")).read()
+        self.assertNotIn(r'[^"\]', source)
+        self.assertIn(r'[^"\\]', source)
+        wc = [m for m in find_extensions() if m["slug"] == "webcomics"]
+        self.assertEqual(len(wc), 5)
+        for meta in wc:
+            self.assertGreaterEqual(meta["versionCode"], 4)
+
+
     def test_webtoons_class_package_matches_pkg(self):
         # Regression 27 Dec 2026: pkg ...id.webtoonstr but class package
         # ...id.webtoontr (missing s) -> ClassNotFoundException on device.

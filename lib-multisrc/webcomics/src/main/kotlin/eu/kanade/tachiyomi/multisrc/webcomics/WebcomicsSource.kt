@@ -291,7 +291,7 @@ abstract class WebcomicsSource(
         private const val PAGE_SIZE = 18
         private const val IMAGE_HOST = "https://imgg.mangaina.com"
         private val COVER_REGEX = Regex(
-            """"([0-9a-f]{24})","(?:[^"\]|\.)*",""" +
+            """"([0-9a-f]{24})","(?:[^"\\]|\\.)*",""" +
                 """"(https://imgg\.mangaina\.com/[0-9a-f]{32}\.webp)"""",
         )
         private val CARD_REGEX =
