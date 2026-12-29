@@ -5702,3 +5702,19 @@ if __name__ == "__main__":
         metas = [m for m in find_extensions() if m["slug"] == "kombatch"]
         self.assertEqual(len(metas), 1)
         self.assertGreaterEqual(metas[0]["versionCode"], 7)
+
+    def test_komikav_chapter_name_date_20261229(self):
+        # Regression 29 Dec 2026 10:05 WITA (user screenshot): nama bab
+        # kegabung "Chapter 28 3 bln lalu", tanggal Hari Ini, Terbaru
+        # mentok, cover kosong sebagian. Live: ?page=N kumulatif
+        # 18/halaman, detail Nano Machine 346 bab tanggal mgg/bln/thn,
+        # reader 33 halaman 200.
+        src = self.read(
+            "src/id/komikav/src/main/kotlin/eu/kanade/tachiyomi/"
+            "extension/id/komikavtr/KomikAv.kt")
+        for needle in ("?page={page}", "PAGE_SIZE = 18", "bln", "mgg",
+                       "thn", "RELATIVE_SUFFIX_REGEX", "repairDeadCovers"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions() if m["slug"] == "komikav"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 8)

@@ -166,7 +166,8 @@ class KomikAv : HttpSource() {
     }
 
     private suspend fun fallbackCover(rawTitle: String): String? = runCatching {
-        val title = rawTitle.replace(Regex("""\s*\([^)]*\)\s*$"""), "").trim()
+        val title = rawTitle.replace(Regex("""\s*\([^)]*\)\s*$"""), "")
+            .substringBefore(":").trim()
         if (title.isBlank()) return@runCatching null
         val url = "https://api.shinigami.io/v1/manga/list".toHttpUrl().newBuilder()
             .addQueryParameter("q", title)
@@ -186,7 +187,10 @@ class KomikAv : HttpSource() {
                 val item = data.optJSONObject(i) ?: continue
                 val titles = listOf(item.optText("title").orEmpty()) +
                     item.optText("alternative_title").orEmpty().split("|")
-                if (titles.any { candidate -> normalizeTitle(candidate) == wanted }) {
+                if (titles.any { candidate ->
+                        val n = normalizeTitle(candidate)
+                        n == wanted || (wanted.length >= 12 && n.startsWith(wanted))
+                    }) {
                     return@use item.optText("cover_portrait_url").orEmpty().trim()
                         .ifBlank { item.optText("cover_image_url").orEmpty().trim() }
                         .takeIf { cover -> cover.startsWith("http") }
@@ -348,7 +352,9 @@ class KomikAv : HttpSource() {
 
     private fun parseChapters(doc: Document, manga: SManga, mangaUrl: String): List<SChapter> {
         val seriesSlug = manga.url.trim('/').substringAfterLast('/')
-        val chapters = doc.select("a[href]").mapNotNull { a ->
+        val chapters = doc.select("a[href]")
+            .sortedByDescending { it.text().contains("chapter", true) && NUMBER_REGEX.containsMatchIn(it.text()) }
+            .mapNotNull { a ->
             val href = a.absUrl("href").ifBlank { a.attr("href").trim() }
             if (!CHAPTER_REGEX.containsMatchIn(href)) return@mapNotNull null
             // Detail pages also link other series' chapters (recommendations).
@@ -356,9 +362,14 @@ class KomikAv : HttpSource() {
             val number = (NUMBER_REGEX.find(href)?.groupValues?.get(1)
                 ?: NUMBER_REGEX.find(a.text())?.groupValues?.get(1))
                 ?.replace(Regex("""^(\d+)-(\d+)$"""), "$1.$2")?.toFloatOrNull() ?: -1f
-            val name = a.text().lines().map { it.trim() }
+            // Anchor text glues the relative date: "Chapter 28 3 bln lalu".
+            val rawName = a.text().lines().map { it.trim() }
                 .firstOrNull { it.contains("chapter", true) && it.length < 80 }
-                ?: if (number >= 0) "Chapter ${formatNumber(number)}" else a.text().trim()
+            val name = when {
+                number >= 0 -> "Chapter ${formatNumber(number)}"
+                rawName != null -> RELATIVE_SUFFIX_REGEX.replace(rawName, "").trim()
+                else -> a.text().trim()
+            }
             if (name.isBlank()) return@mapNotNull null
             SChapter.create().apply {
                 url = pathOf(href)
@@ -391,12 +402,12 @@ class KomikAv : HttpSource() {
         val amount = match.groupValues[1].toLongOrNull() ?: return 0L
         val unitMs = when (match.groupValues[2]) {
             "second", "seconds", "detik" -> 1_000L
-            "minute", "minutes", "menit" -> 60_000L
+            "minute", "minutes", "menit", "mnt" -> 60_000L
             "hour", "hours", "jam" -> 3_600_000L
             "day", "days", "hari" -> DAY_MS
-            "week", "weeks", "minggu" -> 7 * DAY_MS
-            "month", "months", "bulan" -> 30 * DAY_MS
-            "year", "years", "tahun" -> 365 * DAY_MS
+            "week", "weeks", "minggu", "mgg" -> 7 * DAY_MS
+            "month", "months", "bulan", "bln" -> 30 * DAY_MS
+            "year", "years", "tahun", "thn" -> 365 * DAY_MS
             else -> return 0L
         }
         return now - amount * unitMs
@@ -459,7 +470,11 @@ class KomikAv : HttpSource() {
         val CHAPTER_REGEX = Regex("""/manga/[^/]+/chapter-[^/]+/?$""")
         val NUMBER_REGEX = Regex("""(?:chapter[-/ ]?|ch\.?\s*)([\d]+(?:[.-][\d]+)?)""", RegexOption.IGNORE_CASE)
         val RELATIVE_REGEX = Regex(
-            """(\d+)\s*(seconds?|minutes?|hours?|days?|weeks?|months?|years?|detik|menit|jam|hari|minggu|bulan|tahun)\b""",
+            """(\d+)\s*(seconds?|minutes?|hours?|days?|weeks?|months?|years?|detik|menit|mnt|jam|hari|minggu|mgg|bulan|bln|tahun|thn)\b""",
+        )
+        val RELATIVE_SUFFIX_REGEX = Regex(
+            """\s*\d+\s*(?:seconds?|minutes?|hours?|days?|weeks?|months?|years?|detik|menit|mnt|jam|hari|minggu|mgg|bulan|bln|tahun|thn)\s*(?:ago|lalu)?\s*$""",
+            RegexOption.IGNORE_CASE,
         )
         val IMAGE_URL_REGEX = Regex("""https?://[^\s"'\\]+\.(?:jpg|jpeg|png|webp|avif)(?:\?[^\s"'\\]*)?""")
         val GENRES: List<Pair<String, String>> = listOf(
