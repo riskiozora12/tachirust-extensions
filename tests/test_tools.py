@@ -5400,7 +5400,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        "cursor", "offset:", "initialChapters",
                        "nextCursor", "isLockedChapter"):
             self.assertIn(needle, src)
-        self.assertNotIn("fetchCards", src)
+        self.assertNotIn("page > 1) return MangasPage", src)
         metas = [m for m in find_extensions()
                  if m["slug"] == "siikomik"]
         self.assertEqual(len(metas), 1)
@@ -5493,6 +5493,29 @@ class MegaUpdate20261228Test(unittest.TestCase):
         # The unbounded fan-out / null-id chapter URL is gone.
         comico = self.read(cases["comicomoe"][0])
         self.assertNotIn('"/reader/${optText("id")}"', comico)
+
+
+    def test_pixhentai_popular_not_latest_20261229(self):
+        # Regression 29 Dec 2026 09:17 WITA (user screenshot):
+        # Terbaru/Jelajahi identical because getPopularManga and
+        # getLatestUpdates both fetched the homepage list. Site has
+        # no views counter; WP orderby=comment_count is its real
+        # most-commented order (verified live: popular p1/p2 differ
+        # from latest, 8 cards/page, next link present). Search
+        # articles lack blog-entry, cards match article.entry.
+        src = self.read(
+            "src/id/pixhentai/src/main/kotlin/eu/kanade/tachiyomi/"
+            "extension/id/pixhentaitr/PixHentai.kt")
+        for needle in ("orderby=comment_count&order=desc",
+                       "fetchList(popularUrl(page))",
+                       'doc.select("article.entry")'):
+            self.assertIn(needle, src)
+        self.assertNotIn(
+            "getPopularManga(page: Int): MangasPage = "
+            "fetchList(listUrl(page))", src)
+        metas = [m for m in find_extensions() if m["slug"] == "pixhentai"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 6)
 
 
 if __name__ == "__main__":

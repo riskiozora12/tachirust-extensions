@@ -24,6 +24,11 @@ import java.io.IOException
  * article.blog-entry (h2.blog-entry-title a + .thumbnail img), detail
  * images live in .entry-content, genres are /genre/<slug>/ archives,
  * search is /?s=<query>. One synthetic chapter per post.
+ * Popular (29 Dec 2026): site has no views counter; WordPress
+ * orderby=comment_count gives a real most-commented order that
+ * differs from Latest (previously both used the homepage list,
+ * so Terbaru/Jelajahi were identical). Search-result articles
+ * lack the blog-entry class, so cards match article.entry.
  * Own extension + site logo icon (Pixhentai-logo.png 169x44, padded).
  */
 class PixHentai : HttpSource() {
@@ -45,7 +50,7 @@ class PixHentai : HttpSource() {
 
     override fun getFilterList(): FilterList = FilterList(GenreGroup(GENRES))
 
-    override suspend fun getPopularManga(page: Int): MangasPage = fetchList(listUrl(page))
+    override suspend fun getPopularManga(page: Int): MangasPage = fetchList(popularUrl(page))
     override suspend fun getLatestUpdates(page: Int): MangasPage = fetchList(listUrl(page))
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
@@ -58,9 +63,8 @@ class PixHentai : HttpSource() {
             }
         }
         val url = when {
-            query.isNotBlank() -> "$baseUrl/".toHttpUrl().newBuilder()
+            query.isNotBlank() -> listUrl(page).toHttpUrl().newBuilder()
                 .addQueryParameter("s", query)
-                .apply { if (page > 1) addQueryParameter("paged", page.toString()) }
                 .build().toString()
             genre.isNotBlank() -> if (page > 1) "$baseUrl/genre/$genre/page/$page/" else "$baseUrl/genre/$genre/"
             else -> listUrl(page)
@@ -70,10 +74,13 @@ class PixHentai : HttpSource() {
 
     private fun listUrl(page: Int): String = if (page > 1) "$baseUrl/page/$page/" else "$baseUrl/"
 
+    private fun popularUrl(page: Int): String =
+        listUrl(page) + "?orderby=comment_count&order=desc"
+
     private suspend fun fetchList(url: String): MangasPage {
         val doc = fetchDocument(url)
-        val mangas = doc.select("article.blog-entry").mapNotNull { article ->
-            val link = article.selectFirst("h2.blog-entry-title a, .blog-entry-title a") ?: return@mapNotNull null
+        val mangas = doc.select("article.entry").mapNotNull { article ->
+            val link = article.selectFirst("h2.blog-entry-title a, .blog-entry-title a, h2.entry-title a, h2 a") ?: return@mapNotNull null
             val href = link.absUrl("href")
             val title = link.text().trim()
             if (href.isBlank() || title.isBlank()) return@mapNotNull null
