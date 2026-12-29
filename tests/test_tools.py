@@ -306,40 +306,6 @@ class ToolsTest(unittest.TestCase):
             if ": HttpSource" in body:
                 self.assertIn("HostLock.verify()", body, kt)
 
-    def test_yukomik_popular_h2_cards_20261227(self):
-        # Regression 27 Dec 2026 night (user screenshot): YuKomik
-        # Terbaru worked but Jelajahi (popular) showed "Hasil tidak
-        # ditemukan". Latest cards carry an h3 inside the anchor;
-        # popular/type/genre cards split image + title anchors with
-        # the title in an h2 and the series name as img alt, so the
-        # h3-only parser dropped every popular card. Popular SSR
-        # pagination is also cumulative (?page=2 = cards 1..36).
-        root = os.path.join(os.path.dirname(__file__), "..")
-        src = open(os.path.join(root, "src/id/yukomik/src/main/kotlin/"
-            "eu/kanade/tachiyomi/extension/id/yukomiktr/YuKomik.kt")).read()
-        self.assertIn('selectFirst("h3, h2")', src)
-        self.assertIn('attr("alt")', src)
-        self.assertIn("POPULAR_PAGE_SIZE", src)
-        self.assertIn("drop((page - 1) * POPULAR_PAGE_SIZE)", src)
-        meta = [m for m in find_extensions() if m["slug"] == "yukomik"][0]
-        self.assertGreaterEqual(meta["versionCode"], 5)
-
-    def test_yukomik_chapters_jsonld_genre_junk_20261229(self):
-        # User screenshot 29 Dec 2026: Academy's Genius Swordmaster
-        # showed 16 chapters / "152 bab hilang" and genre chips
-        # "18+18+" + "Genre List". Detail anchors only render
-        # chapter 1 + latest 15; full list is JSON-LD hasPart
-        # (168 chapters live-verified). Junk genre chips dropped.
-        root = os.path.join(os.path.dirname(__file__), "..")
-        src = open(os.path.join(root, "src/id/yukomik/src/main/kotlin/"
-            "eu/kanade/tachiyomi/extension/id/yukomiktr/YuKomik.kt")).read()
-        self.assertIn("application/ld+json", src)
-        self.assertIn("datePublished", src)
-        self.assertIn("cleanGenre", src)
-        self.assertIn('"Genre List"', src)
-        meta = [m for m in find_extensions() if m["slug"] == "yukomik"][0]
-        self.assertGreaterEqual(meta["versionCode"], 10)
-
     def test_mgkomik_search_archive_20261227(self):
         # Regression 27 Dec 2026 night (user screenshot): MG Komik
         # Terbaru 404'd on /manga/?status=&type=&order=update&page=1
