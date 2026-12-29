@@ -420,11 +420,11 @@ abstract class ChikariSource : HttpSource() {
             })
         }
 
-    private class Sort(val name: String, val value: String, val period: String? = null)
+    private class SortOption(val name: String, val value: String, val period: String? = null)
 
     private class SortFilter :
         Filter.Select<String>("Sort by", SORTS.map { it.name }.toTypedArray()) {
-        val selectedSort: Sort get() = SORTS[state]
+        val selectedSort: SortOption get() = SORTS[state]
     }
 
     private class CheckBoxOption(name: String, val value: String, state: Boolean) :
@@ -501,14 +501,14 @@ abstract class ChikariSource : HttpSource() {
         // Trending and Most Bookmarked are counted over a period,
         // the site's default is the week (upstream).
         private val SORTS = listOf(
-            Sort("Popularity", "popular"),
-            Sort("Top Rated", "top_rated"),
-            Sort("Complete & Bingeable", "bingeable"),
-            Sort("Hidden Gems", "gems"),
-            Sort("Trending", "trending-week", "week"),
-            Sort("Recently Updated", "updated"),
-            Sort("Recently Added", "added"),
-            Sort("Most Bookmarked", "most_bookmarked", "week"),
+            SortOption("Popularity", "popular"),
+            SortOption("Top Rated", "top_rated"),
+            SortOption("Complete & Bingeable", "bingeable"),
+            SortOption("Hidden Gems", "gems"),
+            SortOption("Trending", "trending-week", "week"),
+            SortOption("Recently Updated", "updated"),
+            SortOption("Recently Added", "added"),
+            SortOption("Most Bookmarked", "most_bookmarked", "week"),
         )
 
         private val GENRES = listOf(
