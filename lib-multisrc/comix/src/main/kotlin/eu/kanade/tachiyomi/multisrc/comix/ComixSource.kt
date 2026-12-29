@@ -95,18 +95,16 @@ abstract class ComixSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        if (query.isBlank()) return getLatestUpdates(page)
+        val term = listOf(query.trim(), selectedGenre(filters).orEmpty())
+            .filter { it.isNotBlank() }.joinToString(" ")
+        if (term.isBlank()) return getLatestUpdates(page)
         if (page > 1) return MangasPage(emptyList(), false)
-        val encoded = URLEncoder.encode(query.trim(), "UTF-8")
+        val encoded = URLEncoder.encode(term, "UTF-8")
             .replace("+", "%20")
         val json = renderAndExtract(
             "$baseUrl/browse?keyword=$encoded",
             SEARCH_JS,
-        ) ?: throw IOException(
-            "Pencarian kosong / no search results — buka Comix " +
-                "di WebView sekali, lalu coba lagi / open Comix " +
-                "in WebView once, then retry: $baseUrl/browse",
-        )
+        ) ?: return MangasPage(emptyList(), false)
         val mangas = JSONArray(json).let { array ->
             (0 until array.length()).mapNotNull { i ->
                 val item = array.optJSONObject(i) ?: return@mapNotNull null
@@ -116,11 +114,38 @@ abstract class ComixSource : HttpSource() {
                 SManga.create().also { manga ->
                     manga.title = title
                     manga.url = url
-                    manga.thumbnail_url = item.optText("cover")
+                    manga.thumbnail_url = resolveUrl(item.optText("cover"))
                 }
             }
         }.distinctBy { it.url }
         return MangasPage(mangas, false)
+    }
+
+    private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        "Genre",
+        arrayOf("All", "Action", "Adventure", "Comedy", "Drama", "Ecchi",
+            "Fantasy", "Harem", "Historical", "Horror", "Isekai", "Josei",
+            "Magic", "Martial Arts", "Mature", "Mecha", "Military", "Mystery",
+            "Psychological", "Romance", "School Life", "Sci-Fi", "Seinen",
+            "Shoujo", "Shounen", "Slice of Life", "Sports", "Supernatural",
+            "Thriller", "Tragedy", "Yaoi", "Yuri"),
+    ) {
+        val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
+    }
+
+    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+
+    private fun selectedGenre(filters: FilterList): String? =
+        filters.filterIsInstance<GenreFilter>().firstOrNull()?.value
+
+    private fun resolveUrl(raw: String?): String? {
+        val url = raw?.trim()?.ifEmpty { null } ?: return null
+        return when {
+            url.startsWith("http") -> url
+            url.startsWith("//") -> "https:$url"
+            url.startsWith("/") -> baseUrl + url
+            else -> "$baseUrl/$url"
+        }
     }
 
     private fun parseCards(items: JSONArray): List<SManga> =
@@ -271,7 +296,15 @@ abstract class ComixSource : HttpSource() {
         if (number % 1f == 0f) number.toInt().toString()
         else number.toString()
 
+    @Volatile private var initialCacheUrl: String? = null
+    @Volatile private var initialCache: JSONObject? = null
+    @Volatile private var initialCacheAt = 0L
+
     private suspend fun fetchInitialData(url: String): JSONObject {
+        val now = System.currentTimeMillis()
+        initialCache?.takeIf {
+            initialCacheUrl == url && now - initialCacheAt < 60_000L
+        }?.let { return it }
         val body = try {
             client.newCall(GET(url, headers)).awaitSuccessRetry()
                 .use { it.body.string() }
@@ -289,9 +322,13 @@ abstract class ComixSource : HttpSource() {
                     "coba lagi / open Comix in WebView once, " +
                     "then retry: $url",
             )
-        return JSONObject(match.groupValues[1])
+        val queries = JSONObject(match.groupValues[1])
             .optJSONObject("queries")
             ?: throw IOException("Data halaman kosong / empty page data — $url")
+        initialCacheUrl = url
+        initialCache = queries
+        initialCacheAt = System.currentTimeMillis()
+        return queries
     }
 
     /**

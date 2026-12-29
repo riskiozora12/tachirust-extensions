@@ -68,11 +68,40 @@ open class ArtLapsaSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val title = URLEncoder.encode(query.trim().take(100), "UTF-8")
-        return parseListing("$baseUrl/search?title=$title&page=$page", page)
+        val term = listOf(query.trim(), selectedGenre(filters).orEmpty())
+            .filter { it.isNotBlank() }.joinToString(" ")
+        if (term.isBlank()) return getPopularManga(page)
+        val title = URLEncoder.encode(term.take(100), "UTF-8")
+        return parseListing(
+            "$baseUrl/search?title=$title&page=$page", page,
+            emptyIsError = false,
+        )
     }
 
-    private suspend fun parseListing(url: String, page: Int): MangasPage {
+    // MED-6: genre filter (search-term backed where the site has no
+    // genre API; the term is combined with the query, never replaces it).
+    private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        "Genre",
+        arrayOf("All", "Action", "Adventure", "Comedy", "Drama", "Ecchi",
+            "Fantasy", "Harem", "Historical", "Horror", "Isekai", "Josei",
+            "Magic", "Martial Arts", "Mature", "Mecha", "Military", "Mystery",
+            "Psychological", "Romance", "School Life", "Sci-Fi", "Seinen",
+            "Shoujo", "Shounen", "Slice of Life", "Sports", "Supernatural",
+            "Thriller", "Tragedy", "Yaoi", "Yuri"),
+    ) {
+        val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
+    }
+
+    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+
+    private fun selectedGenre(filters: FilterList): String? =
+        filters.filterIsInstance<GenreFilter>().firstOrNull()?.value
+
+    private suspend fun parseListing(
+        url: String,
+        page: Int,
+        emptyIsError: Boolean = true,
+    ): MangasPage {
         val document = fetchDocument(url)
         val cards = document.select("main#main-content [wire:key*=serie]")
             .ifEmpty { document.select("a[href*=/series/][title]") }
@@ -89,16 +118,30 @@ open class ArtLapsaSource : HttpSource() {
             SManga.create().also { manga ->
                 manga.title = title
                 manga.url = path
-                manga.thumbnail_url = card
-                    .selectFirst("img[alt$=' cover']")?.attr("abs:src")
-                    ?.ifEmpty { null }
+                // MED-8: cover fallback beyond img[alt$=' cover'],
+                // lazy attrs and srcset included.
+                manga.thumbnail_url = card.select("img")
+                    .firstNotNullOfOrNull { img ->
+                        listOf("data-src", "data-lazy-src", "src")
+                            .firstNotNullOfOrNull { attr ->
+                                img.absUrl(attr).takeIf {
+                                    it.startsWith("http") &&
+                                        "placeholder" !in it.lowercase()
+                                }
+                            } ?: img.attr("srcset").split(",")
+                                .lastOrNull()?.trim()?.substringBefore(" ")
+                                ?.let { resolveUrl(it) }
+                    }
             }
         }.distinctBy { it.url }
-        if (mangas.isEmpty() && page == 1) {
+        if (mangas.isEmpty() && page == 1 && emptyIsError) {
             throw IOException("Tidak ada judul ditemukan / no titles — $url")
         }
-        val hasNext = document.selectFirst("a[href*='page=${page + 1}']") != null
-        return MangasPage(mangas, hasNext)
+        val hasNext = document.select("a[href]").any { a ->
+            Regex("[?&]page=(\\d+)").find(a.attr("href"))
+                ?.groupValues?.get(1)?.toIntOrNull() == page + 1
+        }
+        return MangasPage(mangas, mangas.isNotEmpty() && hasNext)
     }
 
     private fun Element.isNovel(): Boolean =
@@ -117,9 +160,10 @@ open class ArtLapsaSource : HttpSource() {
                 created.url = manga.url
                 created.title = document.selectFirst("h1")?.text()?.trim()
                     ?.ifEmpty { null } ?: manga.title
-                created.thumbnail_url = document
-                    .selectFirst("meta[property=og:image]")?.attr("content")
-                    ?.ifEmpty { null } ?: manga.thumbnail_url
+                created.thumbnail_url = resolveUrl(
+                    document.selectFirst("meta[property=og:image]")
+                        ?.attr("content"),
+                ) ?: manga.thumbnail_url
                 created.author = document
                     .selectFirst("dt:contains(Author) + dd")?.text()?.trim()
                     ?.ifEmpty { null }
@@ -174,12 +218,18 @@ open class ArtLapsaSource : HttpSource() {
                 chapter.url = path
                 chapter.name = chapterName
                 chapter.chapter_number = CHAPTER_NUMBER_REGEX
-                    .find(chapterName)?.groupValues?.get(1)?.toFloatOrNull()
-                    ?: -1f
+                    .find(chapterName)?.let { m ->
+                        m.groupValues.getOrNull(1)?.toFloatOrNull()
+                            ?: m.groupValues.getOrNull(2)?.toFloatOrNull()
+                    } ?: -1f
                 chapter.date_upload = element.selectFirst(".text-xs")
                     ?.text()?.let { parseRelativeDate(it) } ?: 0L
             }
         }.distinctBy { it.url }
+            .sortedByDescending {
+                if (it.chapter_number < 0f) Float.NEGATIVE_INFINITY
+                else it.chapter_number
+            }
 
     override suspend fun getPageList(chapter: SChapter): List<Page> {
         val url = baseUrl + chapter.url
@@ -207,7 +257,7 @@ open class ArtLapsaSource : HttpSource() {
         }
         val images = (0 until array.length()).mapNotNull { index ->
             array.optJSONObject(index)?.optText("path")
-                ?.replace("\\/", "/")
+                ?.replace("\\/", "/")?.let { resolveUrl(it) }
         }.distinct()
         if (images.isEmpty()) {
             throw IOException(
@@ -222,6 +272,16 @@ open class ArtLapsaSource : HttpSource() {
 
     override fun getMangaUrl(manga: SManga): String = baseUrl + manga.url
     override fun getChapterUrl(chapter: SChapter): String = baseUrl + chapter.url
+
+    private fun resolveUrl(raw: String?): String? {
+        val url = raw?.trim()?.ifEmpty { null } ?: return null
+        return when {
+            url.startsWith("http") -> url
+            url.startsWith("//") -> "https:$url"
+            url.startsWith("/") -> baseUrl + url
+            else -> "$baseUrl/$url"
+        }
+    }
 
     private fun parseRelativeDate(text: String): Long {
         val match = RELATIVE_DATE_REGEX.find(text.trim().lowercase())
@@ -257,7 +317,7 @@ open class ArtLapsaSource : HttpSource() {
 
     companion object {
         private val CHAPTER_NUMBER_REGEX =
-            """(?i)chapter\s*(\d+(?:\.\d+)?)""".toRegex()
+            """(?i)(?:chapter|episode|ep\.?|bab|ch\.?)\s*(\d+(?:\.\d+)?)|^\s*(\d+(?:\.\d+)?)\s*$""".toRegex()
         private val RELATIVE_DATE_REGEX =
             """(\d+)\s*(mo|mos|month|months|m|min|mins|minute|minutes|h|hr|hrs|hour|hours|d|day|days|w|wk|wks|week|weeks|y|yr|yrs|year|years)\s+ago"""
                 .toRegex()

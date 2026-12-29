@@ -92,8 +92,44 @@ abstract class HentaiHandSource(
         filters: FilterList,
     ): MangasPage {
         val trimmed = query.trim()
-        if (trimmed.isBlank()) return getLatestUpdates(page)
-        return listPage(page, sort = null, query = trimmed)
+        val genre = selectedGenre(filters)
+        if (trimmed.isBlank() && genre == null) return getLatestUpdates(page)
+        // MED-6/MED-7: query is always a title search (no 3-request
+        // tag/artist/character probing hijacking it); genre is an
+        // explicit filter resolved through the tags lookup only.
+        return listPage(
+            page, sort = null,
+            query = trimmed.takeIf { it.isNotBlank() },
+            genre = genre,
+            emptyIsError = false,
+        )
+    }
+
+    private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        "Genre",
+        arrayOf("All", "Action", "Adventure", "Comedy", "Drama", "Ecchi",
+            "Fantasy", "Harem", "Historical", "Horror", "Isekai", "Josei",
+            "Magic", "Martial Arts", "Mature", "Mecha", "Military", "Mystery",
+            "Psychological", "Romance", "School Life", "Sci-Fi", "Seinen",
+            "Shoujo", "Shounen", "Slice of Life", "Sports", "Supernatural",
+            "Thriller", "Tragedy", "Yaoi", "Yuri"),
+    ) {
+        val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
+    }
+
+    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+
+    private fun selectedGenre(filters: FilterList): String? =
+        filters.filterIsInstance<GenreFilter>().firstOrNull()?.value
+
+    private fun resolveUrl(raw: String?): String? {
+        val url = raw?.trim()?.ifEmpty { null } ?: return null
+        return when {
+            url.startsWith("http") -> url
+            url.startsWith("//") -> "https:$url"
+            url.startsWith("/") -> baseUrl + url
+            else -> "$baseUrl/$url"
+        }
     }
 
     private suspend fun listPage(
@@ -102,6 +138,8 @@ abstract class HentaiHandSource(
         query: String?,
         langIds: List<Int> = languageIds,
         allowLangRetry: Boolean = true,
+        genre: String? = null,
+        emptyIsError: Boolean = true,
     ): MangasPage {
         val url = "$baseUrl/api/comics".toHttpUrl().newBuilder()
             .addQueryParameter("page", page.toString())
@@ -112,11 +150,14 @@ abstract class HentaiHandSource(
             url.addQueryParameter("languages[${-index - 1}]", id.toString())
         }
         if (query != null) {
-            val resolved = lookupExact(query)
+            url.addQueryParameter("q", query)
+        }
+        if (genre != null) {
+            val resolved = lookupExact(genre, listOf("tags"))
             if (resolved != null) {
                 url.addQueryParameter("${resolved.first}[0]", resolved.second)
-            } else {
-                url.addQueryParameter("q", query)
+            } else if (query == null) {
+                url.addQueryParameter("q", genre)
             }
         }
         val json = fetchJson(url.build().toString())
@@ -134,9 +175,12 @@ abstract class HentaiHandSource(
                         return listPage(
                             page, sort, query, resolved,
                             allowLangRetry = false,
+                            genre = genre,
+                            emptyIsError = emptyIsError,
                         )
                     }
                 }
+                if (!emptyIsError) return MangasPage(emptyList(), false)
                 throw IOException(emptyMessage(query))
             }
             return MangasPage(emptyList(), false)
@@ -203,13 +247,16 @@ abstract class HentaiHandSource(
             SManga.create().also { manga ->
                 manga.title = title
                 manga.url = "/en/comic/$slug"
-                manga.thumbnail_url = item.optText("image_url")
+                manga.thumbnail_url = resolveUrl(item.optText("image_url"))
             }
         }.distinctBy { it.url }
     }
 
     /** Exact tag/artist/character name -> (uri, id), else null. */
-    private suspend fun lookupExact(query: String): Pair<String, String>? {
+    private suspend fun lookupExact(
+        query: String,
+        uris: List<String> = listOf("tags", "artists", "characters"),
+    ): Pair<String, String>? {
         val key = query.lowercase()
         lookupCache[key]?.let { cached ->
             if (cached.isEmpty()) return null
@@ -217,7 +264,7 @@ abstract class HentaiHandSource(
             return parts[0] to parts[1]
         }
         var failed = false
-        for (uri in listOf("tags", "artists", "characters")) {
+        for (uri in uris) {
             val url = "$baseUrl/api/$uri".toHttpUrl().newBuilder()
                 .addQueryParameter("q", query)
                 .build()
@@ -264,7 +311,7 @@ abstract class HentaiHandSource(
             SManga.create().also { created ->
                 created.url = manga.url
                 created.title = title
-                created.thumbnail_url = json.optText("image_url")
+                created.thumbnail_url = resolveUrl(json.optText("image_url"))
                     ?: manga.thumbnail_url
                 created.artist = artists
                 created.author = authors ?: artists
@@ -323,7 +370,7 @@ abstract class HentaiHandSource(
             ?: throw IOException("Tidak ada halaman gambar / no page images — ${chapter.url}")
         val pages = (0 until images.length()).mapNotNull { i ->
             val item = images.optJSONObject(i) ?: return@mapNotNull null
-            val imageUrl = item.optText("source_url")
+            val imageUrl = resolveUrl(item.optText("source_url"))
                 ?: return@mapNotNull null
             item.optInt("page", i + 1) to imageUrl
         }.sortedBy { it.first }.distinctBy { it.second }

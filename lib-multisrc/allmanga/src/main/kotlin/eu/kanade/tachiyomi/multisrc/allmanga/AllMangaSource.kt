@@ -82,14 +82,38 @@ abstract class AllMangaSource : HttpSource() {
         page: Int,
         query: String,
         filters: FilterList,
-    ): MangasPage = search(page, query)
+    ): MangasPage = search(page, query, selectedGenre(filters), emptyIsError = false)
 
-    private suspend fun search(page: Int, query: String): MangasPage {
+    // MED-6: genre filter (search-term backed where the site has no
+    // genre API; the term is combined with the query, never replaces it).
+    private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        "Genre",
+        arrayOf("All", "Action", "Adventure", "Comedy", "Drama", "Ecchi",
+            "Fantasy", "Harem", "Historical", "Horror", "Isekai", "Josei",
+            "Magic", "Martial Arts", "Mature", "Mecha", "Military", "Mystery",
+            "Psychological", "Romance", "School Life", "Sci-Fi", "Seinen",
+            "Shoujo", "Shounen", "Slice of Life", "Sports", "Supernatural",
+            "Thriller", "Tragedy", "Yaoi", "Yuri"),
+    ) {
+        val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
+    }
+
+    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+
+    private fun selectedGenre(filters: FilterList): String? =
+        filters.filterIsInstance<GenreFilter>().firstOrNull()?.value
+
+    private suspend fun search(
+        page: Int,
+        query: String,
+        genre: String? = null,
+        emptyIsError: Boolean = true,
+    ): MangasPage {
         val cleaned = query.replace(UNSEARCHABLE, " ").trim()
         val search = JSONObject()
             .put("query", cleaned.ifEmpty { JSONObject.NULL })
             .put("sortBy", JSONObject.NULL)
-            .put("genres", JSONObject.NULL)
+            .put("genres", genre?.let { org.json.JSONArray().put(it) } ?: JSONObject.NULL)
             .put("excludeGenres", JSONObject.NULL)
             .put("isManga", true)
             .put("allowAdult", false)
@@ -106,12 +130,16 @@ abstract class AllMangaSource : HttpSource() {
         val mangas = (0 until edges.length()).mapNotNull { i ->
             edges.optJSONObject(i)?.toSManga()
         }
-        return pageOf(mangas, page)
+        return pageOf(mangas, page, emptyIsError)
     }
 
-    private fun pageOf(mangas: List<SManga>, page: Int): MangasPage {
+    private fun pageOf(
+        mangas: List<SManga>,
+        page: Int,
+        emptyIsError: Boolean = true,
+    ): MangasPage {
         if (mangas.isEmpty()) {
-            if (page == 1) {
+            if (page == 1 && emptyIsError) {
                 throw IOException(
                     "Tidak ada hasil / no results — $name",
                 )
@@ -198,7 +226,7 @@ abstract class AllMangaSource : HttpSource() {
             }
             val available = item.optJSONObject("availableChaptersDetail")
                 ?.optJSONArray("sub")?.textList().orEmpty()
-            available.map { num ->
+            available.distinctBy { it.toFloatOrNull() ?: it }.map { num ->
                 val info = byNum[num]
                 val note = info?.optText("notes")
                 SChapter.create().also { chapter ->
@@ -216,6 +244,9 @@ abstract class AllMangaSource : HttpSource() {
                         info?.optJSONObject("uploadDates")?.optText("sub"),
                     )
                 }
+            }.sortedByDescending {
+                if (it.chapter_number < 0f) Float.NEGATIVE_INFINITY
+                else it.chapter_number
             }
         } else {
             chapters

@@ -67,7 +67,7 @@ abstract class CrotPediaSource : ZMangaSource("CrotPedia", "https://crotpedia.ne
                     !it.startsWith("data:") && "gravatar" !in it && "histats" !in it &&
                         "logo" !in it.lowercase() && "/ads/" !in it
                 }
-                .distinct()
+                .let { list -> list.filterIndexed { i, u -> i == 0 || list[i - 1] != u } }
         val readerImages = imagesFor(".reader-area img")
         if (readerImages.isNotEmpty()) {
             return readerImages.mapIndexed { i, imageUrl ->
@@ -104,7 +104,13 @@ abstract class CrotPediaSource : ZMangaSource("CrotPedia", "https://crotpedia.ne
         for (attr in listOf("data-lazy-src", "data-src", "data-original", "src")) {
             val value = img.attr(attr)
             if (value.isNotBlank() && !value.startsWith("data:")) {
-                return img.absUrl(attr).ifBlank { value }
+                val resolved = img.absUrl(attr)
+                if (resolved.startsWith("http")) return resolved
+                return when {
+                    value.startsWith("//") -> "https:$value"
+                    value.startsWith("/") -> baseUrl + value
+                    else -> "$baseUrl/$value"
+                }
             }
         }
         return null

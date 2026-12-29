@@ -115,24 +115,63 @@ open class ComicomoeSource(
         val items = fetchJsonArray(url)
         val mangas = (0 until items.length()).mapNotNull {
             items.optJSONObject(it)?.toSManga()
-        }
+        }.distinctBy { it.url }
         if (mangas.isEmpty() && page == 1) {
             throw IOException("Tidak ada judul ditemukan / no titles — $url")
         }
-        return MangasPage(mangas, items.length() == PAGE_SIZE)
+        return MangasPage(mangas, mangas.isNotEmpty() && items.length() == PAGE_SIZE)
     }
 
     override suspend fun getSearchManga(
         page: Int,
         query: String,
         filters: FilterList,
-    ): MangasPage = if (query.isBlank()) {
-        browse(page, "sort=popular")
-    } else {
-        browse(page, "q=" + URLEncoder.encode(query.trim(), "UTF-8"))
+    ): MangasPage {
+        val term = listOf(query.trim(), selectedGenre(filters).orEmpty())
+            .filter { it.isNotBlank() }.joinToString(" ")
+        return if (term.isBlank()) {
+            browse(page, "sort=popular")
+        } else {
+            browse(
+                page,
+                "q=" + URLEncoder.encode(term, "UTF-8"),
+                emptyIsError = false,
+            )
+        }
     }
 
-    private suspend fun browse(page: Int, params: String): MangasPage {
+    private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        "Genre",
+        arrayOf("All", "Action", "Adventure", "Comedy", "Drama", "Ecchi",
+            "Fantasy", "Harem", "Historical", "Horror", "Isekai", "Josei",
+            "Magic", "Martial Arts", "Mature", "Mecha", "Military", "Mystery",
+            "Psychological", "Romance", "School Life", "Sci-Fi", "Seinen",
+            "Shoujo", "Shounen", "Slice of Life", "Sports", "Supernatural",
+            "Thriller", "Tragedy", "Yaoi", "Yuri"),
+    ) {
+        val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
+    }
+
+    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+
+    private fun selectedGenre(filters: FilterList): String? =
+        filters.filterIsInstance<GenreFilter>().firstOrNull()?.value
+
+    private fun resolveUrl(raw: String?): String? {
+        val url = raw?.trim()?.ifEmpty { null } ?: return null
+        return when {
+            url.startsWith("http") -> url
+            url.startsWith("//") -> "https:$url"
+            url.startsWith("/") -> baseUrl + url
+            else -> "$baseUrl/$url"
+        }
+    }
+
+    private suspend fun browse(
+        page: Int,
+        params: String,
+        emptyIsError: Boolean = true,
+    ): MangasPage {
         val offset = (page - 1) * PAGE_SIZE
         val url = "$baseUrl/api/manga?source=all&$params" +
             "&contentRating=safe&contentRating=suggestive" +
@@ -141,13 +180,16 @@ open class ComicomoeSource(
         val items = root.optJSONArray("items") ?: JSONArray()
         val mangas = (0 until items.length()).mapNotNull {
             items.optJSONObject(it)?.toSManga()
-        }
-        if (mangas.isEmpty() && page == 1) {
+        }.distinctBy { it.url }
+        if (mangas.isEmpty() && page == 1 && emptyIsError) {
             throw IOException("Tidak ada judul ditemukan / no titles — $url")
         }
         val total = root.optInt("total", 0)
-        val hasNext = offset + PAGE_SIZE < total &&
-            offset + 2 * PAGE_SIZE <= MAX_RESULTS
+        // LOW-6: MAX_RESULTS is the API offset ceiling; allow the
+        // last reachable page instead of cutting one early.
+        val hasNext = mangas.isNotEmpty() &&
+            offset + PAGE_SIZE < total &&
+            offset + PAGE_SIZE < MAX_RESULTS
         return MangasPage(mangas, hasNext)
     }
 
@@ -157,7 +199,7 @@ open class ComicomoeSource(
         return SManga.create().also { manga ->
             manga.url = "/manga/$id"
             manga.title = title
-            manga.thumbnail_url = optText("coverUrl")
+            manga.thumbnail_url = resolveUrl(optText("coverUrl"))
             manga.status = parseStatus(optText("status"))
             manga.author = creators("author")
             manga.artist = creators("artist")
@@ -296,8 +338,19 @@ open class ComicomoeSource(
                 }
                 if (isEmpty()) append("Oneshot")
             }.trim()
-            chapter.chapter_number =
-                optText("number")?.toFloatOrNull() ?: -1f
+            // MED-5: "10-5" -> 10.5, "10a" -> 10.01.
+            chapter.chapter_number = optText("number")?.let { raw ->
+                raw.toFloatOrNull()
+                    ?: Regex("^(\\d+)-(\\d+)$").find(raw.trim())?.let { m ->
+                        "${m.groupValues[1]}.${m.groupValues[2]}".toFloatOrNull()
+                    }
+                    ?: Regex("^(\\d+(?:\\.\\d+)?)([a-z])$", RegexOption.IGNORE_CASE)
+                        .find(raw.trim())?.let { m ->
+                            val base = m.groupValues[1].toFloatOrNull()
+                            val letter = m.groupValues[2].lowercase()[0]
+                            base?.plus((letter - 'a' + 1) / 100f)
+                        }
+            } ?: -1f
             chapter.scanlator = listOfNotNull(
                 optText("scanlationGroup"), provider,
             ).distinct().joinToString().ifEmpty { null }

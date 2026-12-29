@@ -74,7 +74,33 @@ abstract class FropiSource : HttpSource() {
         .set("Accept", "application/json")
         .set("Accept-Language", "en-US,en;q=0.9")
 
-    override fun getFilterList(): FilterList = FilterList()
+    private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        "Genre",
+        arrayOf("All", "Action", "Adventure", "Comedy", "Drama", "Ecchi",
+            "Fantasy", "Harem", "Historical", "Horror", "Isekai", "Josei",
+            "Magic", "Martial Arts", "Mature", "Mecha", "Military", "Mystery",
+            "Psychological", "Romance", "School Life", "Sci-Fi", "Seinen",
+            "Shoujo", "Shounen", "Slice of Life", "Sports", "Supernatural",
+            "Thriller", "Tragedy", "Yaoi", "Yuri"),
+    ) {
+        val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
+    }
+
+    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+
+    private fun selectedGenre(filters: FilterList): String? =
+        filters.filterIsInstance<GenreFilter>().firstOrNull()?.value
+
+    private fun resolveUrl(raw: String?): String? {
+        val url = raw?.trim()?.ifEmpty { null } ?: return null
+        return when {
+            url.startsWith("http") -> url
+            url.startsWith("//") -> "https:$url"
+            url.startsWith("/") -> baseUrl + url
+            else -> "$baseUrl/$url"
+        }
+    }
+
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         listing(page, "sort=popularity")
@@ -87,8 +113,10 @@ abstract class FropiSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val q = URLEncoder.encode(query.trim(), "UTF-8")
-        return listing(page, "q=$q")
+        val term = listOf(query.trim(), selectedGenre(filters).orEmpty())
+            .filter { it.isNotBlank() }.joinToString(" ")
+        val q = URLEncoder.encode(term, "UTF-8")
+        return listing(page, "q=$q", emptyIsError = false)
     }
 
     // The API paginates by cursor, the host by page number.
@@ -111,7 +139,11 @@ abstract class FropiSource : HttpSource() {
     private val listingCache =
         LinkedHashMap<String, CachedListing>()
 
-    private suspend fun listing(page: Int, params: String): MangasPage =
+    private suspend fun listing(
+        page: Int,
+        params: String,
+        emptyIsError: Boolean = true,
+    ): MangasPage =
         listingMutex.withLock {
             val wanted = page.coerceAtLeast(1)
             val entry = listingCache.getOrPut(params) { CachedListing() }
@@ -164,14 +196,14 @@ abstract class FropiSource : HttpSource() {
             }
             val cached = pages.getOrNull(wanted - 1)
                 ?: return@withLock MangasPage(emptyList(), false)
-            if (cached.items.isEmpty() && wanted == 1) {
+            if (cached.items.isEmpty() && wanted == 1 && emptyIsError) {
                 throw IOException("Tidak ada hasil / no results — $name")
             }
             val mangas = cached.items.map { (slug, title, cover) ->
                 SManga.create().also { manga ->
                     manga.title = title
                     manga.url = "/series/$slug"
-                    manga.thumbnail_url = cover
+                    manga.thumbnail_url = resolveUrl(cover)
                 }
             }
             MangasPage(mangas, cached.nextCursor != null)
@@ -191,8 +223,9 @@ abstract class FropiSource : HttpSource() {
             SManga.create().also { created ->
                 created.url = "/series/$slug"
                 created.title = json.optText("title") ?: manga.title
-                created.thumbnail_url = json.optJSONObject("cover")
-                    ?.optText("url") ?: manga.thumbnail_url
+                created.thumbnail_url = resolveUrl(
+                    json.optJSONObject("cover")?.optText("url"),
+                ) ?: manga.thumbnail_url
                 created.author = json.stringList("authors")
                 created.artist = json.stringList("artists")
                 created.description = json.optText("description")
@@ -223,8 +256,10 @@ abstract class FropiSource : HttpSource() {
     private suspend fun fetchAllChapters(slug: String): List<SChapter> {
         val result = mutableListOf<SChapter>()
         var cursor: String? = null
-        // 50 chapters per page; cap at 40 pages (2000 chapters).
-        for (page in 1..40) {
+        // 50 chapters per page; cap at 200 pages (10000 chapters),
+        // and stop if the cursor stops advancing (LOW-5).
+        val seenCursors = mutableSetOf<String>()
+        for (page in 1..200) {
             val url = "$baseUrl/api/v1/series/$slug/chapters" +
                 (cursor?.let { "?cursor=" + URLEncoder.encode(it, "UTF-8") } ?: "")
             val json = fetchJson(url)
@@ -232,8 +267,12 @@ abstract class FropiSource : HttpSource() {
             for (i in 0 until items.length()) {
                 val item = items.optJSONObject(i) ?: continue
                 val id = item.optText("id") ?: continue
-                val number = item.optDouble("number", -1.0)
-                if (number < 0) continue
+                // MED-5: number may be a string "10.5"; never drop
+                // the chapter for an unparseable number.
+                val number = item.optDouble("number", Double.NaN)
+                    .takeIf { !it.isNaN() }
+                    ?: item.optText("number")?.toDoubleOrNull()
+                    ?: -1.0
                 val locked = item.optJSONObject("access")
                     ?.optBoolean("locked", false) ?: false
                 val chapterTitle = item.optText("title")
@@ -248,7 +287,9 @@ abstract class FropiSource : HttpSource() {
                     chapter.scanlator = item.optText("translator")
                 }
             }
-            cursor = json.optText("nextCursor") ?: break
+            val next = json.optText("nextCursor") ?: break
+            if (!seenCursors.add(next)) break
+            cursor = next
         }
         return result.distinctBy { it.url }
             .sortedByDescending { it.chapter_number }
@@ -282,8 +323,8 @@ abstract class FropiSource : HttpSource() {
             ?.optBoolean("locked", false) ?: false
         val pages = json.optJSONArray("pages") ?: JSONArray()
         val images = (0 until pages.length()).mapNotNull { i ->
-            pages.optJSONObject(i)?.optText("url")
-        }.filter { it.startsWith("http") }.distinct()
+            resolveUrl(pages.optJSONObject(i)?.optText("url"))
+        }.distinct()
         if (images.isEmpty()) {
             throw IOException(
                 if (locked) {

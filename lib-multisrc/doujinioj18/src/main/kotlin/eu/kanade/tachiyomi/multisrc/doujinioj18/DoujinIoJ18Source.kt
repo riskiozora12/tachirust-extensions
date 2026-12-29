@@ -89,12 +89,13 @@ open class DoujinIoJ18Source : HttpSource() {
             .put("limit", LATEST_LIMIT)
             .put("offset", (page - 1) * LATEST_LIMIT)
         val json = postJson("$baseUrl/api/mangas/newest", body)
+        val rawCount = json.optJSONArray("data")?.length() ?: 0
         val mangas = parseList(json.optJSONArray("data"))
         if (mangas.isEmpty()) {
             if (page == 1) throw emptyError("Terbaru")
             return MangasPage(emptyList(), false)
         }
-        return MangasPage(mangas, mangas.size >= LATEST_LIMIT)
+        return MangasPage(mangas, rawCount >= LATEST_LIMIT)
     }
 
     override suspend fun getSearchManga(
@@ -102,9 +103,10 @@ open class DoujinIoJ18Source : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
+        val genre = selectedGenre(filters)
         val body = JSONObject()
             .put("keyword", query.trim())
-            .put("tags", JSONArray())
+            .put("tags", genre?.let { JSONArray().put(it) } ?: JSONArray())
             .put("page", page)
             .put("sort", "published_at")
             .put("sort_dir", "desc")
@@ -112,16 +114,30 @@ open class DoujinIoJ18Source : HttpSource() {
         val data = json.optJSONObject("data")
         val mangas = parseList(data?.optJSONArray("data"))
         if (mangas.isEmpty()) {
-            if (page == 1) {
-                throw IOException(
-                    "Tidak ada hasil / no results — $name: ${query.trim()}",
-                )
-            }
             return MangasPage(emptyList(), false)
         }
         val lastPage = data?.optInt("last_page", page) ?: page
         return MangasPage(mangas, page < lastPage)
     }
+
+    // MED-6: genre filter (search-term backed where the site has no
+    // genre API; the term is combined with the query, never replaces it).
+    private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        "Genre",
+        arrayOf("All", "Action", "Adventure", "Comedy", "Drama", "Ecchi",
+            "Fantasy", "Harem", "Historical", "Horror", "Isekai", "Josei",
+            "Magic", "Martial Arts", "Mature", "Mecha", "Military", "Mystery",
+            "Psychological", "Romance", "School Life", "Sci-Fi", "Seinen",
+            "Shoujo", "Shounen", "Slice of Life", "Sports", "Supernatural",
+            "Thriller", "Tragedy", "Yaoi", "Yuri"),
+    ) {
+        val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
+    }
+
+    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+
+    private fun selectedGenre(filters: FilterList): String? =
+        filters.filterIsInstance<GenreFilter>().firstOrNull()?.value
 
     private fun parseList(items: JSONArray?): List<SManga> {
         if (items == null) return emptyList()
@@ -134,7 +150,7 @@ open class DoujinIoJ18Source : HttpSource() {
             SManga.create().also { manga ->
                 manga.title = title
                 manga.url = if (slug != null) "/manga/$id/$slug" else "/manga/$id"
-                manga.thumbnail_url = item.optText("thumb")
+                manga.thumbnail_url = resolveUrl(item.optText("thumb"))
                 manga.author = item.optText("creator_name")
             }
         }.distinctBy { it.url }
@@ -155,7 +171,7 @@ open class DoujinIoJ18Source : HttpSource() {
             SManga.create().also { created ->
                 created.url = manga.url
                 created.title = data.optText("title") ?: manga.title
-                created.thumbnail_url = data.optText("thumb")
+                created.thumbnail_url = resolveUrl(data.optText("thumb"))
                     ?: manga.thumbnail_url
                 created.author = data.optText("creator_name")
                 created.artist = data.optText("creator_name")
@@ -190,17 +206,24 @@ open class DoujinIoJ18Source : HttpSource() {
                     val ownerId = item.optLong("manga_optimus_id", 0L)
                         .takeIf { it > 0 } ?: mangaId
                     val order = item.optInt("chapter_order", index)
+                    val chapterName = item.optText("chapter_name")
                     SChapter.create().also { chapter ->
                         chapter.url = "/manga/$ownerId/chapter/$chapterId"
-                        chapter.name = item.optText("chapter_name")
+                        chapter.name = chapterName
                             ?: "Chapter ${order + 1}"
-                        chapter.chapter_number = (order + 1).toFloat()
+                        // MED-5: number from the name first (0, 10.5,
+                        // specials); order+1 only as fallback.
+                        chapter.chapter_number = chapterName?.let { n ->
+                            Regex("(?i)(?:chapter|ch\\.?|episode|bab)\\s*(\\d+(?:\\.\\d+)?)")
+                                .find(n)?.groupValues?.get(1)?.toFloatOrNull()
+                        } ?: (order + 1).toFloat()
                         chapter.date_upload =
                             parseDate(item.optText("published_at"))
                     }
                 }
             }
-            parsed.sortedByDescending { it.chapter_number }
+            parsed.distinctBy { it.url }
+                .sortedByDescending { it.chapter_number }
         } else {
             chapters
         }
@@ -240,11 +263,7 @@ open class DoujinIoJ18Source : HttpSource() {
                 if (type.isNotBlank() && !type.startsWith("image/")) {
                     return@mapNotNull null
                 }
-                when {
-                    href.startsWith("http") -> href
-                    href.startsWith("/") -> baseUrl + href
-                    else -> "$baseUrl/$href"
-                }
+                resolveUrl(href) ?: return@mapNotNull null
             }.distinct()
         }
         if (images.isEmpty()) {
@@ -260,6 +279,16 @@ open class DoujinIoJ18Source : HttpSource() {
 
     override fun getMangaUrl(manga: SManga): String = baseUrl + manga.url
     override fun getChapterUrl(chapter: SChapter): String = baseUrl + chapter.url
+
+    private fun resolveUrl(raw: String?): String? {
+        val url = raw?.trim()?.ifEmpty { null } ?: return null
+        return when {
+            url.startsWith("http") -> url
+            url.startsWith("//") -> "https:$url"
+            url.startsWith("/") -> baseUrl + url
+            else -> "$baseUrl/$url"
+        }
+    }
 
     private fun mangaIdFromUrl(url: String): Long =
         url.trim('/').split('/').getOrNull(1)?.toLongOrNull()

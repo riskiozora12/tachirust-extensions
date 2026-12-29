@@ -95,11 +95,32 @@ abstract class BbatoSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        if (query.isBlank()) return getLatestUpdates(page)
-        val encoded = URLEncoder.encode(query.trim(), "UTF-8")
+        val term = listOf(query.trim(), selectedGenre(filters).orEmpty())
+            .filter { it.isNotBlank() }.joinToString(" ")
+        if (term.isBlank()) return getLatestUpdates(page)
+        val encoded = URLEncoder.encode(term, "UTF-8")
             .replace("+", "%20")
         return listing("/filter?keyword=$encoded&page=$page", page, emptyIsError = false)
     }
+
+    // MED-6: genre filter (search-term backed where the site has no
+    // genre API; the term is combined with the query, never replaces it).
+    private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        "Genre",
+        arrayOf("All", "Action", "Adventure", "Comedy", "Drama", "Ecchi",
+            "Fantasy", "Harem", "Historical", "Horror", "Isekai", "Josei",
+            "Magic", "Martial Arts", "Mature", "Mecha", "Military", "Mystery",
+            "Psychological", "Romance", "School Life", "Sci-Fi", "Seinen",
+            "Shoujo", "Shounen", "Slice of Life", "Sports", "Supernatural",
+            "Thriller", "Tragedy", "Yaoi", "Yuri"),
+    ) {
+        val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
+    }
+
+    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+
+    private fun selectedGenre(filters: FilterList): String? =
+        filters.filterIsInstance<GenreFilter>().firstOrNull()?.value
 
     private suspend fun listing(
         path: String,
@@ -123,12 +144,20 @@ abstract class BbatoSource : HttpSource() {
         if (mangas.isEmpty() && page == 1 && emptyIsError) {
             throw IOException("Daftar kosong / empty list — $baseUrl$path")
         }
-        val hasNext = doc.select("a[href]").any { a ->
+        // MED-1: exact page number in pager links only.
+        val hasNext = doc.select(
+            ".pagination a[href], .pager a[href], nav a[href], a.page-link[href]",
+        ).any { a ->
             val href = a.attr("href")
-            href.contains("/page/${page + 1}") ||
-                href.contains("page=${page + 1}")
+            Regex("/page/(\\d+)").find(href)?.groupValues?.get(1)
+                ?.toIntOrNull() == page + 1 ||
+                Regex("[?&]page=(\\d+)").find(href)?.groupValues?.get(1)
+                    ?.toIntOrNull() == page + 1
+        } || doc.select("a[href]").any { a ->
+            // Fallback: exact /page/N segment anywhere, never substring.
+            Regex("/page/${page + 1}(?:/|\\?|$)").containsMatchIn(a.attr("href"))
         }
-        return MangasPage(mangas, hasNext)
+        return MangasPage(mangas, mangas.isNotEmpty() && hasNext)
     }
 
     override suspend fun getMangaUpdate(
@@ -202,6 +231,10 @@ abstract class BbatoSource : HttpSource() {
                     )
                 }
             }.distinctBy { it.url }
+                .sortedByDescending {
+                    if (it.chapter_number < 0f) Float.NEGATIVE_INFINITY
+                    else it.chapter_number
+                }
         } else {
             chapters
         }
@@ -239,6 +272,12 @@ abstract class BbatoSource : HttpSource() {
     private fun coverUrl(img: org.jsoup.nodes.Element?): String? =
         img?.absUrl("data-src")?.takeIf { it.startsWith("http") }
             ?: img?.absUrl("data-fallback")?.takeIf { it.startsWith("http") }
+            // MED-8: real src fallback when it is not a placeholder.
+            ?: img?.absUrl("src")?.takeIf {
+                it.startsWith("http") &&
+                    "placeholder" !in it.lowercase() &&
+                    "blank" !in it.substringAfterLast('/').lowercase()
+            }
 
     private fun normalizeUrl(href: String): String {
         val path = href.removePrefix(baseUrl).substringBefore("?")

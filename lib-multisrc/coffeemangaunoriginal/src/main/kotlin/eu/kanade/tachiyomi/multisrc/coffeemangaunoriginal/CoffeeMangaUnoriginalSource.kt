@@ -85,8 +85,40 @@ open class CoffeeMangaUnoriginalSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val q = URLEncoder.encode(query.trim(), "UTF-8")
-        return parseListing(fetchProps("$baseUrl/search?q=$q&page=$page"))
+        val term = listOf(query.trim(), selectedGenre(filters).orEmpty())
+            .filter { it.isNotBlank() }.joinToString(" ")
+        val q = URLEncoder.encode(term, "UTF-8")
+        return parseListing(
+            fetchProps("$baseUrl/search?q=$q&page=$page"),
+            emptyIsError = false,
+        )
+    }
+
+    private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        "Genre",
+        arrayOf("All", "Action", "Adventure", "Comedy", "Drama", "Ecchi",
+            "Fantasy", "Harem", "Historical", "Horror", "Isekai", "Josei",
+            "Magic", "Martial Arts", "Mature", "Mecha", "Military", "Mystery",
+            "Psychological", "Romance", "School Life", "Sci-Fi", "Seinen",
+            "Shoujo", "Shounen", "Slice of Life", "Sports", "Supernatural",
+            "Thriller", "Tragedy", "Yaoi", "Yuri"),
+    ) {
+        val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
+    }
+
+    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+
+    private fun selectedGenre(filters: FilterList): String? =
+        filters.filterIsInstance<GenreFilter>().firstOrNull()?.value
+
+    private fun resolveUrl(raw: String?): String? {
+        val url = raw?.trim()?.ifEmpty { null } ?: return null
+        return when {
+            url.startsWith("http") -> url
+            url.startsWith("//") -> "https:$url"
+            url.startsWith("/") -> baseUrl + url
+            else -> "$baseUrl/$url"
+        }
     }
 
     private suspend fun browse(page: Int, orden: String): MangasPage {
@@ -98,7 +130,10 @@ open class CoffeeMangaUnoriginalSource : HttpSource() {
         return parseListing(fetchProps(url))
     }
 
-    private fun parseListing(props: JSONObject): MangasPage {
+    private fun parseListing(
+        props: JSONObject,
+        emptyIsError: Boolean = true,
+    ): MangasPage {
         val series = props.optJSONArray("series") ?: JSONArray()
         val mangas = (0 until series.length()).mapNotNull { index ->
             val item = series.optJSONObject(index) ?: return@mapNotNull null
@@ -108,20 +143,22 @@ open class CoffeeMangaUnoriginalSource : HttpSource() {
                 ?: return@mapNotNull null
             SManga.create().also { manga ->
                 manga.title = title
-                manga.url = path.substringBefore('?')
-                manga.thumbnail_url = item.optText("cover")
+                // MED-4: absolute path must not become baseUrl+absolute.
+                manga.url = path.removePrefix(baseUrl).substringBefore('?')
+                    .let { if (it.startsWith("/")) it else "/$it" }
+                manga.thumbnail_url = resolveUrl(item.optText("cover"))
                 manga.status = parseStatus(item.optText("status"))
                 manga.genre = item.optText("type")
                     ?.replaceFirstChar { it.uppercase() }
             }
         }.distinctBy { it.url }
-        if (mangas.isEmpty()) {
+        if (mangas.isEmpty() && emptyIsError) {
             throw IOException("Tidak ada judul ditemukan / no titles")
         }
         val pagination = props.optJSONObject("pagination")
         val hasNext = pagination != null &&
             pagination.optInt("page", 1) < pagination.optInt("last", 1)
-        return MangasPage(mangas, hasNext)
+        return MangasPage(mangas, mangas.isNotEmpty() && hasNext)
     }
 
     override suspend fun getMangaUpdate(
@@ -141,8 +178,9 @@ open class CoffeeMangaUnoriginalSource : HttpSource() {
             SManga.create().also { created ->
                 created.url = manga.url
                 created.title = series.optText("title") ?: manga.title
-                created.thumbnail_url = series.optText("cover_lg")
-                    ?: series.optText("cover") ?: manga.thumbnail_url
+                created.thumbnail_url = resolveUrl(series.optText("cover_lg"))
+                    ?: resolveUrl(series.optText("cover"))
+                    ?: manga.thumbnail_url
                 created.author = series.optJSONArray("authors").names()
                 created.artist = series.optJSONArray("artists").names()
                     ?: created.author
@@ -178,9 +216,14 @@ open class CoffeeMangaUnoriginalSource : HttpSource() {
             val chapterSlug = item.optText("slug") ?: return@mapNotNull null
             val label = item.optText("label")?.trim()
                 ?: return@mapNotNull null
-            val number = NUMBER_REGEX.find(label)?.value?.toFloatOrNull()
-                ?: chapterSlug.removePrefix("chapter-")
-                    .replace('-', '.').toFloatOrNull()
+            // MED-5: "Vol.2 Chapter 10" is 10, not 2; slug
+            // chapter-10-extra still yields 10.
+            val number = Regex("(?i)(?:chapter|ch\\.?|episode|bab)\\s*(\\d+(?:\\.\\d+)?)")
+                .find(label)?.groupValues?.get(1)?.toFloatOrNull()
+                ?: NUMBER_REGEX.find(label)?.value?.toFloatOrNull()
+                ?: Regex("chapter-(\\d+(?:-\\d+)?)")
+                    .find(chapterSlug)?.groupValues?.get(1)
+                    ?.replace('-', '.')?.toFloatOrNull()
                 ?: -1f
             val date = parseLabelDate(item.optText("published_label"), year)
             if (date != null) {

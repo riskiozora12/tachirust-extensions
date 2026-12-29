@@ -52,17 +52,27 @@ open class FlameComicsSource : HttpSource() {
     override val versionId = 2
 
     override suspend fun getPopularManga(page: Int): MangasPage {
-        if (page > 1) return MangasPage(emptyList(), false)
         val series = browseSeries()
         val mangas = series
-            .sortedBy { it.optInt("popularityRank", Int.MAX_VALUE) }
+            // D-5: rank 0 = unranked, never ahead of rank 1.
+            .sortedBy {
+                it.optInt("popularityRank", Int.MAX_VALUE)
+                    .takeIf { r -> r > 0 } ?: Int.MAX_VALUE
+            }
             .mapNotNull { parseCard(it) }
             .distinctBy { it.url }
-        return MangasPage(mangas, false)
+        return paginate(mangas, page)
+    }
+
+    // LOW-2: full list is local; page it client-side.
+    private fun paginate(mangas: List<SManga>, page: Int): MangasPage {
+        val from = (page - 1) * PAGE_SIZE
+        if (from >= mangas.size) return MangasPage(emptyList(), false)
+        val slice = mangas.subList(from, minOf(from + PAGE_SIZE, mangas.size))
+        return MangasPage(slice, from + PAGE_SIZE < mangas.size)
     }
 
     override suspend fun getLatestUpdates(page: Int): MangasPage {
-        if (page > 1) return MangasPage(emptyList(), false)
         val props = fetchProps("$baseUrl/latest")
         val all = props.optJSONArray("allSeries") ?: JSONArray()
         val mangas = (0 until all.length())
@@ -72,7 +82,7 @@ open class FlameComicsSource : HttpSource() {
         if (mangas.isEmpty()) {
             throw IOException("Tidak ada judul ditemukan / no titles — $baseUrl/latest")
         }
-        return MangasPage(mangas, false)
+        return paginate(mangas, page)
     }
 
     override suspend fun getSearchManga(
@@ -80,23 +90,60 @@ open class FlameComicsSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        if (page > 1) return MangasPage(emptyList(), false)
         val needle = query.trim().lowercase()
+        val genre = selectedGenre(filters)?.lowercase()
         val mangas = browseSeries()
-            .filter {
-                needle.isEmpty() ||
-                    (it.optText("title")?.lowercase()?.contains(needle) == true)
+            .filter { item ->
+                // MED-6: title + alt titles + genre/categories.
+                val haystack = listOfNotNull(
+                    item.optText("title"),
+                    item.optJSONArray("altTitles")?.joinTexts(),
+                    item.optJSONArray("categories")?.joinTexts(),
+                    item.optJSONArray("tags")?.joinTexts(),
+                ).joinToString(" ").lowercase()
+                (needle.isEmpty() || needle in haystack) &&
+                    (genre == null || genre in haystack)
             }
             .mapNotNull { parseCard(it) }
             .distinctBy { it.url }
-        return MangasPage(mangas, false)
+        return paginate(mangas, page)
     }
 
+    // MED-6: genre filter (search-term backed where the site has no
+    // genre API; the term is combined with the query, never replaces it).
+    private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        "Genre",
+        arrayOf("All", "Action", "Adventure", "Comedy", "Drama", "Ecchi",
+            "Fantasy", "Harem", "Historical", "Horror", "Isekai", "Josei",
+            "Magic", "Martial Arts", "Mature", "Mecha", "Military", "Mystery",
+            "Psychological", "Romance", "School Life", "Sci-Fi", "Seinen",
+            "Shoujo", "Shounen", "Slice of Life", "Sports", "Supernatural",
+            "Thriller", "Tragedy", "Yaoi", "Yuri"),
+    ) {
+        val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
+    }
+
+    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+
+    private fun selectedGenre(filters: FilterList): String? =
+        filters.filterIsInstance<GenreFilter>().firstOrNull()?.value
+
+    // MED-7: browse list cached 5 minutes instead of refetching
+    // the whole catalogue on every Popular/Search call.
+    @Volatile private var browseCache: List<JSONObject>? = null
+    @Volatile private var browseCacheAt = 0L
+
     private suspend fun browseSeries(): List<JSONObject> {
+        val now = System.currentTimeMillis()
+        browseCache?.takeIf { now - browseCacheAt < 5 * 60 * 1000L }
+            ?.let { return it }
         val props = fetchProps("$baseUrl/browse")
         val series = props.optJSONArray("series") ?: JSONArray()
-        return (0 until series.length())
+        val list = (0 until series.length())
             .mapNotNull { series.optJSONObject(it) }
+        browseCache = list
+        browseCacheAt = System.currentTimeMillis()
+        return list
     }
 
     private fun parseCard(item: JSONObject): SManga? {
@@ -119,6 +166,10 @@ open class FlameComicsSource : HttpSource() {
 
     private fun coverUrl(item: JSONObject): String? {
         val cover = item.optText("cover") ?: return null
+        // MED-4: cover may already be a path/URL.
+        if (cover.startsWith("http")) return cover
+        if (cover.startsWith("//")) return "https:$cover"
+        if (cover.startsWith("/")) return baseUrl + cover
         val id = item.optInt("series_id", 0)
         if (id <= 0) return null
         val edit = item.optLong("last_edit", 0L)
@@ -148,6 +199,10 @@ open class FlameComicsSource : HttpSource() {
                 .mapNotNull { array.optJSONObject(it) }
                 .mapNotNull { parseChapter(id, it) }
                 .distinctBy { it.url }
+                .sortedByDescending {
+                    if (it.chapter_number < 0f) Float.NEGATIVE_INFINITY
+                    else it.chapter_number
+                }
         } else {
             chapters
         }
@@ -262,5 +317,9 @@ open class FlameComicsSource : HttpSource() {
         } catch (e: Exception) {
             throw IOException("Data situs rusak / bad site data — $url", e)
         }
+    }
+
+    private companion object {
+        const val PAGE_SIZE = 24
     }
 }

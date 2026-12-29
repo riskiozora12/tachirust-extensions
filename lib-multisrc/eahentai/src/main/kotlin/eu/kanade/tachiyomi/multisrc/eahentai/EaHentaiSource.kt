@@ -66,7 +66,9 @@ open class EaHentaiSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val q = URLEncoder.encode(query.trim(), "UTF-8")
+        val term = listOf(query.trim(), selectedGenre(filters).orEmpty())
+            .filter { it.isNotBlank() }.joinToString(" ")
+        val q = URLEncoder.encode(term, "UTF-8")
         return if (q.isEmpty()) {
             listing("$baseUrl/latest?p=$page", page)
         } else {
@@ -74,11 +76,35 @@ open class EaHentaiSource : HttpSource() {
                 "$baseUrl/search?type=gallery&q=$q&p=$page" +
                     "&orderby=date_desc",
                 page,
+                emptyIsError = false,
             )
         }
     }
 
-    private suspend fun listing(url: String, page: Int): MangasPage {
+    // MED-6: genre filter (search-term backed where the site has no
+    // genre API; the term is combined with the query, never replaces it).
+    private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        "Genre",
+        arrayOf("All", "Action", "Adventure", "Comedy", "Drama", "Ecchi",
+            "Fantasy", "Harem", "Historical", "Horror", "Isekai", "Josei",
+            "Magic", "Martial Arts", "Mature", "Mecha", "Military", "Mystery",
+            "Psychological", "Romance", "School Life", "Sci-Fi", "Seinen",
+            "Shoujo", "Shounen", "Slice of Life", "Sports", "Supernatural",
+            "Thriller", "Tragedy", "Yaoi", "Yuri"),
+    ) {
+        val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
+    }
+
+    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+
+    private fun selectedGenre(filters: FilterList): String? =
+        filters.filterIsInstance<GenreFilter>().firstOrNull()?.value
+
+    private suspend fun listing(
+        url: String,
+        page: Int,
+        emptyIsError: Boolean = true,
+    ): MangasPage {
         val doc = fetchDoc(url)
         val mangas = doc.select("a[aria-label][href^=/a/]")
             .mapNotNull { card ->
@@ -96,15 +122,17 @@ open class EaHentaiSource : HttpSource() {
                 }
             }
             .distinctBy { it.url }
-        if (mangas.isEmpty() && page == 1) {
+        if (mangas.isEmpty() && page == 1 && emptyIsError) {
             throw IOException(
                 "Tidak ada judul ditemukan / no titles parsed — " +
                     "buka di WebView: $url",
             )
         }
-        val hasNext = doc.select("a[href*=\"p=${page + 1}\"]")
-            .isNotEmpty()
-        return MangasPage(mangas, hasNext)
+        val hasNext = doc.select("a[href]").any { a ->
+            Regex("[?&]p=(\\d+)").find(a.attr("href"))
+                ?.groupValues?.get(1)?.toIntOrNull() == page + 1
+        }
+        return MangasPage(mangas, mangas.isNotEmpty() && hasNext)
     }
 
     override suspend fun getMangaUpdate(
@@ -123,10 +151,10 @@ open class EaHentaiSource : HttpSource() {
                 created.url = manga.url
                 created.title = doc.selectFirst("h1")?.text()?.trim()
                     ?.ifEmpty { null } ?: manga.title
-                created.thumbnail_url = doc
-                    .selectFirst("meta[property=og:image]")
-                    ?.attr("content")?.ifEmpty { null }
-                    ?: manga.thumbnail_url
+                created.thumbnail_url = resolveUrl(
+                    doc.selectFirst("meta[property=og:image]")
+                        ?.attr("content"),
+                ) ?: manga.thumbnail_url
                 created.artist = doc
                     .selectFirst("a[href^=/artist/]")?.text()?.trim()
                     ?.ifEmpty { null }
@@ -186,11 +214,23 @@ open class EaHentaiSource : HttpSource() {
 
     private fun pageCountOf(doc: Document): Int? {
         val text = doc.body()?.text().orEmpty()
-        return Regex("""Preview\s+(\d+)\s+pages""")
+        // D-1: Preview may be a subset; the larger count wins.
+        val preview = Regex("""Preview\s+(\d+)\s+pages""")
             .find(text)?.groupValues?.get(1)?.toIntOrNull()
-            ?: Regex("""(\d[\d,]*)\s+Pages""")
-                .find(text)?.groupValues?.get(1)
-                ?.replace(",", "")?.toIntOrNull()
+        val total = Regex("""(\d[\d,]*)\s+Pages""")
+            .find(text)?.groupValues?.get(1)
+            ?.replace(",", "")?.toIntOrNull()
+        return listOfNotNull(preview, total).maxOrNull()
+    }
+
+    private fun resolveUrl(raw: String?): String? {
+        val url = raw?.trim()?.ifEmpty { null } ?: return null
+        return when {
+            url.startsWith("http") -> url
+            url.startsWith("//") -> "https:$url"
+            url.startsWith("/") -> baseUrl + url
+            else -> "$baseUrl/$url"
+        }
     }
 
     override fun getMangaUrl(manga: SManga): String = baseUrl + manga.url

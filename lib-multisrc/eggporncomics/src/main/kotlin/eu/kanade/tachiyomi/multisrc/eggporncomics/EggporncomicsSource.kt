@@ -65,15 +65,41 @@ open class EggporncomicsSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        if (query.isBlank()) return getLatestUpdates(page)
+        val genre = selectedGenre(filters)
+        val term = listOf(query.trim(), genre.orEmpty())
+            .filter { it.isNotBlank() }.joinToString(" ")
+        if (term.isBlank()) return getLatestUpdates(page)
         val url = "$baseUrl/search?page=$page"
         val body = FormBody.Builder()
-            .add("SearchForm[query]", query.trim())
+            .add("SearchForm[query]", term)
             .build()
-        return parseListing(fetchDocument(url, body), page)
+        return parseListing(fetchDocument(url, body), page, emptyIsError = false)
     }
 
-    private fun parseListing(document: Document, page: Int): MangasPage {
+    // MED-6: genre filter (search-term backed where the site has no
+    // genre API; the term is combined with the query, never replaces it).
+    private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        "Genre",
+        arrayOf("All", "Action", "Adventure", "Comedy", "Drama", "Ecchi",
+            "Fantasy", "Harem", "Historical", "Horror", "Isekai", "Josei",
+            "Magic", "Martial Arts", "Mature", "Mecha", "Military", "Mystery",
+            "Psychological", "Romance", "School Life", "Sci-Fi", "Seinen",
+            "Shoujo", "Shounen", "Slice of Life", "Sports", "Supernatural",
+            "Thriller", "Tragedy", "Yaoi", "Yuri"),
+    ) {
+        val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
+    }
+
+    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+
+    private fun selectedGenre(filters: FilterList): String? =
+        filters.filterIsInstance<GenreFilter>().firstOrNull()?.value
+
+    private fun parseListing(
+        document: Document,
+        page: Int,
+        emptyIsError: Boolean = true,
+    ): MangasPage {
         val mangas = document.select(".grid-item").mapNotNull { card ->
             val link = card.selectFirst(".preview a[href^=/comics/]")
                 ?: return@mapNotNull null
@@ -92,15 +118,18 @@ open class EggporncomicsSource : HttpSource() {
                     ?.attr("abs:src")?.ifEmpty { null }
             }
         }.distinctBy { it.url }
-        if (mangas.isEmpty() && page == 1) {
+        if (mangas.isEmpty() && page == 1 && emptyIsError) {
             throw IOException(
                 "Tidak ada judul ditemukan / no titles — " +
                     document.location(),
             )
         }
-        val hasNext = document
-            .selectFirst("a[href*='page=${page + 1}']") != null
-        return MangasPage(mangas, hasNext)
+        // MED-1: exact page parameter, not substring (page=2 in page=20).
+        val hasNext = document.select("a[href]").any { a ->
+            Regex("[?&]page=(\\d+)").find(a.attr("href"))
+                ?.groupValues?.get(1)?.toIntOrNull() == page + 1
+        }
+        return MangasPage(mangas, mangas.isNotEmpty() && hasNext)
     }
 
     override suspend fun getMangaUpdate(
@@ -159,6 +188,11 @@ open class EggporncomicsSource : HttpSource() {
         val images = galleryThumbs(document)
             .map { it.replace("/thumb300_", "/") }
             .distinct()
+            // LOW-4: numeric page order, not DOM/lexicographic.
+            .sortedBy { url ->
+                Regex("(\\d+)\\.[a-z]+$").find(url.substringBefore('?'))
+                    ?.groupValues?.get(1)?.toIntOrNull() ?: Int.MAX_VALUE
+            }
         if (images.isEmpty()) {
             throw IOException(
                 "Tidak ada halaman gambar / no page images — $url",

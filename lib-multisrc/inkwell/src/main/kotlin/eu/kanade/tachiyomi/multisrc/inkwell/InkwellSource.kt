@@ -90,15 +90,17 @@ open class InkwellSource(
             val text = it.text()
             text.contains("Next page") || text.contains("Prev page")
         }
+        // LOW-3: no pager -> no section guess; cards from every
+        // section would mix Popular/Latest. Empty is honest here
+        // only on page >1; page 1 throws below via empty check.
         val section = pager?.parents()?.firstOrNull { it.hasAttr("hidden") }
-            ?: document
-        val mangas = parseCards(section)
+        val mangas = section?.let { parseCards(it) } ?: emptyList()
         if (mangas.isEmpty() && page == 1) {
             throw IOException("Tidak ada judul ditemukan / no titles — $url")
         }
         val hasNext = document.select("a[href*=#latest]")
             .any { it.text().contains("Next page") }
-        return MangasPage(mangas, hasNext)
+        return MangasPage(mangas, mangas.isNotEmpty() && hasNext)
     }
 
     override fun getFilterList(): FilterList = FilterList(GenreGroup())
@@ -127,8 +129,10 @@ open class InkwellSource(
         val document = fetchDocumentOrNullOn404(url, page)
             ?: return MangasPage(emptyList(), false)
         val mangas = parseCards(document)
-        val hasNext = document.select("a[href*=page=${page + 1}]")
-            .isNotEmpty() || mangas.size >= SEARCH_PAGE_SIZE
+        val hasNext = document.select("a[href]").any { a ->
+            Regex("[?&]page=(\\d+)").find(a.attr("href"))
+                ?.groupValues?.get(1)?.toIntOrNull() == page + 1
+        }
         return MangasPage(mangas, hasNext && mangas.isNotEmpty())
     }
 
@@ -267,6 +271,10 @@ open class InkwellSource(
                     }
                 }
         }.distinctBy { it.url }
+            .sortedByDescending {
+                if (it.chapter_number < 0f) Float.NEGATIVE_INFINITY
+                else it.chapter_number
+            }
         if (chapters.isEmpty()) {
             throw IOException(
                 "Tidak ada bab ditemukan / no chapters — $mangaUrl",
@@ -278,9 +286,10 @@ open class InkwellSource(
     /** Number from "Chapter N" in the name; the payload number
      * field alone is wrong when a group prefix is present. */
     private fun chapterNumber(name: String, fallback: Float): Float {
-        val matches = CHAPTER_NUMBER_REGEX.findAll(name).toList()
-        val last = matches.lastOrNull() ?: return fallback
-        return last.groupValues[1].toFloatOrNull() ?: fallback
+        // D-6: first "Chapter N" wins ("Chapter 10 - Chapter 11
+        // preview" is chapter 10); group prefix has no keyword.
+        val first = CHAPTER_NUMBER_REGEX.find(name) ?: return fallback
+        return first.groupValues[1].toFloatOrNull() ?: fallback
     }
 
     private fun parseRelative(text: String): Long {
@@ -312,8 +321,10 @@ open class InkwellSource(
             .mapNotNull { it.attr("abs:src").trim().ifEmpty { null } }
             .distinct()
             .sortedBy { imageUrl ->
-                imageUrl.substringBefore('?').substringAfterLast('/')
-                    .toIntOrNull() ?: Int.MAX_VALUE
+                // LOW-3: "001.jpg" -> 1, not MAX_VALUE for all.
+                Regex("(\\d+)").find(
+                    imageUrl.substringBefore('?').substringAfterLast('/'),
+                )?.groupValues?.get(1)?.toIntOrNull() ?: Int.MAX_VALUE
             }
         if (images.isEmpty()) {
             throw IOException(
