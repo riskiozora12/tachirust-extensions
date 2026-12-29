@@ -22,13 +22,12 @@ import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.io.IOException
 import java.net.URI
-import java.net.URLEncoder
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
 
 /**
- * Hatsu (https://new.hatsu.to): Nuxt SSR: homepage cards /manga/<slug> (200), genre /genre/<slug> SSR (200, from site nav), detail chapters /manga/<slug>/chapter-N, reader images cdn.hatsu.id (200). /library is client-rendered (no cards in HTML) so search filters homepage+genre listing titles client-side; pagination not exposed in SSR -> single page. Ecchi/adult genres present -> MIXED.
+ * Hatsu (https://new.hatsu.to): Nuxt site: listing/search via /api/public/library/search (sortBy popular|updated, 21/page), detail chapters /manga/<slug>/chapter-N from __NUXT_DATA__, reader images cdn.hatsu.id. Ecchi/adult genres present -> MIXED.
  * versionId = 2 so the source ID differs from any Keiyoushi source of
  * the same name/lang. Own extension + site logo icon.
  */
@@ -87,9 +86,17 @@ class Hatsu : HttpSource() {
 
     // ------------------------------------------------------------- lists
 
-    override suspend fun getPopularManga(page: Int): MangasPage = listing(page, POPULAR_URL, "", "")
+    // Listing/search use the site's own library API (the /library
+    // page calls it client-side): 21 titles/page, total ~11841,
+    // sortBy=popular|updated. The old homepage-SSR listing was a
+    // single page (PAGED=false) so Terbaru mentok at the homepage
+    // cards (user screenshot 29 Dec 2026, 6 titles). Verified live
+    // 29 Dec 2026: popular/updated pages 1-3 all differ.
+    override suspend fun getPopularManga(page: Int): MangasPage =
+        libraryListing(page, "popular", "", "")
 
-    override suspend fun getLatestUpdates(page: Int): MangasPage = listing(page, LATEST_URL, "", "")
+    override suspend fun getLatestUpdates(page: Int): MangasPage =
+        libraryListing(page, "updated", "", "")
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         var genre = ""
@@ -99,142 +106,72 @@ class Hatsu : HttpSource() {
                     ?.let { genre = it.slug }
             }
         }
-        val template = when {
-            genre.isNotBlank() && GENRE_URL.isNotBlank() -> GENRE_URL
-            query.isNotBlank() -> SEARCH_URL
-            else -> POPULAR_URL
-        }
-        return listing(page, template, query.trim(), genre)
+        return libraryListing(page, "popular", query.trim(), genre)
     }
 
-    private suspend fun listing(page: Int, template: String, query: String, genre: String): MangasPage {
-        if (template.startsWith("API:")) return apiListing(page, template, query, genre)
-        if (template == "CLIENT_HOME") {
-            // Search page is client-rendered; filter the SSR homepage.
-            if (page > 1) return MangasPage(emptyList(), false)
-            val items = parseList(fetchDocument(POPULAR_URL))
-                .filter { it.title.contains(query, ignoreCase = true) }
-            return MangasPage(items, false)
+    private suspend fun libraryListing(
+        page: Int,
+        sortBy: String,
+        query: String,
+        genreSlug: String,
+    ): MangasPage {
+        if (query.isNotBlank() && query.length < 3) {
+            // Site search ignores queries under 3 chars and would
+            // return the whole catalogue; say so instead.
+            throw IOException("Pencarian minimal 3 huruf / search needs at least 3 characters")
         }
-        val url = buildUrl(template, page, query, genre)
-        val doc = fetchDocument(url)
-        var items = parseList(doc)
-        if (query.isNotBlank() && template == GENRE_URL) {
-            items = items.filter { it.title.contains(query, ignoreCase = true) }
-        }
-        if (items.isEmpty() && page == 1 && query.isBlank()) {
-            throw IOException("Tidak ada judul ditemukan / no titles parsed — $url")
-        }
-        val hasNext = PAGED && items.isNotEmpty() && (
-            doc.select("a[href]").any { a ->
-                val href = a.attr("href")
-                href.contains("page=${page + 1}") || href.contains("/page/${page + 1}")
-            } || items.size >= 20
-            )
-        return MangasPage(items, hasNext)
-    }
-
-    private fun buildUrl(template: String, page: Int, query: String, genre: String): String =
-        template.replace("{page}", page.toString())
-            .replace("{genre}", genre)
-            .replace("{query}", URLEncoder.encode(query, "UTF-8").replace("+", "%20"))
-
-    /** DreamTeams-style JSON API listing; unused templates never reach here. */
-    private suspend fun apiListing(page: Int, template: String, query: String, genre: String): MangasPage {
-        val sort = if (template == "API:latest") "latest" else "popular"
-        val builder = "https://api.dreamteams.ink/api/search".toHttpUrl().newBuilder()
-            .addQueryParameter("type", "COMIC")
-            .addQueryParameter("sort", sort)
-            .addQueryParameter("limit", "30")
+        val builder = "$baseUrl/api/public/library/search".toHttpUrl().newBuilder()
             .addQueryParameter("page", page.toString())
-        if (query.isNotBlank()) builder.addQueryParameter("q", query)
-        if (genre.isNotBlank()) builder.addQueryParameter("genre", genre)
+            .addQueryParameter("sortBy", sortBy)
+            .addQueryParameter("sort", "desc")
+        if (query.isNotBlank()) builder.addQueryParameter("query", query)
+        if (genreSlug.isNotBlank()) {
+            genreId(genreSlug)?.let { builder.addQueryParameter("genre", it) }
+        }
         val json = fetchJson(builder.build().toString())
-        val data = json.optJSONArray("data") ?: json.optJSONArray("items")
+        val data = json.optJSONObject("data")
+            ?: throw IOException("Respons API tidak dikenal / unexpected API response")
+        val mangas = data.optJSONArray("mangas") ?: JSONArray()
         val items = mutableListOf<SManga>()
-        if (data != null) {
-            for (i in 0 until data.length()) {
-                val obj = data.optJSONObject(i) ?: continue
-                val slug = obj.optText("slug").orEmpty().trim()
-                val title = obj.optText("title").orEmpty().trim()
-                if (slug.isBlank() || title.isBlank()) continue
-                items += SManga.create().apply {
-                    url = "/comic/$slug"
-                    this.title = title
-                    thumbnail_url = obj.optText("poster_image_url").orEmpty().trim()
-                        .takeIf { it.startsWith("http") }
-                    initialized = false
+        for (i in 0 until mangas.length()) {
+            val obj = mangas.optJSONObject(i) ?: continue
+            val slug = obj.optText("slug").orEmpty().trim()
+            val title = obj.optText("title").orEmpty().trim()
+            if (slug.isBlank() || title.isBlank()) continue
+            val genres = obj.optJSONObject("metadata")?.optJSONArray("genre")
+            val genreNames = mutableListOf<String>()
+            if (genres != null) {
+                for (j in 0 until genres.length()) {
+                    genres.optJSONObject(j)?.optText("name")?.trim()
+                        ?.takeIf { it.isNotBlank() }?.let { genreNames += it }
                 }
             }
-        }
-        val total = json.optInt("total", items.size)
-        return MangasPage(items, page * 30 < total)
-    }
-
-    private fun parseList(doc: Document): List<SManga> {
-        val byUrl = linkedMapOf<String, MutableList<Element>>()
-        doc.select("a[href]").forEach { a ->
-            val href = a.absUrl("href").ifBlank { a.attr("href").trim() }
-            if (DETAIL_REGEX.containsMatchIn(href)) {
-                byUrl.getOrPut(pathOf(href)) { mutableListOf() }.add(a)
-            }
-        }
-        return byUrl.mapNotNull { (path, anchors) ->
-            // Homepage hero slides link the detail page only from a
-            // "Lihat Detail" button: no img/title text inside the
-            // anchor, the real title is in its title attribute
-            // ("Lihat detail <title>") and in the slide <h1>, and the
-            // cover is the slide background img next to the anchor.
-            // Cards carry the title in .ctitle / img alt. Taking the
-            // anchor text first showed "Lihat Detail" + blank cover
-            // for every hero-only series (user screenshot 27 Dec 2026).
-            val cardTitle = anchors.firstNotNullOfOrNull { a ->
-                a.selectFirst(".ctitle")?.text()?.trim()?.takeIf { it.length > 2 }
-            }
-            val alt = anchors.firstNotNullOfOrNull { a ->
-                a.select("img").firstNotNullOfOrNull { img ->
-                    img.attr("alt").trim().removePrefix("Cover ")
-                        .takeIf {
-                            it.length > 2 && !it.equals("No Cover", true) &&
-                                !it.equals("Lihat Detail", true)
-                        }
-                }
-            }
-            val attrTitle = anchors.firstNotNullOfOrNull { a ->
-                a.attr("title").trim()
-                    .replace(Regex("""^Lihat detail\s+""", RegexOption.IGNORE_CASE), "")
-                    .takeIf { it.length > 2 && !it.equals("Lihat Detail", true) }
-            }
-            val slideTitle = anchors.firstNotNullOfOrNull { a ->
-                a.parents().firstOrNull { it.hasClass("slide") }
-                    ?.selectFirst("h1")?.text()?.trim()?.takeIf { it.length > 2 }
-            }
-            val text = anchors.map { it.text().trim() }
-                .flatMap { it.lines() }
-                .map { it.trim() }
-                .filter {
-                    it.length > 2 && !it.startsWith("Chapter", true) &&
-                        !it.equals("Start Reading", true) &&
-                        !it.equals("Lihat Detail", true) &&
-                        !it.equals("Baca Sekarang", true) &&
-                        !it.equals("No Cover", true) && it.toFloatOrNull() == null
-                }
-                .maxByOrNull { it.length }
-            val title = cardTitle ?: alt ?: attrTitle ?: slideTitle ?: text
-                ?: return@mapNotNull null
-            val cover = anchors.firstNotNullOfOrNull { a ->
-                a.select("img").firstNotNullOfOrNull { imgUrl(it) }
-            } ?: anchors.firstNotNullOfOrNull { a ->
-                a.parents().firstOrNull { it.hasClass("slide") }
-                    ?.select("img")?.firstNotNullOfOrNull { imgUrl(it) }
-            }
-            SManga.create().apply {
-                url = path
+            items += SManga.create().apply {
+                url = "/manga/$slug"
                 this.title = title
-                thumbnail_url = cover
+                thumbnail_url = obj.optText("featuredImage").orEmpty().trim()
+                    .takeIf { it.startsWith("http") }
+                description = obj.optText("description")?.trim()?.takeIf { it.isNotBlank() }
+                genre = genreNames.joinToString().takeIf { it.isNotBlank() }
                 initialized = false
             }
         }
+        val total = data.optInt("total", items.size)
+        return MangasPage(items, page * PAGE_SIZE < total)
+    }
+
+    /** Genre filter needs the site genre id, resolved by slug. */
+    private suspend fun genreId(slug: String): String? {
+        val json = runCatching { fetchJson("$baseUrl/api/user/genres") }.getOrNull()
+            ?: return null
+        val all = json.optJSONObject("data")?.optJSONArray("allGenres") ?: return null
+        for (i in 0 until all.length()) {
+            val obj = all.optJSONObject(i) ?: continue
+            if (obj.optText("slug")?.trim() == slug) {
+                return obj.optText("id")?.trim()?.takeIf { it.isNotBlank() }
+            }
+        }
+        return null
     }
 
     private fun imgUrl(img: Element): String? {
@@ -489,14 +426,9 @@ class Hatsu : HttpSource() {
 
     private companion object {
         const val DAY_MS = 86_400_000L
-        const val POPULAR_URL = "https://new.hatsu.to/"
-        const val LATEST_URL = "https://new.hatsu.to/"
-        const val SEARCH_URL = "CLIENT_HOME"
-        const val GENRE_URL = "https://new.hatsu.to/genre/{genre}"
         const val PAGE_HOST = "cdn.hatsu.id"
-        const val PAGED = false
+        const val PAGE_SIZE = 21
         const val SINGLE_CHAPTER = false
-        val DETAIL_REGEX = Regex("""/manga/[^/]+/?$""")
         val CHAPTER_REGEX = Regex("""/manga/[^/]+/chapter-[^/]+/?$""")
         val NUMBER_REGEX = Regex("""(?:chapter[-/ ]?|ch\.?\s*)([\d]+(?:[.-][\d]+)?)""", RegexOption.IGNORE_CASE)
         val RELATIVE_REGEX = Regex(

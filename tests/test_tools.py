@@ -580,28 +580,23 @@ class ToolsTest(unittest.TestCase):
         meta = [m for m in find_extensions() if m["slug"] == "holotoon"][0]
         self.assertGreaterEqual(meta["versionCode"], 5)
 
-    def test_hatsu_hero_lihat_detail_title_cover_20261227(self):
-        # Regression 27 Dec 2026 night (user screenshot): Hatsu
-        # Terbaru/Jelajahi cards mostly showed title "Lihat Detail"
-        # with blank covers. The homepage hero carousel (12 slides)
-        # links each detail page only from a "Lihat Detail" button
-        # anchor with no img inside; the real title is in the
-        # anchor title attribute ("Lihat detail <title>") and the
-        # slide <h1>, the cover is the slide background img. Cards
-        # carry the title in .ctitle / img alt. Live simulation on
-        # the real homepage HTML: 45 titles, 0 "Lihat Detail",
-        # 0 missing covers after the fix.
+    def test_hatsu_library_api_paging_20261229(self):
+        # Regression 29 Dec 2026 (user screenshot): Hatsu Terbaru
+        # mentok at 6 titles after the 1.6.7 update. Listing read
+        # the homepage SSR as a single page (PAGED=false). The site
+        # library API paginates 21/page, total ~11841, sortBy
+        # popular|updated; verified live pages 1-3 differ for both.
         root = os.path.join(os.path.dirname(__file__), "..")
         src = open(os.path.join(root, "src/id/hatsu/src/main/kotlin/"
             "eu/kanade/tachiyomi/extension/id/hatsutr/Hatsu.kt")).read()
-        self.assertIn('selectFirst(".ctitle")', src)
-        self.assertIn("Lihat detail", src)
-        self.assertIn('hasClass("slide")', src)
-        self.assertIn('selectFirst("h1")', src)
-        self.assertIn('!it.equals("Lihat Detail", true)', src)
-        self.assertIn('!it.equals("No Cover", true)', src)
+        self.assertIn("/api/public/library/search", src)
+        self.assertIn('libraryListing(page, "popular"', src)
+        self.assertIn('libraryListing(page, "updated"', src)
+        self.assertIn("page * PAGE_SIZE < total", src)
+        self.assertNotIn("PAGED = false", src)
+        self.assertNotIn("CLIENT_HOME", src)
         meta = [m for m in find_extensions() if m["slug"] == "hatsu"][0]
-        self.assertGreaterEqual(meta["versionCode"], 5)
+        self.assertGreaterEqual(meta["versionCode"], 8)
 
     def test_hatsu_chapter_name_date_all_chapters_20261229(self):
         # Regression 29 Dec 2026 06:48 WITA (user screenshot): Hatsu
