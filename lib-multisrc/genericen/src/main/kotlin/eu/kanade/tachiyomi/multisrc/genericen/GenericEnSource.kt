@@ -164,6 +164,13 @@ abstract class GenericEnSource(
     @Volatile private var azStrategy = -1
     @Volatile private var searchStrategy = -1
 
+    // Last listing page seen per mode, to stop paging when a site
+    // ignores the page parameter and repeats page 1 (load-more themes
+    // whose AJAX endpoint we do not call). Keyed by modeLabel.
+    @Volatile private var lastListingMode = ""
+    @Volatile private var lastListingPage = 0
+    @Volatile private var lastListingUrls: Set<String> = emptySet()
+
     /** WordPress pretty-permalink pagination: /manga/page/2/?m_orderby=views */
     private fun wpUrl(path: String, page: Int, vararg params: Pair<String, String>): String {
         val pagedPath = if (page > 1) path + "page/$page/" else path
@@ -327,8 +334,21 @@ abstract class GenericEnSource(
             anyDocument = true
             val items = parseCards(doc)
             if (items.isNotEmpty()) {
+                // Page parameter ignored by the site: the exact same
+                // titles as the previous page means the list ended,
+                // not another page of duplicates (GE-2 guard for the
+                // lowered no-pagination threshold below).
+                val urls = items.map { it.url }.toSet()
+                if (page > 1 && modeLabel == lastListingMode &&
+                    page == lastListingPage + 1 && urls == lastListingUrls
+                ) {
+                    return MangasPage(emptyList(), false)
+                }
+                lastListingMode = modeLabel
+                lastListingPage = page
+                lastListingUrls = urls
                 onWinner(index)
-                return MangasPage(items, hasNextPage(doc, items))
+                return MangasPage(items, hasNextPage(doc, items, page))
             }
             // Cached winner returning an empty page past page 1 is the
             // end of the list; probing the homepage here would repeat
@@ -347,48 +367,122 @@ abstract class GenericEnSource(
         return MangasPage(emptyList(), false)
     }
 
-    private fun hasNextPage(doc: Document, items: List<SManga>): Boolean {
+    private fun hasNextPage(doc: Document, items: List<SManga>, page: Int): Boolean {
         val nextLink = doc.selectFirst(
             "a.next, .pagination .next a, a[rel=next], .nav-links .next, " +
                 "a.page-numbers.next, .hpage a.r, " +
                 ".pagination .active + li a, .pagination .current + li a, " +
                 ".page-numbers.current + a.page-numbers, " +
-                ".pagination a:contains(Next), .nav-links a:contains(Next)",
+                // WP-PageNavi / load-more themes (GE-2): the old closed
+                // class list missed these, so a full first page read as
+                // the last page.
+                ".nextpostslink, a.next-posts, .wp-pagenavi .nextpostslink, " +
+                ".load-more a, a.load-more, button.load-more, #load-more, " +
+                ".ajax-load-more, .madara-load-more, " +
+                ".pagination a:contains(Next), .nav-links a:contains(Next), " +
+                ".pagination a:contains(Selanjutnya), " +
+                "button:contains(Load More), a:contains(Load More)",
         )
         if (nextLink != null) return true
+        // Numeric-only pagination (no next class at all): a page link
+        // beyond the current page proves there is a next page.
+        if (hasPageLinkBeyond(doc, page)) return true
         // A pagination block with no next link means this is the last page.
-        if (doc.selectFirst(".pagination, .nav-links, .page-numbers, .hpage") != null) return false
-        // No pagination block at all but a full page of titles: assume more.
-        return items.size >= 10
+        if (doc.selectFirst(
+                ".pagination, .nav-links, .page-numbers, .hpage, .wp-pagenavi",
+            ) != null
+        ) return false
+        // No pagination block at all: assume more from a small full page.
+        // The old >= 10 threshold stranded per_page 5-9 sites on page 1
+        // (GE-2); a repeated page is caught by the duplicate guard in
+        // runStrategies, and an empty/404 page past page 1 ends the list.
+        return items.size >= 5
     }
+
+    /** True when a pagination link points past [page] (/page/N/, ?page=N). */
+    private fun hasPageLinkBeyond(doc: Document, page: Int): Boolean =
+        doc.select(
+            ".pagination a[href], .nav-links a[href], " +
+                ".wp-pagenavi a[href], a.page-numbers[href]",
+        ).any { link ->
+            val href = link.absUrl("href").ifBlank { link.attr("href") }
+            val linked = PAGE_LINK_REGEX.find(href)
+                ?.groupValues?.drop(1)?.firstOrNull { it.isNotBlank() }
+                ?.toIntOrNull()
+                ?: link.text().trim().toIntOrNull()
+            linked != null && linked > page
+        }
 
     // ------------------------------------------------------------------
     // Card parsing (browse / search lists)
     // ------------------------------------------------------------------
 
     /**
-     * First card selector that yields a real grid wins (>= 4 titles), so
-     * sidebar "popular" widgets using the same classes cannot merge into
-     * the main list. Weaker matches are kept as a fallback and only used
-     * when the anchor scan finds nothing better.
+     * Every card selector is evaluated and compared (GE-1, 29 Dec 2026).
+     * The old rule returned the first selector with >= 4 titles, so a
+     * 5-title carousel/widget in <main> beat the real 24-title grid
+     * below it -- the "mentok 5" pattern. Now widget-marked containers
+     * are filtered per selector, and the earliest (most specific)
+     * candidate at least half the size of the largest candidate wins:
+     * widget 5 vs grid 24 picks the grid, while Madara .page-item-detail
+     * 24 vs generic .item 30 (grid + related) still picks Madara, and
+     * .bsx 30 vs homepage-section .utao 56 still picks .bsx.
      */
     private fun parseCards(doc: Document): List<SManga> {
-        var best: List<SManga> = emptyList()
+        val candidates = mutableListOf<List<SManga>>()
         for (selector in CARD_SELECTORS) {
-            val items = doc.select(selector)
-                .filterNot { isInChrome(it) }
+            val elements = doc.select(selector).filterNot { isInChrome(it) }
+            val items = mainGridElements(elements)
                 .mapNotNull { parseCard(it) }
                 .distinctBy { it.url }
-            if (items.size > best.size) best = items
-            if (items.size >= 4) return items
+            if (items.isNotEmpty()) candidates += items
         }
-        val anchors = anchorFallback(doc)
-        return if (anchors.size > best.size) anchors else best
+        var anchors = anchorFallback(doc, includeWidget = false)
+        if (anchors.size < 4) {
+            // Widget-inclusive anchor scan only when it clearly reveals
+            // a grid the selectors missed; otherwise it would re-add a
+            // widget to a legitimately small search page.
+            val inclusive = anchorFallback(doc, includeWidget = true)
+            val bestSelector = candidates.maxOfOrNull { it.size } ?: 0
+            if (inclusive.size >= maxOf(12, 3 * bestSelector)) anchors = inclusive
+        }
+        if (anchors.isNotEmpty()) candidates += anchors
+        if (candidates.isEmpty()) return emptyList()
+        val largest = candidates.maxOf { it.size }
+        return candidates.first { it.size * 2 >= largest }
+    }
+
+    /**
+     * Drop cards inside widget/carousel/slider/related containers when
+     * a real main grid remains outside them. If nearly everything is
+     * widget-marked (the grid itself is a slider, or the whole content
+     * wrapper carries a widget class), keep all elements instead.
+     */
+    private fun mainGridElements(elements: List<Element>): List<Element> {
+        val main = elements.filterNot { isInWidget(it) }
+        return if (main.isNotEmpty() &&
+            (main.size >= 3 || main.size * 2 >= elements.size)
+        ) main else elements
     }
 
     /** Header/nav/footer/sidebar chrome never holds the main grid. */
     private fun isInChrome(element: Element): Boolean =
         element.closest("header, nav, footer, aside, .sidebar, #sidebar") != null
+
+    /**
+     * Ancestor marked as a widget/carousel/slider/related rail. The
+     * card's own classes are not checked (a grid card may itself carry
+     * e.g. a slider-item class), and "popular"/"trending" are
+     * deliberately not markers: a Popular listing grid legitimately
+     * lives inside such a section, and the size comparison in
+     * parseCards already handles unmarked widgets.
+     */
+    private fun isInWidget(element: Element): Boolean =
+        element.parents().any { parent ->
+            val marker = (parent.className() + " " + parent.id())
+                .lowercase(Locale.ROOT)
+            WIDGET_MARKERS.any { it in marker }
+        }
 
     private fun parseCard(element: Element): SManga? {
         // Prefer an anchor that carries a title or wraps the cover; some
@@ -434,10 +528,11 @@ abstract class GenericEnSource(
      * come from the anchor text / title attribute / cover alt, longest
      * non-junk candidate wins per URL.
      */
-    private fun anchorFallback(doc: Document): List<SManga> {
+    private fun anchorFallback(doc: Document, includeWidget: Boolean): List<SManga> {
         val byUrl = LinkedHashMap<String, SManga>()
         for (anchor in doc.select("a[href]")) {
             if (isInChrome(anchor)) continue
+            if (!includeWidget && isInWidget(anchor)) continue
             val href = anchor.absUrl("href").ifBlank { anchor.attr("href") }
             if (!isSeriesHref(href) || !SERIES_PATH_REGEX.containsMatchIn(pathOnly(href))) continue
             val title = cleanTitle(
@@ -1195,6 +1290,13 @@ abstract class GenericEnSource(
             ".manga-item", ".series-item", ".comic-item",
             ".manga-card", ".series-card", ".book-item",
             ".grid-item", ".item", ".card", "article", ".thumb",
+        )
+        val WIDGET_MARKERS = listOf(
+            "widget", "carousel", "slider", "swiper", "owl-", "slick",
+            "sidebar", "related", "recommend",
+        )
+        val PAGE_LINK_REGEX = Regex(
+            "/page/(\\d+)|[?&](?:paged|page)=(\\d+)",
         )
         val SERIES_PATH_REGEX = Regex(
             """/(?:manga|series|comic|comics|title|titles|book|novel|read|manhwa|manhua)/[^/]+""",

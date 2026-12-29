@@ -187,25 +187,108 @@ abstract class MangaThemesiaSource(
         excludedSlugs: Set<String> = emptySet(),
     ): MangasPage {
         val doc = fetchDocument(url)
-        var items = doc.select(".bsx").mapNotNull { parseListItem(it, excludedSlugs) }
-        // Some variants use .bs / .listupd .bsx is covered above; .utao is
-        // the "latest update" card on a few child themes.
-        if (items.isEmpty()) {
-            items = doc.select(".listupd .bs, .utao, .listupd article.md-card, article.md-card")
+        // MT-1 (29 Dec 2026): every card selector is evaluated and
+        // compared, with header/nav/footer/aside/sidebar chrome and
+        // widget/carousel containers filtered out. The old code took
+        // every .bsx in the document and only fell back to the grid
+        // selectors when .bsx was totally empty, so a 5-title sidebar
+        // widget beat a 24-title .utao/.bs grid ("mentok 5"), or 5
+        // widget titles polluted the head of a 30-title grid. The
+        // earliest (most specific) candidate at least half the size
+        // of the largest wins, same rule as GenericEnSource.
+        val candidates = CARD_SELECTORS.mapNotNull { selector ->
+            val elements = doc.select(selector).filterNot { isInChrome(it) }
+            mainGridElements(elements)
                 .mapNotNull { parseListItem(it, excludedSlugs) }
+                .distinctBy { it.url }
+                .takeIf { it.isNotEmpty() }
         }
-        items = items.distinctBy { it.url }
+        val items = if (candidates.isEmpty()) {
+            emptyList()
+        } else {
+            val largest = candidates.maxOf { it.size }
+            candidates.first { it.size * 2 >= largest }
+        }
         if (items.isEmpty() && emptyIsError && page == 1) {
             throw IOException("Tidak ada judul ditemukan / no titles parsed (selector .bsx) — $url")
         }
+        // Page parameter ignored by the site: identical titles to the
+        // previous page means the list ended (MT-2 guard for the
+        // lowered no-pagination threshold below).
+        val listingKey = url.replace(PAGE_PARAM_REGEX, "")
+        val urls = items.map { it.url }.toSet()
+        if (page > 1 && items.isNotEmpty() && listingKey == lastListingKey &&
+            page == lastListingPage + 1 && urls == lastListingUrls
+        ) {
+            return MangasPage(emptyList(), false)
+        }
+        lastListingKey = listingKey
+        lastListingPage = page
+        lastListingUrls = urls
         val hasNext = doc.selectFirst(
             ".pagination a.next, .pagination .next a, a.next.page-numbers, " +
-                ".hpage a.r, .pagination a:contains(Next), .pagination a:contains(Selanjutnya)",
+                ".hpage a.r, .pagination a:contains(Next), .pagination a:contains(Selanjutnya), " +
+                // Load-more / WP-PageNavi themes (MT-2): the old closed
+                // class list missed these.
+                ".nextpostslink, a.next-posts, .load-more a, a.load-more, " +
+                "button.load-more, #load-more, .ajax-load-more, " +
+                "button:contains(Load More), a:contains(Load More), " +
+                "button:contains(Muat Lebih), a:contains(Muat Lebih)",
         ) != null ||
-            // No pagination block at all but a full page of items: assume more.
-            (doc.selectFirst(".pagination, .hpage") == null && items.size >= 20)
+            // Numeric-only pagination: a page link beyond this page.
+            hasPageLinkBeyond(doc, page) ||
+            // No pagination block at all but a full page of items:
+            // assume more. The old >= 20 threshold stranded per_page
+            // 10-18 load-more sites on page 1 (MT-2); a repeated page
+            // is caught by the duplicate guard above.
+            (doc.selectFirst(".pagination, .hpage, .wp-pagenavi") == null &&
+                items.size >= 8)
         return MangasPage(items, hasNext)
     }
+
+    /** Header/nav/footer/sidebar chrome never holds the main grid. */
+    private fun isInChrome(element: Element): Boolean =
+        element.closest("header, nav, footer, aside, .sidebar, #sidebar") != null
+
+    /**
+     * Ancestor marked as a widget/carousel/slider/related rail. The
+     * card's own classes are not checked, and "popular"/"trending"
+     * are deliberately not markers (a Popular grid legitimately lives
+     * in such a section; the candidate size comparison handles
+     * unmarked widgets).
+     */
+    private fun isInWidget(element: Element): Boolean =
+        element.parents().any { parent ->
+            val marker = (parent.className() + " " + parent.id())
+                .lowercase(Locale.ROOT)
+            WIDGET_MARKERS.any { it in marker }
+        }
+
+    /**
+     * Drop widget-rail cards when a real main grid remains outside
+     * them; keep everything when nearly all cards are widget-marked
+     * (the grid itself is a slider / wrapper carries a widget class).
+     */
+    private fun mainGridElements(elements: List<Element>): List<Element> {
+        val main = elements.filterNot { isInWidget(it) }
+        return if (main.isNotEmpty() &&
+            (main.size >= 3 || main.size * 2 >= elements.size)
+        ) main else elements
+    }
+
+    /** True when a pagination link points past [page] (/page/N/, ?page=N). */
+    private fun hasPageLinkBeyond(doc: Document, page: Int): Boolean =
+        doc.select(
+            ".pagination a[href], .nav-links a[href], " +
+                ".wp-pagenavi a[href], a.page-numbers[href]",
+        ).any { link ->
+            val href = link.absUrl("href").ifBlank { link.attr("href") }
+            val linked = PAGE_LINK_REGEX.find(href)
+                ?.groupValues?.drop(1)?.firstOrNull { it.isNotBlank() }
+                ?.toIntOrNull()
+                ?: link.text().trim().toIntOrNull()
+            linked != null && linked > page
+        }
 
     private fun parseListItem(element: Element, excludedSlugs: Set<String>): SManga? {
         val link = element.selectFirst("a[href]") ?: return null
@@ -264,6 +347,13 @@ abstract class MangaThemesiaSource(
     // ------------------------------------------------------------------
     // Genre value resolution (site-specific IDs vs slugs)
     // ------------------------------------------------------------------
+
+    // Last listing page seen (key = URL without its page parameter),
+    // to stop paging when a site ignores page= and repeats page 1
+    // (load-more themes). See fetchMangaPage.
+    @Volatile private var lastListingKey = ""
+    @Volatile private var lastListingPage = 0
+    @Volatile private var lastListingUrls: Set<String> = emptySet()
 
     @Volatile
     private var genreValueCache: Map<String, String>? = null
@@ -745,6 +835,18 @@ abstract class MangaThemesiaSource(
 
     private companion object {
         const val DAY_MS = 86_400_000L
+        // .bsx is the standard card; .bs/.utao/md-card are child-theme
+        // variants. Order = specificity for the candidate comparison.
+        val CARD_SELECTORS = listOf(
+            ".bsx", ".listupd .bs", ".utao",
+            ".listupd article.md-card", "article.md-card",
+        )
+        val WIDGET_MARKERS = listOf(
+            "widget", "carousel", "slider", "swiper", "owl-", "slick",
+            "sidebar", "related", "recommend",
+        )
+        val PAGE_LINK_REGEX = Regex("/page/(\\d+)|[?&](?:paged|page)=(\\d+)")
+        val PAGE_PARAM_REGEX = Regex("[?&](?:paged|page)=\\d+")
         val CHAPTER_NUMBER_REGEX = Regex("""(?:chapter|ch\.?|episode|ep\.?)\s*([\d]+(?:\.\d+)?)""", RegexOption.IGNORE_CASE)
         // "images":[...] / "imageUrls":[...] embedded array. Non-greedy
         // so later script code is not swallowed into the array.

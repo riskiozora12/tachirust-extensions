@@ -5551,6 +5551,36 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertEqual(len(metas), 1)
         self.assertGreaterEqual(metas[0]["versionCode"], 6)
 
+    def test_generic_widget_vs_grid_20261229(self):
+        # Regression GE-1/MT-1/GE-2/MT-2 (audit putaran 6, 29 Dec 2026):
+        # a 5-title widget/carousel beat the real grid ("mentok 5")
+        # because GenericEn returned the first selector with >= 4
+        # titles and MangaThemesia took every .bsx in the document.
+        # Both engines must compare all card candidates, filter
+        # chrome/widget containers, recognise nextpostslink/load-more/
+        # numeric pagination, and not strand small per_page sites.
+        ge = self.read(
+            "lib-multisrc/genericen/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/genericen/GenericEnSource.kt")
+        mt = self.read(
+            "lib-multisrc/mangathemesia/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/mangathemesia/MangaThemesiaSource.kt")
+        for src in (ge, mt):
+            self.assertIn("mainGridElements", src)
+            self.assertIn("isInWidget", src)
+            self.assertIn("isInChrome", src)
+            self.assertIn("it.size * 2 >= largest", src)
+            self.assertIn(".nextpostslink", src)
+            self.assertIn("hasPageLinkBeyond", src)
+            self.assertIn("lastListingUrls", src)
+        # Old first-selector-wins / .bsx-only rules must stay gone.
+        self.assertNotIn("if (items.size >= 4) return items", ge)
+        self.assertNotIn('doc.select(".bsx").mapNotNull', mt)
+        # Lowered no-pagination thresholds (GE per_page 5-9, MT 10-18).
+        self.assertIn("return items.size >= 5", ge)
+        self.assertIn("items.size >= 8", mt)
+        self.assertNotIn("items.size >= 20", mt)
+
 
 if __name__ == "__main__":
     unittest.main()
