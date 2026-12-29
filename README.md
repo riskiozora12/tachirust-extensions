@@ -49,6 +49,7 @@ https://raw.githubusercontent.com/riskiozora12/tachirust-extensions/repo/index.m
 | Komiktap | Indonesia | NSFW | https://komiktap.info |
 | Maid - Manga | Indonesia | MIXED | https://www.maid.my.id |
 | MangaDex (TachiRust) | Indonesia | MIXED | https://mangadex.org |
+| MangaDex (TachiRust) | All | MIXED | https://mangadex.org |
 | Mangapoi | Indonesia | NSFW | https://mangapoi.io |
 | Mangasusu | Indonesia | NSFW | https://mangasusuku.com |
 | Manhwa List | Indonesia | SAFE | https://m1.manhwalist.my.id |

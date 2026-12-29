@@ -1,0 +1,17 @@
+{
+  "name": "MangaDex (TachiRust)",
+  "slug": "mangadex",
+  "pkg": "eu.kanade.tachiyomi.extension.all.mangadextr",
+  "lang": "all",
+  "versionCode": 1,
+  "libVersion": "1.6",
+  "contentWarning": "MIXED",
+  "sources": [
+    {
+      "name": "MangaDex (TachiRust)",
+      "lang": "all",
+      "baseUrl": "https://mangadex.org",
+      "versionId": 1
+    }
+  ]
+}
