@@ -103,6 +103,7 @@ class Ikiru : HttpSource() {
                 is TypeFilter -> if (filter.value.isNotBlank()) {
                     extraParams += "&type=${filter.value}"
                 }
+                else -> Unit
             }
             if (filter is GenreGroup) {
                 filter.state.forEach { g ->
@@ -114,7 +115,8 @@ class Ikiru : HttpSource() {
                 }
             }
         }
-        val genre = included.joinToString(",")
+        val extraGenres = included.drop(1)
+        val genre = (listOfNotNull(included.firstOrNull()) + extraGenres).joinToString(",")
         val template = when {
             genre.isNotBlank() && GENRE_URL.isNotBlank() -> GENRE_URL
             query.isNotBlank() -> SEARCH_URL

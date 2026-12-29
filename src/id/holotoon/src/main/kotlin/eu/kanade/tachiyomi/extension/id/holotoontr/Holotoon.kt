@@ -156,6 +156,7 @@ class Holotoon : HttpSource() {
                 is TypeFilter -> if (filter.value.isNotBlank()) {
                     extraParams += "&type=${filter.value}"
                 }
+                else -> Unit
             }
             if (filter is GenreGroup) {
                 filter.state.forEach { g ->

@@ -76,6 +76,7 @@ class ManhwaLandMom : HttpSource() {
                 is SortFilter -> if (filter.value.isNotBlank()) sort = filter.value
                 is StatusFilter -> status = filter.value
                 is TypeFilter -> type = filter.value
+            else -> Unit
             }
             if (filter is GenreGroup) {
                 filter.state.forEach { genre ->

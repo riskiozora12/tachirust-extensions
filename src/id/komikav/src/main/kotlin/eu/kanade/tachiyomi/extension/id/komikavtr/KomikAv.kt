@@ -102,6 +102,7 @@ class KomikAv : HttpSource() {
                     ?.let { genre = it.slug }
                 is SortFilter -> sort = filter.value
                 is TypeFilter -> type = filter.value
+                else -> Unit
             }
         }
         val template = when {

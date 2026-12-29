@@ -102,6 +102,7 @@ class Hwago : HttpSource() {
                 is TypeFilter -> if (filter.value.isNotBlank()) {
                     extraParams += "&type=${filter.value}"
                 }
+                else -> Unit
             }
             if (filter is GenreGroup) {
                 genre = filter.state

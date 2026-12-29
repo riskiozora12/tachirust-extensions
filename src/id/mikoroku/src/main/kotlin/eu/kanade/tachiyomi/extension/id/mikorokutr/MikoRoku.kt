@@ -92,6 +92,7 @@ class MikoRoku : HttpSource() {
                 is SortFilter -> sort = filter.value
                 is StatusFilter -> status = filter.value
                 is TypeFilter -> type = filter.value
+            else -> Unit
             }
             if (filter is GenreGroup) {
                 filter.state.forEach { genre ->
