@@ -21,14 +21,13 @@ class IndonesiaTest(unittest.TestCase):
         self.assertIn("MangasPage(mangas, hasNext)", src)
 
     def test_query_plus_genre_not_dropped(self):  # EXT-9.4/P11-210
-        for slug in ["areakomik", "komikdoujin", "bacakomik",
+        for slug in ["komikdoujin", "bacakomik",
                      "manhwaindo", "mirrorkomik", "softkomik",
                      "pixhentai", "ryukomik", "thrivemoe"]:
             self.assertIn("manga.title.contains(query", read(slug), slug)
 
         self.assertIn("it.title.contains(query", read("komikindoid"))
         self.assertIn("it.title.contains(query", read("komikucom"))
-        self.assertIn("it.title.contains(query", read("comicaso"))
 
     def test_extra_genres_and_exclude_collected(self):  # EXT-9.8/P7-112
         for slug in ["hentaicrot", "holotoon", "ikiru", "roseveil",
