@@ -37,7 +37,6 @@ https://raw.githubusercontent.com/riskiozora12/tachirust-extensions/repo/index.m
 |---|---|---|---|
 | MangaDex (TachiRust) | English | MIXED | https://mangadex.org |
 | APKOMIK | Indonesia | SAFE | https://01.apkomik.com |
-| Aarlas | Indonesia | MIXED | https://www.arlas.online |
 | CrotPedia | Indonesia | NSFW | https://crotpedia.net |
 | Dojing.net | Indonesia | NSFW | https://dojing.net |
 | Kanzenin | Indonesia | NSFW | https://kanzenin.info |
