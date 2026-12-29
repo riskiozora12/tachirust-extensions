@@ -514,7 +514,7 @@ abstract class GenericEnSource(
     private fun mainGridElements(elements: List<Element>): List<Element> {
         val main = elements.filterNot { isInWidget(it) }
         return if (main.isNotEmpty() &&
-            (main.size >= 3 || main.size * 2 >= elements.size)
+            main.size * 2 >= elements.size
         ) main else elements
     }
 

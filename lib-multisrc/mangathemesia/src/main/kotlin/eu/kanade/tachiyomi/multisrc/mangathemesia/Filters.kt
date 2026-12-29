@@ -28,9 +28,9 @@ internal class GenreGroup(genres: List<Pair<String, String>>) :
 
 internal class StatusFilter : Filter.Select<String>(
     "Status",
-    arrayOf("Semua", "Ongoing", "Completed", "Hiatus"),
+    arrayOf("Semua", "Ongoing", "Completed", "Hiatus", "Cancelled", "Dropped"),
 ) {
-    val value: String get() = arrayOf("", "ongoing", "completed", "hiatus")[state]
+    val value: String get() = arrayOf("", "ongoing", "completed", "hiatus", "cancelled", "dropped")[state]
 }
 
 internal class TypeFilter : Filter.Select<String>(
@@ -97,6 +97,20 @@ internal val GENRES: List<Pair<String, String>> = listOf(
     "Wuxia" to "wuxia",
     "Yaoi" to "yaoi",
     "Yuri" to "yuri",
+    "Academy" to "academy",
+    "Apocalypse" to "apocalypse",
+    "Cultivation" to "cultivation",
+    "Dungeon" to "dungeon",
+    "Full Color" to "full-color",
+    "Hentai" to "hentai",
+    "Martial Art" to "martial-art",
+    "Netorare" to "netorare",
+    "NTR" to "ntr",
+    "Office Worker" to "office-worker",
+    "Returner" to "returner",
+    "School" to "school",
+    "System" to "system",
+    "Tower" to "tower",
 )
 
 internal fun mangaThemesiaFilters(): FilterList = FilterList(

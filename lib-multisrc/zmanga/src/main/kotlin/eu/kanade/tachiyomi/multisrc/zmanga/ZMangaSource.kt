@@ -86,18 +86,52 @@ abstract class ZMangaSource(
 
     private fun imageUrl(img: Element?): String? {
         if (img == null) return null
+        // P14-709: srcset widest + placeholder/flag/icon filenames are
+        // not covers.
+        for (attr in listOf("data-srcset", "srcset")) {
+            val v = img.attr(attr)
+            if (v.isNotBlank()) {
+                val best = v.split(',').mapNotNull { part ->
+                    val bits = part.trim().split(Regex("\\s+"))
+                    val u = bits.firstOrNull()?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                    u to (bits.getOrNull(1)?.removeSuffix("w")?.toDoubleOrNull() ?: 0.0)
+                }.maxByOrNull { it.second }?.first
+                if (best != null && !isPlaceholderImage(best)) {
+                    return when {
+                        best.startsWith("http") -> best
+                        best.startsWith("//") -> "https:$best"
+                        best.startsWith("/") -> abs(best)
+                        else -> img.absUrl("src").substringBeforeLast('/', "") + "/" + best
+                    }
+                }
+            }
+        }
         for (attr in listOf("data-lazy-src", "data-src", "data-original", "src")) {
             val value = img.attr(attr)
-            if (value.isNotBlank() && !value.startsWith("data:")) {
+            if (value.isNotBlank() && !value.startsWith("data:") &&
+                !isPlaceholderImage(value)
+            ) {
                 return img.absUrl(attr).ifBlank { value }
             }
         }
         return null
     }
 
+    private fun isPlaceholderImage(url: String): Boolean {
+        val file = url.substringBefore('?').substringAfterLast('/').lowercase()
+        return listOf("placeholder", "flag", "icon", "avatar", "logo", "blank", "no-image", "noimage")
+            .any { it in file }
+    }
+
+    private fun coverUrl(card: Element): String? =
+        card.select("img").firstNotNullOfOrNull { imageUrl(it) }
+
     // ---- Listing ---------------------------------------------------------
 
     private fun parseCards(doc: Document): List<SManga> {
+        // ZM-1: largest candidate wins, not first non-empty (a small
+        // rail must not beat the main grid).
+        val candidates = mutableListOf<List<SManga>>()
         for (selector in listOf(".flexbox2-item", ".flexbox4-item", ".flexbox3-item", ".flexbox-item")) {
             val cards = doc.select(selector)
             if (cards.isEmpty()) continue
@@ -115,16 +149,18 @@ abstract class ZMangaSource(
                 if (!seen.add(path)) return@mapNotNull null
                 SManga.create().apply {
                     url = path
-                    this.title = title.trim()
-                    thumbnail_url = imageUrl(card.selectFirst("img"))
+                    this.title = title.trim().lines().firstOrNull()?.trim()
+                        ?.replace(Regex("(?i)\\s+(chapter|bab)\\s*[0-9.]+$"), "")
+                        ?.trim().orEmpty()
+                    thumbnail_url = coverUrl(card)
                     genre = card.select(".genres a").joinToString { it.text() }
                         .takeIf { it.isNotBlank() }
                     initialized = false
                 }
             }
-            if (mangas.isNotEmpty()) return mangas
+            if (mangas.isNotEmpty()) candidates += mangas
         }
-        return emptyList()
+        return candidates.maxByOrNull { it.size } ?: emptyList()
     }
 
     private fun hasNextPage(doc: Document, page: Int): Boolean {
@@ -153,12 +189,16 @@ abstract class ZMangaSource(
     override suspend fun getPopularManga(page: Int): MangasPage {
         val result = runCatching { listing(advancedSearchUrl(page, "popular"), page) }.getOrNull()
         if (result != null && result.mangas.isNotEmpty()) return result
+        // P11-202: an empty advanced-search page >1 is the end, not a
+        // reason to fall back to homepage page N (wrong order/dupes).
+        if (result != null && page > 1) return MangasPage(emptyList(), false)
         return listing(if (page > 1) abs("/page/$page/") else abs("/"), page)
     }
 
     override suspend fun getLatestUpdates(page: Int): MangasPage {
         val result = runCatching { listing(advancedSearchUrl(page, "latest"), page) }.getOrNull()
         if (result != null && result.mangas.isNotEmpty()) return result
+        if (result != null && page > 1) return MangasPage(emptyList(), false)
         return listing(if (page > 1) abs("/page/$page/") else abs("/"), page)
     }
 
@@ -180,7 +220,7 @@ abstract class ZMangaSource(
                 val result = runCatching { listing(abs(path), page) }.getOrNull()
                 if (result != null && result.mangas.isNotEmpty()) return result
             }
-            throw IOException("$name: arsip genre ${genre.first} kosong/tidak ditemukan")
+            return MangasPage(emptyList(), false) // P11-202: end of archive is not an error
         }
         val result = runCatching {
             listing(advancedSearchUrl(page, "latest", query, genre?.second), page)
@@ -203,10 +243,8 @@ abstract class ZMangaSource(
         if (!fetchDetails && !fetchChapters) return SMangaUpdate(manga, chapters)
         val doc = getDocument(getMangaUrl(manga))
         val updated = if (fetchDetails) parseDetails(manga, doc) else manga
+        // 0 chapters keeps details instead of failing the update.
         val chapterList = if (fetchChapters) parseChapters(doc) else chapters
-        if (fetchChapters && chapterList.isEmpty()) {
-            throw IOException("$name: daftar chapter kosong di ${getMangaUrl(manga)}")
-        }
         return SMangaUpdate(updated, chapterList)
     }
 
@@ -238,6 +276,8 @@ abstract class ZMangaSource(
             this.author = author
             genre = genres.distinct().joinToString().takeIf { it.isNotBlank() }
             status = when {
+                statusText.contains("Belum Tamat", true) ||
+                    statusText.contains("Pending", true) -> SManga.ONGOING
                 statusText.contains("Ongoing", true) -> SManga.ONGOING
                 statusText.contains("Completed", true) || statusText.contains("Tamat", true) -> SManga.COMPLETED
                 statusText.contains("Hiatus", true) -> SManga.ON_HIATUS
@@ -249,18 +289,20 @@ abstract class ZMangaSource(
     }
 
     private fun parseChapters(doc: Document): List<SChapter> {
-        val classic = doc.select(".flexch-infoz a[href]")
-        if (classic.isNotEmpty()) {
-            return classic.map { a ->
-                val date = a.selectFirst(".date")?.text()?.trim().orEmpty()
-                chapter(a, a.text().replace(date, "").trim(), date)
-            }
+        // ZM-1/DD-1: merge both layouts and dedupe by URL instead of
+        // first-non-empty (mobile+desktop lists duplicated chapters).
+        val classic = doc.select(".flexch-infoz a[href]").map { a ->
+            val date = a.selectFirst(".date")?.text()?.trim().orEmpty()
+            chapter(a, a.text().replace(date, "").trim(), date)
         }
-        return doc.select(".series-chapters li a[href]").map { a ->
+        val series = doc.select(".series-chapters li a[href]").map { a ->
             val date = a.selectFirst(".series-chapter-date")?.text()?.trim().orEmpty()
             val name = a.selectFirst("strong")?.text()?.trim()
                 ?: a.text().replace(date, "").trim()
             chapter(a, name, date)
+        }
+        return (classic + series).distinctBy {
+            it.url.substringBefore('?').trimEnd('/').lowercase()
         }
     }
 
@@ -268,13 +310,31 @@ abstract class ZMangaSource(
         SChapter.create().apply {
             url = toPath(link.absUrl("href").ifBlank { link.attr("href") })
             this.name = name.ifBlank { link.attr("title") }.ifBlank { "Chapter" }
-            chapter_number = Regex("""(?i)(?:chapter|ch\.?|episode)\s*([0-9]+(?:\.[0-9]+)?)""")
+            chapter_number = Regex("""(?i)(?:chapter|ch\.?|episode|bab)\s*([0-9]+(?:\.[0-9]+)?)""")
                 .find(this.name)?.groupValues?.get(1)?.toFloatOrNull() ?: -1f
             date_upload = parseDate(date)
         }
 
     private fun parseDate(text: String): Long {
         if (text.isBlank()) return 0L
+        val lower = text.lowercase()
+        val now = System.currentTimeMillis()
+        if ("baru saja" in lower || "just now" in lower) return now - now % 86_400_000L
+        Regex("(\\d+)\\s*(detik|menit|jam|hari|minggu|bulan|tahun|seconds?|minutes?|hours?|days?|weeks?|months?|years?)")
+            .find(lower)?.let { m ->
+                val amount = m.groupValues[1].toLongOrNull() ?: return@let
+                val unit = when (m.groupValues[2]) {
+                    "detik", "second", "seconds" -> 1_000L
+                    "menit", "minute", "minutes" -> 60_000L
+                    "jam", "hour", "hours" -> 3_600_000L
+                    "hari", "day", "days" -> 86_400_000L
+                    "minggu", "week", "weeks" -> 7 * 86_400_000L
+                    "bulan", "month", "months" -> 30 * 86_400_000L
+                    else -> 365 * 86_400_000L
+                }
+                val t = now - amount * unit
+                return if (unit >= 86_400_000L) t - t % 86_400_000L else t - t % 3_600_000L
+            }
         var normalized = text
         for ((id, en) in ID_MONTHS) {
             normalized = normalized.replace(id, en, ignoreCase = true)
@@ -296,18 +356,20 @@ abstract class ZMangaSource(
             ".reader-area img", ".entry-content img", "article img",
             "main p img", ".content p img",
         )
-        for (selector in selectors) {
-            val images = doc.select(selector)
+        // P14-706: largest selector candidate wins.
+        val best = selectors.map { selector ->
+            doc.select(selector)
                 .filter { it.parent()?.tagName() != "noscript" }
                 .mapNotNull { imageUrl(it) }
                 .filter {
                     !it.startsWith("data:") && "gravatar" !in it && "histats" !in it &&
-                        "logo" !in it.lowercase() && "/ads/" !in it
+                        "logo" !in it.substringBefore('?').substringAfterLast('/').lowercase() &&
+                        "/ads/" !in it
                 }
-                .distinct()
-            if (images.isNotEmpty()) {
-                return images.mapIndexed { i, imageUrl -> Page(i, url, imageUrl) }
-            }
+                .let { list -> list.filterIndexed { i, u -> i == 0 || list[i - 1] != u } }
+        }.filter { it.isNotEmpty() }.maxByOrNull { it.size }
+        if (best != null) {
+            return best.mapIndexed { i, imageUrl -> Page(i, url, imageUrl) }
         }
         throw IOException("$name: tidak ada gambar halaman di $url")
     }
@@ -336,7 +398,8 @@ abstract class ZMangaSource(
             "Slice of Life" to "slice-of-life", "Sports" to "sports",
             "Super Power" to "super-power", "Supernatural" to "supernatural",
             "Thriller" to "thriller", "Tragedy" to "tragedy", "Vampire" to "vampire",
-            "Yuri" to "yuri",
+            "Yuri" to "yuri", "Adult" to "adult", "Doujinshi" to "doujinshi",
+            "Hentai" to "hentai", "Smut" to "smut",
         )
         val ID_MONTHS = listOf(
             "Januari" to "January", "Februari" to "February", "Maret" to "March",

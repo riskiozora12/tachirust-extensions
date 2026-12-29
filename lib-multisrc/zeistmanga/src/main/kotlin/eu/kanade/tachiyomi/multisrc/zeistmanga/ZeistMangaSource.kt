@@ -96,7 +96,7 @@ abstract class ZeistMangaSource(
         page: Int = 1,
         perPage: Int = PAGE_SIZE,
         orderBy: String? = null,
-    ): Pair<List<Entry>, Int> {
+    ): Triple<List<Entry>, Int, Int> {
         val path = buildString {
             append(baseUrl.trimEnd('/')).append("/feeds/posts/default")
             if (labels.isNotEmpty()) {
@@ -144,7 +144,7 @@ abstract class ZeistMangaSource(
                 published = e.optJSONObject("published")?.optText("\$t").orEmpty(),
             )
         }
-        return out to total
+        return Triple(out, total, entries.length())
     }
 
     private fun encodeLabel(label: String): String =
@@ -159,7 +159,7 @@ abstract class ZeistMangaSource(
         url = e.path
         title = e.title
         thumbnail_url = e.cover
-        genre = e.cats.filter { it in GENRES }.joinToString().takeIf { it.isNotBlank() }
+        genre = e.cats.mapNotNull { GENRE_BY_LOWER[it.trim().lowercase()] }.distinct().joinToString().takeIf { it.isNotBlank() }
         status = statusFrom(e.cats.firstOrNull { it in STATUSES })
         initialized = false
     }
@@ -176,14 +176,19 @@ abstract class ZeistMangaSource(
     // latest = series posts ordered by last update (chapter activity
     // bumps the series post on these themes).
     override suspend fun getPopularManga(page: Int): MangasPage {
-        val (entries, total) = feed(labels = listOf("Series"), page = page)
-        return MangasPage(entries.map(::entryToManga), page * PAGE_SIZE < total)
+        val (entries, total, raw) = feed(labels = listOf("Series"), page = page)
+        return MangasPage(entries.map(::entryToManga), hasNext(page, total, raw))
     }
 
     override suspend fun getLatestUpdates(page: Int): MangasPage {
-        val (entries, total) = feed(labels = listOf("Series"), page = page, orderBy = "updated")
-        return MangasPage(entries.map(::entryToManga), page * PAGE_SIZE < total)
+        val (entries, total, raw) = feed(labels = listOf("Series"), page = page, orderBy = "updated")
+        return MangasPage(entries.map(::entryToManga), hasNext(page, total, raw))
     }
+
+    // Z-2: totalResults missing (=0) must not end paging at page 1;
+    // a full raw page implies more.
+    private fun hasNext(page: Int, total: Int, raw: Int): Boolean =
+        if (total > 0) page * PAGE_SIZE < total else raw >= PAGE_SIZE
 
     override fun getFilterList(): FilterList = FilterList(GenreFilter())
 
@@ -196,20 +201,23 @@ abstract class ZeistMangaSource(
         val genre = filters.filterIsInstance<GenreFilter>().firstOrNull()
             ?.let { GENRE_LIST.getOrNull(it.state - 1) }
         return if (query.isBlank()) {
-            // Genre label sits on series posts; keep only Series entries
-            // in case a site also labels chapter posts with the genre.
-            val (entries, total) = feed(labels = listOf(genre ?: "Series"), page = page)
+            // Z-1: /-/Genre/Series is a server-side AND, so paging and
+            // total count series only (filtering after paging used to
+            // return short pages and stop early).
+            val labels = if (genre == null) listOf("Series") else listOf(genre, "Series")
+            val (entries, total, raw) = feed(labels = labels, page = page)
             val series = entries.filter { "Series" in it.cats }
-            MangasPage(series.map(::entryToManga), page * PAGE_SIZE < total)
+            MangasPage(series.map(::entryToManga), hasNext(page, total, raw))
         } else {
             val q = buildString {
                 append("label:Series ")
-                if (genre != null) append("label:").append(genre).append(' ')
+                if (genre != null) append("label:\"").append(genre).append("\" ")
                 append(query.trim())
             }
-            val (entries, _) = feed(query = q, page = page)
-            // Blogger search totals are unreliable; a full page implies more.
-            MangasPage(entries.map(::entryToManga), entries.size >= PAGE_SIZE)
+            val (entries, _, raw) = feed(query = q, page = page)
+            // P14-708: entries without an alternate link are dropped
+            // before counting, so hasNext uses the raw feed count.
+            MangasPage(entries.map(::entryToManga), raw >= PAGE_SIZE)
         }
     }
 
@@ -256,9 +264,8 @@ abstract class ZeistMangaSource(
                 ?: doc.selectFirst("meta[property=og:description]")?.attr("content")
             author = rows["Author"]?.takeIf { it.isNotBlank() && it != "?" }
             artist = rows["Artist"]?.takeIf { it.isNotBlank() && it != "?" }
-            val genres = labels.filter { it in GENRES }
-            genre = (genres + listOfNotNull(rows["Type"]?.takeIf { it.isNotBlank() }))
-                .distinct().joinToString().takeIf { it.isNotBlank() } ?: manga.genre
+            val genres = labels.mapNotNull { GENRE_BY_LOWER[it.trim().lowercase()] }
+            genre = genres.distinct().joinToString().takeIf { it.isNotBlank() } ?: manga.genre
             status = statusFrom(rows["Status"]?.takeIf { it.isNotBlank() }
                 ?: labels.firstOrNull { it in STATUSES })
                 .takeIf { it != SManga.UNKNOWN } ?: manga.status
@@ -269,16 +276,22 @@ abstract class ZeistMangaSource(
     /** Series-title label: from #myUL feed script, else feed categories. */
     private suspend fun chapterLabel(manga: SManga, doc: Document): String {
         doc.selectFirst("#myUL script[src]")?.attr("src")?.let { src ->
-            Regex("""/feeds/posts/default/-/([^?]+)""").find(src)?.groupValues?.get(1)?.let {
-                return runCatching { URLDecoder.decode(it, "UTF-8") }.getOrDefault(it)
+            Regex("""/feeds/posts/default/-/([^?]+)""").find(src)?.groupValues?.get(1)?.let { raw ->
+                // D14-703: /-/A/B carries two labels; the series-title
+                // label is the one that is not a known category.
+                val parts = raw.split('/').map {
+                    runCatching { URLDecoder.decode(it, "UTF-8") }.getOrDefault(it)
+                }.filter { it.isNotBlank() }
+                return parts.lastOrNull { it !in KNOWN_CATS } ?: parts.lastOrNull()
+                    ?: return@let
             }
         }
         // Find this detail post in the Series feed and read its categories.
         val words = manga.title.split(Regex("""\s+""")).take(6).joinToString(" ")
         if (words.isNotBlank()) {
-            val (entries, _) = runCatching {
+            val (entries, _, _) = runCatching {
                 feed(query = "label:Series $words", perPage = 10)
-            }.getOrDefault(emptyList<Entry>() to 0)
+            }.getOrDefault(Triple(emptyList<Entry>(), 0, 0))
             val match = entries.firstOrNull { it.path == manga.url }
                 ?: entries.firstOrNull { it.title.equals(manga.title, ignoreCase = true) }
             match?.let { labelFromCats(it.cats, manga.title)?.let { label -> return label } }
@@ -305,10 +318,12 @@ abstract class ZeistMangaSource(
         val all = mutableListOf<Entry>()
         var page = 1
         while (page <= MAX_FEED_PAGES) {
-            val (entries, total) = feed(labels = listOf(label), page = page, perPage = FEED_PAGE_SIZE)
+            val (entries, total, raw) = feed(labels = listOf(label), page = page, perPage = FEED_PAGE_SIZE)
             if (entries.isEmpty()) break
             all += entries
-            if (page * FEED_PAGE_SIZE >= total) break
+            // Z-2: missing total must not stop at 150 chapters.
+            if (total > 0 && page * FEED_PAGE_SIZE >= total) break
+            if (raw < FEED_PAGE_SIZE) break
             page++
         }
         var chapters = all.filter { "Chapter" in it.cats && "Series" !in it.cats }
@@ -316,11 +331,11 @@ abstract class ZeistMangaSource(
         if (chapters.isEmpty()) {
             throw IOException("$name: daftar chapter kosong untuk label \"$label\" (${getMangaUrl(manga)})")
         }
-        return chapters.map { e ->
+        return chapters.distinctBy { it.path }.map { e ->
             SChapter.create().apply {
                 url = e.path
                 name = e.title.ifBlank { "Chapter" }
-                chapter_number = Regex("""(?i)(?:chapter|ch\.?|episode)\s*([0-9]+(?:\.[0-9]+)?)""")
+                chapter_number = Regex("""(?i)(?:chapter|ch\.?|episode|bab)\s*([0-9]+(?:\.[0-9]+)?)""")
                     .find(e.title)?.groupValues?.get(1)?.toFloatOrNull() ?: -1f
                 date_upload = parseFeedDate(e.published)
             }
@@ -344,11 +359,12 @@ abstract class ZeistMangaSource(
         val html = getString(url)
         val doc = Jsoup.parse(html, url)
         val selectors = listOf(".post-body img", ".separator img", "article img", "#Blog1 img")
-        for (selector in selectors) {
-            val images = extractImages(doc.select(selector))
-            if (images.isNotEmpty()) {
-                return images.mapIndexed { i, imageUrl -> Page(i, url, imageUrl) }
-            }
+        // P14-706: largest candidate wins; a 1-image promo container
+        // must not beat the real reader set.
+        val best = selectors.map { extractImages(doc.select(it)) }
+            .filter { it.isNotEmpty() }.maxByOrNull { it.size }
+        if (best != null && best.size >= 3) {
+            return best.mapIndexed { i, imageUrl -> Page(i, url, imageUrl) }
         }
         // ReYume (27 Dec 2026): page images live inside a hidden
         // <textarea id="zeist-raw-data"> as raw HTML text, so Jsoup never
@@ -362,23 +378,45 @@ abstract class ZeistMangaSource(
         val rawBlocks = doc.select("textarea")
             .map { area -> area.textNodes().joinToString("") { it.wholeText } }
             .filter { "<img" in it }
-        for (block in rawBlocks) {
-            val images = extractImages(Jsoup.parseBodyFragment(block, url).select("img"))
-            if (images.isNotEmpty()) {
-                return images.mapIndexed { i, imageUrl -> Page(i, url, imageUrl) }
-            }
+        val rawBest = rawBlocks.map {
+            extractImages(Jsoup.parseBodyFragment(it, url).select("img"))
+        }.filter { it.isNotEmpty() }.maxByOrNull { it.size }
+        val winner = listOfNotNull(best, rawBest).maxByOrNull { it.size }
+        if (winner != null) {
+            return winner.mapIndexed { i, imageUrl -> Page(i, url, imageUrl) }
         }
         throw IOException("$name: tidak ada gambar halaman di $url")
     }
 
     private fun extractImages(imgs: Iterable<org.jsoup.nodes.Element>): List<String> =
         imgs.mapNotNull { img ->
-            listOf("data-src", "data-original", "src")
-                .firstNotNullOfOrNull { attr -> img.attr(attr).takeIf { it.isNotBlank() } }
-                ?.let { if (it.startsWith("http")) it else img.absUrl("src").ifBlank { it } }
+            // P14-707: resolve the attribute actually read (a relative
+            // data-src used to resolve via absUrl("src")), and read
+            // srcset widest entry.
+            val srcset = listOf("data-srcset", "srcset").firstNotNullOfOrNull { attr ->
+                val v = img.attr(attr)
+                if (v.isBlank()) null else v.split(',').mapNotNull { part ->
+                    val bits = part.trim().split(Regex("\\s+"))
+                    val u = bits.firstOrNull()?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                    u to (bits.getOrNull(1)?.removeSuffix("w")?.toDoubleOrNull() ?: 0.0)
+                }.maxByOrNull { it.second }?.first?.let { u ->
+                    when {
+                        u.startsWith("http") -> u
+                        u.startsWith("//") -> "https:$u"
+                        u.startsWith("/") -> baseUrl.trimEnd('/') + u
+                        else -> img.absUrl("src").substringBeforeLast('/', "") + "/" + u
+                    }
+                }
+            }
+            srcset ?: listOf("data-src", "data-original", "src")
+                .firstNotNullOfOrNull { attr ->
+                    img.attr(attr).takeIf { it.isNotBlank() && !it.startsWith("data:") }
+                        ?.let { img.absUrl(attr).ifBlank { it } }
+                }
         }.filter {
-            !it.startsWith("data:") && "gravatar" !in it && "logo" !in it.lowercase()
-        }.distinct()
+            !it.startsWith("data:") && "gravatar" !in it &&
+                "logo" !in it.substringBefore('?').substringAfterLast('/').lowercase()
+        }.let { list -> list.filterIndexed { i, u -> i == 0 || list[i - 1] != u } }
 
     override fun getMangaUrl(manga: SManga): String =
         if (manga.url.startsWith("http")) manga.url else baseUrl.trimEnd('/') + manga.url
@@ -389,7 +427,7 @@ abstract class ZeistMangaSource(
     private companion object {
         const val PAGE_SIZE = 20
         const val FEED_PAGE_SIZE = 150
-        const val MAX_FEED_PAGES = 20
+        const val MAX_FEED_PAGES = 40
 
         val GENRE_LIST = listOf(
             "Action", "Adventure", "Animals", "Comedy", "Demons", "Drama", "Ecchi",
@@ -399,9 +437,12 @@ abstract class ZeistMangaSource(
             "Psychological", "Reincarnation", "Romance", "School Life", "Sci-Fi",
             "Seinen", "Shoujo", "Shoujo Ai", "Shounen", "Shounen Ai", "Slice of Life",
             "Sports", "Super Power", "Supernatural", "System", "Thriller", "Tragedy",
-            "Vampire", "Yuri",
+            "Vampire", "Yuri", "Adult", "Doujinshi", "Hentai", "Smut",
         )
-        val GENRES = GENRE_LIST.toSet() + setOf("Martial Art", "School", "Webtoon", "Doujinshi", "Adult")
+        val GENRES = GENRE_LIST.toSet() + setOf("Martial Art", "School", "Webtoon", "Doujinshi", "Adult", "Hentai", "Smut")
+        // P7-109: label casing varies per site; match case-insensitively
+        // and emit the canonical spelling.
+        val GENRE_BY_LOWER = GENRES.associateBy { it.lowercase() }
         val STATUSES = setOf("Ongoing", "Completed", "End", "Hiatus", "Dropped", "Tamat")
         val KNOWN_CATS = GENRES + STATUSES + setOf(
             "Series", "Project", "Update", "Chapter", "Manga", "Manhwa", "Manhua",

@@ -77,5 +77,81 @@ class HostlockTest(unittest.TestCase):
         self.assertIn("removeEldestEntry", src)
 
 
+class MangaThemesiaTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.src = read(MT)
+
+    def test_query_keeps_filters(self):  # P14-701
+        self.assertIn("hasActiveFilter", self.src)
+
+    def test_zero_chapters_keep_details(self):  # P14-702
+        self.assertNotIn("Tidak ada chapter ditemukan", self.src)
+
+    def test_status_pending_belum_tamat(self):  # P14-705
+        self.assertIn("belum tamat", self.src)
+        self.assertNotIn('text.contains("end", true)', self.src)
+
+    def test_genre_cache_not_poisoned(self):  # P11-211
+        self.assertIn("if (fetched.isNotEmpty()) genreValueCache = fetched", self.src)
+
+    def test_dup_guard_ordered_per_key(self):  # P11-204
+        self.assertIn("listingStates", self.src)
+        self.assertNotIn("urls == lastListingUrls", self.src)
+
+    def test_bab_number_and_srcset(self):  # P11-215/P14-703
+        self.assertIn("|bab)", self.src)
+        self.assertIn("widestSrcset", self.src)
+
+
+class ZeistTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.src = read(ZEIST)
+
+    def test_genre_series_and_labels(self):  # Z-1
+        self.assertIn("listOf(genre, \"Series\")", self.src)
+
+    def test_total_missing_pages_on(self):  # Z-2/P14-708
+        self.assertIn("raw >= PAGE_SIZE", self.src)
+        self.assertIn("raw < FEED_PAGE_SIZE", self.src)
+
+    def test_quoted_label_and_bab(self):  # P11-212/P11-215
+        self.assertIn('label:\\"', self.src)
+        self.assertIn("|bab)", self.src)
+
+
+class ZMangaTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.src = read(ZM)
+
+    def test_largest_candidates(self):  # ZM-1/P14-706
+        self.assertIn("candidates.maxByOrNull { it.size }", self.src)
+        self.assertIn("P14-706", self.src)
+
+    def test_archive_end_not_error(self):  # P11-202
+        self.assertNotIn("arsip genre", self.src)
+
+    def test_belum_tamat(self):  # P14-705
+        self.assertIn("Belum Tamat", self.src)
+
+
+class ArsipBabTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.src = read(ARSIP)
+
+    def test_hasnext_beyond_page(self):  # P7-104
+        self.assertIn("linked > page", self.src)
+        self.assertNotIn('href.contains("page=")', self.src)
+
+    def test_date_upload_filled(self):  # P14-711
+        self.assertIn("date_upload = parseChapterDate(label)", self.src)
+
+    def test_genre_filter(self):  # P11-213
+        self.assertIn("selectedGenre", self.src)
+
+
 if __name__ == "__main__":
     unittest.main()

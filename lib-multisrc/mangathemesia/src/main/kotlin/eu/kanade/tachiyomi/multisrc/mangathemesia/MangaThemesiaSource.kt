@@ -121,6 +121,47 @@ abstract class MangaThemesiaSource(
         fetchMangaPage(browseUrl(page, order = "update"), page, emptyIsError = true)
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
+        val hasActiveFilter = filters.any { filter ->
+            when (filter) {
+                is StatusFilter -> filter.value.isNotBlank()
+                is TypeFilter -> filter.value.isNotBlank()
+                is GenreGroup -> filter.state.any { it.state != Filter.TriState.STATE_IGNORE }
+                else -> false
+            }
+        }
+        if (query.isNotBlank() && hasActiveFilter) {
+            // P14-701: query used to kill every filter. Browse keeps
+            // genre/status/type server-side; the query is then applied
+            // to titles client-side (WP search cannot combine them).
+            var order = "popular"; var status = ""; var type = ""
+            val included = mutableListOf<GenreFilter>()
+            val excludedSlugs = mutableSetOf<String>()
+            filters.forEach { filter ->
+                when (filter) {
+                    is OrderFilter -> order = filter.value
+                    is StatusFilter -> status = filter.value
+                    is TypeFilter -> type = filter.value
+                    is GenreGroup -> filter.state.forEach { genre ->
+                        when (genre.state) {
+                            Filter.TriState.STATE_INCLUDE -> included += genre
+                            Filter.TriState.STATE_EXCLUDE -> excludedSlugs += genre.slug
+                        }
+                    }
+                    else -> Unit
+                }
+            }
+            val tokens = query.lowercase(Locale.ROOT).split(Regex("\\s+")).filter { it.isNotBlank() }
+            val result = fetchMangaPage(
+                browseUrl(page, order, status, type, resolveGenreValues(included)),
+                page, emptyIsError = false, excludedSlugs = excludedSlugs,
+            )
+            return MangasPage(
+                result.mangas.filter { m ->
+                    tokens.all { it in m.title.lowercase(Locale.ROOT) }
+                },
+                result.hasNextPage,
+            )
+        }
         if (query.isNotBlank()) {
             // WordPress search ignores the browse filters; the theme's own
             // search form is /?s=<query>&post_type=manga.
@@ -196,18 +237,25 @@ abstract class MangaThemesiaSource(
         // widget titles polluted the head of a 30-title grid. The
         // earliest (most specific) candidate at least half the size
         // of the largest wins, same rule as GenericEnSource.
+        // P11-203: score by non-widget cards. A 13-card widget rail
+        // used to beat a 24-card grid under the half-size rule; a
+        // candidate whose cards mostly sit in widget containers now
+        // scores only its main-grid remainder.
         val candidates = CARD_SELECTORS.mapNotNull { selector ->
             val elements = doc.select(selector).filterNot { isInChrome(it) }
-            mainGridElements(elements)
-                .mapNotNull { parseListItem(it, excludedSlugs) }
-                .distinctBy { it.url }
-                .takeIf { it.isNotEmpty() }
+            val main = mainGridElements(elements)
+            val items = main.mapNotNull { parseListItem(it, excludedSlugs) }
+                .distinctBy { normalizeUrlKey(it.url) }
+            if (items.isEmpty()) null else items to elements.count { !isInWidget(it) }
         }
         val items = if (candidates.isEmpty()) {
             emptyList()
         } else {
-            val largest = candidates.maxOf { it.size }
-            candidates.first { it.size * 2 >= largest }
+            val bestScore = candidates.maxOf { it.second }
+            val largest = candidates.maxOf { it.first.size }
+            candidates.first {
+                it.second >= bestScore && it.first.size * 2 >= largest
+            }.first
         }
         if (items.isEmpty() && emptyIsError && page == 1) {
             throw IOException("Tidak ada judul ditemukan / no titles parsed (selector .bsx) — $url")
@@ -216,15 +264,19 @@ abstract class MangaThemesiaSource(
         // previous page means the list ended (MT-2 guard for the
         // lowered no-pagination threshold below).
         val listingKey = url.replace(PAGE_PARAM_REGEX, "")
-        val urls = items.map { it.url }.toSet()
-        if (page > 1 && items.isNotEmpty() && listingKey == lastListingKey &&
-            page == lastListingPage + 1 && urls == lastListingUrls
+        val urls = items.map { it.url }
+        val previous = synchronized(listingStates) { listingStates[listingKey] }
+        if (page > 1 && items.isNotEmpty() && previous != null &&
+            page == previous.first + 1 && urls == previous.second
         ) {
             return MangasPage(emptyList(), false)
         }
-        lastListingKey = listingKey
-        lastListingPage = page
-        lastListingUrls = urls
+        synchronized(listingStates) {
+            listingStates[listingKey] = page to urls
+            while (listingStates.size > 8) {
+                listingStates.remove(listingStates.keys.first())
+            }
+        }
         val hasNext = doc.selectFirst(
             ".pagination a.next, .pagination .next a, a.next.page-numbers, " +
                 ".hpage a.r, .pagination a:contains(Next), .pagination a:contains(Selanjutnya), " +
@@ -243,7 +295,7 @@ abstract class MangaThemesiaSource(
             // is caught by the duplicate guard above.
             (doc.selectFirst(".pagination, .hpage, .wp-pagenavi") == null &&
                 items.size >= 8)
-        return MangasPage(items, hasNext)
+        return MangasPage(items, items.isNotEmpty() && hasNext)
     }
 
     /** Header/nav/footer/sidebar chrome never holds the main grid. */
@@ -271,9 +323,11 @@ abstract class MangaThemesiaSource(
      */
     private fun mainGridElements(elements: List<Element>): List<Element> {
         val main = elements.filterNot { isInWidget(it) }
-        return if (main.isNotEmpty() &&
-            (main.size >= 3 || main.size * 2 >= elements.size)
-        ) main else elements
+        return if (main.isNotEmpty() && main.size * 2 >= elements.size) {
+            main
+        } else {
+            elements
+        }
     }
 
     /** True when a pagination link points past [page] (/page/N/, ?page=N). */
@@ -296,7 +350,7 @@ abstract class MangaThemesiaSource(
         if (href.isBlank()) return null
         if (excludedSlugs.isNotEmpty()) {
             // Client-side exclusion, only when the card exposes genres.
-            val itemGenres = element.select("a[href*=/genres/]").mapNotNull { a ->
+            val itemGenres = element.select("a[href*=/genres/], a[href*=/genre/]").mapNotNull { a ->
                 a.attr("href").trimEnd('/').substringAfterLast('/').lowercase(Locale.ROOT)
                     .takeIf { it.isNotBlank() }
             }.toSet()
@@ -325,8 +379,8 @@ abstract class MangaThemesiaSource(
             // data: placeholder (proven variant on MangaThemesia sites).
             img.attr("abs:data-cfsrc"),
             img.attr("abs:src"),
-            img.attr("srcset").split(",").firstOrNull()?.trim()?.substringBefore(" ")
-                ?.let { if (it.startsWith("http")) it else null },
+            widestSrcset(img.attr("srcset"), img),
+            widestSrcset(img.attr("data-srcset"), img),
         )
         return candidates.firstOrNull { candidate ->
             !candidate.isNullOrBlank() &&
@@ -335,6 +389,28 @@ abstract class MangaThemesiaSource(
                 "placeholder" !in candidate.lowercase(Locale.ROOT)
         }
     }
+
+    /** Widest srcset entry (P14-703), resolved against the document. */
+    private fun widestSrcset(srcset: String, img: Element): String? {
+        if (srcset.isBlank()) return null
+        val entries = Regex("([^,\\s]+)(?:\\s+(\\d+(?:\\.\\d+)?)[wx])?")
+            .findAll(srcset).mapNotNull { m ->
+                val url = m.groupValues[1].trim()
+                if (url.isBlank() || url.startsWith("data:")) null
+                else url to (m.groupValues[2].toDoubleOrNull() ?: 0.0)
+            }.toList()
+        val best = entries.maxByOrNull { it.second }?.first ?: return null
+        return when {
+            best.startsWith("http") -> best
+            best.startsWith("//") ->
+                (if (baseUrl.startsWith("https")) "https:" else "http:") + best
+            best.startsWith("/") -> baseUrl + best
+            else -> img.absUrl("src").substringBeforeLast('/', "") + "/" + best
+        }
+    }
+
+    private fun normalizeUrlKey(url: String): String =
+        url.substringBefore('?').trimEnd('/').lowercase(Locale.ROOT)
 
     private fun pathOf(href: String): String = runCatching {
         val uri = URI(href)
@@ -351,9 +427,11 @@ abstract class MangaThemesiaSource(
     // Last listing page seen (key = URL without its page parameter),
     // to stop paging when a site ignores page= and repeats page 1
     // (load-more themes). See fetchMangaPage.
-    @Volatile private var lastListingKey = ""
-    @Volatile private var lastListingPage = 0
-    @Volatile private var lastListingUrls: Set<String> = emptySet()
+    // Per-listing state (P11-204): one shared slot let Popular and
+    // Latest clobber each other; ordered URL equality means a page
+    // with the same set in a different order is not "the end".
+    private val listingStates =
+        linkedMapOf<String, Pair<Int, List<String>>>()
 
     @Volatile
     private var genreValueCache: Map<String, String>? = null
@@ -375,7 +453,9 @@ abstract class MangaThemesiaSource(
                     }
                 map
             }.getOrDefault(emptyMap())
-            genreValueCache = fetched
+            // P11-211: a failed/empty form fetch must not poison the
+            // cache for the process lifetime; retry next browse.
+            if (fetched.isNotEmpty()) genreValueCache = fetched
             fetched
         }
         // Fall back to the slug: correct on slug-valued sites, and on
@@ -452,12 +532,14 @@ abstract class MangaThemesiaSource(
             this.description = listOfNotNull(
                 description,
                 altTitles?.let { "Judul alternatif: $it" },
+                // P7-108: type/year are not genres; keep them visible
+                // in the description instead of polluting genre.
+                listOfNotNull(
+                    infoOf("tipe", "type")?.let { "Tipe: $it" },
+                    infoOf("terbitan", "released", "tahun")?.let { "Tahun: $it" },
+                ).joinToString(" • ").takeIf { it.isNotBlank() },
             ).joinToString("\n\n").takeIf { it.isNotBlank() }
-            // lib 1.6 genre is one string: fold type and year in.
-            genre = (genres + listOfNotNull(
-                infoOf("tipe", "type"),
-                infoOf("terbitan", "released", "tahun"),
-            )).distinct().joinToString().takeIf { it.isNotBlank() }
+            genre = genres.distinct().joinToString().takeIf { it.isNotBlank() }
             status = parseStatus(
                 infoOf("status")
                     ?: doc.selectFirst(".md-pill-st, .kh-status .status-text")?.text(),
@@ -466,16 +548,20 @@ abstract class MangaThemesiaSource(
         }
     }
 
-    private fun parseStatus(text: String?): Int = when {
-        text == null -> SManga.UNKNOWN
-        text.contains("ongoing", true) || text.contains("berjalan", true) ||
-            text.contains("on going", true) -> SManga.ONGOING
-        text.contains("completed", true) || text.contains("complete", true) ||
-            text.contains("tamat", true) || text.contains("selesai", true) ||
-            text.contains("end", true) -> SManga.COMPLETED
-        text.contains("hiatus", true) -> SManga.ON_HIATUS
-        text.contains("cancel", true) || text.contains("dropped", true) -> SManga.CANCELLED
-        else -> SManga.UNKNOWN
+    private fun parseStatus(text: String?): Int {
+        val t = text?.lowercase(Locale.ROOT)?.trim() ?: return SManga.UNKNOWN
+        return when {
+            // P14-705: "Belum Tamat"/"Pending" are not completed;
+            // substring "end" matched Pending.
+            "belum tamat" in t || "not yet" in t || "pending" in t -> SManga.ONGOING
+            "hiatus" in t -> SManga.ON_HIATUS
+            "cancel" in t || "dropped" in t || "dibatalkan" in t -> SManga.CANCELLED
+            "ongoing" in t || "berjalan" in t || "on going" in t -> SManga.ONGOING
+            "completed" in t || "complete" in t || "tamat" in t ||
+                "selesai" in t || Regex("\\bend(ed)?\\b").containsMatchIn(t) ->
+                SManga.COMPLETED
+            else -> SManga.UNKNOWN
+        }
     }
 
     private suspend fun parseChapters(doc: Document, mangaUrl: String): List<SChapter> {
@@ -501,7 +587,7 @@ abstract class MangaThemesiaSource(
                     ?: -1f
                 date_upload = dateText?.let { parseDate(it) } ?: 0L
             }
-        }.distinctBy { it.url }
+        }.distinctBy { normalizeUrlKey(it.url) }
         if (chapters.isNotEmpty()) return chapters
         // Empty-but-present container on a server-rendered site: series
         // posted before its first chapter (proven Manhwa List 27 Dec 2026,
@@ -509,16 +595,17 @@ abstract class MangaThemesiaSource(
         // empty #chapterlist ul). Returning empty keeps the details
         // (status/genre) instead of failing the whole update with a toast.
         val hasChapterContainer = doc.selectFirst("#chapterlist, .eplister, .clstyle") != null
-        if (emptyChapterListIsValid && hasChapterContainer) return emptyList()
+        // P14-702: a series with 0 chapters must not lose its details
+        // on every source, not only emptyChapterListIsValid ones.
+        if (hasChapterContainer) return emptyList()
         // Some variants (proven astralscans.site 27 Dec 2026) render no
         // chapter rows server-side; the theme loads them from
         // POST /wp-admin/admin-ajax.php action=get_chapters&id=<post_id>,
         // which returns <option value="chapter-url">Chapter N</option> rows.
-        val ajaxChapters = fetchAjaxChapters(doc, mangaUrl)
-        if (ajaxChapters.isEmpty()) {
-            throw IOException("Tidak ada chapter ditemukan / no chapters parsed (#chapterlist) — $mangaUrl")
-        }
-        return ajaxChapters
+        // No container and AJAX empty: return empty so details survive
+        // (P14-702); a genuinely broken parser shows 0 chapters
+        // instead of failing the whole update.
+        return fetchAjaxChapters(doc, mangaUrl)
     }
 
     private suspend fun fetchAjaxChapters(doc: Document, mangaUrl: String): List<SChapter> {
@@ -540,7 +627,7 @@ abstract class MangaThemesiaSource(
         return Jsoup.parse(html, baseUrl).select("option[value]").mapNotNull { option ->
             val href = option.absUrl("value").ifBlank { option.attr("value") }
             val name = option.text().trim()
-            if (href.isBlank() || name.isBlank() || !href.startsWith("http")) return@mapNotNull null
+            if (href.isBlank() || name.isBlank()) return@mapNotNull null // D14-702: relative option values resolve via absUrl
             SChapter.create().apply {
                 url = pathOf(href)
                 this.name = name
@@ -548,7 +635,7 @@ abstract class MangaThemesiaSource(
                     ?.toFloatOrNull() ?: -1f
                 date_upload = 0L
             }
-        }.distinctBy { it.url }
+        }.distinctBy { normalizeUrlKey(it.url) }
     }
 
     // ------------------------------------------------------------------
@@ -558,8 +645,11 @@ abstract class MangaThemesiaSource(
     override suspend fun getPageList(chapter: SChapter): List<Page> {
         val url = getChapterUrl(chapter)
         val doc = fetchDocument(url)
-        val images = tsReaderImages(doc)?.takeIf { it.isNotEmpty() }
-            ?: readerAreaImages(doc).ifEmpty { genericReaderImages(doc) }
+        val images = listOfNotNull(
+            tsReaderImages(doc)?.takeIf { it.isNotEmpty() },
+            readerAreaImages(doc).takeIf { it.isNotEmpty() },
+            genericReaderImages(doc).takeIf { it.isNotEmpty() },
+        ).maxByOrNull { it.size } ?: emptyList()
         if (images.isEmpty()) {
             // Some sites password-protect the newest chapter(s)
             // (ts_reader "protected":true, sources empty; proven noromax02.my.id).
@@ -607,23 +697,28 @@ abstract class MangaThemesiaSource(
                 }
             }
         }
+        var best: List<String>? = null
         for (text in texts) {
             val runIndex = text.indexOf("ts_reader.run(")
             if (runIndex >= 0) {
                 val jsonStart = text.indexOf('{', runIndex)
                 if (jsonStart >= 0) {
                     extractBalancedJson(text, jsonStart)?.let { jsonText ->
-                        parseTsReaderSources(jsonText)?.let { return it }
+                        parseTsReaderSources(jsonText)?.let {
+                            if (best == null || it.size > best!!.size) best = it
+                        }
                     }
                 }
             }
             // Direct "images":[...] / "imageUrls":[...] array, for scripts
             // that embed the list without the full ts_reader object.
             IMAGE_LIST_REGEX.findAll(text).forEach { match ->
-                parseImageArray(match.groupValues[1])?.let { return it }
+                parseImageArray(match.groupValues[1])?.let {
+                    if (best == null || it.size > best!!.size) best = it
+                }
             }
         }
-        return null
+        return best
     }
 
     /** Balanced-brace JSON object starting at [start], string-aware. */
@@ -655,16 +750,20 @@ abstract class MangaThemesiaSource(
 
     private fun parseTsReaderSources(jsonText: String): List<String>? = runCatching {
         val sources = JSONObject(jsonText).optJSONArray("sources") ?: return null
-        // First source with images (Server 1); later sources are mirrors.
+        // Largest source wins; a partial mirror must not beat the
+        // complete one (D14-702).
+        var best: List<String>? = null
         for (i in 0 until sources.length()) {
             val source = sources.optJSONObject(i) ?: continue
             val images = source.optJSONArray("images")
                 ?: source.optJSONArray("imageUrls")
                 ?: continue
             val urls = imageArrayUrls(images)
-            if (urls.isNotEmpty()) return urls
+            if (urls.isNotEmpty() && (best == null || urls.size > best!!.size)) {
+                best = urls
+            }
         }
-        null
+        best
     }.getOrNull()
 
     private fun parseImageArray(arrayText: String): List<String>? = runCatching {
@@ -682,7 +781,7 @@ abstract class MangaThemesiaSource(
                     ?: images.optText(idx).orEmpty()).trim()
             }
             .mapNotNull { resolveImageUrl(it) }
-            .distinct()
+            .let { list -> list.filterIndexed { i, u -> i == 0 || list[i - 1] != u } }
 
     private fun readerAreaImages(doc: Document): List<String> =
         doc.select(
@@ -692,7 +791,7 @@ abstract class MangaThemesiaSource(
         )
             .mapNotNull { imgUrl(it) }
             .filter { isPageImage(it) }
-            .distinct()
+            .let { list -> list.filterIndexed { i, u -> i == 0 || list[i - 1] != u } }
 
     /**
      * Last-resort reader scan for custom MangaThemesia variants whose
@@ -742,9 +841,11 @@ abstract class MangaThemesiaSource(
         val url = raw.trim().replace("\\/", "/")
         return when {
             url.startsWith("http://") || url.startsWith("https://") -> url
-            url.startsWith("//") -> "https:$url"
+            url.startsWith("//") ->
+                (if (baseUrl.startsWith("https")) "https:" else "http:") + url
             url.startsWith("/") -> baseUrl + url
-            else -> null
+            url.isBlank() || url.startsWith("data:") -> null
+            else -> "$baseUrl/${url.trimStart('.', '/')}"
         }
     }
 
@@ -755,7 +856,9 @@ abstract class MangaThemesiaSource(
             "logo", "avatar", "banner", "placeholder", "/flags/",
             "favicon", "icon-", "-icon", "ads.", "/ads/", "gravatar",
         )
-        if (banned.any { it in lower }) return false
+        val fileName = lower.substringBefore('?').substringAfterLast('/')
+        if (banned.any { it in fileName || it == "/flags/" && it in lower ||
+                it == "/ads/" && it in lower }) return false
         // Small WordPress thumbnails (cover/avatar sizes), e.g. -150x150,
         // -193x278; real pages are full-size or large.
         WP_THUMB_REGEX.find(lower)?.let { match ->
@@ -779,8 +882,8 @@ abstract class MangaThemesiaSource(
     internal fun parseDate(text: String, now: Long = System.currentTimeMillis()): Long {
         val clean = text.trim().lowercase(Locale.ROOT)
         if (clean.isBlank()) return 0L
-        if (clean.contains("baru saja") || clean.contains("just now")) return now
-        if (clean.contains("kemarin") || clean.contains("yesterday")) return now - DAY_MS
+        if (clean.contains("baru saja") || clean.contains("just now")) return now - now % DAY_MS
+        if (clean.contains("kemarin") || clean.contains("yesterday")) return now - now % DAY_MS - DAY_MS
 
         RELATIVE_REGEX.find(clean)?.let { match ->
             val amount = match.groupValues[1].toLongOrNull() ?: return@let
@@ -794,7 +897,8 @@ abstract class MangaThemesiaSource(
                 "tahun", "year", "years" -> 365 * DAY_MS
                 else -> return@let
             }
-            return now - amount * unitMs
+            val t = now - amount * unitMs
+            return if (unitMs >= DAY_MS) t - t % DAY_MS else t - t % 3_600_000L
         }
 
         // "Desember 25, 2026" / "December 25, 2026"
@@ -827,11 +931,15 @@ abstract class MangaThemesiaSource(
         return 0L
     }
 
-    private fun calendarTime(year: Int, monthZeroBased: Int, day: Int): Long =
-        Calendar.getInstance().apply {
+    private fun calendarTime(year: Int, monthZeroBased: Int, day: Int): Long {
+        if (monthZeroBased !in 0..11 || day !in 1..31) return 0L
+        val cal = Calendar.getInstance().apply {
+            isLenient = false
             clear()
             set(year, monthZeroBased, day)
-        }.timeInMillis
+        }
+        return runCatching { cal.timeInMillis }.getOrDefault(0L)
+    }
 
     private companion object {
         const val DAY_MS = 86_400_000L
@@ -847,7 +955,7 @@ abstract class MangaThemesiaSource(
         )
         val PAGE_LINK_REGEX = Regex("/page/(\\d+)|[?&](?:paged|page)=(\\d+)")
         val PAGE_PARAM_REGEX = Regex("[?&](?:paged|page)=\\d+")
-        val CHAPTER_NUMBER_REGEX = Regex("""(?:chapter|ch\.?|episode|ep\.?)\s*([\d]+(?:\.\d+)?)""", RegexOption.IGNORE_CASE)
+        val CHAPTER_NUMBER_REGEX = Regex("""(?:chapter|ch\.?|episode|ep\.?|bab)\s*([\d]+(?:\.\d+)?)""", RegexOption.IGNORE_CASE)
         // "images":[...] / "imageUrls":[...] embedded array. Non-greedy
         // so later script code is not swallowed into the array.
         val IMAGE_LIST_REGEX = Regex(
