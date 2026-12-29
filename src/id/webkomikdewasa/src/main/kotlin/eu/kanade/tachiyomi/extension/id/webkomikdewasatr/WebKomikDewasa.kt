@@ -33,6 +33,9 @@ class WebKomikDewasa : MangaThemesiaSource(
     "id",
     archivePath = "series",
     emptyChapterListIsValid = true,
+    // Genre list from webkomikdewasa.top/manga/ (verified live
+    // 29 Dec 2026); generic list did not match detail tags.
+    genreList = listOf("3D" to "3d", "Adik Kakak" to "adik-kakak", "Affair" to "affair", "Ahegao" to "ahegao", "Big Ass" to "big-ass", "Big Breast" to "big-breast", "Big Breasts" to "big-breasts", "Big Cock" to "big-cock", "Bigbreast" to "bigbreast", "Blowjob" to "blowjob", "Cheating" to "cheating", "Corruption" to "corruption", "Creampie" to "creampie", "Doujin" to "doujin", "Doujinshi" to "doujinshi", "Drama" to "drama", "Drama" to "drama-2", "Fantasi" to "fantasi", "Full Color" to "full-color", "Harem" to "harem", "Hijab" to "hijab", "Huge Breasts" to "huge-breasts", "Ibu dan Anak" to "ibu-dan-anak", "Impregnation" to "impregnation", "Komik Indo" to "komik-indo", "Licking" to "licking", "Manga" to "manga", "Manhwa" to "manhwa", "Married Woman" to "married-woman", "Mature" to "mature", "MILF" to "milf", "Mom And Son" to "mom-and-son", "Mother-in-law" to "mother-in-law", "Nakadashi" to "nakadashi", "NTR" to "ntr", "Original" to "original", "Romance" to "romance", "Romance Mesum" to "romance-mesum", "School Life" to "school-life", "Seinen" to "seinen", "Seks Keluarga" to "seks-keluarga", "Slice of Life" to "slice-of-life", "Smut" to "smut", "Sole Female" to "sole-female", "Sole Male" to "sole-male", "Uncensored" to "uncensored"),
 ) {
     override suspend fun getMangaUpdate(
         manga: SManga,

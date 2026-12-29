@@ -194,8 +194,13 @@ abstract class WebcomicsSource(
         val keywords = doc.selectFirst("meta[name=keywords]")
             ?.attr("content")?.split(",")?.map { it.trim() }.orEmpty()
         // keywords: "<title>, <author>, <Genre / Genre> comics,manga,..."
+        // Detail genre names are localized (id: Aksi, Romantis,
+        // Fantasi Asia; verified live 29 Dec 2026) while filter
+        // names are English: normalize so chips match the filter.
         val genreText = keywords.firstOrNull { it.endsWith(" comics") }
-            ?.removeSuffix(" comics")?.replace(" / ", ", ")
+            ?.removeSuffix(" comics")?.split(" / ")
+            ?.map { GENRE_ALIASES[it.trim().lowercase()] ?: it.trim() }
+            ?.distinct()?.joinToString()
         val author = keywords.getOrNull(1)
             ?.takeIf { it.isNotBlank() && !it.endsWith(" comics") }
         val statusText = STATUS_REGEX.find(doc.text())?.groupValues?.get(1)
@@ -305,6 +310,15 @@ abstract class WebcomicsSource(
             Regex("""(?i)Up to Ch\.\s*[\d.]+,\s*(Ongoing|Completed)""")
         // Real genre slugs from /en/genres/all/all/hottest/1
         // (28 Dec 2026); English slugs survive the localized redirect.
+        private val GENRE_ALIASES = mapOf(
+            "aksi" to "Action", "romantis" to "Romance",
+            "fantasi" to "Fantasy", "fantasi asia" to "Eastern Fantasy",
+            "romantis asia" to "Eastern Romance", "komedi" to "Comedy",
+            "boys love" to "BL", "boys-love" to "BL",
+            "girls love" to "GL", "girls-love" to "GL",
+            "horor" to "Horror", "misteri" to "Mystery",
+            "penggalan kehidupan" to "Slice of Life",
+        )
         private val GENRES = listOf(
             "All" to "all",
             "Romance" to "romance",
