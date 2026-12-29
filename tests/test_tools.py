@@ -5734,3 +5734,21 @@ if __name__ == "__main__":
         metas = [m for m in find_extensions() if m["slug"] == "asmori"]
         self.assertEqual(len(metas), 1)
         self.assertGreaterEqual(metas[0]["versionCode"], 6)
+
+    def test_keikomik_paging_chapter_name_date_20261229(self):
+        # Regression 29 Dec 2026 10:07 WITA (user screenshot): Terbaru
+        # mentok homepage, nama bab kegabung "Chapter 286 1 bulan
+        # yang lalu". Live: /api/list sort=UpdateAt/views 18/page,
+        # p2 differs, hasNextPage; detail Solo Max-Level Newbie
+        # komikList 83 chapters (209-291, older 404 on site), clean
+        # names, epoch CreateAt dates; reader ch291 25 pages.
+        src = self.read(
+            "src/id/keikomik/src/main/kotlin/eu/kanade/tachiyomi/"
+            "extension/id/keikomiktr/Keikomik.kt")
+        for needle in ("/api/list", '"views"', '"UpdateAt"',
+                       "/api/search", "komikList", "CreateAt",
+                       "RELATIVE_SUFFIX_REGEX", "PAGE_HOST"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions() if m["slug"] == "keikomik"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 7)

@@ -217,28 +217,48 @@ class Keikomik : HttpSource() {
     }
 
     private fun parseDetails(doc: Document, manga: SManga): SManga {
-        val title = doc.selectFirst("h1")?.text()?.trim()?.takeIf { it.isNotBlank() }
+        // __NEXT_DATA__ item carries genre/author/status/description;
+        // the rendered page has no genre anchors at all.
+        val item = doc.selectFirst("script#__NEXT_DATA__")?.data()
+            ?.let { runCatching { JSONObject(it) }.getOrNull() }
+            ?.optJSONObject("props")?.optJSONObject("pageProps")
+            ?.optJSONObject("item")
+        val title = item?.optText("name")?.trim()?.takeIf { it.isNotBlank() }
+            ?: doc.selectFirst("h1")?.text()?.trim()?.takeIf { it.isNotBlank() }
             ?: doc.selectFirst("meta[property=og:title]")?.attr("content")?.trim()
             ?: manga.title
-        val genres = doc.select("a[href*=/genre/], a[href*=/category/], a[href*=/tag/], a[href*=/tax/]")
-            .map { it.text().trim() }
-            .filter { it.isNotBlank() && it.length < 40 }
-            .distinct()
-        val description = doc.select("p").map { it.text().trim() }
-            .filter { it.length > 60 }
-            .maxByOrNull { it.length }
+        val genreArray = item?.optJSONArray("genre")
+        val genres = if (genreArray != null) {
+            (0 until genreArray.length()).mapNotNull {
+                genreArray.optString(it).trim().takeIf { g -> g.isNotBlank() }
+            }.distinct()
+        } else {
+            doc.select("a[href*=/genre/], a[href*=/category/], a[href*=/tag/], a[href*=/tax/]")
+                .map { it.text().trim() }
+                .filter { it.isNotBlank() && it.length < 40 }
+                .distinct()
+        }
+        val description = item?.optText("description")?.trim()?.takeIf { it.isNotBlank() }
+            ?: doc.select("p").map { it.text().trim() }
+                .filter { it.length > 60 }
+                .maxByOrNull { it.length }
             ?: doc.selectFirst("meta[name=description]")?.attr("content")?.trim()
             ?: doc.selectFirst("meta[property=og:description]")?.attr("content")?.trim()
+        val statusText = item?.optText("status")?.lowercase(Locale.ROOT).orEmpty()
         val body = doc.body()?.text()?.lowercase(Locale.ROOT).orEmpty()
         return SManga.create().apply {
             url = manga.url
             this.title = title
-            thumbnail_url = doc.selectFirst("meta[property=og:image]")?.attr("content")
-                ?.trim()?.takeIf { it.startsWith("http") } ?: manga.thumbnail_url
-            author = null
+            thumbnail_url = item?.optText("image")?.trim()?.takeIf { it.startsWith("http") }
+                ?: doc.selectFirst("meta[property=og:image]")?.attr("content")
+                    ?.trim()?.takeIf { it.startsWith("http") } ?: manga.thumbnail_url
+            author = item?.optText("author")?.trim()?.takeIf { it.isNotBlank() }
             this.description = description?.takeIf { it.isNotBlank() }
             genre = genres.joinToString().takeIf { it.isNotBlank() }
             status = when {
+                "completed" in statusText || "tamat" in statusText -> SManga.COMPLETED
+                "hiatus" in statusText -> SManga.ON_HIATUS
+                "ongoing" in statusText || "berjalan" in statusText -> SManga.ONGOING
                 "completed" in body || "tamat" in body -> SManga.COMPLETED
                 "hiatus" in body -> SManga.ON_HIATUS
                 "ongoing" in body || "berjalan" in body -> SManga.ONGOING
@@ -250,6 +270,31 @@ class Keikomik : HttpSource() {
 
     private fun parseChapters(doc: Document, manga: SManga, mangaUrl: String): List<SChapter> {
         val seriesSlug = manga.url.trim('/').substringAfterLast('/')
+        // Primary: __NEXT_DATA__ komikList carries every chapter the site
+        // still serves, with epoch CreateAt. Anchor text merges the name
+        // with the relative date ("Chapter 286 1 bulan yang lalu"), so
+        // anchors are only a fallback with that suffix stripped.
+        val payload = doc.selectFirst("script#__NEXT_DATA__")?.data()
+            ?.let { runCatching { JSONObject(it) }.getOrNull() }
+            ?.optJSONObject("props")?.optJSONObject("pageProps")
+            ?.optJSONArray("komikList")
+        if (payload != null && seriesSlug.isNotBlank()) {
+            val fromPayload = (0 until payload.length()).mapNotNull { i ->
+                val obj = payload.optJSONObject(i) ?: return@mapNotNull null
+                val number = obj.optDouble("id", -1.0)
+                if (number < 0) return@mapNotNull null
+                val label = formatNumber(number.toFloat())
+                SChapter.create().apply {
+                    url = "/chapter/$seriesSlug-chapter-$label"
+                    name = "Chapter $label"
+                    chapter_number = number.toFloat()
+                    date_upload = obj.optLong("CreateAt")
+                        .takeIf { it > 0 } ?: obj.optLong("UpdateAt")
+                }
+            }.distinctBy { it.url }
+                .sortedByDescending { it.chapter_number }
+            if (fromPayload.isNotEmpty()) return fromPayload
+        }
         val chapters = doc.select("a[href]").mapNotNull { a ->
             val href = a.absUrl("href").ifBlank { a.attr("href").trim() }
             if (!CHAPTER_REGEX.containsMatchIn(href)) return@mapNotNull null
@@ -258,9 +303,12 @@ class Keikomik : HttpSource() {
             val number = (NUMBER_REGEX.find(href)?.groupValues?.get(1)
                 ?: NUMBER_REGEX.find(a.text())?.groupValues?.get(1))
                 ?.replace(Regex("""^(\d+)-(\d+)$"""), "$1.$2")?.toFloatOrNull() ?: -1f
-            val name = a.text().lines().map { it.trim() }
-                .firstOrNull { it.contains("chapter", true) && it.length < 80 }
-                ?: if (number >= 0) "Chapter ${formatNumber(number)}" else a.text().trim()
+            val name = if (number >= 0) {
+                "Chapter ${formatNumber(number)}"
+            } else {
+                a.text().trim()
+                    .replace(RELATIVE_SUFFIX_REGEX, "").trim()
+            }
             if (name.isBlank()) return@mapNotNull null
             SChapter.create().apply {
                 url = pathOf(href)
@@ -314,7 +362,8 @@ class Keikomik : HttpSource() {
                 val lower = img.lowercase(Locale.ROOT)
                 !lower.endsWith(".gif") && "banner" !in lower && "avatar" !in lower &&
                     "gravatar" !in lower && "coming" !in lower && "-cover" !in lower &&
-                    "/ads/" !in lower && "/cover/" !in lower && "histats" !in lower
+                    "/ads/" !in lower && "/cover/" !in lower && "histats" !in lower &&
+                    "keikomik%20img" !in lower && "logo" !in lower
             }
             .distinct()
         if (PAGE_HOST.isNotBlank()) {
@@ -350,11 +399,16 @@ class Keikomik : HttpSource() {
 
     private companion object {
         const val DAY_MS = 86_400_000L
+        const val PAGE_HOST = "kreisnow.web.id"
         const val SINGLE_CHAPTER = false
         val CHAPTER_REGEX = Regex("""/chapter/[^/]+/?$""")
         val NUMBER_REGEX = Regex("""(?:chapter[-/ ]?|ch\.?\s*)([\d]+(?:[.-][\d]+)?)""", RegexOption.IGNORE_CASE)
         val RELATIVE_REGEX = Regex(
             """(\d+)\s*(seconds?|minutes?|hours?|days?|weeks?|months?|years?|detik|menit|jam|hari|minggu|bulan|tahun)\b""",
+        )
+        val RELATIVE_SUFFIX_REGEX = Regex(
+            """\s*\d+\s*(?:seconds?|minutes?|hours?|days?|weeks?|months?|years?|detik|menit|jam|hari|minggu|bulan|tahun)(?:\s+yang\s+lalu|\s+ago)?\s*$""",
+            RegexOption.IGNORE_CASE,
         )
         val IMAGE_URL_REGEX = Regex("""https?://[^\s"'\\]+\.(?:jpg|jpeg|png|webp|avif)(?:\?[^\s"'\\]*)?""")
         val GENRES: List<Pair<String, String>> = listOf(
