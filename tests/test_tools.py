@@ -5583,6 +5583,22 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn('optJSONObject("paginator")', west)
         self.assertIn("PER_PAGE = 25", west)
 
+    def test_mikoroku_stub_filter_paging_20261229(self):
+        # Regression 29 Dec 2026 11:20 WITA: Terbaru looked stuck;
+        # catalog has 19/113 metadata-less stubs (no title) that were
+        # sliced into pages then dropped, page 2 showed only 11.
+        # Live after filter: 85 titles, Latest/Popular 30/30/25,
+        # search kanojo 2, detail feed chapters, reader 39 images.
+        src = self.read(
+            "src/id/mikoroku/src/main/kotlin/eu/kanade/tachiyomi/"
+            "extension/id/mikorokutr/MikoRoku.kt")
+        for needle in ("metadata-less stubs", "PART_REGEX",
+                       "distinctBy { it.url }"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions() if m["slug"] == "mikoroku"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 7)
+
 if __name__ == "__main__":
     unittest.main()
 

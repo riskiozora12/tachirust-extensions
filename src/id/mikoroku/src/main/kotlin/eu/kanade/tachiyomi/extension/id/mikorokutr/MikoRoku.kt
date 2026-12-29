@@ -112,7 +112,13 @@ class MikoRoku : HttpSource() {
         return (0 until array.length()).mapNotNull { i ->
             val item = array.optJSONObject(i) ?: return@mapNotNull null
             val type = item.optText("type").orEmpty()
-            if (type.contains("novel", true) || item.optBoolean("isDraft")) {
+            // Drop metadata-less stubs (19 of 113 live 29 Dec 2026: no
+            // title/cover, absent from the site manga-list) BEFORE
+            // paging; slicing first then dropping them in parseManga
+            // made page 2 show only 11 titles and the list look stuck.
+            if (type.contains("novel", true) || item.optBoolean("isDraft") ||
+                item.optText("title").isNullOrBlank()
+            ) {
                 null
             } else {
                 item
