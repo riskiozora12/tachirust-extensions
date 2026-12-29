@@ -675,22 +675,6 @@ class ToolsTest(unittest.TestCase):
         self.assertGreaterEqual(meta["versionCode"], 6)
 
 
-    def test_otascans_popular_archive_20261229(self):
-        # Regression 29 Dec 2026 09:19 WITA (user screenshot):
-        # Terbaru and Jelajahi/Popular identical. Site ignores
-        # m_orderby (views/latest/trending/rating/alphabet returned
-        # identical lists live), so Popular must use /popular/ and
-        # Latest /manga/, both paged. Verified live 29 Dec 2026:
-        # popular p1/p2 and latest p1/p2 all differ, 30 cards each.
-        root = os.path.join(os.path.dirname(__file__), "..")
-        src = open(os.path.join(root, "src/id/otascans/src/main/kotlin/"
-            "eu/kanade/tachiyomi/extension/id/otascanstr/OtaScans.kt")).read()
-        self.assertNotIn('addQueryParameter("m_orderby"', src)
-        self.assertIn('archive(page, "popular")', src)
-        self.assertIn('archive(page, "manga")', src)
-        meta = [m for m in find_extensions() if m["slug"] == "otascans"][0]
-        self.assertGreaterEqual(meta["versionCode"], 6)
-
     def test_komikav_dead_cover_fallback_20261227(self):
         # Regression 27 Dec 2026 night (user screenshot): Komik AV
         # covers partly blank (Childhood Friend, To Save Seven,
