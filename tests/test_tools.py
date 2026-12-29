@@ -141,6 +141,26 @@ class ToolsTest(unittest.TestCase):
         for meta in wc:
             self.assertGreaterEqual(meta["versionCode"], 3)
 
+
+    def test_ngomikunoriginal_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 (user screenshot): no genre filter,
+        # Latest stuck. Module ran genericen; site 02.ngomik.cc is
+        # MangaThemesia /manga/ with numeric genre IDs in its filter
+        # form, resolved at runtime by MangaThemesiaSource.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "src/id/ngomikunoriginal/src/main/"
+            "kotlin/eu/kanade/tachiyomi/extension/id/"
+            "ngomikunoriginaltr/Ngomikunoriginal.kt")).read()
+        self.assertIn("MangaThemesiaSource", src)
+        self.assertNotIn("GenericEnSource", src)
+        gradle = open(os.path.join(
+            root, "src/id/ngomikunoriginal/build.gradle.kts")).read()
+        self.assertIn("lib-multisrc:mangathemesia", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+        meta = [m for m in find_extensions()
+                if m["slug"] == "ngomikunoriginal"][0]
+        self.assertGreaterEqual(meta["versionCode"], 2)
+
     def test_webtoons_class_package_matches_pkg(self):
         # Regression 27 Dec 2026: pkg ...id.webtoonstr but class package
         # ...id.webtoontr (missing s) -> ClassNotFoundException on device.
