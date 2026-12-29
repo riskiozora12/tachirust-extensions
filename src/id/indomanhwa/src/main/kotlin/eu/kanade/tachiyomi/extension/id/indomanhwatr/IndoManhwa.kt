@@ -25,7 +25,7 @@ import java.util.Locale
  * read/<slug>-chapter-N. NOTE: reader URLs currently answer a
  * static-demo/404 page on the site itself (verified 28 Dec 2026),
  * so getPageList surfaces that honestly instead of inventing pages.
- * Catalog routes /all, /list/* 404 and /genre/* is a demo stub
+ * Catalog routes /all and /list/… 404, /genre/… is a demo stub
  * (live-proven 29 Dec 2026, P7-103): the homepage payload (27 titles)
  * is the whole reachable catalog, client-paged 20/page; search
  * matches all query tokens against title+slug.

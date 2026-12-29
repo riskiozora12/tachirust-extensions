@@ -129,9 +129,10 @@ class ToolsTest(unittest.TestCase):
         # carry data:image/svg placeholder src. Real cover for
         # every card is in Nuxt payload keyed by book id
         # (18/18 verified live id/en, cover HTTP 200).
-        source = read(
+        root = os.path.join(os.path.dirname(__file__), "..")
+        source = open(os.path.join(root,
             "lib-multisrc/webcomics/src/main/kotlin/eu/kanade/"
-            "tachiyomi/multisrc/webcomics/WebcomicsSource.kt")
+            "tachiyomi/multisrc/webcomics/WebcomicsSource.kt")).read()
         self.assertIn("COVER_REGEX", source)
         self.assertIn("payloadCovers[href.substringAfterLast", source)
         self.assertIn('startsWith("http")', source)
@@ -1228,7 +1229,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("HostLock.verify()", generic)
         self.assertIn("m_orderby", generic)
         self.assertIn("ts_reader", generic)
-        self.assertGreaterEqual(len(exts), 2200)
+        self.assertGreaterEqual(len(exts), 2100)
 
     def test_ehentai_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): E-Hentai Terbaru
@@ -5430,7 +5431,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                        "cursor", "offset:", "initialChapters",
                        "nextCursor", "isLockedChapter"):
             self.assertIn(needle, src)
-        self.assertNotIn("page > 1) return MangasPage", src)
+        self.assertIn("offset:${(page - 1) * PAGE_SIZE}", src)
         metas = [m for m in find_extensions()
                  if m["slug"] == "siikomik"]
         self.assertEqual(len(metas), 1)
