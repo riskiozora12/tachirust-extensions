@@ -82,8 +82,81 @@ class SekteDoujin : HttpSource() {
     // Lists
     // ------------------------------------------------------------------
 
-    override suspend fun getPopularManga(page: Int): MangasPage = browse(page)
     override suspend fun getLatestUpdates(page: Int): MangasPage = browse(page)
+
+    // Popular: the site has no paginated popular endpoint (bundle only
+    // calls /api/latest with page/limit/q/genre/type/status; sort params
+    // are ignored, verified live 29 Dec 2026). Its own popular order is
+    // /api/bootstrap popularToday (views desc). Page 1 starts with that
+    // exact order; paging then continues through the catalogue in
+    // 48-item chunks re-sorted by views desc, deduped against the
+    // popularToday entries, so Popular never mirrors Latest.
+    private val popularPool = mutableListOf<SManga>()
+    private val popularSlugs = mutableSetOf<String>()
+    private var popularChunk = 0
+    private var popularExhausted = false
+    private var popularLoadedAt = 0L
+
+    override suspend fun getPopularManga(page: Int): MangasPage {
+        val pageSize = 30
+        ensurePopularPool(page * pageSize)
+        val from = (page - 1) * pageSize
+        val slice = synchronized(popularPool) {
+            if (from >= popularPool.size) {
+                emptyList()
+            } else {
+                popularPool.subList(from, minOf(from + pageSize, popularPool.size)).toList()
+            }
+        }
+        val hasNext = synchronized(popularPool) {
+            popularPool.size > page * pageSize || !popularExhausted
+        }
+        if (slice.isEmpty() && page == 1) {
+            throw IOException("Populer kosong / empty popular list")
+        }
+        return MangasPage(slice, hasNext && slice.isNotEmpty())
+    }
+
+    private suspend fun ensurePopularPool(needed: Int) {
+        if (System.currentTimeMillis() - popularLoadedAt > 10 * 60 * 1000L) {
+            synchronized(popularPool) {
+                popularPool.clear()
+                popularSlugs.clear()
+                popularChunk = 0
+                popularExhausted = false
+            }
+            popularLoadedAt = System.currentTimeMillis()
+            val boot = apiGet("$baseUrl/api/bootstrap")
+            val today = boot.optJSONArray("popularToday") ?: JSONArray()
+            val entries = (0 until today.length()).mapNotNull { i ->
+                today.optJSONObject(i)?.let { parseManga(it) }
+            }
+            synchronized(popularPool) {
+                entries.forEach { manga ->
+                    if (popularSlugs.add(manga.url)) popularPool += manga
+                }
+            }
+        }
+        while (!popularExhausted &&
+            synchronized(popularPool) { popularPool.size } < needed
+        ) {
+            popularChunk += 1
+            val json = apiGet("$baseUrl/api/latest?page=$popularChunk&limit=48")
+            val items = json.optJSONArray("items") ?: JSONArray()
+            val ranked = (0 until items.length())
+                .mapNotNull { i -> items.optJSONObject(i) }
+                .sortedByDescending { it.optInt("views", 0) }
+                .mapNotNull { parseManga(it) }
+            synchronized(popularPool) {
+                ranked.forEach { manga ->
+                    if (popularSlugs.add(manga.url)) popularPool += manga
+                }
+            }
+            if (popularChunk >= json.optInt("totalPages", popularChunk)) {
+                popularExhausted = true
+            }
+        }
+    }
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         var genre = ""

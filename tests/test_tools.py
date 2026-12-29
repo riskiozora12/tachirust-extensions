@@ -5406,6 +5406,26 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertEqual(len(metas), 1)
         self.assertGreaterEqual(metas[0]["versionCode"], 6)
 
+    def test_sektedoujin_popular_not_latest_20261229(self):
+        # Regression 29 Dec 2026 09:13 WITA (user screenshot): Popular,
+        # Latest and Jelajahi showed identical lists because
+        # getPopularManga called the same /api/latest browse. The site
+        # has no paginated popular endpoint (sort params ignored,
+        # verified live); its popular order is /api/bootstrap
+        # popularToday (views desc: wireless-onahole 58k first), then
+        # catalogue chunks re-sorted by views for paging.
+        src = self.read(
+            "src/id/sektedoujin/src/main/kotlin/eu/kanade/tachiyomi/"
+            "extension/id/sektedoujintr/SekteDoujin.kt")
+        for needle in ("popularToday", "ensurePopularPool",
+                       'sortedByDescending { it.optInt("views", 0) }'):
+            self.assertIn(needle, src)
+        self.assertNotIn(
+            "getPopularManga(page: Int): MangasPage = browse(page)", src)
+        metas = [m for m in find_extensions() if m["slug"] == "sektedoujin"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 7)
+
 
 if __name__ == "__main__":
     unittest.main()
