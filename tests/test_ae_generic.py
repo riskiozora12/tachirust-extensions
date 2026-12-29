@@ -110,7 +110,7 @@ class ZeistTest(unittest.TestCase):
         cls.src = read(ZEIST)
 
     def test_genre_series_and_labels(self):  # Z-1
-        self.assertIn("listOf(genre, \"Series\")", self.src)
+        self.assertIn("listOfNotNull(genre, status.ifBlank { null },", self.src)
 
     def test_total_missing_pages_on(self):  # Z-2/P14-708
         self.assertIn("raw >= PAGE_SIZE", self.src)

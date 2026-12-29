@@ -167,7 +167,8 @@ class Holotoon : HttpSource() {
                 }
             }
         }
-        val genre = included.joinToString(",")
+        val extraGenres = included.drop(1)
+        val genre = (listOfNotNull(included.firstOrNull()) + extraGenres).joinToString(",")
         val template = when {
             genre.isNotBlank() && GENRE_URL.isNotBlank() -> GENRE_URL
             query.isNotBlank() -> SEARCH_URL

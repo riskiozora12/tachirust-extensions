@@ -111,6 +111,7 @@ class Hatsu : HttpSource() {
                 is SortFilter -> sort = filter.value
                 is StatusFilter -> status = filter.value
                 is TypeFilter -> type = filter.value
+                else -> Unit
             }
         }
         return libraryListing(page, sort, query.trim(), genre, status, type)
