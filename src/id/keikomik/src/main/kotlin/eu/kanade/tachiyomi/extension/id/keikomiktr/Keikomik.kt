@@ -21,11 +21,16 @@ import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.io.IOException
 import java.net.URI
-import java.net.URLEncoder
 import java.util.Locale
 
 /**
- * Keikomik (https://keikomik.site): Next.js SSR; keikomik.net redirects to keikomik.site (baseUrl = target). Homepage /komik/<slug>/ cards, detail chapters /chapter/<slug>-chapter-N, reader images kreisnow.web.id (all 200). /list and /search are client-rendered (empty HTML) so search filters homepage titles client-side; genre filter listed but no server genre route found (ignored). No adult section seen -> SAFE.
+ * Keikomik (https://keikomik.site): Next.js; detail chapters
+ * /chapter/<slug>-chapter-N, reader images kreisnow.web.id.
+ * Catalog/search via the site's own JSON API (live-proven 29 Dec 2026,
+ * P7-101): GET /api/list?page=N&limit=18[&genre=<Name>][&sort=views|
+ * UpdateAt&direction=desc] -> {data:[{slug,name,image}],hasNextPage};
+ * GET /api/search?q= -> [{slug,name,image}] (complete match list).
+ * Genre values are display names (Action, Sci-Fi, ...), not slugs.
  * versionId = 2 so the source ID differs from any Keiyoushi source of
  * the same name/lang. Own extension + site logo icon.
  */
@@ -82,11 +87,29 @@ class Keikomik : HttpSource() {
         }
     }
 
+    private suspend fun fetchJsonArray(url: String): org.json.JSONArray {
+        val response = try {
+            client.newCall(GET(url, headers)).awaitSuccessRetry()
+        } catch (e: Exception) {
+            throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
+        }
+        response.use {
+            if (!it.isSuccessful) throw IOException("HTTP ${it.code} — $url")
+            return try {
+                org.json.JSONArray(it.body.string())
+            } catch (e: Exception) {
+                throw IOException("Respons bukan JSON / non-JSON response — $url", e)
+            }
+        }
+    }
+
     // ------------------------------------------------------------- lists
 
-    override suspend fun getPopularManga(page: Int): MangasPage = listing(page, POPULAR_URL, "", "")
+    override suspend fun getPopularManga(page: Int): MangasPage =
+        apiList(page, genre = "", sort = "views")
 
-    override suspend fun getLatestUpdates(page: Int): MangasPage = listing(page, LATEST_URL, "", "")
+    override suspend fun getLatestUpdates(page: Int): MangasPage =
+        apiList(page, genre = "", sort = "UpdateAt")
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         var genre = ""
@@ -96,111 +119,63 @@ class Keikomik : HttpSource() {
                     ?.let { genre = it.slug }
             }
         }
-        val template = when {
-            genre.isNotBlank() && GENRE_URL.isNotBlank() -> GENRE_URL
-            query.isNotBlank() -> SEARCH_URL
-            else -> POPULAR_URL
-        }
-        return listing(page, template, query.trim(), genre)
+        // /api/search returns the complete match list (no paging, no
+        // genre field), so a query takes precedence over the genre.
+        if (query.isNotBlank()) return apiSearch(page, query.trim())
+        return apiList(page, genre = genre, sort = "UpdateAt")
     }
 
-    private suspend fun listing(page: Int, template: String, query: String, genre: String): MangasPage {
-        if (template.startsWith("API:")) return apiListing(page, template, query, genre)
-        if (template == "CLIENT_HOME") {
-            // Search page is client-rendered; filter the SSR homepage.
-            if (page > 1) return MangasPage(emptyList(), false)
-            val items = parseList(fetchDocument(POPULAR_URL))
-                .filter { it.title.contains(query, ignoreCase = true) }
-            return MangasPage(items, false)
-        }
-        val url = buildUrl(template, page, query, genre)
-        val doc = fetchDocument(url)
-        var items = parseList(doc)
-        if (query.isNotBlank() && template == GENRE_URL) {
-            items = items.filter { it.title.contains(query, ignoreCase = true) }
-        }
-        if (items.isEmpty() && page == 1 && query.isBlank()) {
-            throw IOException("Tidak ada judul ditemukan / no titles parsed — $url")
-        }
-        val hasNext = PAGED && items.isNotEmpty() && (
-            doc.select("a[href]").any { a ->
-                val href = a.attr("href")
-                href.contains("page=${page + 1}") || href.contains("/page/${page + 1}")
-            } || items.size >= 20
-            )
-        return MangasPage(items, hasNext)
-    }
-
-    private fun buildUrl(template: String, page: Int, query: String, genre: String): String =
-        template.replace("{page}", page.toString())
-            .replace("{genre}", genre)
-            .replace("{query}", URLEncoder.encode(query, "UTF-8").replace("+", "%20"))
-
-    /** DreamTeams-style JSON API listing; unused templates never reach here. */
-    private suspend fun apiListing(page: Int, template: String, query: String, genre: String): MangasPage {
-        val sort = if (template == "API:latest") "latest" else "popular"
-        val builder = "https://api.dreamteams.ink/api/search".toHttpUrl().newBuilder()
-            .addQueryParameter("type", "COMIC")
-            .addQueryParameter("sort", sort)
-            .addQueryParameter("limit", "30")
+    private suspend fun apiList(page: Int, genre: String, sort: String): MangasPage {
+        val builder = "$baseUrl/api/list".toHttpUrl().newBuilder()
             .addQueryParameter("page", page.toString())
-        if (query.isNotBlank()) builder.addQueryParameter("q", query)
+            .addQueryParameter("limit", "18")
+            .addQueryParameter("sort", sort)
+            .addQueryParameter("direction", "desc")
         if (genre.isNotBlank()) builder.addQueryParameter("genre", genre)
         val json = fetchJson(builder.build().toString())
-        val data = json.optJSONArray("data") ?: json.optJSONArray("items")
+        val data = json.optJSONArray("data")
         val items = mutableListOf<SManga>()
         if (data != null) {
             for (i in 0 until data.length()) {
                 val obj = data.optJSONObject(i) ?: continue
                 val slug = obj.optText("slug").orEmpty().trim()
-                val title = obj.optText("title").orEmpty().trim()
+                val title = obj.optText("name").orEmpty().trim()
                 if (slug.isBlank() || title.isBlank()) continue
                 items += SManga.create().apply {
-                    url = "/comic/$slug"
+                    url = "/komik/$slug"
                     this.title = title
-                    thumbnail_url = obj.optText("poster_image_url").orEmpty().trim()
+                    thumbnail_url = obj.optText("image").orEmpty().trim()
                         .takeIf { it.startsWith("http") }
                     initialized = false
                 }
             }
         }
-        val total = json.optInt("total", items.size)
-        return MangasPage(items, page * 30 < total)
+        if (items.isEmpty() && page == 1) {
+            throw IOException("Tidak ada judul ditemukan / no titles — genre=$genre")
+        }
+        return MangasPage(items, json.optBoolean("hasNextPage") && items.isNotEmpty())
     }
 
-    private fun parseList(doc: Document): List<SManga> {
-        val byUrl = linkedMapOf<String, MutableList<Element>>()
-        doc.select("a[href]").forEach { a ->
-            val href = a.absUrl("href").ifBlank { a.attr("href").trim() }
-            if (DETAIL_REGEX.containsMatchIn(href)) {
-                byUrl.getOrPut(pathOf(href)) { mutableListOf() }.add(a)
-            }
-        }
-        return byUrl.mapNotNull { (path, anchors) ->
-            val alt = anchors.firstNotNullOfOrNull { a ->
-                a.select("img").firstNotNullOfOrNull { img ->
-                    img.attr("alt").trim().removePrefix("Cover ").takeIf { it.length > 2 }
-                }
-            }
-            val text = anchors.map { it.text().trim() }
-                .flatMap { it.lines() }
-                .map { it.trim() }
-                .filter {
-                    it.length > 2 && !it.startsWith("Chapter", true) &&
-                        !it.equals("Start Reading", true) && it.toFloatOrNull() == null
-                }
-                .maxByOrNull { it.length }
-            val title = alt ?: text ?: return@mapNotNull null
-            val cover = anchors.firstNotNullOfOrNull { a ->
-                a.select("img").firstNotNullOfOrNull { imgUrl(it) }
-            }
-            SManga.create().apply {
-                url = path
+    private suspend fun apiSearch(page: Int, query: String): MangasPage {
+        if (page > 1) return MangasPage(emptyList(), false)
+        val url = "$baseUrl/api/search".toHttpUrl().newBuilder()
+            .addQueryParameter("q", query).build().toString()
+        val array = fetchJsonArray(url)
+        val items = mutableListOf<SManga>()
+        for (i in 0 until array.length()) {
+            val obj = array.optJSONObject(i) ?: continue
+            val slug = obj.optText("slug").orEmpty().trim()
+            val title = obj.optText("name").orEmpty().trim()
+            if (slug.isBlank() || title.isBlank()) continue
+            items += SManga.create().apply {
+                url = "/komik/$slug"
                 this.title = title
-                thumbnail_url = cover
+                thumbnail_url = obj.optText("image").orEmpty().trim()
+                    .takeIf { it.startsWith("http") }
                 initialized = false
             }
         }
+        return MangasPage(items.distinctBy { it.url }, false)
     }
 
     private fun imgUrl(img: Element): String? {
@@ -375,14 +350,7 @@ class Keikomik : HttpSource() {
 
     private companion object {
         const val DAY_MS = 86_400_000L
-        const val POPULAR_URL = "https://keikomik.site/"
-        const val LATEST_URL = "https://keikomik.site/"
-        const val SEARCH_URL = "CLIENT_HOME"
-        const val GENRE_URL = ""
-        const val PAGE_HOST = "kreisnow.web.id"
-        const val PAGED = false
         const val SINGLE_CHAPTER = false
-        val DETAIL_REGEX = Regex("""/komik/[^/]+/?$""")
         val CHAPTER_REGEX = Regex("""/chapter/[^/]+/?$""")
         val NUMBER_REGEX = Regex("""(?:chapter[-/ ]?|ch\.?\s*)([\d]+(?:[.-][\d]+)?)""", RegexOption.IGNORE_CASE)
         val RELATIVE_REGEX = Regex(
@@ -390,22 +358,17 @@ class Keikomik : HttpSource() {
         )
         val IMAGE_URL_REGEX = Regex("""https?://[^\s"'\\]+\.(?:jpg|jpeg|png|webp|avif)(?:\?[^\s"'\\]*)?""")
         val GENRES: List<Pair<String, String>> = listOf(
-            "Action" to "action",
-            "Adventure" to "adventure",
-            "Comedy" to "comedy",
-            "Drama" to "drama",
-            "Fantasy" to "fantasy",
-            "Historical" to "historical",
-            "Horror" to "horror",
-            "Isekai" to "isekai",
-            "Martial Arts" to "martial-arts",
-            "Romance" to "romance",
-            "School Life" to "school-life",
-            "Seinen" to "seinen",
-            "Shoujo" to "shoujo",
-            "Shounen" to "shounen",
-            "Slice Of Life" to "slice-of-life",
-            "Supernatural" to "supernatural",
+            "Action" to "Action",
+            "Adventure" to "Adventure",
+            "Comedy" to "Comedy",
+            "Fantasy" to "Fantasy",
+            "Horror" to "Horror",
+            "Isekai" to "Isekai",
+            "Mystery" to "Mystery",
+            "Romance" to "Romance",
+            "Sci-Fi" to "Sci-Fi",
+            "Slice of Life" to "Slice of Life",
+            "Supernatural" to "Supernatural",
         )
     }
 }

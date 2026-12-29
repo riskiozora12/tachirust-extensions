@@ -28,7 +28,7 @@ import java.net.URLEncoder
 import java.util.Locale
 
 /**
- * Komik AV (https://komikav.net): Qwik SSR: /popular/, homepage latest, /search/<query>/ (200, proven), /tax/genre/<slug>/ from detail, detail /manga/<slug>/ chapters chapter-N, reader images imgkomik.xyz (200); covers are data-src. Many cover URLs point at dead/hijacked hosts (cdn*.manhwature.com 404 via i0.wp.com, s3.imgkomik.xyz signed URLs 502, cdn.imgkomik.xyz/komikcast03.com returns an HTML page) while s1/cdn4.imgkomik.xyz covers work — dead covers are replaced from the Shinigami catalogue by exact title match (proven 27 Dec 2026: 19/26 dead covers on latest+popular repaired, rest keep the original URL). No pagination route found (/popular/page/2/ and ?page=2 ignored/404) -> single page. Mixed catalogue -> MIXED.
+ * Komik AV (https://komikav.net): Qwik SSR: /popular/, homepage latest, /search/<query>/ (200, proven), /tax/genre/<slug>/ from detail, detail /manga/<slug>/ chapters chapter-N, reader images imgkomik.xyz (200); covers are data-src. Many cover URLs point at dead/hijacked hosts (cdn*.manhwature.com 404 via i0.wp.com, s3.imgkomik.xyz signed URLs 502, cdn.imgkomik.xyz/komikcast03.com returns an HTML page) while s1/cdn4.imgkomik.xyz covers work — dead covers are replaced from the Shinigami catalogue by exact title match (proven 27 Dec 2026: 19/26 dead covers on latest+popular repaired, rest keep the original URL). Pagination is cumulative SSR (live-proven 29 Dec 2026, P7-102): ?page=N on popular/home/genre/search renders the first N*18 cards, so page N slices drop((N-1)*18).take(18); hasNext while the cumulative list is full. Mixed catalogue -> MIXED.
  * versionId = 2 so the source ID differs from any Keiyoushi source of
  * the same name/lang. Own extension + site logo icon.
  */
@@ -125,13 +125,10 @@ class KomikAv : HttpSource() {
         if (items.isEmpty() && page == 1 && query.isBlank()) {
             throw IOException("Tidak ada judul ditemukan / no titles parsed — $url")
         }
-        val hasNext = PAGED && items.isNotEmpty() && (
-            doc.select("a[href]").any { a ->
-                val href = a.attr("href")
-                href.contains("page=${page + 1}") || href.contains("/page/${page + 1}")
-            } || items.size >= 20
-            )
-        return MangasPage(repairDeadCovers(items), hasNext)
+        // Cumulative SSR: ?page=N contains pages 1..N (18 cards each).
+        val slice = items.drop((page - 1) * PAGE_SIZE).take(PAGE_SIZE)
+        val hasNext = items.size >= page * PAGE_SIZE && slice.isNotEmpty()
+        return MangasPage(repairDeadCovers(slice), hasNext)
     }
 
     /**
@@ -451,12 +448,12 @@ class KomikAv : HttpSource() {
 
     private companion object {
         const val DAY_MS = 86_400_000L
-        const val POPULAR_URL = "https://komikav.net/popular/"
-        const val LATEST_URL = "https://komikav.net/"
-        const val SEARCH_URL = "https://komikav.net/search/{query}/"
-        const val GENRE_URL = "https://komikav.net/tax/genre/{genre}/"
+        const val POPULAR_URL = "https://komikav.net/popular/?page={page}"
+        const val LATEST_URL = "https://komikav.net/?page={page}"
+        const val SEARCH_URL = "https://komikav.net/search/{query}/?page={page}"
+        const val GENRE_URL = "https://komikav.net/tax/genre/{genre}/?page={page}"
         const val PAGE_HOST = "imgkomik"
-        const val PAGED = false
+        const val PAGE_SIZE = 18
         const val SINGLE_CHAPTER = false
         val DETAIL_REGEX = Regex("""/manga/[^/]+/?$""")
         val CHAPTER_REGEX = Regex("""/manga/[^/]+/chapter-[^/]+/?$""")

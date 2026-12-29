@@ -172,11 +172,12 @@ class MikoRoku : HttpSource() {
     }
 
     private suspend fun fetchChapters(title: String, slug: String): List<SChapter> {
-        val normalizedTitle = normalize(title)
-        val normalizedSlug = normalize(slug)
         val chapters = mutableListOf<SChapter>()
         var startIndex = 1
-        while (startIndex <= 501) {
+        // No fixed entry cap (P7-106: the old startIndex<=501 dropped
+        // chapters past ~550 feed entries); stop on a short page, with
+        // a high safety bound against a feed that never ends.
+        while (startIndex <= 5001) {
             val url = "$CHAPTER_HOST/feeds/posts/default".toHttpUrl().newBuilder()
                 .addQueryParameter("alt", "json")
                 .addQueryParameter("max-results", "50")
@@ -189,14 +190,15 @@ class MikoRoku : HttpSource() {
             for (i in 0 until entries.length()) {
                 val entry = entries.optJSONObject(i) ?: continue
                 val entryTitle = entry.optJSONObject("title")?.optText("\$t").orEmpty()?.trim().orEmpty()
-                val normalized = normalize(entryTitle)
-                if (normalizedTitle.length >= 8 && !normalized.contains(normalizedTitle) &&
-                    normalizedSlug.length >= 8 && !normalized.contains(normalizedSlug)
-                ) {
+                // Token-sequence match for every title length (P7-106:
+                // titles <8 chars used to skip filtering entirely and
+                // mix in other series; substring would over-match).
+                if (!titleMatches(entryTitle, title) && !titleMatches(entryTitle, slug)) {
                     continue
                 }
                 val number = CHAPTER_REGEX.find(entryTitle)?.groupValues?.get(1)
                     ?.replace(',', '.') ?: continue
+                val part = PART_REGEX.find(entryTitle)?.groupValues?.get(1)?.toIntOrNull()
                 val links = entry.optJSONArray("link") ?: continue
                 var href = ""
                 for (j in 0 until links.length()) {
@@ -206,8 +208,15 @@ class MikoRoku : HttpSource() {
                 if (href.isBlank()) continue
                 chapters += SChapter.create().also { chapter ->
                     chapter.url = href
-                    chapter.name = "Chapter $number"
-                    chapter.chapter_number = number.toFloatOrNull() ?: -1f
+                    chapter.name = if (part != null) {
+                        "Chapter $number Part $part"
+                    } else {
+                        "Chapter $number"
+                    }
+                    // Parts sort inside their chapter (10 Part 1 < Part 2
+                    // < 10.5) instead of collapsing onto the base number.
+                    chapter.chapter_number = (number.toFloatOrNull() ?: -1f) +
+                        (part?.let { it * 0.001f } ?: 0f)
                     chapter.date_upload = parseIsoDate(
                         entry.optJSONObject("published")?.optText("\$t").orEmpty().orEmpty(),
                     )
@@ -216,8 +225,14 @@ class MikoRoku : HttpSource() {
             if (entries.length() < 50) break
             startIndex += 50
         }
-        return chapters.distinctBy { it.chapter_number }
-            .sortedByDescending { it.chapter_number }
+        // Dedupe by URL, not number (P7-106: same-number parts /
+        // re-uploads were silently dropped).
+        return chapters.distinctBy { it.url }
+            .sortedWith(
+                compareByDescending<SChapter> { it.chapter_number }
+                    .thenByDescending { it.date_upload }
+                    .thenByDescending { it.name },
+            )
     }
 
     override suspend fun getPageList(chapter: SChapter): List<Page> {
@@ -255,8 +270,19 @@ class MikoRoku : HttpSource() {
         }
     }
 
-    private fun normalize(text: String): String =
-        text.lowercase(Locale.ROOT).replace(Regex("[^a-z0-9]"), "")
+    private fun tokens(text: String): List<String> =
+        text.lowercase(Locale.ROOT).split(Regex("[^a-z0-9]+"))
+            .filter { it.isNotBlank() }
+
+    /** True when [title]'s tokens appear as a contiguous run in [entryTitle]. */
+    private fun titleMatches(entryTitle: String, title: String): Boolean {
+        val entry = tokens(entryTitle)
+        val wanted = tokens(title)
+        if (wanted.isEmpty() || wanted.size > entry.size) return false
+        return (0..entry.size - wanted.size).any { start ->
+            entry.subList(start, start + wanted.size) == wanted
+        }
+    }
 
     private suspend fun fetchText(url: String): String = try {
         client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
@@ -294,6 +320,10 @@ class MikoRoku : HttpSource() {
 
     companion object {
         private const val CHAPTER_HOST = "https://www.mikodrive.my.id"
+        private val PART_REGEX = Regex(
+            "(?:part|bagian)\\s*[:\\-]?\\s*(\\d+)",
+            RegexOption.IGNORE_CASE,
+        )
         private val CHAPTER_REGEX = Regex(
             "(?:chapter|chapters|ch\\.?|chap\\.?|ep\\.?|episode)\\s*[:\\-]?\\s*(\\d+(?:[.,]\\d+)?)",
             RegexOption.IGNORE_CASE,

@@ -27,6 +27,10 @@ import java.util.Locale
  * Desktop UA forced: mobile UA redirects to m. with poorer markup.
  * Images on webtoon-phinf require Referer webtoons.com (403 without).
  * Episodes via m.webtoons.com JSON API (all at once, pageSize=99999).
+ * Originals/genre/complete/search return the FULL list in one page
+ * (?page= ignored, live-proven 29 Dec 2026 P7-103: genre action 152,
+ * complete 1028 cards), so those are client-sliced 30/page; Canvas
+ * is server-paged and returned as-is.
  */
 class Webtoons : HttpSource() {
     init { HostLock.verify() }
@@ -63,22 +67,17 @@ class Webtoons : HttpSource() {
     private suspend fun fetchDocument(url: String): Document =
         Jsoup.parse(fetchBody(url), url)
 
-    override suspend fun getPopularManga(page: Int): MangasPage {
-        if (page > 1) return MangasPage(emptyList(), false)
-        return fetchCards("$baseUrl/id/ranking/popular", true)
-    }
+    override suspend fun getPopularManga(page: Int): MangasPage =
+        fetchCards("$baseUrl/id/ranking/popular", page, true)
 
-    override suspend fun getLatestUpdates(page: Int): MangasPage {
-        if (page > 1) return MangasPage(emptyList(), false)
-        return fetchCards("$baseUrl/id/originals?sortOrder=UPDATE", true)
-    }
+    override suspend fun getLatestUpdates(page: Int): MangasPage =
+        fetchCards("$baseUrl/id/originals?sortOrder=UPDATE", page, true)
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         if (query.isNotBlank()) {
-            if (page > 1) return MangasPage(emptyList(), false)
             val url = "$baseUrl/id/search".toHttpUrl().newBuilder()
                 .addQueryParameter("keyword", query.trim()).build().toString()
-            return fetchCards(url, false)
+            return fetchCards(url, page, false)
         }
         var type = "original"
         var genre = ""
@@ -99,19 +98,18 @@ class Webtoons : HttpSource() {
                 .addQueryParameter("sortOrder", sort)
                 .addQueryParameter("page", page.toString())
                 .build().toString()
-            genre.isNotEmpty() -> {
-                if (page > 1) return MangasPage(emptyList(), false)
-                "$baseUrl/id/genres/$genre?sortOrder=$sort"
-            }
-            else -> {
-                if (page > 1) return MangasPage(emptyList(), false)
-                "$baseUrl/id/originals/complete?sortOrder=$sort"
-            }
+            genre.isNotEmpty() -> "$baseUrl/id/genres/$genre?sortOrder=$sort"
+            else -> "$baseUrl/id/originals/complete?sortOrder=$sort"
         }
-        return fetchCards(url, false)
+        return fetchCards(url, page, false, serverPaged = type == "canvas")
     }
 
-    private suspend fun fetchCards(url: String, emptyIsError: Boolean): MangasPage {
+    private suspend fun fetchCards(
+        url: String,
+        page: Int,
+        emptyIsError: Boolean,
+        serverPaged: Boolean = false,
+    ): MangasPage {
         val doc = fetchDocument(url)
         val items = doc.select("a[data-title-no], a.challenge_item").mapNotNull { card ->
             val href = card.absUrl("href").ifBlank { card.attr("href") }
@@ -130,9 +128,13 @@ class Webtoons : HttpSource() {
             }
         }.distinctBy { it.url }
         if (items.isEmpty() && emptyIsError) throw IOException("Tidak ada judul ditemukan — $url")
-        val hasNext = doc.select(".paginate a[href*=page=]").isNotEmpty() &&
-            items.isNotEmpty()
-        return MangasPage(items, hasNext)
+        if (serverPaged) {
+            val hasNext = doc.select(".paginate a[href*=page=]").isNotEmpty() &&
+                items.isNotEmpty()
+            return MangasPage(items, hasNext)
+        }
+        val slice = items.drop((page - 1) * PAGE_SIZE).take(PAGE_SIZE)
+        return MangasPage(slice, page * PAGE_SIZE < items.size)
     }
 
     private fun pathOf(href: String): String = runCatching {
@@ -257,6 +259,7 @@ class Webtoons : HttpSource() {
     }
 
     private companion object {
+        const val PAGE_SIZE = 30
         val TITLE_NO_REGEX = Regex("""title_no=(\d+)""")
         // Original genre slugs; Canvas uses uppercase codes of same names.
         val GENRES = listOf(

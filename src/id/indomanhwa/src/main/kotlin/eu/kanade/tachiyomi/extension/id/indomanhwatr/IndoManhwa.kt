@@ -25,6 +25,10 @@ import java.util.Locale
  * read/<slug>-chapter-N. NOTE: reader URLs currently answer a
  * static-demo/404 page on the site itself (verified 28 Dec 2026),
  * so getPageList surfaces that honestly instead of inventing pages.
+ * Catalog routes /all, /list/* 404 and /genre/* is a demo stub
+ * (live-proven 29 Dec 2026, P7-103): the homepage payload (27 titles)
+ * is the whole reachable catalog, client-paged 20/page; search
+ * matches all query tokens against title+slug.
  * versionId = 2, own icon.
  */
 class IndoManhwa : HttpSource() {
@@ -44,17 +48,29 @@ class IndoManhwa : HttpSource() {
     override suspend fun getLatestUpdates(page: Int): MangasPage = listing(page)
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        val all = listing(1).mangas
-        val filtered = if (query.isBlank()) {
+        val all = catalog()
+        val tokens = query.lowercase(Locale.ROOT)
+            .split(Regex("[^a-z0-9]+")).filter { it.isNotBlank() }
+        val filtered = if (tokens.isEmpty()) {
             all
         } else {
-            all.filter { it.title.contains(query.trim(), true) }
+            all.filter { manga ->
+                val haystack = (manga.title + " " + manga.url)
+                    .lowercase(Locale.ROOT)
+                tokens.all { it in haystack }
+            }
         }
-        return MangasPage(if (page == 1) filtered else emptyList(), false)
+        return pageOf(filtered, page)
     }
 
-    private suspend fun listing(page: Int): MangasPage {
-        if (page > 1) return MangasPage(emptyList(), false)
+    private fun pageOf(items: List<SManga>, page: Int): MangasPage {
+        val slice = items.drop((page - 1) * PAGE_SIZE).take(PAGE_SIZE)
+        return MangasPage(slice, page * PAGE_SIZE < items.size)
+    }
+
+    private suspend fun listing(page: Int): MangasPage = pageOf(catalog(), page)
+
+    private suspend fun catalog(): List<SManga> {
         val html = fetchHtml("$baseUrl/")
         val doc = Jsoup.parse(html, baseUrl)
         val covers = doc.select("img[alt]").associate { img ->
@@ -71,7 +87,7 @@ class IndoManhwa : HttpSource() {
             }
         }.distinctBy { it.url }.toList()
         if (mangas.isEmpty()) throw IOException("Daftar kosong / empty list — $baseUrl/")
-        return MangasPage(mangas, false)
+        return mangas
     }
 
     override suspend fun getMangaUpdate(
@@ -179,6 +195,7 @@ class IndoManhwa : HttpSource() {
     override fun getChapterUrl(chapter: SChapter): String = baseUrl + chapter.url
 
     private companion object {
+        const val PAGE_SIZE = 20
         val PAYLOAD_REGEX = Regex(
             """\\"href\\":\\"/([a-z0-9][a-z0-9-]*)\\",\\"(?:title|children)\\":\\"([^"\\]{3,})\\"""",
         )

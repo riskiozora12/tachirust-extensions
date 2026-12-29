@@ -5548,6 +5548,49 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertEqual(len(metas), 1)
         self.assertGreaterEqual(metas[0]["versionCode"], 6)
 
+    def test_p7_indonesia_pagination_20261229(self):
+        # Regression P7-101/102/103/106 (audit putaran 7, 29 Dec 2026):
+        # Keikomik/KomikAv catalogues stuck on page 1, Keikomik genre
+        # dead, Webtoons/IndoManhwa page>1 empty, Mikoroku chapters
+        # silently dropped. Live-proven routes: Keikomik /api/list +
+        # /api/search (genre = display name), KomikAv cumulative
+        # ?page=N SSR (18/page), Webtoons full-list pages client-sliced
+        # (Canvas stays server-paged), IndoManhwa homepage is the whole
+        # reachable catalog (/all, /list/* 404) client-paged.
+        kei = self.read(
+            "src/id/keikomik/src/main/kotlin/eu/kanade/tachiyomi/"
+            "extension/id/keikomiktr/Keikomik.kt")
+        self.assertIn('"$baseUrl/api/list"', kei)
+        self.assertIn('"$baseUrl/api/search"', kei)
+        self.assertIn("hasNextPage", kei)
+        self.assertIn('"Action" to "Action"', kei)
+        self.assertIn('"Sci-Fi" to "Sci-Fi"', kei)
+        self.assertNotIn("CLIENT_HOME", kei)
+        av = self.read(
+            "src/id/komikav/src/main/kotlin/eu/kanade/tachiyomi/"
+            "extension/id/komikavtr/KomikAv.kt")
+        self.assertIn("?page={page}", av)
+        self.assertIn("drop((page - 1) * PAGE_SIZE)", av)
+        self.assertIn("const val PAGE_SIZE = 18", av)
+        wt = self.read(
+            "src/id/webtoons/src/main/kotlin/eu/kanade/tachiyomi/"
+            "extension/id/webtoonstr/Webtoons.kt")
+        self.assertIn("drop((page - 1) * PAGE_SIZE)", wt)
+        self.assertIn("serverPaged = type == \"canvas\"", wt)
+        indo = self.read(
+            "src/id/indomanhwa/src/main/kotlin/eu/kanade/tachiyomi/"
+            "extension/id/indomanhwatr/IndoManhwa.kt")
+        self.assertIn("pageOf(filtered, page)", indo)
+        self.assertIn("tokens.all { it in haystack }", indo)
+        miko = self.read(
+            "src/id/mikoroku/src/main/kotlin/eu/kanade/tachiyomi/"
+            "extension/id/mikorokutr/MikoRoku.kt")
+        self.assertIn("distinctBy { it.url }", miko)
+        self.assertNotIn("distinctBy { it.chapter_number }", miko)
+        self.assertNotIn("startIndex <= 501", miko)
+        self.assertIn("titleMatches(entryTitle, title)", miko)
+        self.assertIn("PART_REGEX", miko)
+
 
 if __name__ == "__main__":
     unittest.main()
