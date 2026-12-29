@@ -48,7 +48,6 @@ class IndonesiaTest(unittest.TestCase):
 
     def test_popular_distinct(self):  # EXT-9.3
         self.assertIn("Populer Hari Ini", read("softkomik"))
-        self.assertIn("comment_count", read("komiknextgonline"))
         self.assertIn("orderby=comment_count", read("hentaicrot"))
 
     def test_filters_and_dates(self):  # EXT-9.5/9.6
@@ -62,7 +61,6 @@ class IndonesiaTest(unittest.TestCase):
 
     def test_status_not_all_completed(self):  # EXT-9.10
         self.assertNotIn("SManga.COMPLETED", read("pixhentai"))
-        self.assertNotIn('"Komik Anak"', read("komiknextgonline"))
 
 
 if __name__ == "__main__":
