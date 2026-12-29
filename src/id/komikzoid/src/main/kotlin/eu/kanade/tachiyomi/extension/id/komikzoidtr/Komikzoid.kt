@@ -127,8 +127,10 @@ class Komikzoid : HttpSource() {
                     "(selector .product__item) — $url",
             )
         }
+        // EXT17-06: next-arrow only inside pagination, not anywhere on the page
         val hasNext = doc.selectFirst(
-            ".fa-angle-right, .pagination a.next, a.next.page-numbers",
+            ".pagination a.next, .pagination .fa-angle-right, a.next.page-numbers, " +
+                ".pagination a[href*='page=${page + 1}']",
         ) != null
         return MangasPage(items, hasNext)
     }

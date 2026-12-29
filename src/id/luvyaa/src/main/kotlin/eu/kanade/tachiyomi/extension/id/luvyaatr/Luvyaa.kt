@@ -169,10 +169,15 @@ class Luvyaa : HttpSource() {
             // /komik ignores q; search lives on /cari (genre= applies).
             "$baseUrl/cari".toHttpUrl().newBuilder()
                 .addQueryParameter("q", query.trim())
+                .addQueryParameter("sort", sort)
                 .also { b ->
-                    genres.firstOrNull()?.let {
+                    // EXT17-01: all selected genres, not just the first
+                    genres.forEach {
                         b.addQueryParameter("genre", it)
+                        b.addQueryParameter("genres", it)
                     }
+                    if (genres.size > 1) b.addQueryParameter("genreMode", genreMode)
+                    if (premium.isNotBlank()) b.addQueryParameter("isPremium", premium)
                 }
         } else {
             "$baseUrl/komik".toHttpUrl().newBuilder()
@@ -194,7 +199,7 @@ class Luvyaa : HttpSource() {
     private suspend fun listPage(url: String, page: Int): MangasPage {
         val doc = fetchDocument(url)
         val mangas = parseCards(doc)
-        if (page == 1 && mangas.isEmpty()) {
+        if (page == 1 && mangas.isEmpty() && !url.contains("/cari")) {
             throw IOException("Tidak ada hasil / no results — $url")
         }
         val hasNext = doc.select("a[href]").any { a ->

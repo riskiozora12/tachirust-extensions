@@ -115,18 +115,20 @@ class Hwago : HttpSource() {
         }
         val url = buildUrl(template, page, query, genre)
         val doc = fetchDocument(url)
-        var items = parseList(doc)
+        val rawItems = parseList(doc)
+        var items = rawItems
         if (query.isNotBlank() && template == GENRE_URL) {
             items = items.filter { it.title.contains(query, ignoreCase = true) }
         }
-        if (items.isEmpty() && page == 1 && query.isBlank()) {
+        if (rawItems.isEmpty() && page == 1 && query.isBlank()) {
             throw IOException("Tidak ada judul ditemukan / no titles parsed — $url")
         }
-        val hasNext = PAGED && items.isNotEmpty() && (
+        // EXT17-06: hasNext from raw page before client query filter
+        val hasNext = PAGED && rawItems.isNotEmpty() && (
             doc.select("a[href]").any { a ->
                 val href = a.attr("href")
                 href.contains("page=${page + 1}") || href.contains("/page/${page + 1}")
-            } || items.size >= 20
+            } || rawItems.size >= 20
             )
         return MangasPage(items, hasNext)
     }

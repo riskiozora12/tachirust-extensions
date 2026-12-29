@@ -116,15 +116,17 @@ class Wurmz : HttpSource() {
                 else -> Unit
             }
         }
-        if (genre.isNotBlank() && query.isBlank()) {
+        if (genre.isNotBlank()) {
+            // EXT17-01: genre + query combine (title client-side)
             val encoded = URLEncoder.encode(genre, "UTF-8").replace("+", "%20")
             val url = if (page > 1) "$baseUrl/genre/$encoded?page=$page" else "$baseUrl/genre/$encoded"
             val doc = fetchDocument(url)
             val mangas = parseCards(doc).filter { manga ->
                 manga.genre.orEmpty().split(",")
-                    .none { it.trim().lowercase(Locale.ROOT) in excluded }
+                    .none { it.trim().lowercase(Locale.ROOT) in excluded } &&
+                    (query.isBlank() || manga.title.contains(query.trim(), true))
             }
-            if (page == 1 && mangas.isEmpty()) {
+            if (page == 1 && mangas.isEmpty() && query.isBlank()) {
                 throw IOException("Tidak ada hasil genre / no genre results — $genre")
             }
             return MangasPage(mangas, hasNextPage(doc, page))
@@ -151,7 +153,7 @@ class Wurmz : HttpSource() {
             excluded.isEmpty() || manga.genre.orEmpty().split(",")
                 .none { it.trim().lowercase(Locale.ROOT) in excluded }
         }
-        if (page == 1 && mangas.isEmpty()) {
+        if (page == 1 && mangas.isEmpty() && query.isBlank()) {
             throw IOException("Tidak ada hasil / no results — $name")
         }
         return MangasPage(mangas, hasNextPage(doc, page))

@@ -61,18 +61,10 @@ class Komiku : HttpSource() {
         fetchList(page, sort = "latest", emptyIsError = true)
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        if (query.isNotBlank()) {
-            if (query.trim().length < 2) return MangasPage(emptyList(), false)
-            val url = "$baseUrl/api/search".toHttpUrl().newBuilder()
-                .addQueryParameter("q", query.trim())
-                .addQueryParameter("page", page.toString())
-                .build().toString()
-            return parseList(fetchJson(url), page)
-        }
         var sort = "popular"
         var status = ""
         var type = ""
-        var genre = ""
+        val included = mutableListOf<String>()
         val excluded = mutableSetOf<String>()
         filters.forEach { filter ->
             when (filter) {
@@ -80,19 +72,31 @@ class Komiku : HttpSource() {
                 is StatusFilter -> status = filter.value
                 is TypeFilter -> type = filter.value
                 is GenreGroup -> filter.state.forEach {
-                    if (it.state == Filter.TriState.STATE_INCLUDE && genre.isEmpty()) genre = it.slug
+                    if (it.state == Filter.TriState.STATE_INCLUDE) included += it.slug
                     if (it.state == Filter.TriState.STATE_EXCLUDE) excluded += it.slug
                 }
                 else -> Unit
             }
         }
-        val result = fetchList(page, sort, genre, status, type, emptyIsError = false)
-        if (excluded.isEmpty()) return result
-        // Exclusion is client-side via genre slugs stored in SManga.genre.
+        // EXT17-01: query + filters combine; extra included genres client-side
+        val result = if (query.isNotBlank()) {
+            if (query.trim().length < 2) return MangasPage(emptyList(), false)
+            val builder = "$baseUrl/api/search".toHttpUrl().newBuilder()
+                .addQueryParameter("q", query.trim())
+                .addQueryParameter("page", page.toString())
+            included.firstOrNull()?.let { builder.addQueryParameter("genre", it) }
+            if (status.isNotEmpty()) builder.addQueryParameter("status", status)
+            if (type.isNotEmpty()) builder.addQueryParameter("tipe", type)
+            parseList(fetchJson(builder.build().toString()), page)
+        } else {
+            fetchList(page, sort, included.firstOrNull().orEmpty(), status, type, emptyIsError = false)
+        }
+        if (included.size <= 1 && excluded.isEmpty()) return result
         return MangasPage(
             result.mangas.filter { manga ->
-                manga.genre?.split(",")?.map { it.trim().lowercase(Locale.ROOT) }
-                    ?.none { it in excluded } ?: true
+                val genres = manga.genre?.split(",")?.map { it.trim().lowercase(Locale.ROOT) }.orEmpty()
+                (included.isEmpty() || genres.containsAll(included)) &&
+                    genres.none { it in excluded }
             },
             result.hasNextPage,
         )

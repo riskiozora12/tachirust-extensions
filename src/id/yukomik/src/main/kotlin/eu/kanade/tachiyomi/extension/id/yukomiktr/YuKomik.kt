@@ -111,8 +111,9 @@ class YuKomik : HttpSource() {
                 else -> Unit
             }
         }
+        // EXT17-01: genre page + title filter when both given
         val url = when {
-            query.isNotBlank() -> "$baseUrl/search/".toHttpUrl().newBuilder()
+            query.isNotBlank() && genre.isBlank() -> "$baseUrl/search/".toHttpUrl().newBuilder()
                 .addQueryParameter("search", query)
                 .apply { if (page > 1) addQueryParameter("page", page.toString()) }
                 .build().toString()
@@ -126,11 +127,13 @@ class YuKomik : HttpSource() {
         // cumulative ?page=N SSR as popular; only the home fallback
         // (latest) is a plain list.
         val result = listPage(url, page, cumulative = url != "$baseUrl/?page=$page")
-        if (excluded.isEmpty()) return result
+        if (excluded.isEmpty() && query.isBlank()) return result
         return MangasPage(
             result.mangas.filter { manga ->
                 manga.genre.orEmpty().split(",")
-                    .none { it.trim().lowercase(Locale.ROOT) in excluded }
+                    .none { it.trim().lowercase(Locale.ROOT) in excluded } &&
+                    (query.isBlank() || genre.isBlank() || manga.title.contains(query.trim(), true)) &&
+                    (type.isBlank() || query.isBlank() || manga.url.startsWith("/$type/"))
             },
             result.hasNextPage,
         )
@@ -153,7 +156,7 @@ class YuKomik : HttpSource() {
         }
         val hasNext = doc.select("a[href*='page=${page + 1}']").isNotEmpty() ||
             all.size >= page * POPULAR_PAGE_SIZE
-        return MangasPage(mangas, hasNext && mangas.isNotEmpty())
+        return MangasPage(mangas, hasNext) // EXT17-06: raw cumulative count decides
     }
 
     private fun parseCards(doc: Document): List<SManga> =

@@ -74,43 +74,80 @@ abstract class AkumaSource(
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "en-US,en;q=0.9")
 
-    override fun getFilterList(): FilterList = FilterList()
+    private class TagFilter : eu.kanade.tachiyomi.source.model.Filter.Text(
+        "Tag / kategori (sintaks situs, mis. category:doujinshi)",
+    )
+
+    override fun getFilterList(): FilterList = FilterList(TagFilter())
 
     // Cursor pagination: page N>1 needs the rel=next URL of page
     // N-1. Cache it per listing key.
-    private val nextUrls = mutableMapOf<String, String>()
+    private val nextUrls = mutableMapOf<String, Pair<Int, String>>()
 
     private var csrfToken: String? = null
 
+    // No popular endpoint exists on the site (/popular is 404, verified
+    // 28 Dec 2026); Popular and Latest share the language listing but
+    // keep separate cursor keys so they cannot poison each other.
     override suspend fun getPopularManga(page: Int): MangasPage =
-        searchPage(page, "")
+        searchPage(page, "", mode = "popular")
 
     override suspend fun getLatestUpdates(page: Int): MangasPage =
-        searchPage(page, "")
+        searchPage(page, "", mode = "latest")
 
     override suspend fun getSearchManga(
         page: Int,
         query: String,
         filters: FilterList,
-    ): MangasPage = searchPage(page, query)
+    ): MangasPage {
+        val tag = filters.filterIsInstance<TagFilter>().firstOrNull()
+            ?.state?.trim().orEmpty()
+        val combined = listOf(query.trim(), tag).filter { it.isNotBlank() }
+            .joinToString(" ")
+        return searchPage(page, combined, mode = "search", emptyIsError = false)
+    }
 
-    private suspend fun searchPage(page: Int, query: String): MangasPage {
+    private suspend fun searchPage(
+        page: Int,
+        query: String,
+        mode: String,
+        emptyIsError: Boolean = true,
+    ): MangasPage {
         val terms = listOfNotNull(
             languageTag?.let { "language:$it" },
             query.trim().takeIf { it.isNotBlank() },
         ).joinToString(" ")
-        val key = terms
-        val url = if (page > 1) {
-            nextUrls[key] ?: return MangasPage(emptyList(), false)
-        } else if (terms.isBlank()) {
+        // EXT17-02: key includes the listing mode, not just the terms.
+        val key = "$mode|$terms"
+        var url = if (terms.isBlank()) {
             "$baseUrl/"
         } else {
             "$baseUrl/?q=" + URLEncoder.encode(terms, "UTF-8")
         }
+        if (page > 1) {
+            val cached = nextUrls[key]
+            if (cached != null && cached.first == page) {
+                url = cached.second
+            } else {
+                // Cursor lost (process restart): walk from page 1
+                // following rel=next instead of dead-ending.
+                var current = url
+                for (p in 1 until page) {
+                    val doc = fetchListing(current)
+                    val next = doc.selectFirst("a.page-link[rel=next]")
+                        ?.attr("abs:href")?.takeIf { it.contains("cursor=") }
+                        ?: return MangasPage(emptyList(), false)
+                    nextUrls[key] = (p + 1) to next
+                    current = next
+                }
+                url = current
+            }
+        }
         val doc = fetchListing(url)
         val mangas = parseList(doc)
         if (mangas.isEmpty()) {
-            if (page == 1) {
+            // EXT17-05: empty search is a result, not an error.
+            if (page == 1 && emptyIsError) {
                 throw IOException(
                     "Tidak ada hasil / no results — $name: $terms",
                 )
@@ -119,7 +156,7 @@ abstract class AkumaSource(
         }
         val next = doc.selectFirst("a.page-link[rel=next]")
             ?.attr("abs:href")?.takeIf { it.contains("cursor=") }
-        if (next != null) nextUrls[key] = next else nextUrls.remove(key)
+        if (next != null) nextUrls[key] = (page + 1) to next else nextUrls.remove(key)
         return MangasPage(mangas, next != null)
     }
 

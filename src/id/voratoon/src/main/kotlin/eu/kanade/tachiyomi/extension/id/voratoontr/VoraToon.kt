@@ -142,7 +142,7 @@ class VoraToon : HttpSource() {
                 else -> Unit
             }
         }
-        return parseBrowse(builder.build().toString())
+        return parseBrowse(builder.build().toString(), emptyIsError = false)
     }
 
     private suspend fun browse(page: Int, sort: String): MangasPage = parseBrowse(
@@ -152,13 +152,13 @@ class VoraToon : HttpSource() {
             .build().toString(),
     )
 
-    private suspend fun parseBrowse(url: String): MangasPage {
+    private suspend fun parseBrowse(url: String, emptyIsError: Boolean = true): MangasPage {
         val data = initialData(url)
         val series = data.optJSONArray("series") ?: JSONArray()
         val mangas = (0 until series.length()).mapNotNull { i ->
             series.optJSONObject(i)?.let { parseSeries(it) }
         }
-        if (mangas.isEmpty()) {
+        if (mangas.isEmpty() && emptyIsError) {
             throw IOException("Tidak ada judul ditemukan / no titles parsed — $url")
         }
         val meta = data.optJSONObject("seriesMeta")

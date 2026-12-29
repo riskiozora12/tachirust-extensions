@@ -61,8 +61,27 @@ abstract class S3HentaiSource(
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Referer", "$baseUrl/")
 
-    override suspend fun getPopularManga(page: Int): MangasPage =
-        listPage(if (page <= 1) "/" else "/$page", page)
+    private class TagFilter : eu.kanade.tachiyomi.source.model.Filter.Text(
+        "Tag / genre (sintaks situs, mis. tag:full-color)",
+    )
+
+    override fun getFilterList(): FilterList = FilterList(TagFilter())
+
+    override suspend fun getPopularManga(page: Int): MangasPage {
+        // EXT17-03: homepage popular is all-languages; scope it to this
+        // module's language through search instead.
+        val language = languageName
+            ?: return listPage(if (page <= 1) "/" else "/$page", page)
+        val terms = "language:$language"
+        val url = "$baseUrl/search?q=" + URLEncoder.encode(terms, "UTF-8") +
+            if (page > 1) "&page=$page" else ""
+        val doc = fetchDocument(url)
+        val mangas = parseList(doc)
+        if (mangas.isEmpty() && page == 1) {
+            throw IOException("Daftar kosong / empty list — $name: $terms")
+        }
+        return MangasPage(mangas, hasNextPage(doc, page))
+    }
 
     override suspend fun getLatestUpdates(page: Int): MangasPage {
         val language = languageName ?: return getPopularManga(page)
@@ -75,9 +94,12 @@ abstract class S3HentaiSource(
         query: String,
         filters: FilterList,
     ): MangasPage {
+        val tag = filters.filterIsInstance<TagFilter>().firstOrNull()
+            ?.state?.trim().orEmpty()
         val terms = listOfNotNull(
             languageName?.let { "language:$it" },
             query.trim().takeIf { it.isNotBlank() },
+            tag.takeIf { it.isNotBlank() },
         ).joinToString(" ")
         if (terms.isBlank()) return getLatestUpdates(page)
         val url = "$baseUrl/search?q=" + URLEncoder.encode(terms, "UTF-8") +
@@ -85,7 +107,7 @@ abstract class S3HentaiSource(
         val doc = fetchDocument(url)
         val mangas = parseList(doc)
         if (mangas.isEmpty()) {
-            if (page == 1) throw IOException("Tidak ada hasil / no results — $name: $terms")
+            // EXT17-05: empty search is a result, not an error.
             return MangasPage(emptyList(), false)
         }
         return MangasPage(mangas, hasNextPage(doc, page))
@@ -120,8 +142,11 @@ abstract class S3HentaiSource(
 
     private fun hasNextPage(doc: Document, page: Int): Boolean =
         doc.select("a.page-link").any { link ->
+            // EXT17-03: exact page match, not substring (page=2 in page=21)
             val href = link.attr("href")
-            href.endsWith("/" + (page + 1)) || href.contains("page=" + (page + 1))
+            href.substringBefore('?').trimEnd('/').substringAfterLast('/') ==
+                (page + 1).toString() ||
+                Regex("[?&]page=${page + 1}(&|$)").containsMatchIn(href)
         }
 
     override suspend fun getMangaUpdate(

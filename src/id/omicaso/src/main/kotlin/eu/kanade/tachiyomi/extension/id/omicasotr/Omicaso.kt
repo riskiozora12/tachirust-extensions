@@ -58,33 +58,32 @@ class Omicaso : HttpSource() {
         catalog(page, sort = "updated")
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        var genre = ""
+        val genres = mutableListOf<String>()
         filters.forEach { filter ->
             if (filter is GenreGroup) {
                 filter.state.forEach { g ->
-                    if (g.state == Filter.TriState.STATE_INCLUDE && genre.isBlank()) {
-                        genre = slug(g.name)
-                    }
+                    if (g.state == Filter.TriState.STATE_INCLUDE) genres += slug(g.name)
                 }
             }
         }
-        return catalog(page, sort = "updated", genre = genre, query = query)
+        return catalog(page, sort = "updated", genres = genres, query = query)
     }
 
     private suspend fun catalog(
         page: Int,
         sort: String,
-        genre: String = "",
+        genres: List<String> = emptyList(),
         query: String = "",
     ): MangasPage {
         val builder = "$baseUrl/".toHttpUrl().newBuilder()
             .addQueryParameter("sort", sort)
-        if (genre.isNotBlank()) builder.addQueryParameter("genre", genre)
+        genres.forEach { builder.addQueryParameter("genre", it) }
         if (query.isNotBlank()) builder.addQueryParameter("q", query)
         if (page > 1) builder.addQueryParameter("page", page.toString())
         val url = builder.build().toString()
         val doc = fetchDocument(url)
         val seen = mutableSetOf<String>()
+        var rawCount = 0
         val mangas = doc.select("a[href]").mapNotNull { link ->
             val href = link.absUrl("href").ifBlank { link.attr("href") }
             if (!SERIES_REGEX.containsMatchIn(href)) return@mapNotNull null
@@ -95,6 +94,7 @@ class Omicaso : HttpSource() {
                 ?: img?.attr("alt")?.trim()?.ifBlank { null }
                 ?: link.text().trim().lines().firstOrNull()?.trim()?.ifBlank { null }
                 ?: return@mapNotNull null
+            rawCount++
             if (query.isNotBlank() && !title.contains(query, true)) return@mapNotNull null
             SManga.create().also { created ->
                 created.url = path
@@ -102,10 +102,12 @@ class Omicaso : HttpSource() {
                 created.thumbnail_url = img?.let { imgUrl(it.absUrl("src").ifBlank { it.attr("src") }) }
             }
         }
-        if (mangas.isEmpty() && page == 1) {
+        // EXT17-05: empty search is a result, not an error
+        if (mangas.isEmpty() && page == 1 && query.isBlank() && genres.isEmpty()) {
             throw IOException("Tidak ada komik ditemukan / no manga parsed — $url")
         }
-        return MangasPage(mangas, mangas.size >= 24)
+        // EXT17-06: hasNext from raw count before client query filter
+        return MangasPage(mangas, rawCount >= 24)
     }
 
     override suspend fun getMangaUpdate(

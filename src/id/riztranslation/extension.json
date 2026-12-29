@@ -3,7 +3,7 @@
   "slug": "riztranslation",
   "pkg": "eu.kanade.tachiyomi.extension.id.riztranslationtr",
   "lang": "id",
-  "versionCode": 5,
+  "versionCode": 6,
   "libVersion": "1.6",
   "contentWarning": "SAFE",
   "sources": [

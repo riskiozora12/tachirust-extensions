@@ -102,12 +102,6 @@ class Bacami : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        if (query.isNotBlank()) {
-            val encoded = URLEncoder.encode(query.trim(), "UTF-8")
-            val url = "$baseUrl/search/$encoded/" +
-                if (page > 1) "page/$page/" else ""
-            return listPage(url, page)
-        }
         var order = "latest"
         var type = ""
         var genre = ""
@@ -119,7 +113,19 @@ class Bacami : HttpSource() {
                 else -> Unit
             }
         }
-        return listPage(customSearchUrl(page, order, type, genre), page)
+        // EXT17-01: query + filter combine instead of query killing filters
+        if (query.isNotBlank() && genre.isBlank() && type.isBlank()) {
+            val encoded = URLEncoder.encode(query.trim(), "UTF-8")
+            val url = "$baseUrl/search/$encoded/" +
+                if (page > 1) "page/$page/" else ""
+            return listPage(url, page, emptyIsError = false)
+        }
+        val result = listPage(customSearchUrl(page, order, type, genre), page, emptyIsError = query.isBlank())
+        if (query.isBlank()) return result
+        return MangasPage(
+            result.mangas.filter { it.title.contains(query.trim(), true) },
+            result.hasNextPage,
+        )
     }
 
     // The site accepts only one filter segment: genre wins over type.
@@ -138,7 +144,7 @@ class Bacami : HttpSource() {
             if (page > 1) "page/$page/" else ""
     }
 
-    private suspend fun listPage(url: String, page: Int): MangasPage {
+    private suspend fun listPage(url: String, page: Int, emptyIsError: Boolean = true): MangasPage {
         val doc = fetchDocument(url)
         val mangas = doc.select("article.genre-card").mapNotNull { card ->
             val link = card.selectFirst("a.genre-title") ?: return@mapNotNull null
@@ -155,7 +161,7 @@ class Bacami : HttpSource() {
                     }?.ifBlank { null }
             }
         }.distinctBy { it.url }
-        if (page == 1 && mangas.isEmpty()) {
+        if (page == 1 && mangas.isEmpty() && emptyIsError) {
             throw IOException("Tidak ada hasil / no results — $url")
         }
         val hasNext = doc.selectFirst("a.next.page-numbers") != null
@@ -217,9 +223,13 @@ class Bacami : HttpSource() {
                 val label = a.text().trim()
                 SChapter.create().also { created ->
                     created.url = href
-                    created.name = label.substringAfter("–").trim()
-                        .ifBlank { label }
-                        .ifBlank { "Chapter ${trimNumber(number)}" }
+                    // EXT17-07: keep the chapter number in the name
+                    created.name = when {
+                        label.isBlank() -> "Chapter ${trimNumber(number)}"
+                        label.contains("chapter", true) -> label
+                        else -> "Chapter ${trimNumber(number)} – " +
+                            label.substringAfter("–").trim().ifBlank { label }
+                    }
                     created.chapter_number = number
                     created.date_upload = parseDate(
                         a.parent()?.selectFirst(".ch-date")?.text().orEmpty(),

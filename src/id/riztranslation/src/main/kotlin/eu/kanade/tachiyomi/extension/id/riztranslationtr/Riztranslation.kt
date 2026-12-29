@@ -94,7 +94,7 @@ class Riztranslation : HttpSource() {
             if (excluded.isNotEmpty() && genres.any { it in excluded }) return@mapNotNull null
             parseBook(book)
         }
-        if (mangas.isEmpty()) throw IOException("Tidak ada hasil / no results — $query")
+        // EXT17-05: empty search is a result, not an error
         return MangasPage(mangas, false)
     }
 

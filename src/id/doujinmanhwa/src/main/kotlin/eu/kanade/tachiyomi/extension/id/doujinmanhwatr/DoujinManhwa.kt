@@ -17,6 +17,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
+import java.net.URLEncoder
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -168,21 +169,26 @@ class DoujinManhwa : HttpSource() {
         }
         val chapterList = if (fetchChapters) {
             val arr = comic.optJSONArray("chapters") ?: JSONArray()
-            (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }.map { ch ->
-                val label = ch.optText("title").orEmpty()
-                    .replace("Latest:", "").trim().ifBlank { "Chapter" }
-                val number = NUMBER_REGEX.find(label)?.groupValues?.get(1)?.toFloatOrNull()
-                    ?: NUMBER_REGEX.find(ch.optText("url").orEmpty())?.groupValues?.get(1)
-                        ?.toFloatOrNull() ?: -1f
-                SChapter.create().apply {
-                    // Reader images live in the detail payload; the
-                    // chapter URL re-fetches it and picks by number.
-                    this.url = "${manga.url}#${formatNumber(number)}"
-                    name = label
-                    chapter_number = number
-                    date_upload = parseDate(ch.optText("date").orEmpty())
-                }
-            }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
+            (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }
+                .mapIndexed { index, ch ->
+                    val label = ch.optText("title").orEmpty()
+                        .replace("Latest:", "").trim().ifBlank { "Chapter" }
+                    val number = NUMBER_REGEX.find(label)?.groupValues?.get(1)?.toFloatOrNull()
+                        ?: NUMBER_REGEX.find(ch.optText("url").orEmpty())?.groupValues?.get(1)
+                            ?.toFloatOrNull() ?: -1f
+                    // EXT17-04: identity is the chapter's own url/index, not
+                    // its number — same-number parts and numberless chapters
+                    // must not collapse into one entry.
+                    val key = ch.optText("url").orEmpty().trim()
+                        .takeIf { it.isNotBlank() }?.let { "u:" + URLEncoder.encode(it, "UTF-8") }
+                        ?: "i:$index"
+                    SChapter.create().apply {
+                        this.url = "${manga.url}#$key"
+                        name = label
+                        chapter_number = number
+                        date_upload = parseDate(ch.optText("date").orEmpty())
+                    }
+                }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
         } else {
             chapters
         }
@@ -202,11 +208,21 @@ class DoujinManhwa : HttpSource() {
         val arr = comic.optJSONArray("chapters") ?: JSONArray()
         val chapters = (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }
         val match = chapters.firstOrNull { ch ->
-            val number = NUMBER_REGEX.find(ch.optText("title").orEmpty())
-                ?.groupValues?.get(1)?.toFloatOrNull()
-                ?: NUMBER_REGEX.find(ch.optText("url").orEmpty())?.groupValues?.get(1)
-                    ?.toFloatOrNull()
-            number != null && formatNumber(number) == wanted
+            when {
+                wanted.startsWith("u:") ->
+                    URLEncoder.encode(ch.optText("url").orEmpty().trim(), "UTF-8") ==
+                        wanted.removePrefix("u:")
+                wanted.startsWith("i:") ->
+                    chapters.indexOf(ch).toString() == wanted.removePrefix("i:")
+                else -> {
+                    // Legacy #<number> urls from before EXT17-04.
+                    val number = NUMBER_REGEX.find(ch.optText("title").orEmpty())
+                        ?.groupValues?.get(1)?.toFloatOrNull()
+                        ?: NUMBER_REGEX.find(ch.optText("url").orEmpty())?.groupValues?.get(1)
+                            ?.toFloatOrNull()
+                    number != null && formatNumber(number) == wanted
+                }
+            }
         } ?: chapters.firstOrNull()
             ?: throw IOException("Tidak ada chapter / no chapters — $slug")
         val images = match.optJSONArray("images") ?: JSONArray()

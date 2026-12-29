@@ -62,18 +62,19 @@ class MyNimeku : HttpSource() {
     }
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        var genre = ""
+        val included = mutableListOf<String>()
         val excluded = mutableSetOf<String>()
         filters.forEach { filter ->
             if (filter is GenreGroup) {
                 filter.state.forEach { g ->
                     when (g.state) {
-                        Filter.TriState.STATE_INCLUDE -> if (genre.isBlank()) genre = g.name
+                        Filter.TriState.STATE_INCLUDE -> included += g.name
                         Filter.TriState.STATE_EXCLUDE -> excluded += g.name.lowercase(Locale.ROOT)
                     }
                 }
             }
         }
+        // EXT17-01: query + genre combine (genre client-side on search feed)
         if (query.isNotBlank()) {
             val encoded = URLEncoder.encode(query, "UTF-8").replace("+", "%20")
             val url = if (page > 1) {
@@ -81,9 +82,11 @@ class MyNimeku : HttpSource() {
             } else {
                 "$baseUrl/search/$encoded/"
             }
-            return parseFeed(fetchDocument(url), page, url, excluded)
+            return parseFeed(fetchDocument(url), page, url, excluded, included)
         }
-        if (genre.isNotBlank()) return mixList(page, "g:${slug(genre)}", excluded)
+        if (included.isNotEmpty()) {
+            return mixList(page, "g:${slug(included.first())}", excluded, included.drop(1))
+        }
         return getPopularManga(page)
     }
 
@@ -91,11 +94,12 @@ class MyNimeku : HttpSource() {
         page: Int,
         filter: String,
         excluded: Set<String> = emptySet(),
+        included: List<String> = emptyList(),
     ): MangasPage {
         val types = "t:DOUJINSHI,MANGA,MANHUA,MANHWA,ONE-SHOT"
         val base = "$baseUrl/full-list/mix/$filter~$types/"
         val url = if (page > 1) "${base}page/$page/" else base
-        return parseFeed(fetchDocument(url), page, url, excluded)
+        return parseFeed(fetchDocument(url), page, url, excluded, included)
     }
 
     private fun parseFeed(
@@ -103,6 +107,7 @@ class MyNimeku : HttpSource() {
         page: Int,
         url: String,
         excluded: Set<String> = emptySet(),
+        included: List<String> = emptyList(),
     ): MangasPage {
         val cards = doc.select(
             ".mynimeku-mix-feed__item, .mynimeku-update-feed__item, " +
@@ -123,6 +128,12 @@ class MyNimeku : HttpSource() {
                 ".mynimeku-mix-feed__genre, .mynimeku-search-feed__genre",
             ).map { it.text().trim() }
             if (genres.any { it.lowercase(Locale.ROOT) in excluded }) return@mapNotNull null
+            if (included.isNotEmpty() && genres.isNotEmpty() &&
+                !genres.map { it.lowercase(Locale.ROOT) }
+                    .containsAll(included.map { it.lowercase(Locale.ROOT) })
+            ) {
+                return@mapNotNull null
+            }
             SManga.create().also { created ->
                 created.url = pathOf(href)
                 created.title = title

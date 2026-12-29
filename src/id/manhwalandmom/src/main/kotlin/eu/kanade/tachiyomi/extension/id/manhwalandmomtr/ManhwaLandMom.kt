@@ -73,9 +73,10 @@ class ManhwaLandMom : HttpSource() {
         if (query.isNotBlank() && included.isEmpty()) {
             val builder = "$baseUrl/".toHttpUrl().newBuilder().addQueryParameter("s", query)
             if (page > 1) builder.addQueryParameter("paged", page.toString())
-            return parseCards(fetchDocument(builder.build().toString()), page, excluded)
+            return parseCards(fetchDocument(builder.build().toString()), page, excluded, query)
         }
-        return explore(page, "modified", included, excluded)
+        // EXT17-01: genre + query combine (genre server-side, title client-side)
+        return explore(page, "modified", included, excluded, query)
     }
 
     private suspend fun explore(
@@ -83,14 +84,16 @@ class ManhwaLandMom : HttpSource() {
         sort: String,
         genres: List<String> = emptyList(),
         excluded: Set<String> = emptySet(),
+        query: String = "",
     ): MangasPage {
         val path = if (page > 1) "$baseUrl/explore/page/$page/" else "$baseUrl/explore/"
         val builder = path.toHttpUrl().newBuilder().addQueryParameter("sort", sort)
         genres.forEach { builder.addQueryParameter("genre[]", slug(it)) }
-        return parseCards(fetchDocument(builder.build().toString()), page, excluded)
+        return parseCards(fetchDocument(builder.build().toString()), page, excluded, query)
     }
 
-    private fun parseCards(doc: Document, page: Int, excluded: Set<String>): MangasPage {
+    private fun parseCards(doc: Document, page: Int, excluded: Set<String>, query: String = ""): MangasPage {
+        val rawCount = doc.select("a.bm-card.series[href*=/series/]").size
         val mangas = doc.select("a.bm-card.series[href*=/series/]").mapNotNull { card ->
             val href = card.absUrl("href").ifBlank { card.attr("href") }
             val title = card.selectFirst(".bm-card__title")?.text()?.trim()
@@ -99,6 +102,7 @@ class ManhwaLandMom : HttpSource() {
             if (title.isBlank()) return@mapNotNull null
             val genres = card.select(".bm-badge").map { it.text().trim() }
             if (genres.any { it.lowercase(Locale.ROOT) in excluded }) return@mapNotNull null
+            if (query.isNotBlank() && !title.contains(query.trim(), true)) return@mapNotNull null
             SManga.create().also { created ->
                 created.url = pathOf(href)
                 created.title = title
@@ -106,11 +110,12 @@ class ManhwaLandMom : HttpSource() {
                 created.genre = genres.filter { it.isNotBlank() }.joinToString().ifBlank { null }
             }
         }.distinctBy { it.url }
-        if (mangas.isEmpty() && page == 1) {
+        if (mangas.isEmpty() && page == 1 && query.isBlank() && excluded.isEmpty()) {
             throw IOException("Tidak ada komik ditemukan / no manga parsed (a.bm-card) — $baseUrl/explore/")
         }
+        // EXT17-06: hasNext from raw page, not client-filtered count
         val hasNext = doc.selectFirst("a[href*=/explore/page/${page + 1}/], .pagination a.next") != null ||
-            mangas.size >= 12
+            rawCount >= 12
         return MangasPage(mangas, hasNext)
     }
 
