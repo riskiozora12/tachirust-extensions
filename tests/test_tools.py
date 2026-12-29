@@ -124,6 +124,28 @@ class ToolsTest(unittest.TestCase):
         slugs = {m["slug"] for m in find_extensions()}
         self.assertIn("westmanga", slugs)
 
+
+    def test_webkomikdewasa_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 (user screenshot): Terbaru/Jelajahi
+        # identical, detail chapters leaked other titles ("Manhwa
+        # Warna...", "Completed Manga..."), all dates "Hari Ini".
+        # Module ran genericen; site is MangaThemesia /series/.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "src/id/webkomikdewasa/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/webkomikdewasatr/"
+            "WebKomikDewasa.kt")).read()
+        self.assertIn("MangaThemesiaSource", src)
+        self.assertIn('archivePath = "series"', src)
+        self.assertIn('path.startsWith("$slug-")', src)
+        self.assertNotIn("GenericEnSource", src)
+        gradle = open(os.path.join(
+            root, "src/id/webkomikdewasa/build.gradle.kts")).read()
+        self.assertIn("lib-multisrc:mangathemesia", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+        meta = [m for m in find_extensions()
+                if m["slug"] == "webkomikdewasa"][0]
+        self.assertGreaterEqual(meta["versionCode"], 2)
+
     def test_webtoons_class_package_matches_pkg(self):
         # Regression 27 Dec 2026: pkg ...id.webtoonstr but class package
         # ...id.webtoontr (missing s) -> ClassNotFoundException on device.
