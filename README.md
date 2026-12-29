@@ -57,7 +57,6 @@ https://raw.githubusercontent.com/riskiozora12/tachirust-extensions/repo/index.m
 | Mangasusu | Indonesia | NSFW | https://mangasusuku.com |
 | Manhwa List | Indonesia | SAFE | https://m1.manhwalist.my.id |
 | Mihentai | Indonesia | NSFW | https://mihentai.net |
-| NgamenKomik | Indonesia | SAFE | https://ngamenkomik05.blogspot.com |
 | Ngomik | Indonesia | SAFE | https://02.ngomik.cc |
 | Noromax | Indonesia | NSFW | https://noromax02.my.id |
 | ReYume | Indonesia | SAFE | https://www.re-yume.my.id |
