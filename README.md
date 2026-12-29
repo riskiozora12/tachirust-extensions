@@ -280,7 +280,6 @@ its respective owners; takedown requests via GitHub issues.
 | Magus Manga | English | SAFE | https://magustoon.org |
 | Manga 18x | English | NSFW | https://manga18x.net |
 | Manga Ball | English | MIXED | https://mangaball.net |
-| Manga Club | English | SAFE | https://www.mangaclub.net |
 | Manga Dass | English | MIXED | https://mangadass.com |
 | Manga Demon | English | SAFE | https://demonicscans.org |
 | Manga District | English | MIXED | https://mangadistrict.com |
@@ -633,7 +632,6 @@ its respective owners; takedown requests via GitHub issues.
 | Loner Translations | ar | SAFE | https://loner-tl.blogspot.com |
 | Manga Ai Land | ar | SAFE | https://manga-ai-land.blogspot.com |
 | Manga Ball | ar | MIXED | https://mangaball.net |
-| Manga Club | ar | SAFE | https://www.mangaclub.net |
 | Manga Origin | ar | SAFE | https://teammangaorigin.blogspot.com |
 | Manga Starz | ar | SAFE | https://starzmanga.org |
 | Manga Tales | ar | SAFE | https://www.mangatales.com |
@@ -740,7 +738,6 @@ its respective owners; takedown requests via GitHub issues.
 | Lezhin | de | MIXED | https://www.lezhinde.com |
 | Luscious | de | NSFW | https://www.luscious.net |
 | Manga Ball | de | MIXED | https://mangaball.net |
-| Manga Club | de | SAFE | https://www.mangaclub.net |
 | Manga Tube | de | SAFE | https://manga-tube.me |
 | Niadd | de | MIXED | https://de.niadd.com |
 | PALScans | de | SAFE | https://palscans.org |
@@ -857,7 +854,6 @@ its respective owners; takedown requests via GitHub issues.
 | Luscious | es | NSFW | https://www.luscious.net |
 | Manga  TV | es | MIXED | https://mangatv.net |
 | Manga Ball | es | MIXED | https://mangaball.net |
-| Manga Club | es | SAFE | https://www.mangaclub.net |
 | Manga Crab | es | SAFE | https://es.mangacrab.org |
 | Manga Mukai | es | MIXED | https://mangamukai.com |
 | Manga Omega | es | SAFE | https://mangaomega.com |
@@ -1019,7 +1015,6 @@ its respective owners; takedown requests via GitHub issues.
 | Luscious | fr | NSFW | https://www.luscious.net |
 | Ma Brute | fr | NSFW | https://mabrute.com |
 | Manga Ball | fr | MIXED | https://mangaball.net |
-| Manga Club | fr | SAFE | https://www.mangaclub.net |
 | Manga-Corporation | fr | SAFE | https://manga-corporation.com |
 | Manga-Scantrad | fr | MIXED | https://manga-scantrad.com |
 | MangaFire | fr | MIXED | https://mangafire.to |
@@ -1099,7 +1094,6 @@ its respective owners; takedown requests via GitHub issues.
 | Hitomi | id | NSFW | https://hitomi.la |
 | Inkwell | id | MIXED | https://inkwelt.xyz |
 | Manga Ball | id | MIXED | https://mangaball.net |
-| Manga Club | id | SAFE | https://www.mangaclub.net |
 | ManhwaLand.baby (unoriginal) | id | NSFW | https://www.manhwaland.baby |
 | Ngomik (unoriginal) | id | SAFE | https://02.ngomik.cc |
 | PandaChaika | id | NSFW | https://panda.chaika.moe |
@@ -1556,7 +1550,6 @@ its respective owners; takedown requests via GitHub issues.
 | Lycan Toons | pt-BR | SAFE | https://lycantoons.com |
 | Maid Scan | pt-BR | MIXED | https://empreguetes.wtf |
 | Manga Ball | pt-BR | MIXED | https://mangaball.net |
-| Manga Club | pt-BR | SAFE | https://www.mangaclub.net |
 | Manga Livre Blog | pt-BR | SAFE | https://mangalivre.blog |
 | Manga Livre.to | pt-BR | MIXED | https://mangalivre.to |
 | Manga NXY | pt-BR | MIXED | https://manganyx.com |
@@ -1656,7 +1649,6 @@ its respective owners; takedown requests via GitHub issues.
 | InkStory | ru | SAFE | https://inkstory.net |
 | Lector Hentai | ru | NSFW | https://lectorhentai.com |
 | Manga Ball | ru | MIXED | https://mangaball.net |
-| Manga Club | ru | SAFE | https://www.mangaclub.net |
 | Manga-shi | ru | MIXED | https://manga-shi.org |
 | MangaBuff | ru | MIXED | https://mangabuff.ru |
 | MangaChan | ru | MIXED | https://im.manga-chan.me |
