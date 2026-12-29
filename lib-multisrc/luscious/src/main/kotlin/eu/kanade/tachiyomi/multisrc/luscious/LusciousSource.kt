@@ -93,17 +93,32 @@ abstract class LusciousSource(
         if (mangas.isEmpty() && page == 1) {
             throw IOException("Tidak ada hasil / no results — $name: $query")
         }
-        return MangasPage(mangas, mangas.size >= PAGE_SIZE)
+        return MangasPage(mangas, hasNextPage(doc, page, mangas))
     }
 
     private suspend fun listPage(path: String, page: Int): MangasPage {
         val url = baseUrl + if (page > 1) path + "page/$page/" else path
-        val mangas = parseCards(fetchDocument(url))
+        val doc = fetchDocument(url)
+        val mangas = parseCards(doc)
         if (mangas.isEmpty() && page == 1) {
             throw IOException("Daftar kosong / empty list — $name: $url")
         }
-        return MangasPage(mangas, mangas.size >= PAGE_SIZE)
+        return MangasPage(mangas, hasNextPage(doc, page, mangas))
     }
+
+    // Language lists serve 29 cards, not PAGE_SIZE (30): a size-only
+    // check stopped Terbaru on page 1 even though the site links
+    // page/2/ (verified live 29 Dec 2026, de module). Trust the
+    // site's own next-page link, keep the full-page fallback.
+    private fun hasNextPage(
+        doc: Document,
+        page: Int,
+        mangas: List<SManga>,
+    ): Boolean = mangas.isNotEmpty() && (
+        doc.select("a[href*=\"page/${page + 1}/\"]").isNotEmpty() ||
+            doc.select("a[href*=\"page=${page + 1}\"]").isNotEmpty() ||
+            mangas.size >= PAGE_SIZE
+        )
 
     private fun parseCards(doc: Document): List<SManga> =
         doc.select("a[class*=albumCardOuterLink][href*=/albums/]")
