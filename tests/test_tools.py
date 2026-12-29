@@ -41,7 +41,7 @@ class ToolsTest(unittest.TestCase):
                     ):
             gradle = open(os.path.join(root, rel)).read()
             self.assertIn('compileOnly(kotlin("stdlib"))', gradle, rel)
-        for lang in ("en", "id"):
+        for lang in ("en", "all"):
             rules = open(os.path.join(
                 root, f"src/{lang}/mangadex/proguard-rules.pro")).read()
             self.assertIn("-keep class kotlin.**", rules)
