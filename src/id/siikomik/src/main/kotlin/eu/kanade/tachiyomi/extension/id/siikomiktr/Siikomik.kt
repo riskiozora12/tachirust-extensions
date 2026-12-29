@@ -14,20 +14,36 @@ import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import eu.kanade.tachiyomi.source.online.HttpSource
 import okhttp3.Headers
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import org.json.JSONObject
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import java.io.IOException
+import java.time.Instant
 
 /**
- * Siikomik (siikomik.com): Next.js SSR comic site, live-tested
- * 27 Dec 2026. List at /komik/ (a.s4-card cards), search at
- * /cari/?q=<query>&genre=<slug>, detail /komik/<slug>/ with chapters
- * /komik/<slug>/chapter-<n>/, reader page images are signed
- * /api/media/... URLs embedded in the SSR payload (only the first few
- * are <img> tags, so page URLs are extracted from the raw HTML and
- * deduped in order). List pagination is client-side, so browse
- * returns the first SSR page. Own extension + site logo icon
- * (/logo.png 192x192).
+ * Siikomik (siikomik.com): Next.js SSR comic site.
+ *
+ * Browse/search use the site's own catalog API, live-tested
+ * 29 Dec 2026: GET /api/v1/comic?limit=24&sort=latest|popular
+ * [&cursor=offset:<n>][&q=<query>][&genre=<slug>] returns
+ * {items, meta, nextCursor}; cursor is a plain offset, page 2
+ * differs from page 1 with zero overlap. The old parser read the
+ * SSR /komik/ page only (24 cards, hasNext=false), so Terbaru
+ * stopped after one page and Popular equalled Latest.
+ *
+ * Detail /komik/<slug>/: the rendered chapter <a> list omits
+ * locked chapters (except the latest via "Baca akhir"), so one
+ * chapter was always missing. The RSC payload's initialChapters
+ * array carries every chapter (slug, name, number, publishedAt,
+ * locked); parse that, mark locked with 🔒, fall back to the
+ * <a> list. Verified: Tears on a Withered Flower 133 chapters
+ * (was 132), Let's Raise the Villain Properly 48 (was 47).
+ *
+ * Reader /komik/<slug>/chapter-<n>/: page images are signed
+ * /api/media/... URLs in the SSR payload, deduped in order,
+ * cover variants dropped. Locked chapters carry no page images
+ * (only the cover), so detect the chapter object's locked flag
+ * and fail honestly instead of returning the cover as a page.
  */
 class Siikomik : HttpSource() {
     init { HostLock.verify() }
@@ -48,8 +64,11 @@ class Siikomik : HttpSource() {
 
     override fun getFilterList(): FilterList = FilterList(GenreGroup(GENRES))
 
-    override suspend fun getPopularManga(page: Int): MangasPage = fetchCards("$baseUrl/komik/", page)
-    override suspend fun getLatestUpdates(page: Int): MangasPage = fetchCards("$baseUrl/komik/", page)
+    override suspend fun getPopularManga(page: Int): MangasPage =
+        fetchCatalog(page, sort = "popular")
+
+    override suspend fun getLatestUpdates(page: Int): MangasPage =
+        fetchCatalog(page, sort = "latest")
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         var genre = ""
@@ -61,41 +80,48 @@ class Siikomik : HttpSource() {
             }
         }
         if (query.isBlank() && genre.isBlank()) return getLatestUpdates(page)
-        val url = "$baseUrl/cari/".toHttpUrl().newBuilder()
-            .addQueryParameter("q", query)
-            .apply { if (genre.isNotBlank()) addQueryParameter("genre", genre) }
+        return fetchCatalog(page, sort = "latest", query = query, genre = genre)
+    }
+
+    private suspend fun fetchCatalog(
+        page: Int,
+        sort: String,
+        query: String = "",
+        genre: String = "",
+    ): MangasPage {
+        val url = "$baseUrl/api/v1/comic".toHttpUrl().newBuilder()
+            .addQueryParameter("limit", PAGE_SIZE.toString())
+            .addQueryParameter("sort", sort)
+            .apply {
+                if (page > 1) {
+                    addQueryParameter("cursor", "offset:${(page - 1) * PAGE_SIZE}")
+                }
+                if (query.isNotBlank()) addQueryParameter("q", query)
+                if (genre.isNotBlank()) addQueryParameter("genre", genre)
+            }
             .build().toString()
-        return fetchCards(url, page)
-    }
-
-    private suspend fun fetchCards(url: String, page: Int): MangasPage {
-        if (page > 1) return MangasPage(emptyList(), false)
-        val doc = fetchDocument(url)
-        val mangas = parseCards(doc)
-        if (mangas.isEmpty()) throw IOException("Tidak ada hasil / no results — $url")
-        return MangasPage(mangas, false)
-    }
-
-    private fun parseCards(doc: Document): List<SManga> {
-        val byUrl = linkedMapOf<String, SManga>()
-        doc.select("a[href*=/komik/]").forEach { link ->
-            val path = pathOf(link.absUrl("href"))
-            if (!DETAIL_REGEX.matches(path)) return@forEach
-            val img = link.selectFirst("img")
-            val title = listOf(
-                link.attr("title"),
-                img?.attr("alt") ?: "",
-                link.selectFirst("h1, h2, h3, h4")?.text() ?: "",
-            ).firstOrNull { it.isNotBlank() }?.trim() ?: return@forEach
-            if (path !in byUrl) {
-                byUrl[path] = SManga.create().also { created ->
-                    created.url = path
+        val root = JSONObject(fetchString(url))
+        val items = root.optJSONArray("items")
+        val mangas = mutableListOf<SManga>()
+        if (items != null) {
+            for (i in 0 until items.length()) {
+                val item = items.optJSONObject(i) ?: continue
+                val slug = item.text("slug") ?: continue
+                val title = item.text("title") ?: continue
+                val cover = item.optJSONObject("cover")
+                mangas += SManga.create().also { created ->
+                    created.url = "/komik/$slug/"
                     created.title = title
-                    created.thumbnail_url = img?.absUrl("src")?.ifBlank { null }
+                    created.thumbnail_url = cover?.text("thumbnail250")
+                        ?: cover?.text("url")
                 }
             }
         }
-        return byUrl.values.toList()
+        if (mangas.isEmpty()) {
+            if (page > 1) return MangasPage(emptyList(), false)
+            throw IOException("Tidak ada hasil / no results — $url")
+        }
+        return MangasPage(mangas, root.text("nextCursor") != null)
     }
 
     override suspend fun getMangaUpdate(
@@ -104,7 +130,8 @@ class Siikomik : HttpSource() {
         fetchDetails: Boolean,
         fetchChapters: Boolean,
     ): SMangaUpdate {
-        val doc = fetchDocument(baseUrl + manga.url)
+        val html = fetchString(baseUrl + manga.url)
+        val doc = Jsoup.parse(html, baseUrl + manga.url)
         val details = if (fetchDetails) {
             SManga.create().also { created ->
                 created.url = manga.url
@@ -127,16 +154,7 @@ class Siikomik : HttpSource() {
             manga
         }
         val chapterList = if (fetchChapters) {
-            doc.select("a[href*=/chapter-]").mapNotNull { link ->
-                val path = pathOf(link.absUrl("href"))
-                if (!path.startsWith(manga.url.trimEnd('/') + "/")) return@mapNotNull null
-                val match = CHAPTER_REGEX.find(path) ?: return@mapNotNull null
-                SChapter.create().also { created ->
-                    created.url = path
-                    created.name = "Chapter ${match.groupValues[1]}"
-                    created.chapter_number = match.groupValues[1].toFloatOrNull() ?: -1f
-                }
-            }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
+            parseChapters(html, manga.url).ifEmpty { parseChapterLinks(doc, manga.url) }
         } else {
             chapters
         }
@@ -146,9 +164,58 @@ class Siikomik : HttpSource() {
         return SMangaUpdate(details, chapterList)
     }
 
+    /**
+     * Every chapter from the RSC initialChapters array, locked
+     * ones included. Objects look like (escaped in the payload):
+     * \"slug\":\"chapter-48\",\"name\":\"Chapter 48\",\"title\":null,
+     * \"number\":48,\"publishedAt\":\"2026-12-26T14:28:47.584Z\",
+     * \"price\":50,\"freeAt\":null,\"locked\":true
+     */
+    private fun parseChapters(html: String, mangaUrl: String): List<SChapter> {
+        val start = html.indexOf("initialChapters")
+        if (start < 0) return emptyList()
+        val segment = html.substring(start)
+        val base = mangaUrl.trimEnd('/')
+        return CHAPTER_OBJECT_REGEX.findAll(segment).map { match ->
+            val slug = match.groupValues[1]
+            val name = match.groupValues[2]
+            val locked = match.groupValues[5] == "true"
+            SChapter.create().also { created ->
+                created.url = "$base/$slug/"
+                created.name = if (locked) "$name 🔒" else name
+                created.chapter_number = match.groupValues[3].toFloatOrNull() ?: -1f
+                created.date_upload = runCatching {
+                    Instant.parse(match.groupValues[4]).toEpochMilli()
+                }.getOrDefault(0L)
+            }
+        }.distinctBy { it.url }
+            .sortedByDescending { it.chapter_number }
+            .toList()
+    }
+
+    private fun parseChapterLinks(doc: Document, mangaUrl: String): List<SChapter> =
+        doc.select("a[href*=/chapter-]").mapNotNull { link ->
+            val path = pathOf(link.absUrl("href"))
+            if (!path.startsWith(mangaUrl.trimEnd('/') + "/")) return@mapNotNull null
+            val match = CHAPTER_REGEX.find(path) ?: return@mapNotNull null
+            SChapter.create().also { created ->
+                created.url = path
+                created.name = "Chapter ${match.groupValues[1]}"
+                created.chapter_number = match.groupValues[1].toFloatOrNull() ?: -1f
+            }
+        }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
+
     override suspend fun getPageList(chapter: SChapter): List<Page> {
         val url = baseUrl + chapter.url
         val html = fetchString(url)
+        val slug = CHAPTER_REGEX.find(chapter.url)?.let { "chapter-${it.groupValues[1]}" }
+        if (slug != null && isLockedChapter(html, slug)) {
+            throw IOException(
+                "Chapter ini terkunci (berbayar) di Siikomik — " +
+                    "buka lewat WebView dan login/beli di situsnya. / " +
+                    "Locked paid chapter — open in WebView. — $url",
+            )
+        }
         // Signed media URLs appear several times in the SSR payload;
         // keep first occurrence order, drop cover-sized variants.
         val images = MEDIA_REGEX.findAll(html.replace("&amp;", "&"))
@@ -162,6 +229,17 @@ class Siikomik : HttpSource() {
         return images.mapIndexed { index, imageUrl -> Page(index, url, imageUrl) }
     }
 
+    /** The reader payload's own chapter object, before "next". */
+    private fun isLockedChapter(html: String, slug: String): Boolean {
+        val pattern = Regex(
+            """\\?"slug\\?":\\?"${Regex.escape(slug)}\\?",\\?"name\\?":\\?"[^"\\]*\\?",""" +
+                """\\?"title\\?":(?:null|\\?"[^"\\]*\\?"),\\?"number\\?":[0-9.]+,""" +
+                """\\?"publishedAt\\?":\\?"[^"\\]*\\?",\\?"price\\?":[0-9]+,""" +
+                """\\?"freeAt\\?":(?:null|\\?"[^"\\]*\\?"),\\?"locked\\?":true""",
+        )
+        return pattern.containsMatchIn(html)
+    }
+
     override fun getMangaUrl(manga: SManga): String = baseUrl + manga.url
     override fun getChapterUrl(chapter: SChapter): String = baseUrl + chapter.url
 
@@ -171,15 +249,22 @@ class Siikomik : HttpSource() {
         throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
     }
 
-    private suspend fun fetchDocument(url: String): Document = Jsoup.parse(fetchString(url), url)
-
     private fun pathOf(href: String): String = runCatching {
         href.toHttpUrl().encodedPath
     }.getOrDefault(href.trim().removePrefix(baseUrl))
 
+    private fun JSONObject.text(key: String): String? =
+        (opt(key) as? String)?.takeIf { it.isNotBlank() }
+
     companion object {
-        private val DETAIL_REGEX = Regex("^/komik/[^/]+/?$")
+        private const val PAGE_SIZE = 24
         private val CHAPTER_REGEX = Regex("/chapter-([0-9]+(?:\\.[0-9]+)?)/?$")
+        private val CHAPTER_OBJECT_REGEX = Regex(
+            """\\?"slug\\?":\\?"(chapter-[0-9]+(?:\.[0-9]+)?)\\?",\\?"name\\?":\\?"([^"\\]+)\\?",""" +
+                """\\?"title\\?":(?:null|\\?"[^"\\]*\\?"),\\?"number\\?":([0-9]+(?:\.[0-9]+)?),""" +
+                """\\?"publishedAt\\?":\\?"([^"\\]+)\\?",\\?"price\\?":[0-9]+,""" +
+                """\\?"freeAt\\?":(?:null|\\?"[^"\\]*\\?"),\\?"locked\\?":(true|false)""",
+        )
         private val MEDIA_REGEX = Regex(
             "https://siikomik\\.com/api/media/[^\\s\"'<>\\\\]+\\.(?:webp|jpg|jpeg|png)(?:\\?[^\\s\"'<>\\\\]*)?",
         )

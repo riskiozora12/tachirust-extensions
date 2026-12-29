@@ -5381,5 +5381,31 @@ class MegaUpdate20261228Test(unittest.TestCase):
         for meta in metas:
             self.assertGreaterEqual(meta["versionCode"], 3)
 
+    def test_siikomik_catalog_api_all_chapters_20261229(self):
+        # Regression 29 Dec 2026 (user screenshot): Terbaru stuck
+        # after 24 titles, chapters missing. Old parser read the
+        # SSR /komik/ page only (hasNext=false, Popular=Latest)
+        # and the rendered chapter <a> list, which omits locked
+        # chapters. Site API /api/v1/comic?limit=24&sort=latest|
+        # popular&cursor=offset:<n> pages properly; detail RSC
+        # initialChapters carries every chapter incl. locked.
+        # Verified live: latest/popular p1-p3 24 each, 72 unique,
+        # search "love" 10 total, Tears on a Withered Flower 133
+        # chapters (was 132), Villain Properly 48 (was 47),
+        # locked reader detected instead of cover-as-page.
+        src = self.read(
+            "src/id/siikomik/src/main/kotlin/eu/kanade/tachiyomi/"
+            "extension/id/siikomiktr/Siikomik.kt")
+        for needle in ("HostLock.verify()", "/api/v1/comic",
+                       "cursor", "offset:", "initialChapters",
+                       "nextCursor", "isLockedChapter"):
+            self.assertIn(needle, src)
+        self.assertNotIn("page > 1) return MangasPage", src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "siikomik"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 6)
+
+
 if __name__ == "__main__":
     unittest.main()
