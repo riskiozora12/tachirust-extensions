@@ -56,7 +56,25 @@ class Shinigami : HttpSource() {
     private class GenreGroup(genres: List<Pair<String, String>>) :
         Filter.Group<GenreFilter>("Genre", genres.map { GenreFilter(it.first, it.second) })
 
-    override fun getFilterList(): FilterList = FilterList(GenreGroup(GENRES))
+    private class SortFilter : Filter.Select<String>(
+        "Sort", arrayOf("Populer", "Terbaru", "Rating"),
+    ) { val value: String get() = arrayOf("", "latest", "rating")[state] }
+
+    private class StatusFilter : Filter.Select<String>(
+        "Status", arrayOf("Semua", "Ongoing", "Completed", "Hiatus"),
+    ) {
+        val value: Int get() = arrayOf(-1, SManga.ONGOING, SManga.COMPLETED, SManga.ON_HIATUS)[state]
+    }
+
+    private class TypeFilter : Filter.Select<String>(
+        "Tipe", arrayOf("Semua", "Manga", "Manhwa", "Manhua"),
+    ) { val value: String get() = arrayOf("", "manga", "manhwa", "manhua")[state] }
+
+    // Filter lengkap 29 Dec 2026: sort Populer/Terbaru/Rating +
+    // tipe format= server-side (verified live), status client-side
+    // (API ignores status param, verified), genre checkbox.
+    override fun getFilterList(): FilterList =
+        FilterList(SortFilter(), StatusFilter(), TypeFilter(), GenreGroup(GENRES))
 
     override suspend fun getPopularManga(page: Int): MangasPage = browse(page, sort = "")
     override suspend fun getLatestUpdates(page: Int): MangasPage = browse(page, sort = "latest")
@@ -76,13 +94,17 @@ class Shinigami : HttpSource() {
             }
         }
         val genre = included.firstOrNull().orEmpty()
-        val result = browse(page, sort = "latest", query = query, genre = genre)
+        val sort = filters.filterIsInstance<SortFilter>().firstOrNull()?.value ?: "latest"
+        val status = filters.filterIsInstance<StatusFilter>().firstOrNull()?.value ?: -1
+        val format = filters.filterIsInstance<TypeFilter>().firstOrNull()?.value.orEmpty()
+        val result = browse(page, sort = sort, query = query, genre = genre, format = format)
         val extra = included.drop(1)
         val filtered = result.mangas.filter { manga ->
             val genres = manga.genre.orEmpty().split(",")
                 .map { it.trim().lowercase(Locale.ROOT).replace(' ', '-') }
             (extra.isEmpty() || genres.containsAll(extra)) &&
-                genres.none { it.replace('-', ' ') in excluded }
+                genres.none { it.replace('-', ' ') in excluded } &&
+                (status < 0 || manga.status == status)
         }
         return MangasPage(filtered, result.hasNextPage)
     }
@@ -92,12 +114,14 @@ class Shinigami : HttpSource() {
         sort: String,
         query: String = "",
         genre: String = "",
+        format: String = "",
     ): MangasPage {
         val builder = "$apiUrl/manga/list".toHttpUrl().newBuilder()
             .addQueryParameter("offset", ((page - 1) * PAGE_SIZE).toString())
         if (sort.isNotBlank()) builder.addQueryParameter("sort", sort)
         if (query.isNotBlank()) builder.addQueryParameter("q", query)
         if (genre.isNotBlank()) builder.addQueryParameter("genre", genre)
+        if (format.isNotBlank()) builder.addQueryParameter("format", format)
         val json = apiGet(builder.build().toString())
         val data = json.optJSONArray("data") ?: JSONArray()
         val mangas = (0 until data.length()).mapNotNull { parseManga(data.optJSONObject(it)) }

@@ -76,7 +76,12 @@ class Kombatch : HttpSource() {
             get() = arrayOf("", "Manga", "Manhwa", "Manhua", "Doujinshi", "Comic", "Novel")[state]
     }
 
+    private class SortFilter : Filter.Select<String>(
+        "Sort", arrayOf("Terbaru", "Populer", "Rating", "A-Z"),
+    )
+
     override fun getFilterList(): FilterList = FilterList(
+        SortFilter(),
         StatusFilter(),
         TypeFilter(),
         Filter.Separator(),
@@ -152,9 +157,10 @@ class Kombatch : HttpSource() {
                 else -> Unit
             }
         }
+        val sort = filters.filterIsInstance<SortFilter>().firstOrNull()?.state ?: 0
         return browse(
             page, query, included.firstOrNull().orEmpty(),
-            type, status, excluded, included.drop(1),
+            type, status, excluded, included.drop(1), sort,
         )
     }
 
@@ -166,6 +172,7 @@ class Kombatch : HttpSource() {
         status: String = "",
         excluded: Set<String> = emptySet(),
         extraGenres: List<String> = emptyList(),
+        sort: Int = 0,
     ): MangasPage {
         val builder = "$baseUrl/api/latest".toHttpUrl().newBuilder()
             .addQueryParameter("page", page.toString())
@@ -175,7 +182,15 @@ class Kombatch : HttpSource() {
         if (type.isNotBlank()) builder.addQueryParameter("type", type)
         if (status.isNotBlank()) builder.addQueryParameter("status", status)
         val json = apiGet(builder.build().toString())
-        val items = json.optJSONArray("items") ?: JSONArray()
+        val rawItems = json.optJSONArray("items") ?: JSONArray()
+        val itemList = (0 until rawItems.length()).mapNotNull { rawItems.optJSONObject(it) }
+        val sortedItems = when (sort) {
+            1 -> itemList.sortedByDescending { it.optLong("views") }
+            2 -> itemList.sortedByDescending { it.optDouble("rating") }
+            3 -> itemList.sortedBy { it.optText("title").orEmpty().lowercase(Locale.ROOT) }
+            else -> itemList
+        }
+        val items = JSONArray(sortedItems)
         val mangas = (0 until items.length()).mapNotNull { i ->
             val item = items.optJSONObject(i) ?: return@mapNotNull null
             val genres = item.optText("genres").orEmpty()
@@ -288,7 +303,7 @@ class Kombatch : HttpSource() {
                     chapter_number = number.toFloatOrNull() ?: -1f
                     date_upload = parseIsoDate(ch.optText("published_at").orEmpty())
                 }
-            }.distinctBy { it.url }
+            }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
         } else {
             chapters
         }

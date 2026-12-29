@@ -50,7 +50,17 @@ class KomikDoujin : HttpSource() {
         val value: String get() = if (state == 0) "" else GENRES[state].lowercase(Locale.ROOT).replace(' ', '-')
     }
 
-    override fun getFilterList(): FilterList = FilterList(TypeFilter(), GenreFilter())
+    private class SortFilter : Filter.Select<String>(
+        "Sort", arrayOf("Terbaru", "Populer"),
+    )
+
+    private class StatusFilter : Filter.Select<String>(
+        "Status", arrayOf("Semua", "Ongoing", "Completed", "Hiatus"),
+    ) { val value: String get() = arrayOf("", "ongoing", "completed", "hiatus")[state] }
+
+    // Filter lengkap 29 Dec 2026: sort/status/tipe/genre.
+    override fun getFilterList(): FilterList =
+        FilterList(SortFilter(), StatusFilter(), TypeFilter(), GenreFilter())
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         listing(if (page == 1) "$baseUrl/komik-terpopuler/" else "$baseUrl/komik-terpopuler/page/$page/")
@@ -61,10 +71,14 @@ class KomikDoujin : HttpSource() {
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         var type = ""
         var genre = ""
+        var status = ""
+        var sort = 0
         filters.forEach { f ->
             when (f) {
                 is TypeFilter -> type = f.value
                 is GenreFilter -> genre = f.value
+                is StatusFilter -> status = f.value
+                is SortFilter -> sort = f.state
                 else -> Unit
             }
         }
@@ -75,8 +89,14 @@ class KomikDoujin : HttpSource() {
                 .addQueryParameter("s", query)
                 .apply { if (page > 1) addPathSegment("page").addPathSegment(page.toString()) }
                 .build().toString()
+            status.isNotBlank() -> "$baseUrl/".toHttpUrl().newBuilder()
+                .addQueryParameter("status", status)
+                .apply { if (page > 1) addPathSegment("page").addPathSegment(page.toString()) }
+                .build().toString()
             type.isNotBlank() ->
                 if (page == 1) "$baseUrl/$type/" else "$baseUrl/$type/page/$page/"
+            sort == 1 ->
+                if (page == 1) "$baseUrl/komik-terpopuler/" else "$baseUrl/komik-terpopuler/page/$page/"
             else -> if (page == 1) "$baseUrl/manga/" else "$baseUrl/manga/page/$page/"
         }
         val result = listing(url, emptyIsError = query.isBlank() && genre.isBlank())
@@ -168,6 +188,7 @@ class KomikDoujin : HttpSource() {
                             ?.groupValues?.get(1)?.let { parseDate(it, "dd/MM/yyyy") } ?: 0L
                     }
                 }.distinctBy { it.url }
+                    .sortedByDescending { it.chapter_number }
         } else {
             chapters
         }

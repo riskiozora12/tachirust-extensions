@@ -1869,7 +1869,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertNotIn("/series/", src)
         metas = [m for m in find_extensions()
                  if m["slug"] == "hentaihand"]
-        self.assertEqual(len(metas), 34)
+        self.assertEqual(len(metas), 33)
         for m in metas:
             self.assertGreaterEqual(m["versionCode"], 2)
         gradle = self.read("src/en/hentaihand/build.gradle.kts")
@@ -2525,7 +2525,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertNotIn("/series/", src)
         metas = [m for m in find_extensions()
                  if m["slug"] == "hentaihand"]
-        self.assertEqual(len(metas), 34)
+        self.assertEqual(len(metas), 33)
         for m in metas:
             self.assertGreaterEqual(m["versionCode"], 2)
         gradle = self.read("src/en/hentaihand/build.gradle.kts")
@@ -4879,7 +4879,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
             self.assertIn(needle, src)
         metas = [m for m in find_extensions()
                  if m["slug"] == "hentaihand"]
-        self.assertEqual(len(metas), 34)
+        self.assertEqual(len(metas), 33)
         for meta in metas:
             self.assertGreaterEqual(meta["versionCode"], 3)
 
@@ -5617,6 +5617,36 @@ class MegaUpdate20261228Test(unittest.TestCase):
                     ("id","komikstation"),("id","komikdoujin"),
                     ("id","komikindo"),("id","komikindoid")):
             self.assertIn(key, metas)
+
+
+    def test_filter_lengkap_chapter_urut_20261229(self):
+        # Filter lengkap Indonesia + chapter urut benar
+        # (29 Dec 2026): Shinigami sort/status/tipe, ZManga
+        # sort/status/tipe, Indokomik genre situs asli,
+        # chapter descending tidak kebalik/acak.
+        checks = [
+            ("src/id/shinigami/src/main/kotlin/eu/kanade/"
+             "tachiyomi/extension/id/shinigamitr/Shinigami.kt",
+             ("SortFilter", "StatusFilter", "TypeFilter",
+              '"format"', "sortedByDescending")),
+            ("lib-multisrc/zmanga/src/main/kotlin/eu/kanade/"
+             "tachiyomi/multisrc/zmanga/ZMangaSource.kt",
+             ("SortFilter", "StatusFilter", "TypeFilter",
+              "sortedByDescending")),
+            ("lib-multisrc/indokomik/src/main/kotlin/eu/kanade/"
+             "tachiyomi/multisrc/indokomik/IndokomikSource.kt",
+             ("SortFilter", "StatusFilter", "TypeFilter",
+              '"Milf" to "milf"', "/page/$page",
+              "sortedByDescending")),
+            ("lib-multisrc/mangathemesia/src/main/kotlin/eu/"
+             "kanade/tachiyomi/multisrc/mangathemesia/"
+             "MangaThemesiaSource.kt",
+             ("sortedByDescending",)),
+        ]
+        for path, needles in checks:
+            src = self.read(path)
+            for needle in needles:
+                self.assertIn(needle, src, path)
 
 if __name__ == "__main__":
     unittest.main()

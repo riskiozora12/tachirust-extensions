@@ -593,7 +593,13 @@ abstract class MangaThemesiaSource(
                 date_upload = dateText?.let { parseDate(it) } ?: 0L
             }
         }.distinctBy { normalizeUrlKey(it.url) }
-        if (chapters.isNotEmpty()) return chapters
+        // Chapter urut benar: terbaru dulu (situs kadang ascending).
+        val sortedChapters = if (chapters.count { it.chapter_number >= 0 } * 2 >= chapters.size) {
+            chapters.sortedByDescending { it.chapter_number }
+        } else {
+            chapters
+        }
+        if (sortedChapters.isNotEmpty()) return sortedChapters
         // Empty-but-present container on a server-rendered site: series
         // posted before its first chapter (proven Manhwa List 27 Dec 2026,
         // "This Field Mouse Has Taken Cinderella" posted that day with an
@@ -641,6 +647,13 @@ abstract class MangaThemesiaSource(
                 date_upload = 0L
             }
         }.distinctBy { normalizeUrlKey(it.url) }
+            .let { chapters ->
+                if (chapters.count { it.chapter_number >= 0 } * 2 >= chapters.size) {
+                    chapters.sortedByDescending { it.chapter_number }
+                } else {
+                    chapters
+                }
+            }
     }
 
     // ------------------------------------------------------------------

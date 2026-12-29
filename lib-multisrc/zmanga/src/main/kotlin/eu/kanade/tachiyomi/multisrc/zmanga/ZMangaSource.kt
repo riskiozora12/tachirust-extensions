@@ -178,11 +178,16 @@ abstract class ZMangaSource(
         return MangasPage(mangas, mangas.isNotEmpty() && hasNextPage(doc, page))
     }
 
-    private fun advancedSearchUrl(page: Int, order: String, query: String? = null, genreSlug: String? = null): String {
+    private fun advancedSearchUrl(
+        page: Int, order: String, query: String? = null, genreSlug: String? = null,
+        status: String = "", type: String = "",
+    ): String {
         val path = if (page > 1) "/advanced-search/page/$page/" else "/advanced-search/"
         val builder = abs(path).toHttpUrl().newBuilder().addQueryParameter("order", order)
         if (!query.isNullOrBlank()) builder.addQueryParameter("title", query.trim())
         if (genreSlug != null) builder.addQueryParameter("genre[]", genreSlug)
+        if (status.isNotBlank()) builder.addQueryParameter("status", status)
+        if (type.isNotBlank()) builder.addQueryParameter("type", type)
         return builder.build().toString()
     }
 
@@ -202,7 +207,27 @@ abstract class ZMangaSource(
         return listing(if (page > 1) abs("/page/$page/") else abs("/"), page)
     }
 
-    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+    private inner class SortFilter : Filter.Select<String>(
+        "Sort", arrayOf("Terbaru", "Populer", "Update Terakhir", "Rating", "A-Z", "Z-A"),
+    ) {
+        val value: String
+            get() = arrayOf("latest", "popular", "update", "rating", "title", "titlereverse")[state]
+    }
+
+    private inner class StatusFilter : Filter.Select<String>(
+        "Status", arrayOf("Semua", "Ongoing", "Completed"),
+    ) { val value: String get() = arrayOf("", "ongoing", "completed")[state] }
+
+    private inner class TypeFilter : Filter.Select<String>(
+        "Tipe", arrayOf("Semua", "Manga", "Manhwa", "Manhua", "Doujinshi", "One-shot", "Image-set"),
+    ) {
+        val value: String
+            get() = arrayOf("", "Manga", "Manhwa", "Manhua", "Doujinshi", "One-shot", "Image-set")[state]
+    }
+
+    // Filter lengkap sesuai form advanced-search situs (29 Dec 2026).
+    override fun getFilterList(): FilterList =
+        FilterList(SortFilter(), StatusFilter(), TypeFilter(), GenreFilter())
 
     // Sites override with their own genre list (CrotPedia tags
     // do not match the generic list, user report 29 Dec 2026).
@@ -217,8 +242,12 @@ abstract class ZMangaSource(
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         val genre = filters.filterIsInstance<GenreFilter>().firstOrNull()
             ?.let { genreList.getOrNull(it.state - 1) }
-        if (query.isBlank() && genre == null) return getPopularManga(page)
-        if (query.isBlank() && genre != null) {
+        val sort = filters.filterIsInstance<SortFilter>().firstOrNull()?.value ?: "latest"
+        val status = filters.filterIsInstance<StatusFilter>().firstOrNull()?.value.orEmpty()
+        val type = filters.filterIsInstance<TypeFilter>().firstOrNull()?.value.orEmpty()
+        val plain = status.isBlank() && type.isBlank() && sort == "latest"
+        if (query.isBlank() && genre == null && plain) return getPopularManga(page)
+        if (query.isBlank() && genre != null && plain) {
             // Classic archive /genres/{slug}/, new variant /genre/{slug}/.
             for (prefix in listOf("/genres/", "/genre/")) {
                 val path = prefix + genre.second + if (page > 1) "/page/$page/" else "/"
@@ -228,7 +257,7 @@ abstract class ZMangaSource(
             return MangasPage(emptyList(), false) // P11-202: end of archive is not an error
         }
         val result = runCatching {
-            listing(advancedSearchUrl(page, "latest", query, genre?.second), page)
+            listing(advancedSearchUrl(page, sort, query, genre?.second, status, type), page)
         }.getOrNull()
         if (result != null && (result.mangas.isNotEmpty() || genre != null)) return result
         val searchPath = if (page > 1) "/page/$page/" else "/"
@@ -306,8 +335,14 @@ abstract class ZMangaSource(
                 ?: a.text().replace(date, "").trim()
             chapter(a, name, date)
         }
-        return (classic + series).distinctBy {
+        val chapters = (classic + series).distinctBy {
             it.url.substringBefore('?').trimEnd('/').lowercase()
+        }
+        // Chapter urut benar: terbaru dulu, tidak kebalik/acak.
+        return if (chapters.count { it.chapter_number >= 0 } * 2 >= chapters.size) {
+            chapters.sortedByDescending { it.chapter_number }
+        } else {
+            chapters
         }
     }
 

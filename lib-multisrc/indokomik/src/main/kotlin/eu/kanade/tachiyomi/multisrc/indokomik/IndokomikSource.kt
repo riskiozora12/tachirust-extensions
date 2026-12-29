@@ -59,7 +59,21 @@ abstract class IndokomikSource(
         arrayOf("Semua") + GENRE_LIST.map { it.first }.toTypedArray(),
     )
 
-    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+    private class SortFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        "Sort", arrayOf("Populer", "Terbaru"),
+    )
+
+    private class StatusFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        "Status", arrayOf("Semua", "Ongoing", "Completed"),
+    ) { val value: String get() = arrayOf("", "ongoing", "completed")[state] }
+
+    private class TypeFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        "Tipe", arrayOf("Semua", "Comic", "Manga", "Manhwa", "Manhua"),
+    ) { val value: String get() = arrayOf("", "comic", "manga", "manhwa", "manhua")[state] }
+
+    // Filter lengkap + genre situs asli 29 Dec 2026.
+    override fun getFilterList(): FilterList =
+        FilterList(SortFilter(), StatusFilter(), TypeFilter(), GenreFilter())
 
     private fun selectedGenre(filters: FilterList): Pair<String, String>? =
         filters.filterIsInstance<GenreFilter>().firstOrNull()
@@ -76,7 +90,7 @@ abstract class IndokomikSource(
         val genre = selectedGenre(filters)
         if (genre != null) {
             val url = if (page == 1) "$baseUrl/genre/${genre.second}"
-            else "$baseUrl/genre/${genre.second}?page=$page"
+            else "$baseUrl/genre/${genre.second}/page/$page"
             val result = listing(url, page = page, emptyIsError = false)
             if (query.isBlank()) return result
             val tokens = query.lowercase(Locale.ROOT).split(Regex("\\s+"))
@@ -87,7 +101,23 @@ abstract class IndokomikSource(
                 result.hasNextPage,
             )
         }
-        if (query.isBlank()) return getPopularManga(page)
+        if (query.isBlank()) {
+            val status = filters.filterIsInstance<StatusFilter>().firstOrNull()?.value.orEmpty()
+            val type = filters.filterIsInstance<TypeFilter>().firstOrNull()?.value.orEmpty()
+            val sort = filters.filterIsInstance<SortFilter>().firstOrNull()?.state ?: 0
+            return when {
+                status.isNotBlank() -> listing(
+                    if (page == 1) "$baseUrl/status/$status" else "$baseUrl/status/$status/page/$page",
+                    page = page, emptyIsError = false,
+                )
+                type.isNotBlank() -> listing(
+                    if (page == 1) "$baseUrl/type/$type" else "$baseUrl/type/$type/page/$page",
+                    page = page, emptyIsError = false,
+                )
+                sort == 1 -> getLatestUpdates(page)
+                else -> getPopularManga(page)
+            }
+        }
         val url = "$baseUrl/search".toHttpUrl().newBuilder()
             .addQueryParameter("query", query.trim())
             .apply { if (page > 1) addQueryParameter("page", page.toString()) }
@@ -407,19 +437,7 @@ abstract class IndokomikSource(
 
     private companion object {
         const val LATEST_PAGE_SIZE = 12
-        val GENRE_LIST = listOf(
-            "Action" to "action", "Adventure" to "adventure", "Comedy" to "comedy",
-            "Drama" to "drama", "Ecchi" to "ecchi", "Fantasy" to "fantasy",
-            "Harem" to "harem", "Historical" to "historical", "Horror" to "horror",
-            "Isekai" to "isekai", "Josei" to "josei", "Magic" to "magic",
-            "Martial Arts" to "martial-arts", "Mature" to "mature",
-            "Murim" to "murim", "Mystery" to "mystery", "Psychological" to "psychological",
-            "Romance" to "romance", "School Life" to "school-life",
-            "Sci-Fi" to "sci-fi", "Seinen" to "seinen", "Shoujo" to "shoujo",
-            "Shounen" to "shounen", "Slice of Life" to "slice-of-life",
-            "Sports" to "sports", "Supernatural" to "supernatural",
-            "Thriller" to "thriller", "Tragedy" to "tragedy", "Yuri" to "yuri",
-        )
+        val GENRE_LIST = listOf("Action" to "action", "Adult" to "adult", "Ahegao" to "ahegao", "Anal" to "anal", "Bathroom" to "bathroom", "Big" to "big", "Big Aas" to "big-aas", "Big Areolae" to "big-areolae", "Big Ass" to "big-ass", "Big Breast" to "big-breast", "Big Breasts" to "big-breasts", "Big Dick" to "big-dick", "Big Penis" to "big-penis", "Blackmail" to "blackmail", "Blindfold" to "blindfold", "Blow Job" to "blow-job", "Blowjob" to "blowjob", "Booty" to "booty", "Bukkake" to "bukkake", "Busty" to "busty", "Cheating" to "cheating", "Chubby" to "chubby", "Collar" to "collar", "Comedy" to "comedy", "Condom" to "condom", "Creampie" to "creampie", "Cunnilingus" to "cunnilingus", "Dilf" to "dilf", "Double Penetration" to "double-penetration", "Drama" to "drama", "Ecchi" to "ecchi", "Family" to "family", "Femdom" to "femdom", "Fingering" to "fingering", "Full Color" to "full-color", "Full Colour" to "full-colour", "Group" to "group", "Gyaru" to "gyaru", "Hamdjob" to "hamdjob", "Harem" to "harem", "House Wife" to "house-wife", "Housewife" to "housewife", "Huge Boobs" to "huge-boobs", "Impregnation" to "impregnation", "Incest" to "incest", "Inseki" to "inseki", "Lingerie" to "lingerie", "Loli" to "loli", "Madloki" to "madloki", "Manga" to "manga", "Manhwa" to "manhwa", "Mantap" to "mantap", "Manwha" to "manwha", "Mature" to "mature", "Milf" to "milf", "Milftoon" to "milftoon", "Mother" to "mother", "Multi Work Series" to "multi-work-series", "Nakadashi" to "nakadashi", "Netorare" to "netorare", "Netori" to "netori", "Paizuri" to "paizuri", "Pregnan" to "pregnan", "Pregnant" to "pregnant", "Rape" to "rape", "Romance" to "romance", "School Life" to "school-life", "School Uniform" to "school-uniform", "Seinen" to "seinen", "Shota" to "shota", "Shotacon" to "shotacon", "Smut" to "smut", "Sole Female" to "sole-female", "Sole Male" to "sole-male", "Sports" to "sports", "Stocking" to "stocking", "Uncensored" to "uncensored", "Vanilla" to "vanilla", "Virgin" to "virgin", "Webtoon" to "webtoon", "X Ray" to "x-ray")
 
         val RESERVED = setOf(
             "populer", "genre", "type", "status", "author", "search",

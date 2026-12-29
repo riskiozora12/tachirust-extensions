@@ -84,7 +84,19 @@ abstract class HitomiSource(
         GENRE_TAGS.map { GenreCheck(it) },
     )
 
-    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+    private class TypeFilter : Filter.Select<String>(
+        "Tipe", arrayOf("Semua", "Doujinshi", "Manga", "Artist CG", "Game CG", "Imageset"),
+    ) {
+        val value: String
+            get() = arrayOf("", "type:doujinshi", "type:manga", "type:artist_cg", "type:game_cg", "type:imageset")[state]
+    }
+
+    private class SortFilter : Filter.Select<String>(
+        "Sort", arrayOf("Terbaru", "Populer"),
+    )
+
+    override fun getFilterList(): FilterList =
+        FilterList(SortFilter(), TypeFilter(), GenreFilter())
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         nozomiPage("popular/today-$languageName.nozomi", page, fallbackToLatest = true)
@@ -105,10 +117,15 @@ abstract class HitomiSource(
         val excludeTags = checks
             .filter { it.state == Filter.TriState.STATE_EXCLUDE }
             .map { "female:" + it.name.replace(' ', '_') }
+        val typeTerm = filters.filterIsInstance<TypeFilter>()
+            .firstOrNull()?.value.orEmpty()
+        val popular = filters.filterIsInstance<SortFilter>()
+            .firstOrNull()?.state == 1
         val terms = query.trim().lowercase()
-            .split(Regex("\\s+")).filter { it.isNotBlank() } + includeTags
+            .split(Regex("\\s+")).filter { it.isNotBlank() } + includeTags +
+            listOfNotNull(typeTerm.ifBlank { null })
         if (terms.isEmpty() && excludeTags.isEmpty()) {
-            return getLatestUpdates(page)
+            return if (popular) getPopularManga(page) else getLatestUpdates(page)
         }
         val paths = terms.map { term ->
             resolveTermPath(term)

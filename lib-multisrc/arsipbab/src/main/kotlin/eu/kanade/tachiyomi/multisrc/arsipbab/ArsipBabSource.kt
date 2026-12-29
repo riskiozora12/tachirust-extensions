@@ -49,7 +49,21 @@ abstract class ArsipBabSource(
         arrayOf("Semua") + GENRE_LIST.map { it.first }.toTypedArray(),
     )
 
-    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+    private class SortFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        "Sort", arrayOf("Populer", "Terbaru"),
+    )
+
+    private class StatusFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        "Status", arrayOf("Semua", "Ongoing", "Completed"),
+    ) { val value: String get() = arrayOf("", "ongoing", "completed")[state] }
+
+    private class TypeFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        "Tipe", arrayOf("Semua", "Comic", "Manga", "Manhwa", "Manhua"),
+    ) { val value: String get() = arrayOf("", "comic", "manga", "manhwa", "manhua")[state] }
+
+    // Filter lengkap 29 Dec 2026: genre/status/tipe/sort.
+    override fun getFilterList(): FilterList =
+        FilterList(SortFilter(), StatusFilter(), TypeFilter(), GenreFilter())
 
     private fun selectedGenre(filters: FilterList): Pair<String, String>? =
         filters.filterIsInstance<GenreFilter>().firstOrNull()
@@ -76,7 +90,23 @@ abstract class ArsipBabSource(
                 result.hasNextPage,
             )
         }
-        if (query.isBlank()) return getPopularManga(page)
+        if (query.isBlank()) {
+            val status = filters.filterIsInstance<StatusFilter>().firstOrNull()?.value.orEmpty()
+            val type = filters.filterIsInstance<TypeFilter>().firstOrNull()?.value.orEmpty()
+            val sort = filters.filterIsInstance<SortFilter>().firstOrNull()?.state ?: 0
+            return when {
+                status.isNotBlank() -> listing(
+                    if (page == 1) "$baseUrl/status/$status" else "$baseUrl/status/$status?page=$page",
+                    page, emptyIsError = false,
+                )
+                type.isNotBlank() -> listing(
+                    if (page == 1) "$baseUrl/type/$type" else "$baseUrl/type/$type?page=$page",
+                    page, emptyIsError = false,
+                )
+                sort == 1 -> getLatestUpdates(page)
+                else -> getPopularManga(page)
+            }
+        }
         val url = "$baseUrl/search".toHttpUrl().newBuilder()
             .addQueryParameter("query", query.trim())
             .apply { if (page > 1) addQueryParameter("page", page.toString()) }

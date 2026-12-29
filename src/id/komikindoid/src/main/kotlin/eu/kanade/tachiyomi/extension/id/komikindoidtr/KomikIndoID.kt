@@ -53,7 +53,11 @@ class KomikIndoID : HttpSource() {
         val value: String get() = GENRE_VALUES[state]
     }
 
-    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+    private class SortFilter : Filter.Select<String>(
+        "Sort", arrayOf("Terbaru", "Populer"),
+    )
+
+    override fun getFilterList(): FilterList = FilterList(SortFilter(), GenreFilter())
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         browse(page, "", "", popular = true)
@@ -63,8 +67,12 @@ class KomikIndoID : HttpSource() {
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         var genre = ""
-        filters.forEach { if (it is GenreFilter) genre = it.value }
-        return browse(page, query, genre, popular = false)
+        var popular = false
+        filters.forEach {
+            if (it is GenreFilter) genre = it.value
+            if (it is SortFilter) popular = it.state == 1
+        }
+        return browse(page, query, genre, popular = popular)
     }
 
     private fun listUrl(page: Int, query: String, genre: String, popular: Boolean): String = when {
