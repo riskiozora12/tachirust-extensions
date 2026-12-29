@@ -5560,6 +5560,25 @@ class MegaUpdate20261228Test(unittest.TestCase):
         for meta in metas:
             self.assertGreaterEqual(meta["versionCode"], 4)
 
+
+    def test_3hentai_genre_checkbox_20261229(self):
+        # Regression 29 Dec 2026 (user screenshot): 3Hentai genre
+        # filter was a bare text box. Now TriState checkbox group,
+        # top 100 tags from 3hentai.net/tags-popular; site syntax
+        # tag:"full color" / -tag:"full color" verified live via
+        # impit (25 cards, also with language + second tag).
+        src = self.read(
+            "lib-multisrc/s3hentai/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/s3hentai/S3HentaiSource.kt")
+        for needle in ("GenreFilter", "Filter.TriState",
+                       'tag:\\"', "-tag:", '"full color"'):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "3hentai" and m["lang"] in ("all", "en", "id")]
+        self.assertEqual(len(metas), 3)
+        for meta in metas:
+            self.assertGreaterEqual(meta["versionCode"], 4)
+
 if __name__ == "__main__":
     unittest.main()
 

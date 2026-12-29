@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
 import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -61,11 +62,25 @@ abstract class S3HentaiSource(
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Referer", "$baseUrl/")
 
-    private class TagFilter : eu.kanade.tachiyomi.source.model.Filter.Text(
-        "Tag / genre (sintaks situs, mis. tag:full-color)",
+    // Genre checkbox (29 Dec 2026, user screenshot: filter was a
+    // bare text box). Top 100 tags from 3hentai.net/tags-popular;
+    // site search syntax verified live via impit: include
+    // tag:"full color", exclude -tag:"full color", combined with
+    // language:english and with a second tag (25 cards each).
+    // tag:full-color without quotes returns nothing.
+    private class GenreFilter : Filter.Group<GenreCheck>(
+        "Genre / Tag",
+        GENRES.map { GenreCheck(it) },
     )
 
-    override fun getFilterList(): FilterList = FilterList(TagFilter())
+    private class GenreCheck(name: String) :
+        Filter.TriState(name)
+
+    private class TagFilter : Filter.Text(
+        "Tag lain (opsional, mis. tag:\"full color\")",
+    )
+
+    override fun getFilterList(): FilterList = FilterList(GenreFilter(), TagFilter())
 
     override suspend fun getPopularManga(page: Int): MangasPage {
         // EXT17-03: homepage popular is all-languages; scope it to this
@@ -96,11 +111,21 @@ abstract class S3HentaiSource(
     ): MangasPage {
         val tag = filters.filterIsInstance<TagFilter>().firstOrNull()
             ?.state?.trim().orEmpty()
-        val terms = listOfNotNull(
+        val genreTerms = filters.filterIsInstance<GenreFilter>()
+            .firstOrNull()?.state.orEmpty().mapNotNull { check ->
+                when (check.state) {
+                    Filter.TriState.STATE_INCLUDE ->
+                        "tag:\"${check.name}\""
+                    Filter.TriState.STATE_EXCLUDE ->
+                        "-tag:\"${check.name}\""
+                    else -> null
+                }
+            }
+        val terms = (listOfNotNull(
             languageName?.let { "language:$it" },
             query.trim().takeIf { it.isNotBlank() },
             tag.takeIf { it.isNotBlank() },
-        ).joinToString(" ")
+        ) + genreTerms).joinToString(" ")
         if (terms.isBlank()) return getLatestUpdates(page)
         val url = "$baseUrl/search?q=" + URLEncoder.encode(terms, "UTF-8") +
             if (page > 1) "&page=$page" else ""
@@ -282,6 +307,109 @@ abstract class S3HentaiSource(
 
     companion object {
         private val PAGES_REGEX = Regex("""(\d+)""")
+
+        private val GENRES = listOf(
+        "big breasts (female)",
+        "sole female",
+        "sole male",
+        "group",
+        "stockings (female)",
+        "nakadashi (female)",
+        "anal (female)",
+        "blowjob (female)",
+        "schoolgirl uniform (female)",
+        "rape (female)",
+        "ahegao (female)",
+        "double penetration (female)",
+        "defloration",
+        "milf",
+        "paizuri (female)",
+        "x-ray (female)",
+        "bondage (female)",
+        "full color",
+        "glasses (female)",
+        "netorare (female)",
+        "tankoubon",
+        "incest",
+        "multi-work series",
+        "mosaic censorship",
+        "sex toys (female)",
+        "mind break (female)",
+        "impregnation (female)",
+        "hairy (female)",
+        "swimsuit (female)",
+        "ffm threesome",
+        "glasses (male)",
+        "cheating (female)",
+        "dilf",
+        "ponytail (female)",
+        "femdom",
+        "big ass (female)",
+        "sweating (female)",
+        "futanari (female)",
+        "collar (female)",
+        "twintails (female)",
+        "schoolboy uniform (male)",
+        "mmf threesome",
+        "pantyhose (female)",
+        "full censorship",
+        "bbm",
+        "sister",
+        "yuri",
+        "bikini (female)",
+        "story arc",
+        "uncensored",
+        "yaoi",
+        "lactation (female)",
+        "big penis (male)",
+        "anal (male)",
+        "huge breasts (female)",
+        "dark skin (female)",
+        "mind control (female)",
+        "exhibitionism (female)",
+        "males only",
+        "muscle (male)",
+        "lingerie (female)",
+        "dark skin (male)",
+        "gloves (female)",
+        "mother",
+        "group (female)",
+        "masturbation (female)",
+        "drugs (female)",
+        "garter belt (female)",
+        "kissing (female)",
+        "fingering",
+        "teacher (female)",
+        "maid (female)",
+        "condom (male)",
+        "blackmail (female)",
+        "prostitution (female)",
+        "footjob (female)",
+        "unusual pupils (female)",
+        "small breasts",
+        "kemonomimi (female)",
+        "bukkake (female)",
+        "beauty mark (female)",
+        "gender change (male)",
+        "pregnant (female)",
+        "virginity",
+        "harem (female)",
+        "urination (female)",
+        "deepthroat (female)",
+        "gag (female)",
+        "anal intercourse (female)",
+        "tentacles (female)",
+        "bbw (female)",
+        "gender bender (male)",
+        "cunnilingus (female)",
+        "big areolae (female)",
+        "crossdressing (male)",
+        "handjob (female)",
+        "filming (female)",
+        "group (male)",
+        "very long hair (female)",
+        "piercing (female)",
+        )
 
         // Module lang -> 3hentai.net /language/<name>; every name
         // below verified live 28 Dec 2026 (filipino does not exist,
