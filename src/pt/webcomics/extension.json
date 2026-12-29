@@ -3,7 +3,7 @@
   "slug": "webcomics",
   "pkg": "eu.kanade.tachiyomi.extension.pt.webcomicstr",
   "lang": "pt",
-  "versionCode": 2,
+  "versionCode": 3,
   "libVersion": "1.6",
   "contentWarning": "SAFE",
   "sources": [

@@ -30,8 +30,13 @@ import java.util.Locale
  *    languages 301 to localized routes (id: /id/genre/semua/semua/
  *    terpopuler/1), which OkHttp follows; English genre slugs in the
  *    path are kept by the redirect.
- *  - Cards: a[href=/<lang>/<genre>/<slug>/<24hex>] with
- *    .home-card-title and cover img (imgg-h.mangaina.com).
+ *  - Cards: a[href=/<lang>/<genre>/<slug>/<24hex>], title in img alt.
+ *    Only the first 3 covers are eager <img> (imgg-h.mangaina.com);
+ *    the other 15 are lazy data:image/svg placeholders (user
+ *    screenshot 29 Dec 2026: covers blank in Terbaru). The real
+ *    cover URL for every card is in the Nuxt payload as
+ *    "<book_id>","<name>","https://imgg.mangaina.com/<hash>.webp"
+ *    (18/18 verified live), so cards read the cover from there.
  *  - Search: /<lang>/search?q=<query>&page=<page>.
  *  - Detail: h1 title, og:image cover, synopsis in
  *    [data-testid=book-detail-pc-synopsis], author + genres in the
@@ -102,7 +107,7 @@ abstract class WebcomicsSource(
         }
         val url = "$baseUrl/$lang/search?q=" +
             URLEncoder.encode(query.trim(), "UTF-8") + "&page=$page"
-        val mangas = parseCards(fetchDocument(url))
+        val mangas = parseCards(fetchBody(url))
         if (mangas.isEmpty() && page == 1) {
             throw IOException("Tidak ada hasil / no results — $name: $query")
         }
@@ -115,29 +120,39 @@ abstract class WebcomicsSource(
         page: Int,
     ): MangasPage {
         val url = "$baseUrl/$lang/genres/$genre/all/$sort/$page"
-        val mangas = parseCards(fetchDocument(url))
+        val mangas = parseCards(fetchBody(url))
         if (mangas.isEmpty() && page == 1) {
             throw IOException("Daftar kosong / empty list — $name: $url")
         }
         return MangasPage(mangas, mangas.size >= PAGE_SIZE)
     }
 
-    private fun parseCards(doc: Document): List<SManga> =
-        doc.select("a[href]").mapNotNull { link ->
-            val href = link.attr("href").substringBefore("?")
-            if (!CARD_REGEX.matches(href)) return@mapNotNull null
-            val title = link.selectFirst(".home-card-title")?.text()?.trim()
-                ?.ifBlank { null }
-                ?: link.selectFirst("img")?.attr("alt")?.trim()
-                    ?.ifBlank { null }
-                ?: return@mapNotNull null
-            SManga.create().also { manga ->
-                manga.title = title
-                manga.url = href
-                manga.thumbnail_url = link.selectFirst("img")
-                    ?.attr("src")?.takeIf { it.startsWith("http") }
-            }
-        }.distinctBy { it.url }
+    private fun parseCards(body: String): List<SManga> {
+        // Lazy cards carry a data:image/svg placeholder src; the
+        // real cover for every card is in the Nuxt payload keyed
+        // by book id.
+        val payloadCovers = COVER_REGEX.findAll(body).associate {
+            it.groupValues[1] to it.groupValues[2]
+        }
+        return Jsoup.parse(body, baseUrl).select("a[href]")
+            .mapNotNull { link ->
+                val href = link.attr("href").substringBefore("?")
+                if (!CARD_REGEX.matches(href)) return@mapNotNull null
+                val title = link.selectFirst(".home-card-title")
+                    ?.text()?.trim()?.ifBlank { null }
+                    ?: link.selectFirst("img")?.attr("alt")?.trim()
+                        ?.ifBlank { null }
+                    ?: return@mapNotNull null
+                SManga.create().also { manga ->
+                    manga.title = title
+                    manga.url = href
+                    manga.thumbnail_url =
+                        payloadCovers[href.substringAfterLast("/")]
+                            ?: link.selectFirst("img")?.attr("src")
+                                ?.takeIf { it.startsWith("http") }
+                }
+            }.distinctBy { it.url }
+    }
 
     override suspend fun getMangaUpdate(
         manga: SManga,
@@ -275,6 +290,10 @@ abstract class WebcomicsSource(
     companion object {
         private const val PAGE_SIZE = 18
         private const val IMAGE_HOST = "https://imgg.mangaina.com"
+        private val COVER_REGEX = Regex(
+            """"([0-9a-f]{24})","(?:[^"\]|\.)*",""" +
+                """"(https://imgg\.mangaina\.com/[0-9a-f]{32}\.webp)"""",
+        )
         private val CARD_REGEX =
             Regex("""/[a-z-]+/[^/]+/[^/]+/[0-9a-f]{24}""")
         private val CHAPTER_REGEX =
