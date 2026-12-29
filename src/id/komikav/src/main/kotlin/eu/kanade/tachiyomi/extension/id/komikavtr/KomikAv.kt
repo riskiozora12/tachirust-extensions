@@ -189,7 +189,8 @@ class KomikAv : HttpSource() {
                     item.optText("alternative_title").orEmpty().split("|")
                 if (titles.any { candidate ->
                         val n = normalizeTitle(candidate)
-                        n == wanted || (wanted.length >= 12 && n.startsWith(wanted))
+                        normalizeTitle(candidate) == wanted ||
+                            (wanted.length >= 12 && n.startsWith(wanted))
                     }) {
                     return@use item.optText("cover_portrait_url").orEmpty().trim()
                         .ifBlank { item.optText("cover_image_url").orEmpty().trim() }
