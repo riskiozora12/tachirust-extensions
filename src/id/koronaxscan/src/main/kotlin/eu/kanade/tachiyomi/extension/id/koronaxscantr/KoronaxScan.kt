@@ -368,7 +368,7 @@ class KoronaxScan : HttpSource() {
         // Escaped RSC JSON: \"chapter_number\":41,\"title\":null,
         // \"isPremium\":false,...\"createdAt\":\"2026-12-25T...\"
         private val CHAPTER_PAYLOAD_REGEX = Regex(
-            """chapter_number\\":([0-9]+(?:\.[0-9]+)?),\\"title\\":(null|\\"(.*?)\\"),\\"isPremium\\":(true|false)[^}]*?\\"createdAt\\":\\"([^\\"]+)"""",
+            """chapter_number\\{0,2}":([0-9]+(?:\.[0-9]+)?),\\{0,2}"title\\{0,2}":(null|\\{0,2}"(.*?)\\{0,2}"),\\{0,2}"isPremium\\{0,2}":(true|false)[^}]*?\\{0,2}"createdAt\\{0,2}":\\{0,2}"([^\\"]+)""",
         )
         private val RESERVED_REGEX = Regex("(?i)a^")
         private val PAGE_EXCLUDE = Regex("(?i)logo|avatar|dmca")
