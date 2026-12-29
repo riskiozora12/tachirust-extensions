@@ -5527,6 +5527,29 @@ class MegaUpdate20261228Test(unittest.TestCase):
             self.assertGreaterEqual(meta["versionCode"], 3)
 
 
+
+    def test_mangaball_genre_filter_20261229(self):
+        # Regression 29 Dec 2026 (user screenshot): Manga Ball
+        # filter sheet had no genre. Site genre group = 36 tags
+        # (ids from mangaball.net/genres); search-advanced takes
+        # tags=<id> comma-AND and exclude_tags=<id>. Verified
+        # live via impit+phone proxy: Action 16500/160633 en,
+        # Action+Romance 3439, exclude Action 144133,
+        # keyword "one piece"+Action 14, genre p1/p2 24 differ.
+        src = self.read(
+            "lib-multisrc/mangaball/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/mangaball/MangaBallSource.kt")
+        for needle in ("getFilterList", "Filter.TriState",
+                       "&tags=", "&exclude_tags=",
+                       '"Action" to "685146c5f3ed681c80f257e3"',
+                       '"Romance" to "685148cf15e8b86aae68e4db"'):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "mangaball"]
+        self.assertEqual(len(metas), 42)
+        for meta in metas:
+            self.assertGreaterEqual(meta["versionCode"], 4)
+
 if __name__ == "__main__":
     unittest.main()
 

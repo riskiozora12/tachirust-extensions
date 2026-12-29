@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
 import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 import eu.kanade.tachiyomi.multisrc.hostlock.optText
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -55,6 +56,8 @@ import java.util.TimeZone
  * normalised, covers CDN prefix), then file/cdn_* fallbacks.
  * No desktop UA override: app/WebView mobile UA stays, so a
  * WebView Cloudflare clearance remains valid for the API.
+ * Genre filter added 29 Dec 2026 (user screenshot: no genre
+ * in filter sheet): TriState over the site genre group.
  * versionId = 2, host-locked, own icon per module.
  */
 open class MangaBallSource(override val lang: String) : HttpSource() {
@@ -103,12 +106,25 @@ open class MangaBallSource(override val lang: String) : HttpSource() {
         page,
         if (query.isBlank()) "lastupdate" else null,
         query.trim(),
+        filters,
+    )
+
+    override fun getFilterList(): FilterList =
+        FilterList(GenreGroup())
+
+    private class GenreFilter(name: String, val tagId: String) :
+        Filter.TriState(name)
+
+    private class GenreGroup : Filter.Group<GenreFilter>(
+        "Genre",
+        GENRES.map { (name, id) -> GenreFilter(name, id) },
     )
 
     private suspend fun searchAdvanced(
         page: Int,
         sortBy: String?,
         query: String,
+        filters: FilterList = FilterList(),
     ): MangasPage {
         val url = buildString {
             append("$baseUrl/api/v1/title/search-advanced")
@@ -122,6 +138,22 @@ open class MangaBallSource(override val lang: String) : HttpSource() {
             if (query.isNotBlank()) {
                 append("&keyword=")
                 append(URLEncoder.encode(query, "UTF-8"))
+            }
+            val genreGroup = filters.filterIsInstance<GenreGroup>()
+                .firstOrNull()
+            val included = genreGroup?.state
+                ?.filter { it.state == Filter.TriState.STATE_INCLUDE }
+                ?.map { it.tagId }.orEmpty()
+            val excluded = genreGroup?.state
+                ?.filter { it.state == Filter.TriState.STATE_EXCLUDE }
+                ?.map { it.tagId }.orEmpty()
+            if (included.isNotEmpty()) {
+                append("&tags=")
+                append(included.joinToString(","))
+            }
+            if (excluded.isNotEmpty()) {
+                append("&exclude_tags=")
+                append(excluded.joinToString(","))
             }
         }
         val root = fetchJson(url)
@@ -343,6 +375,48 @@ open class MangaBallSource(override val lang: String) : HttpSource() {
     }
 
     companion object {
+        // Site genre group (36 tags, ids from mangaball.net/genres
+        // 29 Dec 2026). Live: tags=<id> filters (Action 16500 of
+        // 160633 en), comma = AND (Action+Romance 3439),
+        // exclude_tags=<id> excludes (144133 = total - Action).
+        private val GENRES: List<Pair<String, String>> = listOf(
+        "Action" to "685146c5f3ed681c80f257e3",
+        "Adult" to "689371f0a943baf927094f03",
+        "Adventure" to "685146c5f3ed681c80f257e6",
+        "Boys' Love" to "685148ef15e8b86aae68e573",
+        "Comedy" to "685146c5f3ed681c80f257e5",
+        "Crime" to "685148da15e8b86aae68e51f",
+        "Drama" to "685148cf15e8b86aae68e4dd",
+        "Ecchi" to "6892a73ba943baf927094e37",
+        "Fantasy" to "685146c5f3ed681c80f257ea",
+        "Girls' Love" to "685148da15e8b86aae68e524",
+        "Historical" to "685148db15e8b86aae68e527",
+        "Horror" to "685148da15e8b86aae68e520",
+        "Isekai" to "685146c5f3ed681c80f257e9",
+        "Josei(W)" to "694cc2d9f8014f5e0a63ac73",
+        "Magical Girls" to "6851490d15e8b86aae68e5d4",
+        "Mature" to "68932d11a943baf927094e7b",
+        "Mecha" to "6851490c15e8b86aae68e5d2",
+        "Medical" to "6851494e15e8b86aae68e66e",
+        "Mystery" to "685148d215e8b86aae68e4f4",
+        "Philosophical" to "685148e215e8b86aae68e544",
+        "Psychological" to "685148d715e8b86aae68e507",
+        "Revenge" to "694cc2d9f8014f5e0a63ac75",
+        "Romance" to "685148cf15e8b86aae68e4db",
+        "Sci-Fi" to "685148cf15e8b86aae68e4da",
+        "Shoujo(G)" to "694cc2d9f8014f5e0a63ac74",
+        "Shounen Ai" to "689f0ab1f2e66744c6091524",
+        "Slice of Life" to "685148d015e8b86aae68e4e3",
+        "Smut" to "689371f2a943baf927094f04",
+        "Sports" to "685148f515e8b86aae68e588",
+        "Superhero" to "6851492915e8b86aae68e61c",
+        "Thriller" to "685148d915e8b86aae68e51e",
+        "Tragedy" to "685148db15e8b86aae68e529",
+        "User Created" to "68932c3ea943baf927094e77",
+        "Wuxia" to "6851490715e8b86aae68e5c3",
+        "Yaoi" to "68932f68a943baf927094eaa",
+        "Yuri" to "6896a885a943baf927094f66",
+        )
         private val JSON_MEDIA = "application/json".toMediaType()
         private const val COVER_BASE =
             "https://bulbasaur.poke-black-and-white.net/covers/"
