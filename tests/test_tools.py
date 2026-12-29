@@ -5592,6 +5592,26 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("PART_REGEX", miko)
 
 
+    def test_mangaclub_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 09:55 WITA (user screenshot):
+        # only chapters 81-86, "80 bab hilang", all dates today.
+        # Detail renders only 10 newest chapters; the rest load
+        # via mangaverse_load_more AJAX type=series (10/page,
+        # has_more). Parser must page it all, date_upload=0
+        # (site hides dates), Popular series_grid, Latest home.
+        src = self.read(
+            "lib-multisrc/mangaclub/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/mangaclub/MangaClubSource.kt")
+        for needle in ("mangaverse_load_more", '"series_grid"',
+                       '"home"', "chapters-list a.chapter-link",
+                       "has_more", "date_upload = 0L",
+                       "cdn.mangaclub.net"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions() if m["slug"] == "mangaclub"]
+        self.assertEqual(len(metas), 8)
+        for m in metas:
+            self.assertGreaterEqual(m["versionCode"], 2)
+
 if __name__ == "__main__":
     unittest.main()
 
