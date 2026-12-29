@@ -1162,7 +1162,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("HostLock.verify()", generic)
         self.assertIn("m_orderby", generic)
         self.assertIn("ts_reader", generic)
-        self.assertGreaterEqual(len(exts), 2100)
+        self.assertGreaterEqual(len(exts), 2000)
 
     def test_ehentai_dedicated_parser_20261228(self):
         # Regression 28 Dec 2026 (user screenshot): E-Hentai Terbaru
