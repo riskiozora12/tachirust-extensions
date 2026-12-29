@@ -5666,3 +5666,19 @@ if __name__ == "__main__":
         metas = [m for m in find_extensions() if m["slug"] == "lumoskomik"]
         self.assertEqual(len(metas), 1)
         self.assertGreaterEqual(metas[0]["versionCode"], 6)
+
+    def test_koronaxscan_payload_chapters_20261229(self):
+        # Regression 29 Dec 2026 10:00 WITA: Yotaka only 6 chapters on
+        # phone, 35 missing, mangled names. /episode SSR anchors carry
+        # only first 20 (client slice); full list is RSC payload
+        # chapter_number/title/isPremium/createdAt (41 rows live).
+        # Search must walk listing pages (catalogue 19: 18+1).
+        src = self.read(
+            "src/id/koronaxscan/src/main/kotlin/eu/kanade/tachiyomi/"
+            "extension/id/koronaxscantr/KoronaxScan.kt")
+        for needle in ("parseChaptersPayload", "CHAPTER_PAYLOAD_REGEX",
+                       "chapter_number", "createdAt", "while (p <= 10)"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions() if m["slug"] == "koronaxscan"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 7)

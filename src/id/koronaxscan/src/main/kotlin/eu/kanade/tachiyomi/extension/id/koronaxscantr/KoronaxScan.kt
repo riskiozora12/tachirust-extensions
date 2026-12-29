@@ -78,13 +78,22 @@ class KoronaxScan : HttpSource() {
             // /search is client-side (no SSR results). Catalogue is tiny,
             // so filter the update+populer union (or the genre page).
             if (page > 1) return MangasPage(emptyList(), false)
-            val docs = if (genre.isNotBlank()) {
-                listOf(fetchDocument(listUrl(1, genre, false)))
-            } else {
-                listOf(
-                    fetchDocument(listUrl(1, "", false)),
-                    fetchDocument(listUrl(1, "", true)),
-                )
+            // Fetch every listing page (catalogue is tiny, 19 series:
+            // /update 18+1, /populer 16+3) so search also finds titles
+            // that only sit on page 2, e.g. One Punch-Man (Webcomic).
+            val docs = mutableListOf<Document>()
+            val routes = if (genre.isNotBlank()) listOf(false) else listOf(false, true)
+            for (popular in routes) {
+                var p = 1
+                while (p <= 10) {
+                    val doc = fetchDocument(listUrl(p, genre, popular))
+                    docs += doc
+                    val more = doc.select("a[href]").any {
+                        it.attr("href").contains("page=${p + 1}")
+                    }
+                    if (!more) break
+                    p++
+                }
             }
             val seen = mutableSetOf<String>()
             val mangas = docs.flatMap { parseCards(it) }
@@ -190,11 +199,23 @@ class KoronaxScan : HttpSource() {
             // 6 mangled names, 4+ chapters missing, no dates). The full
             // list lives at /episode/<slug>.
             val slug = manga.url.trim('/').substringAfterLast('/')
-            val episodeDoc = runCatching {
-                fetchDocument("$baseUrl/episode/$slug")
+            // /episode SSR anchors only carry the first 20 chapters
+            // ("Muat lebih banyak" is client-side slice(0,20)); the full
+            // list is in the RSC payload as escaped JSON objects with
+            // chapter_number/title/isPremium/createdAt (Yotaka: 41 rows
+            // vs 20 anchors, screenshot 29 Dec 2026 35 missing).
+            val episodeHtml = runCatching {
+                fetchRaw("$baseUrl/episode/$slug")
             }.getOrNull()
-            val fromEpisode = episodeDoc?.let { parseChapters(it) }.orEmpty()
-            fromEpisode.ifEmpty { parseChapters(doc) }
+            val fromPayload = episodeHtml?.let { parseChaptersPayload(it, slug) }.orEmpty()
+            val fromAnchors = episodeHtml?.let {
+                parseChapters(Jsoup.parse(it, "$baseUrl/episode/$slug"))
+            }.orEmpty()
+            val merged = LinkedHashMap<String, SChapter>()
+            (fromPayload + fromAnchors + parseChapters(doc)).forEach {
+                merged.putIfAbsent(it.url, it)
+            }
+            merged.values.sortedByDescending { it.chapter_number }
         } else {
             chapters
         }
@@ -231,6 +252,27 @@ class KoronaxScan : HttpSource() {
             }
         }
         return result.sortedByDescending { it.chapter_number }
+    }
+
+    private fun parseChaptersPayload(html: String, slug: String): List<SChapter> {
+        val result = mutableListOf<SChapter>()
+        for (m in CHAPTER_PAYLOAD_REGEX.findAll(html)) {
+            val number = m.groupValues[1].toFloatOrNull() ?: continue
+            val title = m.groupValues[3]
+                .replace("\\\\\"", "\"").replace("\\\\", "\\").trim()
+            val premium = m.groupValues[4] == "true"
+            val isoDate = m.groupValues[5].substringBefore("T")
+            result += SChapter.create().apply {
+                url = "/reader/$slug/" + trimNumber(number)
+                name = "Chapter " + trimNumber(number) +
+                    (if (title.isNotBlank()) " - $title" else "") +
+                    (if (premium) " \uD83D\uDD12" else "")
+                chapter_number = number
+                date_upload = parseChapterDate(isoDate.replace("-", "/"))
+            }
+        }
+        return result.distinctBy { it.url }
+            .sortedByDescending { it.chapter_number }
     }
 
     private fun parseChapterDate(label: String): Long {
@@ -275,14 +317,14 @@ class KoronaxScan : HttpSource() {
     override fun getMangaUrl(manga: SManga): String = baseUrl + manga.url
     override fun getChapterUrl(chapter: SChapter): String = baseUrl + chapter.url
 
-    private suspend fun fetchDocument(url: String): Document {
-        val body = try {
-            client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
-        } catch (e: Exception) {
-            throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
-        }
-        return Jsoup.parse(body, url)
+    private suspend fun fetchRaw(url: String): String = try {
+        client.newCall(GET(url, headers)).awaitSuccessRetry().use { it.body.string() }
+    } catch (e: Exception) {
+        throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
     }
+
+    private suspend fun fetchDocument(url: String): Document =
+        Jsoup.parse(fetchRaw(url), url)
 
     private fun imageUrl(img: Element): String? {
         val candidates = listOf(
@@ -323,6 +365,11 @@ class KoronaxScan : HttpSource() {
     companion object {
         private val DETAIL_REGEX = Regex("^/detail/[^/]+$")
         private val CHAPTER_REGEX = Regex("^/reader/[^/]+/[^/]+$")
+        // Escaped RSC JSON: \"chapter_number\":41,\"title\":null,
+        // \"isPremium\":false,...\"createdAt\":\"2026-12-25T...\"
+        private val CHAPTER_PAYLOAD_REGEX = Regex(
+            """chapter_number\\":([0-9]+(?:\.[0-9]+)?),\\"title\\":(null|\\"(.*?)\\"),\\"isPremium\\":(true|false)[^}]*?\\"createdAt\\":\\"([^\\"]+)"""",
+        )
         private val RESERVED_REGEX = Regex("(?i)a^")
         private val PAGE_EXCLUDE = Regex("(?i)logo|avatar|dmca")
         private val ID_MONTHS = mapOf(
