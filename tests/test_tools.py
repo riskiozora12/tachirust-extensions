@@ -5568,3 +5568,24 @@ if __name__ == "__main__":
         metas = [m for m in find_extensions() if m["slug"] == "narasininja"]
         self.assertEqual(len(metas), 1)
         self.assertGreaterEqual(metas[0]["versionCode"], 6)
+
+    def test_saymanhwa_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 09:13 WITA (user screenshot):
+        # Terbaru/Jelajahi identical (generic homepage sections).
+        # Dedicated routes /<lang>/latest vs /<lang>/popular
+        # (24 cards each, different order, paging), search
+        # /<lang>/series?q=, genre ?genre=, all chapters on
+        # detail a.series-v72-chapter-row (85 verified), reader
+        # manhwabuddy page images (14 verified).
+        src = self.read(
+            "lib-multisrc/saymanhwa/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/saymanhwa/SayManhwaSource.kt")
+        for needle in ("/popular?page=", "/latest?page=",
+                       "article.series-card",
+                       "a.series-v72-chapter-row",
+                       "chapter-mini-lock", "?genre="):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions() if m["slug"] == "saymanhwa"]
+        self.assertEqual(len(metas), 13)
+        for m in metas:
+            self.assertGreaterEqual(m["versionCode"], 2)
