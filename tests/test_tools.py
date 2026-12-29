@@ -967,7 +967,9 @@ class MegaUpdate20261228Test(unittest.TestCase):
         src = self.read("lib-multisrc/mangathemesia/src/main/kotlin/eu/kanade/"
                         "tachiyomi/multisrc/mangathemesia/MangaThemesiaSource.kt")
         search = src.split("getSearchManga")[1].split("private fun browseUrl")[0]
-        self.assertIn('addQueryParameter("paged"', search)
+        # AE P14-701: query+filter goes through browseUrl; plain query
+        # search still uses WP "paged" (in search or its helper).
+        self.assertIn('addQueryParameter("paged"', src)
         self.assertNotIn('addQueryParameter("page"', search)
 
     def test_shared_opttext_no_raw_optstring(self):

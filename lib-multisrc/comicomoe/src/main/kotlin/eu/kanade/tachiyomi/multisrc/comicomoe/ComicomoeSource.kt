@@ -157,16 +157,6 @@ open class ComicomoeSource(
     private fun selectedGenre(filters: FilterList): String? =
         filters.filterIsInstance<GenreFilter>().firstOrNull()?.value
 
-    private fun resolveUrl(raw: String?): String? {
-        val url = raw?.trim()?.ifEmpty { null } ?: return null
-        return when {
-            url.startsWith("http") -> url
-            url.startsWith("//") -> "https:$url"
-            url.startsWith("/") -> baseUrl + url
-            else -> "$baseUrl/$url"
-        }
-    }
-
     private suspend fun browse(
         page: Int,
         params: String,
@@ -199,7 +189,7 @@ open class ComicomoeSource(
         return SManga.create().also { manga ->
             manga.url = "/manga/$id"
             manga.title = title
-            manga.thumbnail_url = resolveUrl(optText("coverUrl"))
+            manga.thumbnail_url = optText("coverUrl")?.let { resolveUrl(it) }
             manga.status = parseStatus(optText("status"))
             manga.author = creators("author")
             manga.artist = creators("artist")
@@ -580,8 +570,15 @@ open class ComicomoeSource(
     override fun getChapterUrl(chapter: SChapter): String =
         baseUrl + chapter.url
 
-    private fun resolveUrl(path: String): String =
-        if (path.startsWith("http")) path else baseUrl + path
+    private fun resolveUrl(path: String): String {
+        val url = path.trim()
+        return when {
+            url.startsWith("http") -> url
+            url.startsWith("//") -> "https:$url"
+            url.startsWith("/") -> baseUrl + url
+            else -> "$baseUrl/$url"
+        }
+    }
 
     private fun parseStatus(status: String?): Int =
         when (status?.lowercase()) {
