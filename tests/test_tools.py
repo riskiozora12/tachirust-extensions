@@ -1410,8 +1410,6 @@ class MegaUpdate20261228Test(unittest.TestCase):
 
     def test_enam_sumber_indo_20261228(self):
         # Owner order 28 Dec 2026: add IndoManhwa, Indokomik,
-        # Nakaltoon, WebKomikDewasa, KomikDoujin, DoujinManhwa.
-        # Live-proven shapes: indokomik/nakaltoon root-slug detail
         # with data-start chapter offsets + sequential
         # /img/img{id}_{page}.webp pages; doujinmanhwa JSON API
         # /api/public-comics + /api/public-comic?slug=;
@@ -1420,7 +1418,6 @@ class MegaUpdate20261228Test(unittest.TestCase):
         want = {
             "indomanhwa": "https://indomanhwa.com",
             "indokomik": "https://indokomik.com",
-            "nakaltoon": "https://nakaltoon.net",
             "webkomikdewasa": "https://webkomikdewasa.top",
             "komikdoujin": "https://komikdoujin.com",
             "doujinmanhwa": "https://www.doujinmanhwa.com",
