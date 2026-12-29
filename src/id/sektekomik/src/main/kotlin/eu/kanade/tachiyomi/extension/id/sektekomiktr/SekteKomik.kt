@@ -289,7 +289,7 @@ class SekteKomik : HttpSource() {
                     chapter_number = number
                     date_upload = 0L
                 }
-            }.distinctBy { it.url }
+            }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
         if (chapters.isEmpty()) {
             throw IOException(
                 "Tidak ada chapter ditemukan / no chapters parsed " +

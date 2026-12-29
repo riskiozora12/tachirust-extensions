@@ -104,14 +104,29 @@ open class MangaBallSource(override val lang: String) : HttpSource() {
         filters: FilterList,
     ): MangasPage = searchAdvanced(
         page,
-        if (query.isBlank()) "lastupdate" else null,
+        filters.filterIsInstance<SortFilter>().firstOrNull()?.value
+            ?: if (query.isBlank()) "lastupdate" else null,
         query.trim(),
         filters,
     )
 
     override fun getFilterList(): FilterList =
-        FilterList(GenreGroup())
+        FilterList(SortFilter(), StatusFilter(), GenreGroup())
 
+
+    private class SortFilter : Filter.Select<String>(
+        "Urutan",
+        arrayOf("Terbaru", "Populer", "Rating", "Seri Baru", "A-Z"),
+    ) {
+        val value: String get() = arrayOf("lastupdate", "views", "rating", "created_at", "name")[state]
+    }
+
+    private class StatusFilter : Filter.Select<String>(
+        "Status",
+        arrayOf("Semua", "Ongoing", "Completed"),
+    ) {
+        val value: String get() = arrayOf("", "ongoing", "completed")[state]
+    }
     private class GenreFilter(name: String, val tagId: String) :
         Filter.TriState(name)
 
@@ -155,6 +170,9 @@ open class MangaBallSource(override val lang: String) : HttpSource() {
                 append("&exclude_tags=")
                 append(excluded.joinToString(","))
             }
+            val status = filters.filterIsInstance<StatusFilter>()
+                .firstOrNull()?.value.orEmpty()
+            if (status.isNotBlank()) append("&status=$status")
         }
         val root = fetchJson(url)
         val data = root.optJSONArray("data") ?: JSONArray()
@@ -284,7 +302,7 @@ open class MangaBallSource(override val lang: String) : HttpSource() {
                 chapter.date_upload =
                     parseIsoDate(item.optText("created_at"))
             }
-        }.distinctBy { it.url }
+        }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
     }
 
     override suspend fun getPageList(chapter: SChapter): List<Page> {

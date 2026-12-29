@@ -93,15 +93,23 @@ class KomikAv : HttpSource() {
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         var genre = ""
+        var sort = ""
+        var type = ""
         filters.forEach { filter ->
-            if (filter is GenreGroup) {
-                filter.state.firstOrNull { it.state == Filter.TriState.STATE_INCLUDE }
+            when (filter) {
+                is GenreGroup -> filter.state
+                    .firstOrNull { it.state == Filter.TriState.STATE_INCLUDE }
                     ?.let { genre = it.slug }
+                is SortFilter -> sort = filter.value
+                is TypeFilter -> type = filter.value
             }
         }
         val template = when {
             genre.isNotBlank() && GENRE_URL.isNotBlank() -> GENRE_URL
             query.isNotBlank() -> SEARCH_URL
+            type.isNotBlank() -> "$baseUrl/type/$type/?page={page}"
+            sort == "latest" -> LATEST_URL
+            sort == "az" -> "$baseUrl/comic-list/?page={page}"
             else -> POPULAR_URL
         }
         return listing(page, template, query.trim(), genre)
@@ -451,8 +459,15 @@ class KomikAv : HttpSource() {
 
     // ------------------------------------------------------------- filters
 
-    override fun getFilterList(): FilterList = FilterList(GenreGroup(GENRES))
+    override fun getFilterList(): FilterList = FilterList(SortFilter(), TypeFilter(), GenreGroup(GENRES))
 
+
+    private class SortFilter : Filter.Select<String>("Urutan", SORT_NAMES) {
+        val value: String get() = SORT_VALUES[state]
+    }
+    private class TypeFilter : Filter.Select<String>("Tipe", TYPE_NAMES) {
+        val value: String get() = TYPE_VALUES[state]
+    }
     private class GenreFilter(name: String, val slug: String) : Filter.TriState(name)
 
     private class GenreGroup(genres: List<Pair<String, String>>) :
@@ -478,6 +493,10 @@ class KomikAv : HttpSource() {
             RegexOption.IGNORE_CASE,
         )
         val IMAGE_URL_REGEX = Regex("""https?://[^\s"'\\]+\.(?:jpg|jpeg|png|webp|avif)(?:\?[^\s"'\\]*)?""")
+        private val SORT_NAMES = arrayOf("Populer", "Terbaru", "A-Z")
+        private val SORT_VALUES = arrayOf("popular", "latest", "az")
+        private val TYPE_NAMES = arrayOf("Semua", "Manga", "Manhwa", "Manhua")
+        private val TYPE_VALUES = arrayOf("", "manga", "manhwa", "manhua")
         val GENRES: List<Pair<String, String>> = listOf(
             "Action" to "action",
             "Adventure" to "adventure",

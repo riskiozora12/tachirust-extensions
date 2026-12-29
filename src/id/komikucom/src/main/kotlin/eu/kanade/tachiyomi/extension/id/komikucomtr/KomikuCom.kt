@@ -50,7 +50,29 @@ class KomikuCom : HttpSource() {
         val value: String get() = if (state == 0) "" else GENRES[state]
     }
 
-    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+    // Sort/status/type proven live 29 Dec 2026 on /api/v2/comics
+    // (sort=popular|rating|az|newest, status=Ongoing|Completed|Hiatus,
+    // type=Manga|Manhwa|Manhua; totals differ per value).
+    private class SortFilter : Filter.Select<String>(
+        "Urutan", arrayOf("Default", "Populer", "Rating", "A-Z", "Terbaru"),
+    ) {
+        val value: String get() = arrayOf("", "popular", "rating", "az", "newest")[state]
+    }
+
+    private class StatusFilter : Filter.Select<String>(
+        "Status", arrayOf("Semua", "Ongoing", "Completed", "Hiatus"),
+    ) {
+        val value: String get() = arrayOf("", "Ongoing", "Completed", "Hiatus")[state]
+    }
+
+    private class TypeFilter : Filter.Select<String>(
+        "Tipe", arrayOf("Semua", "Manga", "Manhwa", "Manhua"),
+    ) {
+        val value: String get() = arrayOf("", "Manga", "Manhwa", "Manhua")[state]
+    }
+
+    override fun getFilterList(): FilterList =
+        FilterList(SortFilter(), StatusFilter(), TypeFilter(), GenreFilter())
 
     override suspend fun getPopularManga(page: Int): MangasPage {
         if (page > 1) return MangasPage(emptyList(), false)
@@ -64,9 +86,21 @@ class KomikuCom : HttpSource() {
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         var genre = ""
-        filters.forEach { if (it is GenreFilter) genre = it.value }
-        if (query.isNotBlank() && genre.isNotBlank()) {
-            val result = browse(page, genre)
+        var sort = ""
+        var status = ""
+        var type = ""
+        filters.forEach {
+            when (it) {
+                is GenreFilter -> genre = it.value
+                is SortFilter -> sort = it.value
+                is StatusFilter -> status = it.value
+                is TypeFilter -> type = it.value
+            }
+        }
+        val filtered = genre.isNotBlank() || sort.isNotBlank() ||
+            status.isNotBlank() || type.isNotBlank()
+        if (query.isNotBlank() && filtered) {
+            val result = browse(page, genre, sort, status, type)
             return MangasPage(
                 result.mangas.filter {
                     it.title.contains(query.trim(), true)
@@ -74,7 +108,7 @@ class KomikuCom : HttpSource() {
                 result.hasNextPage,
             )
         }
-        if (query.isNotBlank() && genre.isBlank()) {
+        if (query.isNotBlank() && !filtered) {
             if (page > 1) return MangasPage(emptyList(), false)
             val url = "$baseUrl/api/v2/comics/search".toHttpUrl().newBuilder()
                 .addQueryParameter("q", query).build().toString()
@@ -82,14 +116,23 @@ class KomikuCom : HttpSource() {
             // Empty search is a result, not an error.
             return MangasPage(mangas, false)
         }
-        return browse(page, genre)
+        return browse(page, genre, sort, status, type)
     }
 
-    private suspend fun browse(page: Int, genre: String): MangasPage {
+    private suspend fun browse(
+        page: Int,
+        genre: String,
+        sort: String = "",
+        status: String = "",
+        type: String = "",
+    ): MangasPage {
         val builder = "$baseUrl/api/v2/comics".toHttpUrl().newBuilder()
             .addQueryParameter("page", page.toString())
             .addQueryParameter("limit", "30")
         if (genre.isNotBlank()) builder.addQueryParameter("genres", genre)
+        if (sort.isNotBlank()) builder.addQueryParameter("sort", sort)
+        if (status.isNotBlank()) builder.addQueryParameter("status", status)
+        if (type.isNotBlank()) builder.addQueryParameter("type", type)
         val json = apiGet(builder.build().toString())
         val mangas = parseItems(json.optJSONArray("items") ?: JSONArray())
         if (mangas.isEmpty() && page == 1) {

@@ -229,7 +229,7 @@ class Wurmz : HttpSource() {
                     }
                     created.chapter_number = number ?: -1f
                 }
-            }.distinctBy { it.url }
+            }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
         } else {
             chapters
         }

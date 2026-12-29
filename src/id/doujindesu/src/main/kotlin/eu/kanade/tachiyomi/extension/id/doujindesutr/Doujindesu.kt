@@ -244,7 +244,7 @@ class Doujindesu : HttpSource() {
                     chapter_number = if (number.isNaN()) -1f else number.toFloat()
                     date_upload = parseIsoDate(ch.optText("created_at").orEmpty())
                 }
-            }.distinctBy { it.url }
+            }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
         } else {
             chapters
         }

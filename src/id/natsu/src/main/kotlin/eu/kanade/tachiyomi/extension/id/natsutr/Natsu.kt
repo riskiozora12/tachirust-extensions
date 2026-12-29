@@ -182,7 +182,7 @@ class Natsu : HttpSource() {
                     created.chapter_number = number.toFloatOrNull() ?: -1f
                     created.date_upload = parseRelativeDate(link.parent()?.text())
                 }
-            }.distinctBy { it.url }
+            }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
         } else {
             chapters
         }

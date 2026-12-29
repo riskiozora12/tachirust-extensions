@@ -245,7 +245,7 @@ class VoraToon : HttpSource() {
                         ch.optText("createdAt").orEmpty().ifBlank { ch.optText("updatedAt").orEmpty() },
                     )
                 }
-            }.distinctBy { it.url }
+            }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
         } else {
             chapters
         }

@@ -47,11 +47,21 @@ class MyNimeku : HttpSource() {
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
 
+
+    private class SortFilter : Filter.Select<String>("Urutan", SORT_NAMES) {
+        val value: String get() = SORT_VALUES[state]
+    }
+    private class StatusFilter : Filter.Select<String>("Status", STATUS_NAMES) {
+        val value: String get() = STATUS_VALUES[state]
+    }
+    private class TypeFilter : Filter.Select<String>("Tipe", TYPE_NAMES) {
+        val value: String get() = TYPE_VALUES[state]
+    }
     private class GenreFilter(name: String) : Filter.TriState(name)
     private class GenreGroup(genres: List<String>) :
         Filter.Group<GenreFilter>("Genre", genres.map { GenreFilter(it) })
 
-    override fun getFilterList(): FilterList = FilterList(GenreGroup(GENRES))
+    override fun getFilterList(): FilterList = FilterList(SortFilter(), StatusFilter(), TypeFilter(), GenreGroup(GENRES))
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         mixList(page, "o:popular")
@@ -64,7 +74,13 @@ class MyNimeku : HttpSource() {
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         val included = mutableListOf<String>()
         val excluded = mutableSetOf<String>()
+        var sort = ""; var status = ""; var type = ""
         filters.forEach { filter ->
+            when (filter) {
+                is SortFilter -> sort = filter.value
+                is StatusFilter -> status = filter.value
+                is TypeFilter -> type = filter.value
+            }
             if (filter is GenreGroup) {
                 filter.state.forEach { g ->
                     when (g.state) {
@@ -84,8 +100,13 @@ class MyNimeku : HttpSource() {
             }
             return parseFeed(fetchDocument(url), page, url, excluded, included)
         }
-        if (included.isNotEmpty()) {
-            return mixList(page, "g:${slug(included.first())}", excluded, included.drop(1))
+        val parts = mutableListOf<String>()
+        if (sort.isNotBlank()) parts += "o:$sort"
+        if (status.isNotBlank()) parts += "s:$status"
+        if (included.isNotEmpty()) parts += "g:${slug(included.first())}"
+        if (parts.isNotEmpty() || type.isNotBlank()) {
+            return mixList(page, parts.joinToString("~").ifBlank { "o:popular" },
+                excluded, included.drop(1), type)
         }
         return getPopularManga(page)
     }
@@ -95,8 +116,10 @@ class MyNimeku : HttpSource() {
         filter: String,
         excluded: Set<String> = emptySet(),
         included: List<String> = emptyList(),
+        type: String = "",
     ): MangasPage {
-        val types = "t:DOUJINSHI,MANGA,MANHUA,MANHWA,ONE-SHOT"
+        val types = if (type.isNotBlank()) "t:$type"
+            else "t:DOUJINSHI,MANGA,MANHUA,MANHWA,ONE-SHOT"
         val base = "$baseUrl/full-list/mix/$filter~$types/"
         val url = if (page > 1) "${base}page/$page/" else base
         return parseFeed(fetchDocument(url), page, url, excluded, included)
@@ -140,7 +163,7 @@ class MyNimeku : HttpSource() {
                 created.thumbnail_url = card.selectFirst("img")?.let { imgOf(it) }
                 created.genre = genres.filter { it.isNotBlank() }.joinToString().ifBlank { null }
             }
-        }.distinctBy { it.url }
+        }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
         if (mangas.isEmpty() && page == 1) {
             throw IOException("Tidak ada komik ditemukan / no komik parsed — $url")
         }
@@ -265,12 +288,13 @@ class MyNimeku : HttpSource() {
 
     companion object {
         private val CHAPTER_REGEX = Regex("chapter-(\\d+(?:\\.\\d+)?)")
-        private val GENRES = listOf(
-            "Action", "Adventure", "Comedy", "Drama", "Ecchi", "Fantasy", "Harem",
-            "Historical", "Horror", "Isekai", "Josei", "Magic", "Martial Arts",
-            "Mature", "Mystery", "Romance", "School Life", "Sci-fi", "Seinen",
-            "Shoujo", "Shounen", "Slice of Life", "Supernatural", "Thriller",
-            "Webtoon", "Yaoi", "Yuri",
-        )
+        private val SORT_NAMES = arrayOf("Default", "Populer", "Terbaru", "Seri Baru", "A-Z", "Z-A")
+        private val SORT_VALUES = arrayOf("", "popular", "modified", "date", "az", "za")
+        private val STATUS_NAMES = arrayOf("Semua", "Ongoing", "Completed")
+        private val STATUS_VALUES = arrayOf("", "on-going", "completed")
+        private val TYPE_NAMES = arrayOf("Semua", "Manga", "Manhwa", "Manhua", "Doujinshi", "One-Shot")
+        private val TYPE_VALUES = arrayOf("", "MANGA", "MANHWA", "MANHUA", "DOUJINSHI", "ONE-SHOT")
+        // Full genre list from /full-list/ form, live 29 Dec 2026.
+        private val GENRES = listOf("Action", "Adult", "Adult Cast", "Adventure", "Anthropomorphic", "Avant Garde", "Award Winning", "Boys love", "Cars", "Cgdct", "Childcare", "Comedy", "Crossdressing", "Drama", "Ecchi", "Erotica", "Fantasy", "Gag Humor", "Game", "Girls love", "Gore", "Gourmet", "Harem", "Hentai", "High Stakes Game", "Historical", "Horror", "Idols", "Idols (Male)", "Isekai", "Josei", "Love Polygon", "Love Status Quo", "Mahou Shoujo", "Martial Arts", "Mature", "Medical", "Military", "Music", "Mystery", "Mythology", "Organized Crime", "Otaku Culture", "Parody", "Performing Arts", "Psychological", "Racing", "Reincarnation", "Reverse Harem", "Romance", "Samurai", "School", "School Life", "Sci-fi", "Seinen", "Shoujo", "Shounen", "Showbiz", "Slice of life", "Smut", "Space", "Sports", "Super Power", "Supernatural", "Survival", "Suspense", "Time Travel", "Urban Fantasy", "Vampire", "Video Game", "Villainess", "Workplace")
     }
 }

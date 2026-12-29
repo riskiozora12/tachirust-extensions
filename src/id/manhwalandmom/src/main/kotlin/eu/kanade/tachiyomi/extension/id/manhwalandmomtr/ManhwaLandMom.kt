@@ -48,11 +48,21 @@ class ManhwaLandMom : HttpSource() {
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
 
+
+    private class SortFilter : Filter.Select<String>("Urutan", SORT_NAMES) {
+        val value: String get() = SORT_VALUES[state]
+    }
+    private class StatusFilter : Filter.Select<String>("Status", STATUS_NAMES) {
+        val value: String get() = STATUS_VALUES[state]
+    }
+    private class TypeFilter : Filter.Select<String>("Tipe", TYPE_NAMES) {
+        val value: String get() = TYPE_VALUES[state]
+    }
     private class GenreFilter(name: String) : Filter.TriState(name)
     private class GenreGroup(genres: List<String>) :
         Filter.Group<GenreFilter>("Genre", genres.map { GenreFilter(it) })
 
-    override fun getFilterList(): FilterList = FilterList(GenreGroup(GENRES))
+    override fun getFilterList(): FilterList = FilterList(SortFilter(), StatusFilter(), TypeFilter(), GenreGroup(GENRES))
 
     override suspend fun getPopularManga(page: Int): MangasPage = explore(page, "views")
     override suspend fun getLatestUpdates(page: Int): MangasPage = explore(page, "modified")
@@ -60,7 +70,13 @@ class ManhwaLandMom : HttpSource() {
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         val included = mutableListOf<String>()
         val excluded = mutableSetOf<String>()
+        var sort = "modified"; var status = ""; var type = ""
         filters.forEach { filter ->
+            when (filter) {
+                is SortFilter -> if (filter.value.isNotBlank()) sort = filter.value
+                is StatusFilter -> status = filter.value
+                is TypeFilter -> type = filter.value
+            }
             if (filter is GenreGroup) {
                 filter.state.forEach { genre ->
                     when (genre.state) {
@@ -70,13 +86,13 @@ class ManhwaLandMom : HttpSource() {
                 }
             }
         }
-        if (query.isNotBlank() && included.isEmpty()) {
+        if (query.isNotBlank() && included.isEmpty() && status.isBlank() && type.isBlank()) {
             val builder = "$baseUrl/".toHttpUrl().newBuilder().addQueryParameter("s", query)
             if (page > 1) builder.addQueryParameter("paged", page.toString())
             return parseCards(fetchDocument(builder.build().toString()), page, excluded, query)
         }
         // EXT17-01: genre + query combine (genre server-side, title client-side)
-        return explore(page, "modified", included, excluded, query)
+        return explore(page, sort, included, excluded, query, status, type)
     }
 
     private suspend fun explore(
@@ -85,10 +101,14 @@ class ManhwaLandMom : HttpSource() {
         genres: List<String> = emptyList(),
         excluded: Set<String> = emptySet(),
         query: String = "",
+        status: String = "",
+        type: String = "",
     ): MangasPage {
         val path = if (page > 1) "$baseUrl/explore/page/$page/" else "$baseUrl/explore/"
         val builder = path.toHttpUrl().newBuilder().addQueryParameter("sort", sort)
         genres.forEach { builder.addQueryParameter("genre[]", slug(it)) }
+        if (status.isNotBlank()) builder.addQueryParameter("status", status)
+        if (type.isNotBlank()) builder.addQueryParameter("type", type)
         return parseCards(fetchDocument(builder.build().toString()), page, excluded, query)
     }
 
@@ -159,7 +179,7 @@ class ManhwaLandMom : HttpSource() {
                     created.chapter_number = CHAPTER_REGEX.find(name)?.groupValues?.get(1)?.toFloatOrNull() ?: -1f
                     created.date_upload = parseRelativeDate(link.selectFirst(".bm-chitem__time")?.text())
                 }
-            }.distinctBy { it.url }
+            }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
         } else {
             chapters
         }
@@ -242,12 +262,13 @@ class ManhwaLandMom : HttpSource() {
 
     companion object {
         private val CHAPTER_REGEX = Regex("(\\d+(?:\\.\\d+)?)")
-        private val GENRES = listOf(
-            "Action", "Adult", "Adventure", "Ahegao", "Comedy", "Drama", "Ecchi",
-            "Fantasy", "Harem", "Historical", "Horror", "Isekai", "Josei", "Magic",
-            "Manhwa", "Martial Arts", "Mature", "Mystery", "Romance", "School Life",
-            "Sci-fi", "Seinen", "Shoujo", "Shounen", "Slice of Life", "Smut",
-            "Supernatural", "Thriller", "Webtoon", "Yaoi", "Yuri",
-        )
+        private val SORT_NAMES = arrayOf("Terbaru", "Populer", "A-Z", "Seri Baru")
+        private val SORT_VALUES = arrayOf("modified", "views", "title", "date")
+        private val STATUS_NAMES = arrayOf("Semua", "Ongoing", "Completed", "Hiatus")
+        private val STATUS_VALUES = arrayOf("", "Ongoing", "Completed", "Hiatus")
+        private val TYPE_NAMES = arrayOf("Semua", "Manga", "Manhwa", "Manhua", "Comic", "Novel")
+        private val TYPE_VALUES = arrayOf("", "Manga", "Manhwa", "Manhua", "Comic", "Novel")
+        // Full genre list from /explore/ form, live 29 Dec 2026.
+        private val GENRES = listOf("3D", "Action", "Adaptation", "Adik Kakak", "Adult", "Adventure", "Affair", "Age Gap", "Age Progression", "Age Regression", "Aggressive Wife", "Ahegao", "Aliens", "All The Way Through", "Amputee", "Anal", "Animals", "Anorexia", "Anthology", "Apron", "Artist CG", "Aunt", "B.B.W.", "Bald", "Bdsm", "Beasts", "Beauty Mark", "Bestiality", "Big Areolae", "Big Ass", "Big Breast", "Big Breasts", "Big Cock", "Big Dick", "Big Penis", "Bigbreast", "Bike Shorts", "Bikini", "Birth", "Bisexual", "Blackmail", "Blindfold", "Bloody", "Bloomers", "Blowjob", "Blowjob Face", "Body Swap", "Bodysuit", "Bondage", "boys", "Brutal Sex", "Bukkake", "Business Suit", "Busty", "Cheating", "Cheating/Infidelity", "Chef MC", "Childhood Friends", "Cohabitation", "Collar", "College life", "Color", "Comedy", "Condom", "Contest winning", "Cooking", "Corruption", "Cousin", "Creampie", "Crime", "Crossdressing", "Cunnilingus", "Curse", "Daily Sex", "Dark Skin", "Daughter", "Deepthroat", "Defloration", "Delinquents", "Demon", "Demon Girl", "Demons", "Dick Growth", "DILF", "Domination", "Double Penetration", "Doujin", "Doujinshi", "Drama", "Drugs", "Drunk", "Dungeons", "Ecchi", "Education", "Elf", "Emotional Sex", "Emotionless Sex", "Emperor&#039;s Daughter", "Erotis Berat", "Exhibitionism", "Eyepatch", "Fakku", "Fantasi", "Fantasy", "Females Only", "Femdom", "Fetish", "Fetishes", "Fffm foursome", "Ffm threesome", "Filming", "Fingering", "Foot", "Footjob", "Friend&#039;s Mom", "Full Color", "Furry", "Futanari", "Gangbang", "Garter Belt", "Gender Bender", "Genderswap", "Ghost", "Ghosts", "Glasses", "Gore", "Group", "Group Humiliation", "Guro", "Gyaru", "Hairy", "Handjob", "Hardsex", "Harem", "hegao", "Hentai", "Hidden Desire", "Hijab", "Hipnotis", "Historical", "Horns", "Horror", "Housewife", "Huge boobs", "Huge Breast", "Huge Breasts", "Huge Penis", "Humiliation", "Hypnosis", "Ibu dan Anak", "Impregnant", "Impregnation", "Incest", "Inflation", "Insect", "Inseki", "Inverted Nipples", "Invisible", "Isekai", "Island Setting", "Josei", "Josei(W)", "Kemomi", "Kemomimi", "Kimono", "Kissing", "Komedi", "Komik Indo", "Kuudere", "Lactation", "Leotard", "Licking", "Lingerie", "Loli", "Lolicon", "Lolipai", "Madloki", "Magic", "Maid", "Males Only", "Manga", "Manhwa", "Manhwa Original", "Mantap", "Married Woman", "Martial Arts", "Massage", "Masturbation", "Mating Press", "Mature", "Medical", "Miko", "Milf", "Military", "Mind Break", "Mind Control", "Mindbreak", "Minigirl", "Miniguy", "Mirror", "Missy", "Mmf Threesome", "Mom", "Mom And Son", "Money", "Monster", "Monster Girl", "Monster Girls", "Monsters", "Month", "Mother", "Mother And Daughter", "Mother-in-law", "Motion", "Multi-work Series", "Multiple Girls", "Muscle", "Music", "Musscle", "Mystery", "Nakadashi", "Nakadashi Stocking", "Naruto", "Necrophilia", "Netorare", "Niece", "Nipple Fuck", "Non-human", "Ntr", "Nurse", "Obsessive Male Lead", "Office", "Office Workers", "Office/Luxury Cafe Setting", "Oil Play", "Ojousama", "Old Man", "Omegaverse", "Original", "Osananajimi", "oujinshi", "Oyakodon", "Paizuri", "Pantyhose", "Parody", "Pesta Seks", "Police", "Ponytail", "Possession", "Pregnant", "Prostitusi", "Prostitution", "Psychological", "Rape", "Regression", "Reincarnation", "Revenge", "Reverse Harem", "Rimjob", "Robot", "rofan", "Romance", "Romance Mesum", "Romantic", "Royal Family", "Royalty", "Runaway", "Scat", "School", "School Girl", "School girl uniform", "School gym uniform", "School Life", "School Uniform", "Schoolgirl", "Sci-Fi", "Seduction", "Seinen", "Seinen(M)", "Seks Keluarga", "Sex Parody", "Sex Toys", "Shemale", "Short Hair", "Shota", "Shotacon", "Shoujo ai", "Shoujo(G)", "Shounen", "Shounen ai", "Shounen(B)", "Showbiz", "Sister", "Slave", "Sleeping", "Slice of Life", "Slime", "Small Breast", "Smut", "Snuff", "Sole Femae", "Sole Female", "Sole Male", "Sole Male Multiple Females", "Spanking", "Sports", "Stepmom", "Stepmother", "Stocking", "Stockings", "Story Arc", "Sumata", "Super Power", "Supernatural", "Survival", "Sweating", "Swimsuit", "Tankoubon", "Tanlines", "Teacher", "Tentacles", "Threesome", "Thriller", "Tomboy", "Tomgirl", "Toon", "Torture", "Tower Climbing", "Tragedy", "Transmigration", "Twins", "Twintails", "Ugly Bastard", "Uncensored", "Uncesored", "Uniform", "Unusual Pupils", "Vanilla", "Video Games", "Violence", "Virgin", "Virginity", "Webtoon", "Widow", "Wife", "X-Ray", "Yakuzas", "Yandere", "Yaoi", "Yaoi(BL)", "Yuri", "Yuri(GL)", "Zombies")
     }
 }

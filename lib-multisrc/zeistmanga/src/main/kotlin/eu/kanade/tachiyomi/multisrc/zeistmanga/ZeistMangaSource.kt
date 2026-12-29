@@ -190,8 +190,22 @@ abstract class ZeistMangaSource(
     private fun hasNext(page: Int, total: Int, raw: Int): Boolean =
         if (total > 0) page * PAGE_SIZE < total else raw >= PAGE_SIZE
 
-    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+    override fun getFilterList(): FilterList = FilterList(StatusFilter(), TypeFilter(), GenreFilter())
 
+
+    private class StatusFilter : Filter.Select<String>(
+        "Status",
+        arrayOf("Semua", "Ongoing", "Completed", "Dropped"),
+    ) {
+        val value: String get() = arrayOf("", "Ongoing", "Completed", "Dropped")[state]
+    }
+
+    private class TypeFilter : Filter.Select<String>(
+        "Tipe",
+        arrayOf("Semua", "Manga", "Manhwa", "Manhua", "Novel"),
+    ) {
+        val value: String get() = arrayOf("", "Manga", "Manhwa", "Manhua", "Novel")[state]
+    }
     private class GenreFilter : Filter.Select<String>(
         "Genre",
         arrayOf("Semua") + GENRE_LIST.toTypedArray(),
@@ -200,11 +214,16 @@ abstract class ZeistMangaSource(
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         val genre = filters.filterIsInstance<GenreFilter>().firstOrNull()
             ?.let { GENRE_LIST.getOrNull(it.state - 1) }
+        val status = filters.filterIsInstance<StatusFilter>()
+            .firstOrNull()?.value.orEmpty()
+        val type = filters.filterIsInstance<TypeFilter>()
+            .firstOrNull()?.value.orEmpty()
         return if (query.isBlank()) {
             // Z-1: /-/Genre/Series is a server-side AND, so paging and
             // total count series only (filtering after paging used to
             // return short pages and stop early).
-            val labels = if (genre == null) listOf("Series") else listOf(genre, "Series")
+            val labels = listOfNotNull(genre, status.ifBlank { null },
+                type.ifBlank { null }, "Series")
             val (entries, total, raw) = feed(labels = labels, page = page)
             val series = entries.filter { "Series" in it.cats }
             MangasPage(series.map(::entryToManga), hasNext(page, total, raw))
@@ -212,6 +231,8 @@ abstract class ZeistMangaSource(
             val q = buildString {
                 append("label:Series ")
                 if (genre != null) append("label:\"").append(genre).append("\" ")
+                if (status.isNotBlank()) append("label:\"").append(status).append("\" ")
+                if (type.isNotBlank()) append("label:\"").append(type).append("\" ")
                 append(query.trim())
             }
             val (entries, _, raw) = feed(query = q, page = page)
@@ -339,7 +360,7 @@ abstract class ZeistMangaSource(
                     .find(e.title)?.groupValues?.get(1)?.toFloatOrNull() ?: -1f
                 date_upload = parseFeedDate(e.published)
             }
-        }
+        }.sortedByDescending { it.chapter_number }
     }
 
     private fun parseFeedDate(text: String?): Long {
@@ -429,7 +450,7 @@ abstract class ZeistMangaSource(
         const val FEED_PAGE_SIZE = 150
         const val MAX_FEED_PAGES = 40
 
-        val GENRE_LIST = listOf(
+        val GENRE_LIST = listOf("Oneshot", "Crime", "Gore", 
             "Action", "Adventure", "Animals", "Comedy", "Demons", "Drama", "Ecchi",
             "Fantasy", "Full Color", "Game", "Gender Bender", "Harem", "Historical",
             "Horror", "Isekai", "Josei", "Magic", "Martial Arts", "Mature", "Mecha",

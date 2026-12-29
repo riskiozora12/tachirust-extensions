@@ -77,12 +77,16 @@ abstract class SayManhwaSource(
     ): MangasPage {
         val genre = filters.filterIsInstance<GenreFilter>()
             .firstOrNull()?.value.orEmpty()
+        val sort = filters.filterIsInstance<SortFilter>()
+            .firstOrNull()?.value ?: "latest"
+        val chapters = filters.filterIsInstance<ChaptersFilter>()
+            .firstOrNull()?.value.orEmpty()
         if (query.isBlank()) {
-            val base = if (genre.isBlank()) {
-                "/$siteLang/latest?page=$page"
-            } else {
-                "/$siteLang/latest?genre=$genre&page=$page"
-            }
+            val params = mutableListOf<String>()
+            if (genre.isNotBlank()) params += "genre=$genre"
+            if (chapters.isNotBlank()) params += "chapters=$chapters"
+            params += "page=$page"
+            val base = "/$siteLang/$sort?" + params.joinToString("&")
             return listing(base, page, emptyIsError = genre.isBlank())
         }
         val encoded = URLEncoder.encode(query.trim(), "UTF-8")
@@ -93,9 +97,23 @@ abstract class SayManhwaSource(
     }
 
     override fun getFilterList(): FilterList = FilterList(
-        GenreFilter(),
+        SortFilter(), ChaptersFilter(), GenreFilter(),
     )
 
+
+    private class SortFilter : Filter.Select<String>(
+        "Urutan",
+        arrayOf("Terbaru", "Populer", "Completed"),
+    ) {
+        val value: String get() = arrayOf("latest", "popular", "completed")[state]
+    }
+
+    private class ChaptersFilter : Filter.Select<String>(
+        "Jumlah Chapter",
+        arrayOf("Semua", "Di bawah 50", "50-100", "Di atas 100"),
+    ) {
+        val value: String get() = arrayOf("", "under50", "50-100", "over100")[state]
+    }
     private class GenreFilter : Filter.Select<String>(
         "Genre",
         GENRES.map { it.first }.toTypedArray(),
@@ -328,28 +346,6 @@ abstract class SayManhwaSource(
             "yyyy-MM-dd'T'HH:mm:ss",
             "yyyy-MM-dd",
         )
-        private val GENRES = listOf(
-            "Semua" to "",
-            "Action" to "action",
-            "Adventure" to "adventure",
-            "Comedy" to "comedy",
-            "Drama" to "drama",
-            "Fantasy" to "fantasy",
-            "Harem" to "harem",
-            "Historical" to "historical",
-            "Horror" to "horror",
-            "Martial Arts" to "martial-arts",
-            "Mature" to "mature",
-            "Romance" to "romance",
-            "School Life" to "school-life",
-            "Sci-Fi" to "sci-fi",
-            "Shounen" to "shounen",
-            "Slice of Life" to "slice-of-life",
-            "Supernatural" to "supernatural",
-            "Thriller" to "thriller",
-            "Webtoon" to "webtoon",
-            "Yaoi" to "yaoi",
-            "Yuri" to "yuri",
-        )
+        private val GENRES: List<Pair<String, String>> = listOf("Semua genre" to "", "3D" to "3d", "3D Anime" to "3d-anime", "Academy" to "academy", "Acting" to "acting", "Aksi" to "action", "Acton" to "acton", "Adaptation" to "adaptation", "Adapted to Anime" to "adapted-to-anime", "Adult" to "adult", "Petualangan" to "adventure", "adventure.comedy" to "adventure-comedy", "Adventurer" to "adventurer", "AI Art" to "ai-art", "Aliens" to "aliens", "ANIMALS" to "animals", "Animation" to "animation", "Another chance" to "another-chance", "Apocalypse" to "apocalypse", "Award Winning" to "award-winning", "Based On A Novel" to "based-on-a-novel", "Based on Another Work" to "based-on-another-work", "Beasts" to "beasts", "BL" to "bl", "BL Uncensored" to "bl-uncensored", "Blood" to "blood", "Borderline H" to "borderline-h", "Bully" to "bully", "business" to "business", "Cheat" to "cheat", "Cheat system" to "cheat-system", "Cheat Systems" to "cheat-systems", "Childhood Friends" to "childhood-friends", "Click Here to Load All Chapters" to "click-here-to-load-all-chapters", "Cohabitation" to "cohabitation", "Collection of Stories" to "collection-of-stories", "Komedi" to "comedy", "Comedy Harem Mature Romance" to "comedy-harem-mature-romance", "Comic" to "comic", "Comics" to "comics", "Coming Soon" to "coming-soon", "Conspiracy" to "conspiracy", "Cooking" to "cooking", "Coworkers" to "coworkers", "Crazy MC" to "crazy-mc", "Crime" to "crime", "Crossdressing" to "crossdressing", "Cultivation" to "cultivation", "d Returner" to "d-returner", "Death Flag" to "death-flag", "DELINQUENT" to "delinquent", "Delinquents" to "delinquents", "Demon" to "demon", "Demons" to "demons", "Detectives" to "detectives", "Doujinshi" to "doujinshi", "Dragon" to "dragon", "Drama" to "drama", "Drama Ecchi Mystery Romance" to "drama-ecchi-mystery-romance", "Drama Fantasy Romance" to "drama-fantasy-romance", "Drama Gender Bender Seinen Supernatural" to "drama-gender-bender-seinen-supernatural", "Drama Harem Romance" to "drama-harem-romance", "Drama Harem Romance Mature" to "drama-harem-romance-mature", "Drama Harem Romance School Life" to "drama-harem-romance-school-life", "Drama Mature Romance" to "drama-mature-romance", "Drama Mature Romance Sci-Fi" to "drama-mature-romance-sci-fi", "Drama Romance Harem Mature" to "drama-romance-harem-mature", "Drama Romance Mature" to "drama-romance-mature", "Drama Romance Mature Smut" to "drama-romance-mature-smut", "Drama Romance School Life" to "drama-romance-school-life", "Drama Romance Smut Mature" to "drama-romance-smut-mature", "Dungeon" to "dungeon", "Dungeons" to "dungeons", "Ecchi" to "ecchi", "ecchi Fantasy" to "ecchi-fantasy", "Employee" to "employee", "Explicit Sex" to "explicit-sex", "Family" to "family", "Fantasi" to "fantasy", "Fantasy Harem" to "fantasy-harem", "Fetish" to "fetish", "Fight" to "fight", "Fighting" to "fighting", "Full Color" to "full-color", "future era" to "future-era", "G0re" to "g0re", "Game" to "game", "Gaming" to "gaming", "Gangs" to "gangs", "Gangster" to "gangster", "Gender Bender" to "gender-bender", "genderswap" to "genderswap", "Genius MC" to "genius-mc", "Ghosts" to "ghosts", "Girl Love" to "girl-love", "Gisaeng" to "gisaeng", "GL" to "gl", "GORE" to "gore", "Gyaru" to "gyaru", "Harem" to "harem", "Hentai Anime" to "hentai-anime", "High Fantasy" to "high-fantasy", "High Stakes Game" to "high-stakes-game", "Sejarah" to "historical", "History" to "history", "Horor" to "horror", "Hunter" to "hunter", "Hunters" to "hunters", "Incest" to "incest", "Isekai" to "isekai", "Japanese Webtoons" to "japanese-webtoons", "Josei" to "josei", "Kids" to "kids", "L0LI" to "l0li", "ladies" to "ladies", "Light Novels" to "light-novels", "LOLI" to "loli", "Long Strip" to "long-strip", "Mafia" to "mafia", "Maga" to "maga", "Magic" to "magic", "MAGIC ISEKAI" to "magic-isekai", "Magical Girl" to "magical-girl", "Magical Girls" to "magical-girls", "Manga Adaptation" to "manga-adaptation", "Mangaa" to "mangaa", "mangatoon" to "mangatoon", "Manhua" to "manhua", "Manhwa" to "manhwa", "manwha" to "manwha", "Martial Arts" to "martial-arts", "Mature" to "mature", "Mature Romance" to "mature-romance", "Mature woman" to "mature-woman", "MC" to "mc", "Mecha" to "mecha", "Medical" to "medical", "Medical System" to "medical-system", "Medicaldrama" to "medicaldrama", "Milf" to "milf", "Military" to "military", "Money" to "money", "Monster" to "monster", "Monster Girls" to "monster-girls", "Monster Tamer" to "monster-tamer", "Monsters" to "monsters", "MONSTERS ACTION" to "monsters-action", "Motion" to "motion", "Murim" to "murim", "Music" to "music", "Mystery" to "mystery", "Necromancer" to "necromancer", "Necromancy" to "necromancy", "Ninja" to "ninja", "NTR" to "ntr", "Nudity" to "nudity", "OEL" to "oel", "Office" to "office", "Office Politics" to "office-politics", "Office Workers" to "office-workers", "One Shot" to "one-shot", "OP" to "op", "OP MC" to "op-mc", "Otherworld" to "otherworld", "Overpowere" to "overpowere", "Overpowered" to "overpowered", "Parody Anime" to "parody-anime", "Person in a Strange World" to "person-in-a-strange-world", "Philosophical" to "philosophical", "Police" to "police", "political" to "political", "Politics" to "politics", "Possession" to "possession", "Post apocalyptic" to "post-apocalyptic", "Psychological" to "psychological", "R-18" to "r-18", "R-8" to "r-8", "Raw" to "raw", "Read Chapter 1" to "read-chapter-1", "Rebirth" to "rebirth", "Regression" to "regression", "Reincarnated in the Future" to "reincarnated-in-the-future", "Reincarnation" to "reincarnation", "Return" to "return", "Returned" to "returned", "Returner" to "returner", "Revenge" to "revenge", "Reverse Harem" to "reverse-harem", "Reverse Time" to "reverse-time", "Romantis" to "romance", "Royal family" to "royal-family", "Royalty" to "royalty", "Ruthless Protagonist" to "ruthless-protagonist", "S3XU@L V10L3NC3" to "s3xu-l-v10l3nc3", "Sage" to "sage", "Salaryman" to "salaryman", "Samurai" to "samurai", "School" to "school", "Kehidupan sekolah" to "school-life", "Sci-Fi" to "sci-fi", "Seinen" to "seinen", "Sexual Abuse" to "sexual-abuse", "Sexual Content" to "sexual-content", "SEXUAL VIOLENCE" to "sexual-violence", "SHOTA" to "shota", "Shoujo" to "shoujo", "Shoujo-ai" to "shoujo-ai", "Shoune" to "shoune", "Shounen" to "shounen", "Shounen-ai" to "shounen-ai", "Shounen(B)" to "shounen-b", "Si-fi" to "si-fi", "Siblings" to "siblings", "Slice of Life" to "slice-of-life", "Smart MC" to "smart-mc", "Smut" to "smut", "Sports" to "sports", "Story" to "story", "SUGGESTIVE" to "suggestive", "Super Power" to "super-power", "SUPERHERO" to "superhero", "Superheroes" to "superheroes", "SUPERNATURA" to "supernatura", "Supranatural" to "supernatural", "Superpower" to "superpower", "superpowers" to "superpowers", "Superpowers System" to "superpowers-system", "Survival" to "survival", "Sword" to "sword", "Sword and Magic" to "sword-and-magic", "system" to "system", "Systems" to "systems", "Tamer" to "tamer", "teacher" to "teacher", "Terror" to "terror", "Thriller" to "thriller", "Time Travel" to "time-travel", "Tower" to "tower", "Tragedy" to "tragedy", "Transfer Students" to "transfer-students", "Transmigrating" to "transmigrating", "Traverse" to "traverse", "Tanpa sensor" to "uncensored", "Uncensored Anime" to "uncensored-anime", "Uncensored Manhwa" to "uncensored-manhwa", "Unparalleled" to "unparalleled", "Urban Fantasy" to "urban-fantasy", "Vampire" to "vampire", "Vampires" to "vampires", "Vi0lence" to "vi0lence", "Video Game" to "video-game", "VIDEO GAMES" to "video-games", "Villain" to "villain", "Villainess" to "villainess", "Violence" to "violence", "Virtual" to "virtual", "Virtual Reality" to "virtual-reality", "VRMMO" to "vrmmo", "Weak-to-Strong" to "weak-to-strong", "Web Comic" to "web-comic", "Web Novels" to "web-novels", "Webtoon" to "webtoon", "Webtoons" to "webtoons", "Western" to "western", "Work Life" to "work-life", "Wuxia" to "wuxia", "Xuanhuan" to "xuanhuan", "Yaoi" to "yaoi", "Yuri" to "yuri", "Zombies" to "zombies")
     }
 }

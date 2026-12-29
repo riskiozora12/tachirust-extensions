@@ -90,10 +90,23 @@ class Hwago : HttpSource() {
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         var genre = ""
+        var extraParams = ""
         filters.forEach { filter ->
+            when (filter) {
+                is SortFilter -> if (filter.value.isNotBlank()) {
+                    extraParams += "&sort=${filter.value}"
+                }
+                is StatusFilter -> if (filter.value.isNotBlank()) {
+                    extraParams += "&status=${filter.value}"
+                }
+                is TypeFilter -> if (filter.value.isNotBlank()) {
+                    extraParams += "&type=${filter.value}"
+                }
+            }
             if (filter is GenreGroup) {
-                filter.state.firstOrNull { it.state == Filter.TriState.STATE_INCLUDE }
-                    ?.let { genre = it.slug }
+                genre = filter.state
+                    .filter { it.state == Filter.TriState.STATE_INCLUDE }
+                    .joinToString(",") { it.slug }
             }
         }
         val template = when {
@@ -101,7 +114,7 @@ class Hwago : HttpSource() {
             query.isNotBlank() -> SEARCH_URL
             else -> POPULAR_URL
         }
-        return listing(page, template, query.trim(), genre)
+        return listing(page, template + extraParams, query.trim(), genre)
     }
 
     private suspend fun listing(page: Int, template: String, query: String, genre: String): MangasPage {
@@ -386,8 +399,18 @@ class Hwago : HttpSource() {
 
     // ------------------------------------------------------------- filters
 
-    override fun getFilterList(): FilterList = FilterList(GenreGroup(GENRES))
+    override fun getFilterList(): FilterList = FilterList(SortFilter(), StatusFilter(), TypeFilter(), GenreGroup(GENRES))
 
+
+    private class SortFilter : Filter.Select<String>("Urutan", SORT_NAMES) {
+        val value: String get() = SORT_VALUES[state]
+    }
+    private class StatusFilter : Filter.Select<String>("Status", STATUS_NAMES) {
+        val value: String get() = STATUS_VALUES[state]
+    }
+    private class TypeFilter : Filter.Select<String>("Tipe", TYPE_NAMES) {
+        val value: String get() = TYPE_VALUES[state]
+    }
     private class GenreFilter(name: String, val slug: String) : Filter.TriState(name)
 
     private class GenreGroup(genres: List<Pair<String, String>>) :
@@ -409,30 +432,12 @@ class Hwago : HttpSource() {
             """(\d+)\s*(seconds?|minutes?|hours?|days?|weeks?|months?|years?|detik|menit|jam|hari|minggu|bulan|tahun)\b""",
         )
         val IMAGE_URL_REGEX = Regex("""https?://[^\s"'\\]+\.(?:jpg|jpeg|png|webp|avif)(?:\?[^\s"'\\]*)?""")
-        val GENRES: List<Pair<String, String>> = listOf(
-            "Action" to "action",
-            "Adult" to "adult",
-            "Comedy" to "comedy",
-            "Drama" to "drama",
-            "Ecchi" to "ecchi",
-            "Fantasy" to "fantasy",
-            "Harem" to "harem",
-            "Historical" to "historical",
-            "Horror" to "horror",
-            "Isekai" to "isekai",
-            "Josei" to "josei",
-            "Martial Arts" to "martial-arts",
-            "Mature" to "mature",
-            "Romance" to "romance",
-            "School Life" to "school-life",
-            "Seinen" to "seinen",
-            "Shoujo" to "shoujo",
-            "Shounen" to "shounen",
-            "Slice Of Life" to "slice-of-life",
-            "Smut" to "smut",
-            "Supernatural" to "supernatural",
-            "Yaoi" to "yaoi",
-            "Yuri" to "yuri",
-        )
+        private val SORT_NAMES = arrayOf("Terbaru", "Populer", "Rating", "A-Z")
+        private val SORT_VALUES = arrayOf("latest", "popular", "rating", "az")
+        private val STATUS_NAMES = arrayOf("Semua", "Ongoing", "Completed", "Hiatus")
+        private val STATUS_VALUES = arrayOf("", "ongoing", "completed", "hiatus")
+        private val TYPE_NAMES = arrayOf("Semua", "Manga", "Manhwa", "Manhua")
+        private val TYPE_VALUES = arrayOf("", "manga", "manhwa", "manhua")
+        val GENRES: List<Pair<String, String>> = listOf("Action" to "action", "Adaptation" to "adaptation", "Adult" to "adult", "Adventure" to "adventure", "Age Gap" to "age-gap", "Ahegao" to "ahegao", "Aliens" to "aliens", "Animals" to "animals", "Anthology" to "anthology", "Bald" to "bald", "Baraml" to "baraml", "Bbw" to "bbw", "Bdsm" to "bdsm", "Beasts" to "beasts", "Big Areolae" to "big-areolae", "Big Ass" to "big-ass", "Big Breast" to "big-breast", "Big Breasts" to "big-breasts", "Big Dick" to "big-dick", "Big Penis" to "big-penis", "Blackmail" to "blackmail", "Blindfold" to "blindfold", "Bloody" to "bloody", "Blowjob" to "blowjob", "Bodyswap" to "bodyswap", "Bondage" to "bondage", "Boys" to "boys", "Boys Love" to "boys-love", "Bunny Girl" to "bunny-girl", "Cars" to "cars", "Cheating" to "cheating", "Cheatinginfidelity" to "cheatinginfidelity", "Childhood Friends" to "childhood-friends", "Collar" to "collar", "College Life" to "college-life", "Comedy" to "comedy", "Contest Winning" to "contest-winning", "Cooking" to "cooking", "Crime" to "crime", "Crossdressing" to "crossdressing", "Cunnilingus" to "cunnilingus", "Curse" to "curse", "Dark Skin" to "dark-skin", "Defloration" to "defloration", "Delinquents" to "delinquents", "Dementia" to "dementia", "Demon" to "demon", "Demons" to "demons", "Dilf" to "dilf", "Doujinshi" to "doujinshi", "Drama" to "drama", "Dungeons" to "dungeons", "Ecchi" to "ecchi", "Emperors Daughte" to "emperors-daughte", "Emperors Daughter" to "emperors-daughter", "Exhibitionism" to "exhibitionism", "Fan Colored" to "fan-colored", "Fantasy" to "fantasy", "Femdom" to "femdom", "Fetish" to "fetish", "Fight" to "fight", "Fingering" to "fingering", "Footjob" to "footjob", "Full Color" to "full-color", "Futanari" to "futanari", "Game" to "game", "Gender Bender" to "gender-bender", "Genderswap" to "genderswap", "Ghost" to "ghost", "Ghosts" to "ghosts", "Girls" to "girls", "Girls Love" to "girls-love", "Glasses" to "glasses", "Gore" to "gore", "Group" to "group", "Gyaru" to "gyaru", "Hairy" to "hairy", "Harem" to "harem", "Harlequin" to "harlequin", "Hentai" to "hentai", "Historical" to "historical", "Horror" to "horror", "Hotpants" to "hotpants", "Huge Breasts" to "huge-breasts", "Humiliation" to "humiliation", "Impregnant" to "impregnant", "Incest" to "incest", "Isekai" to "isekai", "Josei" to "josei", "Joseiw" to "joseiw", "Kemomimi" to "kemomimi", "Kids" to "kids", "Kodomokid" to "kodomokid", "Latest" to "latest", "Lingerie" to "lingerie", "Lolicon" to "lolicon", "Long Strip" to "long-strip", "Magic" to "magic", "Magical Girls" to "magical-girls", "Manga" to "manga", "Manhwa" to "manhwa", "Martial Arts" to "martial-arts", "Masturbation" to "masturbation", "Mature" to "mature", "Mecha" to "mecha", "Medical" to "medical", "Milf" to "milf", "Military" to "military", "Mind Control" to "mind-control", "Modern Romance" to "modern-romance", "Monster Girls" to "monster-girls", "Monsters" to "monsters", "Murim" to "murim", "Music" to "music", "Musyc" to "musyc", "Mystery" to "mystery", "Nakadashi" to "nakadashi", "Netorare" to "netorare", "Netorarentr" to "netorarentr", "Ninja" to "ninja", "Non Human" to "non-human", "Ntr" to "ntr", "Obsessive Male Lead" to "obsessive-male-lead", "Office Workers" to "office-workers", "Omegaverse" to "omegaverse", "One Shot" to "one-shot", "Oneshoot" to "oneshoot", "Oneshot" to "oneshot", "Paizuri" to "paizuri", "Parody" to "parody", "Philosophical" to "philosophical", "Police" to "police", "Possession" to "possession", "Post Apocalyptic" to "post-apocalyptic", "Pregnant" to "pregnant", "Psychological" to "psychological", "Rape" to "rape", "Regression" to "regression", "Reincarnation" to "reincarnation", "Revenge" to "revenge", "Reverse Harem" to "reverse-harem", "Reverse Isekai" to "reverse-isekai", "Rofan" to "rofan", "Romance" to "romance", "Royal Family" to "royal-family", "Royalty" to "royalty", "Runaway" to "runaway", "Samurai" to "samurai", "School" to "school", "School Girl Uniform" to "school-girl-uniform", "School Life" to "school-life", "Sci Fi" to "sci-fi", "Seinen" to "seinen", "Seinenm" to "seinenm", "Sex Toys" to "sex-toys", "Shotacon" to "shotacon", "Shoujo" to "shoujo", "Shoujo Ai" to "shoujo-ai", "Shoujog" to "shoujog", "Shounen" to "shounen", "Shounen Ai" to "shounen-ai", "Shounenb" to "shounenb", "Showbiz" to "showbiz", "Silver  Golden" to "silver--golden", "Slice Of Life" to "slice-of-life", "Small Breast" to "small-breast", "Smbdsmsub Dom" to "smbdsmsub-dom", "Smut" to "smut", "Sole Female" to "sole-female", "Sole Male" to "sole-male", "Space" to "space", "Sport" to "sport", "Sports" to "sports", "Stocking" to "stocking", "Story Arc" to "story-arc", "Sumata" to "sumata", "Super Power" to "super-power", "Superhero" to "superhero", "Supernatural" to "supernatural", "Supranatural" to "supranatural", "Survival" to "survival", "System" to "system", "Teacher" to "teacher", "Thick Eyebrows" to "thick-eyebrows", "Thriler" to "thriler", "Thriller" to "thriller", "Time Travel" to "time-travel", "Tomboy" to "tomboy", "Tower Climbing" to "tower-climbing", "Toys" to "toys", "Traditional Games" to "traditional-games", "Tragedy" to "tragedy", "Transmigration" to "transmigration", "Ugly Bastard" to "ugly-bastard", "Vampires" to "vampires", "Video Games" to "video-games", "Villainess" to "villainess", "Violence" to "violence", "Virgin" to "virgin", "Virginity" to "virginity", "Virtual Reality" to "virtual-reality", "Web Comic" to "web-comic", "Webtoon" to "webtoon", "Webtoons" to "webtoons", "Wuxia" to "wuxia", "X Ray" to "x-ray", "Xianxia" to "xianxia", "Xuanhuan" to "xuanhuan", "Yakuzas" to "yakuzas", "Yaoi" to "yaoi", "Yaoibl" to "yaoibl", "Yuri" to "yuri", "Yurigl" to "yurigl", "Zombies" to "zombies")
     }
 }

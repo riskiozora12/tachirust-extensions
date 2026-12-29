@@ -59,11 +59,18 @@ class Siikomik : HttpSource() {
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
 
+
+    private class SortFilter : Filter.Select<String>("Urutan", SORT_NAMES) {
+        val value: String get() = SORT_VALUES[state]
+    }
+    private class StatusFilter : Filter.Select<String>("Status", STATUS_NAMES) {
+        val value: String get() = STATUS_VALUES[state]
+    }
     private class GenreFilter(name: String, val slug: String) : Filter.TriState(name)
     private class GenreGroup(genres: List<Pair<String, String>>) :
         Filter.Group<GenreFilter>("Genre", genres.map { GenreFilter(it.first, it.second) })
 
-    override fun getFilterList(): FilterList = FilterList(GenreGroup(GENRES))
+    override fun getFilterList(): FilterList = FilterList(SortFilter(), StatusFilter(), GenreGroup(GENRES))
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         fetchCatalog(page, sort = "popular")
@@ -73,8 +80,12 @@ class Siikomik : HttpSource() {
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         val included = mutableListOf<String>()
+        var sort = ""
+        var status = ""
         val excluded = mutableSetOf<String>()
         filters.forEach { filter ->
+            if (filter is SortFilter) sort = filter.value
+            if (filter is StatusFilter) status = filter.value
             if (filter is GenreGroup) {
                 filter.state.forEach { g ->
                     when (g.state) {
@@ -86,11 +97,13 @@ class Siikomik : HttpSource() {
             }
         }
         val genre = included.firstOrNull().orEmpty()
-        if (query.isBlank() && genre.isBlank() && excluded.isEmpty()) {
+        if (query.isBlank() && genre.isBlank() && excluded.isEmpty() &&
+            sort.isBlank() && status.isBlank()) {
             return getLatestUpdates(page)
         }
         val result = fetchCatalog(
-            page, sort = "latest", query = query, genre = genre,
+            page, sort = sort.ifBlank { "latest" }, query = query, genre = genre,
+            status = status,
             emptyIsError = false,
         )
         val extra = included.drop(1)
@@ -108,6 +121,7 @@ class Siikomik : HttpSource() {
         sort: String,
         query: String = "",
         genre: String = "",
+        status: String = "",
         emptyIsError: Boolean = true,
     ): MangasPage {
         val url = "$baseUrl/api/v1/comic".toHttpUrl().newBuilder()
@@ -119,6 +133,7 @@ class Siikomik : HttpSource() {
                 }
                 if (query.isNotBlank()) addQueryParameter("q", query)
                 if (genre.isNotBlank()) addQueryParameter("genre", genre)
+                if (status.isNotBlank()) addQueryParameter("status", status)
             }
             .build().toString()
         val root = JSONObject(fetchString(url))
@@ -292,6 +307,10 @@ class Siikomik : HttpSource() {
         )
 
         // Genre links on /komik/ (live 27 Dec 2026).
+        private val SORT_NAMES = arrayOf("Terbaru", "Populer", "Rating", "A-Z")
+        private val SORT_VALUES = arrayOf("latest", "popular", "rating", "title")
+        private val STATUS_NAMES = arrayOf("Semua", "Ongoing", "Completed")
+        private val STATUS_VALUES = arrayOf("", "ONGOING", "COMPLETED")
         private val GENRES = listOf(
             "Action" to "action", "Adult" to "adult", "Adventure" to "adventure",
             "Comedy" to "comedy", "Drama" to "drama", "Ecchi" to "ecchi",

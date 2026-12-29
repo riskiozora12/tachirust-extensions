@@ -180,7 +180,7 @@ class BacaKomik : HttpSource() {
                 chapter_number = NUMBER_REGEX.find(name)?.groupValues?.get(1)?.toFloatOrNull() ?: -1f
                 date_upload = parseRelative(li.selectFirst(".dt a")?.text().orEmpty())
             }
-        }.distinctBy { it.url }
+        }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
         if (list.isEmpty()) throw IOException("Tidak ada chapter ditemukan — $mangaUrl")
         return list
     }

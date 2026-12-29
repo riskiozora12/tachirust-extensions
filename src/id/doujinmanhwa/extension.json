@@ -3,7 +3,7 @@
   "slug": "doujinmanhwa",
   "pkg": "eu.kanade.tachiyomi.extension.id.doujinmanhwatr",
   "lang": "id",
-  "versionCode": 3,
+  "versionCode": 4,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [

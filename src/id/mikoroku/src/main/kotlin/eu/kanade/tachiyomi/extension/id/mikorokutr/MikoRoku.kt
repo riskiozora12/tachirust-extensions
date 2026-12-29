@@ -52,11 +52,21 @@ class MikoRoku : HttpSource() {
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
 
+
+    private class SortFilter : Filter.Select<String>("Urutan", SORT_NAMES) {
+        val value: String get() = SORT_VALUES[state]
+    }
+    private class StatusFilter : Filter.Select<String>("Status", STATUS_NAMES) {
+        val value: String get() = STATUS_VALUES[state]
+    }
+    private class TypeFilter : Filter.Select<String>("Tipe", TYPE_NAMES) {
+        val value: String get() = TYPE_VALUES[state]
+    }
     private class GenreFilter(name: String) : Filter.TriState(name)
     private class GenreGroup(genres: List<String>) :
         Filter.Group<GenreFilter>("Genre", genres.map { GenreFilter(it) })
 
-    override fun getFilterList(): FilterList = FilterList(GenreGroup(GENRES))
+    override fun getFilterList(): FilterList = FilterList(SortFilter(), StatusFilter(), TypeFilter(), GenreGroup(GENRES))
 
     override suspend fun getPopularManga(page: Int): MangasPage {
         val items = catalog().sortedWith(
@@ -76,7 +86,13 @@ class MikoRoku : HttpSource() {
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         val included = mutableSetOf<String>()
         val excluded = mutableSetOf<String>()
+        var sort = ""; var status = ""; var type = ""
         filters.forEach { filter ->
+            when (filter) {
+                is SortFilter -> sort = filter.value
+                is StatusFilter -> status = filter.value
+                is TypeFilter -> type = filter.value
+            }
             if (filter is GenreGroup) {
                 filter.state.forEach { genre ->
                     when (genre.state) {
@@ -93,9 +109,19 @@ class MikoRoku : HttpSource() {
                 .map { it.lowercase(Locale.ROOT) }.toSet()
             (query.isBlank() || title.contains(query, true) || alt.contains(query, true)) &&
                 included.all { it in genres } &&
-                excluded.none { it in genres }
+                excluded.none { it in genres } &&
+                (status.isBlank() || item.optText("status").orEmpty() == status) &&
+                (type.isBlank() || item.optText("type").orEmpty() == type)
         }
-        return pageOf(items, page)
+        val sorted = when (sort) {
+            "rating" -> items.sortedByDescending { it.optDouble("rating", 0.0) }
+            "latest" -> items.sortedByDescending {
+                maxOf(it.optLong("latestUpdate"), it.optLong("updatedAt"))
+            }
+            "az" -> items.sortedBy { it.optText("title").orEmpty().lowercase(Locale.ROOT) }
+            else -> items
+        }
+        return pageOf(sorted, page)
     }
 
     private fun pageOf(items: List<JSONObject>, page: Int): MangasPage {
@@ -334,11 +360,13 @@ class MikoRoku : HttpSource() {
             "(?:chapter|chapters|ch\\.?|chap\\.?|ep\\.?|episode)\\s*[:\\-]?\\s*(\\d+(?:[.,]\\d+)?)",
             RegexOption.IGNORE_CASE,
         )
-        private val GENRES = listOf(
-            "Action", "Adventure", "Comedy", "Drama", "Ecchi", "Erotica",
-            "Fantasy", "Harem", "Historical", "Horror", "Incest", "Isekai",
-            "Josei", "Magic", "Mature", "Reincarnation", "Romance",
-            "School", "School Life", "Seinen", "Slice of Life", "Supernatural",
-        )
+        private val SORT_NAMES = arrayOf("Default", "Rating", "Terbaru", "A-Z")
+        private val SORT_VALUES = arrayOf("", "rating", "latest", "az")
+        private val STATUS_NAMES = arrayOf("Semua", "Ongoing", "Completed", "Hiatus", "Dropped")
+        private val STATUS_VALUES = arrayOf("", "ongoing", "completed", "hiatus", "dropped")
+        private val TYPE_NAMES = arrayOf("Semua", "Manga", "Doujinshi", "One-Shot", "CG Collection")
+        private val TYPE_VALUES = arrayOf("", "manga", "doujinshi", "oneshot", "cg_collection")
+        // Full genre list from /api/catalog/metadata, live 29 Dec 2026.
+        private val GENRES = listOf("Action", "Admventure", "Adult", "Adventure", "age gap", "Ahegao", "alcohol", "alteration of common sense", "Banished Hero", "bbw", "beauty mark", "Bedroom Domination", "Big A**", "big areolae", "big ass", "Big B****ts", "Big breasts", "big nipples", "bikini", "blowjob", "bondage", "boss x subordinate", "brainwashing", "breast feeding", "Butler", "Cheat", "Cheating", "childhood friend", "Childhood Friends", "clothed sex", "Comedy", "Cousin", "cowgirl", "Creampie", "Crossdressing", "dark skin", "Doujinshi", "Drama", "drunk", "Duke's Daughter", "Ecchi", "Elf", "Erotic", "Erotica", "Exclusive", "Fantasy", "Fellatio", "female boss", "female domination", "femdom", "ffm threesome", "footjob", "french kiss", "full body contact", "Gap moe", "Glasses", "Gore", "Graphic violence", "group", "Gyaru", "Gym Uniform", "hairy", "Harem", "Hentai", "hitozuma", "horns", "Horror", "huge breasts", "humiliation", "hypnosis", "icha love", "icha-love", "Im****nation", "Impregnation", "In***t", "Incest", "incontinence", "Introvert MC", "Isekai", "kemonomimi", "kissing", "Living Together", "locker sex", "Magic", "Maid", "Male-oriented", "married woman", "mating press", "Mature", "Mecha", "MILF", "Mind Break", "minshuku", "multimouth blowjob", "Multiple Creampie", "Multiple Orgasm", "multiple paizuri", "muscular", "Mystery", "Nakadashi", "netorare", "Noble", "NTR", "nun", "nuru gucha", "Ojou-sama", "onee shota", "Oppai", "Oya****n", "Paizuri", "Pleasure Fall", "Plump", "pregnant", "Princess", "Psychological", "Pure love", "Reincarnation", "restrained", "restraint", "Rising from Ruin", "Romance", "Rough Translation", "sadistic sister", "sagging breasts", "School", "School Life", "School Uniform", "Schoolgirl", "Sci-Fi", "Scumbag MC", "Seinen", "Sex Friends", "sex slavery", "Sexual Violence", "Shota", "Shotacon", "Shounen", "Size Difference", "Slice of Life", "Smut", "soft S&M", "sole female", "sole male", "Stepsister", "stockings", "Story arc", "Strategy Game", "Strongest Protagonist", "summer", "Summoned Hero", "Supernatural", "Survival", "Sweating", "sweaty sex", "Swimsuit", "thigh sex", "tied up", "tight space", "Tragedy", "training", "Tsundere", "urination", "vacation", "Vanilla", "Virgin MC", "virginity", "voyeurism", "Wholesome", "Yandere")
     }
 }

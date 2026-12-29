@@ -58,11 +58,15 @@ class Ryukomik : HttpSource() {
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
 
+
+    private class SortFilter : Filter.Select<String>("Urutan", SORT_NAMES) {
+        val value: String get() = SORT_VALUES[state]
+    }
     private class GenreFilter(name: String, val slug: String) : Filter.TriState(name)
     private class GenreGroup(genres: List<Pair<String, String>>) :
         Filter.Group<GenreFilter>("Genre", genres.map { GenreFilter(it.first, it.second) })
 
-    override fun getFilterList(): FilterList = FilterList(GenreGroup(GENRES))
+    override fun getFilterList(): FilterList = FilterList(SortFilter(), GenreGroup(GENRES))
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         fetchApiCards("https://api.ryukomik.com/kiryuu/pustaka-filter?page=$page&orderby=date")
@@ -71,8 +75,10 @@ class Ryukomik : HttpSource() {
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         val included = mutableListOf<String>()
+        var sort = ""
         val excluded = mutableSetOf<String>()
         filters.forEach { filter ->
+            if (filter is SortFilter) sort = filter.value
             if (filter is GenreGroup) {
                 filter.state.forEach { g ->
                     when (g.state) {
@@ -86,7 +92,7 @@ class Ryukomik : HttpSource() {
         val genre = included.firstOrNull().orEmpty()
         if (genre.isNotBlank()) {
             val result = fetchApiCards(
-                "https://api.ryukomik.com/kiryuu/pustaka-filter?page=$page&orderby=modified&genre=$genre",
+                "https://api.ryukomik.com/kiryuu/pustaka-filter?page=$page&orderby=${sort.ifBlank { "modified" }}&genre=$genre",
                 emptyIsError = false,
             )
             val extra = included.drop(1)
@@ -98,6 +104,12 @@ class Ryukomik : HttpSource() {
                     (query.isBlank() || manga.title.contains(query.trim(), true))
             }
             return MangasPage(filtered, result.hasNextPage)
+        }
+        if (sort.isNotBlank() && query.isBlank()) {
+            return fetchApiCards(
+                "https://api.ryukomik.com/kiryuu/pustaka-filter?page=$page&orderby=$sort",
+                emptyIsError = false,
+            )
         }
         if (page > 1 || query.isBlank()) return getLatestUpdates(page)
         val url = "https://api.ryukomik.com/kiryuu/search".toHttpUrl().newBuilder()
@@ -225,6 +237,8 @@ class Ryukomik : HttpSource() {
         private val CHAPTER_REGEX = Regex("/chapter-([0-9]+(?:\\.[0-9]+)?)\\.")
 
         // From /genre?source=kiryuu (live 27 Dec 2026), common subset.
+        private val SORT_NAMES = arrayOf("Terbaru", "Seri Baru", "Z-A")
+        private val SORT_VALUES = arrayOf("modified", "date", "title")
         private val GENRES = listOf(
             "Action" to "action", "Adult" to "adult", "Adventure" to "adventure",
             "Comedy" to "comedy", "Drama" to "drama", "Ecchi" to "ecchi",

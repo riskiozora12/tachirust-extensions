@@ -299,7 +299,7 @@ class WestManga : HttpSource() {
                     chapter_number = number.toFloatOrNull() ?: -1f
                     date_upload = chapterDate(ch)
                 }
-            }.distinctBy { it.url }
+            }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
         } else {
             chapters
         }

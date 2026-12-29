@@ -265,7 +265,7 @@ class TheManga : HttpSource() {
                     ?.takeIf { it > 0 } ?: parseDate(row.text())
             }
         }
-        if (rows.isNotEmpty()) return rows.distinctBy { it.url }
+        if (rows.isNotEmpty()) return rows.distinctBy { it.url }.sortedByDescending { it.chapter_number }
         // Fallback for any template variant using real anchors.
         return doc.select("a[href*=chapter]").mapNotNull { a ->
             val href = a.attr("href").substringAfter("themanga.site")
@@ -279,7 +279,7 @@ class TheManga : HttpSource() {
                 created.chapter_number = number
                 created.date_upload = parseDate(a.parent()?.text().orEmpty())
             }
-        }.distinctBy { it.url }
+        }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
     }
 
     private fun parseIsoDate(value: String): Long = try {

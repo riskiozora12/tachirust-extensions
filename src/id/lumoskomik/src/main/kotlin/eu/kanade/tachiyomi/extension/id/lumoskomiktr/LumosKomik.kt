@@ -43,11 +43,21 @@ class LumosKomik : HttpSource() {
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
 
+
+    private class SortFilter : Filter.Select<String>("Urutan", SORT_NAMES) {
+        val value: String get() = SORT_VALUES[state]
+    }
+    private class StatusFilter : Filter.Select<String>("Status", STATUS_NAMES) {
+        val value: String get() = STATUS_VALUES[state]
+    }
+    private class TypeFilter : Filter.Select<String>("Tipe", TYPE_NAMES) {
+        val value: String get() = TYPE_VALUES[state]
+    }
     private class GenreFilter : Filter.Select<String>("Genre", GENRE_NAMES) {
         val value: String get() = GENRE_VALUES[state]
     }
 
-    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+    override fun getFilterList(): FilterList = FilterList(SortFilter(), StatusFilter(), TypeFilter(), GenreFilter())
 
     override suspend fun getPopularManga(page: Int): MangasPage {
         // Site sort: /browse?sort=popular differs from sort=latest
@@ -61,21 +71,28 @@ class LumosKomik : HttpSource() {
     }
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        var genre = ""
-        filters.forEach { if (it is GenreFilter) genre = it.value }
-        return browse(page, query, genre, "latest")
+        var genre = ""; var sort = "latest"; var status = ""; var type = ""
+        filters.forEach { when (it) {
+            is GenreFilter -> genre = it.value
+            is SortFilter -> if (it.value.isNotBlank()) sort = it.value
+            is StatusFilter -> status = it.value
+            is TypeFilter -> type = it.value
+        } }
+        return browse(page, query, genre, sort, status, type)
     }
 
-    private fun listUrl(page: Int, query: String, genre: String, sort: String): String {
+    private fun listUrl(page: Int, query: String, genre: String, sort: String, status: String = "", type: String = ""): String {
         val b = "$baseUrl/browse".toHttpUrl().newBuilder().addQueryParameter("page", page.toString())
             .addQueryParameter("sort", sort)
         if (query.isNotBlank()) b.addQueryParameter("q", query)
         if (genre.isNotBlank()) b.addQueryParameter("genre", genre)
+        if (status.isNotBlank()) b.addQueryParameter("status", status)
+        if (type.isNotBlank()) b.addQueryParameter("type", type)
         return b.build().toString()
     }
 
-    private suspend fun browse(page: Int, query: String, genre: String, sort: String): MangasPage {
-        val doc = fetchDocument(listUrl(page, query, genre, sort))
+    private suspend fun browse(page: Int, query: String, genre: String, sort: String, status: String = "", type: String = ""): MangasPage {
+        val doc = fetchDocument(listUrl(page, query, genre, sort, status, type))
         val mangas = parseCards(doc)
         if (mangas.isEmpty() && page == 1) {
             throw IOException("Tidak ada komik ditemukan / no manga found — $name")
@@ -280,7 +297,14 @@ class LumosKomik : HttpSource() {
         private val CHAPTER_REGEX = Regex("^/read/[^/]+/chapter-[^/]+$")
         private val RESERVED_REGEX = Regex("(?i)honeypot-trap.*")
         private val PAGE_EXCLUDE = Regex("(?i)logo|avatar|ads|ai-u|ibb\\.co|slot|chapter-footer")
-        private val GENRE_NAMES = arrayOf("Semua", "Action", "Adventure", "Comedy", "Drama", "Ecchi", "Fantasy", "Harem", "Historical", "Isekai", "Martial Arts", "Mystery", "Romance", "School Life", "Seinen", "Shoujo", "Shounen", "Slice of Life", "Supernatural")
-        private val GENRE_VALUES = arrayOf("", "action", "adventure", "comedy", "drama", "ecchi", "fantasy", "harem", "historical", "isekai", "martial-arts", "mystery", "romance", "school-life", "seinen", "shoujo", "shounen", "slice-of-life", "supernatural")
+        private val SORT_NAMES = arrayOf("Terbaru", "Populer", "Rating", "A-Z")
+        private val SORT_VALUES = arrayOf("latest", "popular", "rating", "az")
+        private val STATUS_NAMES = arrayOf("Semua", "Ongoing", "Completed", "Hiatus")
+        private val STATUS_VALUES = arrayOf("", "ongoing", "completed", "hiatus")
+        private val TYPE_NAMES = arrayOf("Semua", "Manga", "Manhwa", "Manhua")
+        private val TYPE_VALUES = arrayOf("", "manga", "manhwa", "manhua")
+        // Full genre list from /browse data-bf-genre-name, live 29 Dec 2026.
+        private val GENRE_NAMES = arrayOf("Semua", "4 Koma", "Action", "Adaptation", "Adult", "Adventure", "Age Gap", "Ahegao", "Aliens", "Animals", "Anthology", "Apocalypse", "Bald", "Bara(Ml)", "Based On A Novel", "Bbw", "Bdsm", "Beasts", "Big Areolae", "Big Ass", "Big Breasts", "Blackmail", "Bloody", "Blowjob", "Bodyswap", "Boys", "Boys' Love", "Bunny Girl", "Cars", "Cheating", "Cheating/Infidelity", "Childhood Friends", "College Life", "Comedy", "Comic", "Contest Winning", "Cooking", "Crime", "Crossdressing", "Dark Fantasy", "Delinquents", "Dementia", "Demon", "Demons", "Dilf", "Doujinshi", "Drama", "Dungeons", "Ecchi", "Emperor'S Daughter", "Entertainment", "Explicit Sex", "Family", "Fan Colored", "Fantas", "Fantasy", "Femdom", "Fetish", "Fight", "Fighting", "Finance", "Full Color", "Furry", "Game", "Gender Bender", "Genderswap", "Ghosts", "Girls", "Girls' Love", "Glasses", "Gore", "Group", "Gyaru", "Hairy", "Harem", "Harlequin", "Hentai", "Hero", "Hidden Power", "Historical", "Horror", "Hotpants", "Huge Breasts", "Impregnant", "Incest", "Isekai", "Josei", "Josei(W)", "Kids", "Knight", "Kodomo(Kid)", "Latest", "Loli", "Lolicon", "Long Strip", "Magic", "Magical Girls", "Manga", "Manhua", "Manhwa", "Martial Art", "Martial Arts", "Mature", "Mecha", "Medical", "Milf", "Military", "Monster", "Monster Girls", "Monsters", "Murim", "Music", "Mystery", "Mythology", "Nakadashi", "Necromancer", "Netorare", "Netorare/Ntr", "Ninja", "Non Human", "Office", "Office Workers", "Omegaverse", "One Shot", "Oneshot", "Overpowered Protagonist", "Parody", "Philosophical", "Police", "Post Apocalyptic", "Pregnant", "Psychological", "Regression", "Reincarnation", "Return", "Returner", "Revenge", "Reverse Harem", "Reverse Isekai", "Rofan", "Romance", "Royal Family", "Royalty", "Samurai", "School", "School Girl Uniform", "School Life", "Sci Fi", "Seinen", "Seinen(M)", "Seinin", "Sexual Violence", "Shotacon", "Shoujo", "Shoujo Ai", "Shoujo(G)", "Shounen", "Shounen Ai", "Shounen(B)", "Showbiz", "Silver &Amp; Golden", "Slice Of Life", "Sm/Bdsm/Sub Dom", "Smut", "Sole Female", "Sole Male", "Space", "Sport", "Sports", "Sports Growth", "Super Power", "Superhero", "Supernatural", "Supranatural", "Survival", "System", "Tess", "Thick Eyebrows", "Thriller", "Time Travel", "Tower", "Tower Climbing", "Toys", "Traditional Games", "Tragedy", "Transmigration", "Ugly Bastard", "Vampire", "Vampires", "Video Games", "Villainess", "Violence", "Virgin", "Virtual Reality", "Web Comic", "Webtoon", "Webtoons", "Wuxia", "Xianxia", "Xuanhuan", "Yakuzas", "Yaoi", "Yaoi(Bl)", "Yuri", "Yuri(Gl)", "Zombies")
+        private val GENRE_VALUES = arrayOf("", "4-koma", "action", "adaptation", "adult", "adventure", "age gap", "ahegao", "aliens", "animals", "anthology", "apocalypse", "bald", "bara(ml)", "based on a novel", "bbw", "bdsm", "beasts", "big areolae", "big ass", "big breasts", "blackmail", "bloody", "blowjob", "bodyswap", "boys", "boys' love", "bunny girl", "cars", "cheating", "cheating/infidelity", "childhood friends", "college life", "comedy", "comic", "contest winning", "cooking", "crime", "crossdressing", "dark fantasy", "delinquents", "dementia", "demon", "demons", "dilf", "doujinshi", "drama", "dungeons", "ecchi", "emperor's daughter", "entertainment", "explicit sex", "family", "fan-colored", "fantas", "fantasy", "femdom", "fetish", "fight", "fighting", "finance", "full color", "furry", "game", "gender bender", "genderswap", "ghosts", "girls", "girls' love", "glasses", "gore", "group", "gyaru", "hairy", "harem", "harlequin", "hentai", "hero", "hidden power", "historical", "horror", "hotpants", "huge breasts", "impregnant", "incest", "isekai", "josei", "josei(w)", "kids", "knight", "kodomo(kid)", "latest", "loli", "lolicon", "long strip", "magic", "magical girls", "manga", "manhua", "manhwa", "martial art", "martial arts", "mature", "mecha", "medical", "milf", "military", "monster", "monster girls", "monsters", "murim", "music", "mystery", "mythology", "nakadashi", "necromancer", "netorare", "netorare/ntr", "ninja", "non-human", "office", "office workers", "omegaverse", "one-shot", "oneshot", "overpowered protagonist", "parody", "philosophical", "police", "post-apocalyptic", "pregnant", "psychological", "regression", "reincarnation", "return", "returner", "revenge", "reverse harem", "reverse isekai", "rofan", "romance", "royal family", "royalty", "samurai", "school", "school girl uniform", "school life", "sci-fi", "seinen", "seinen(m)", "seinin", "sexual violence", "shotacon", "shoujo", "shoujo ai", "shoujo(g)", "shounen", "shounen ai", "shounen(b)", "showbiz", "silver &amp; golden", "slice of life", "sm/bdsm/sub-dom", "smut", "sole female", "sole male", "space", "sport", "sports", "sports growth", "super power", "superhero", "supernatural", "supranatural", "survival", "system", "tess", "thick eyebrows", "thriller", "time travel", "tower", "tower climbing", "toys", "traditional games", "tragedy", "transmigration", "ugly bastard", "vampire", "vampires", "video games", "villainess", "violence", "virgin", "virtual reality", "web comic", "webtoon", "webtoons", "wuxia", "xianxia", "xuanhuan", "yakuzas", "yaoi", "yaoi(bl)", "yuri", "yuri(gl)", "zombies")
     }
 }

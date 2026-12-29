@@ -41,6 +41,13 @@ class Asmori : HttpSource() {
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
 
+
+    private class SortFilter : Filter.Select<String>(
+        "Urutan", arrayOf("Terbaru", "Populer"),
+    ) {
+        val value: String get() = arrayOf("latest_update", "popular")[state]
+    }
+
     private class GenreFilter : Filter.Select<String>("Genre", GENRES) {
         val value: String get() = if (state == 0) "" else GENRES[state].lowercase(Locale.ROOT).replace(' ', '-')
     }
@@ -58,7 +65,7 @@ class Asmori : HttpSource() {
     }
 
     override fun getFilterList(): FilterList =
-        FilterList(GenreFilter(), StatusFilter(), FormatFilter())
+        FilterList(SortFilter(), GenreFilter(), StatusFilter(), FormatFilter())
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         browse(page, "popular", "", FilterList())
@@ -67,7 +74,12 @@ class Asmori : HttpSource() {
         browse(page, "latest_update", "", FilterList())
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage =
-        browse(page, "latest_update", query, filters)
+        browse(
+            page,
+            filters.filterIsInstance<SortFilter>().firstOrNull()?.value ?: "latest_update",
+            query,
+            filters,
+        )
 
     private suspend fun browse(
         page: Int,
@@ -177,7 +189,7 @@ class Asmori : HttpSource() {
                             ?.groupValues?.get(1)?.let { parseDate(it, "dd/MM/yyyy") }
                         ?: 0L
                 }
-            }.distinctBy { it.url }
+            }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
         } else {
             chapters
         }

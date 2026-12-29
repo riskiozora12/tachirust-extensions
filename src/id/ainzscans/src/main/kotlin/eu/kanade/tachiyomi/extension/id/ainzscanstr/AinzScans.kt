@@ -45,6 +45,13 @@ class AinzScans : HttpSource() {
         .set("Accept", "application/json")
         .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
 
+
+    private class SortFilter : Filter.Select<String>(
+        "Urutan", arrayOf("Terbaru", "Populer"),
+    ) {
+        val value: String get() = arrayOf("latest", "views")[state]
+    }
+
     private class GenreFilter : Filter.Select<String>("Genre", GENRES) {
         val value: String get() = if (state == 0) "" else GENRES[state].lowercase(Locale.ROOT).replace(' ', '-')
     }
@@ -62,13 +69,18 @@ class AinzScans : HttpSource() {
     }
 
     override fun getFilterList(): FilterList =
-        FilterList(GenreFilter(), StatusFilter(), TypeFilter())
+        FilterList(SortFilter(), GenreFilter(), StatusFilter(), TypeFilter())
 
     override suspend fun getPopularManga(page: Int): MangasPage = browse(page, "views", "", FilterList())
     override suspend fun getLatestUpdates(page: Int): MangasPage = browse(page, "latest", "", FilterList())
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage =
-        browse(page, "latest", query, filters)
+        browse(
+            page,
+            filters.filterIsInstance<SortFilter>().firstOrNull()?.value ?: "latest",
+            query,
+            filters,
+        )
 
     private suspend fun browse(page: Int, sort: String, query: String, filters: FilterList): MangasPage {
         val url = "$baseUrl/api/search".toHttpUrl().newBuilder()
@@ -153,7 +165,7 @@ class AinzScans : HttpSource() {
                     chapter_number = unit.optText("number").orEmpty().toFloatOrNull() ?: -1f
                     date_upload = parseIso(unit.optText("created_at").orEmpty())
                 }
-            }.distinctBy { it.url }
+            }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
         } else {
             chapters
         }

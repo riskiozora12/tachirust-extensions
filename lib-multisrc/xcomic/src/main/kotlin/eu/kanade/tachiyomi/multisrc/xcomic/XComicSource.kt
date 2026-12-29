@@ -80,6 +80,8 @@ open class XComicSource(
             }
         return browse(
             page,
+            sortby = filters.filterIsInstance<SortFilter>()
+                .firstOrNull()?.value,
             word = query.trim(),
             genresIn = included,
             genresEx = excluded,
@@ -87,10 +89,18 @@ open class XComicSource(
     }
 
     override fun getFilterList(): FilterList = FilterList(
+        SortFilter(),
         Filter.Header("Genre: ketuk untuk sertakan, ketuk lagi untuk kecualikan"),
         GenreGroup(GENRES),
     )
 
+
+    private class SortFilter : Filter.Select<String>(
+        "Urutan",
+        arrayOf("Terbaru", "Populer", "Rating", "A-Z", "Z-A", "Chapter Terbanyak"),
+    ) {
+        val value: String get() = arrayOf("field_update", "field_follow", "field_score", "field_name_asc", "field_name_desc", "field_chapter")[state]
+    }
     private class GenreFilter(name: String, val slug: String) :
         Filter.TriState(name)
 

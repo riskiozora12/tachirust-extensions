@@ -45,11 +45,15 @@ class PixHentai : HttpSource() {
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
 
+
+    private class SortFilter : Filter.Select<String>("Urutan", SORT_NAMES) {
+        val value: String get() = SORT_VALUES[state]
+    }
     private class GenreFilter(name: String, val slug: String) : Filter.TriState(name)
     private class GenreGroup(genres: List<Pair<String, String>>) :
         Filter.Group<GenreFilter>("Genre", genres.map { GenreFilter(it.first, it.second) })
 
-    override fun getFilterList(): FilterList = FilterList(GenreGroup(GENRES))
+    override fun getFilterList(): FilterList = FilterList(SortFilter(), GenreGroup(GENRES))
 
     override suspend fun getPopularManga(page: Int): MangasPage = fetchList(popularUrl(page))
     override suspend fun getLatestUpdates(page: Int): MangasPage = fetchList(listUrl(page))
@@ -57,7 +61,9 @@ class PixHentai : HttpSource() {
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         val included = mutableListOf<String>()
         val excluded = mutableSetOf<String>()
+        var sort = ""
         filters.forEach { filter ->
+            if (filter is SortFilter) sort = filter.value
             if (filter is GenreGroup) {
                 filter.state.forEach { g ->
                     when (g.state) {
@@ -76,7 +82,11 @@ class PixHentai : HttpSource() {
                 .build().toString()
             else -> listUrl(page)
         }
-        val result = fetchList(url, emptyIsError = query.isBlank() && genre.isBlank())
+        val sortedUrl = if (sort.isBlank()) url else url.toHttpUrl().newBuilder()
+            .addQueryParameter("orderby", sort.substringBefore(":"))
+            .addQueryParameter("order", sort.substringAfter(":", "desc"))
+            .build().toString()
+        val result = fetchList(sortedUrl, emptyIsError = query.isBlank() && genre.isBlank())
         val extra = included.drop(1)
         val filtered = result.mangas.filter { manga ->
             val genres = manga.genre.orEmpty().split(",")
@@ -186,17 +196,9 @@ class PixHentai : HttpSource() {
 
     companion object {
         // Top categories from /wp-json/wp/v2/categories (live 27 Dec 2026).
-        private val GENRES = listOf(
-            "Sub Indo" to "komik-hentai-indonesia", "Big Boobs" to "big-boobs",
-            "Toket Besar" to "toket-besar", "Doggy" to "doggy", "Blowjob" to "blowjob",
-            "Doujinshi" to "doujinshi", "Big Butt" to "big-butt", "Uncensored" to "uncensored",
-            "Milf" to "milf", "Large Breasts" to "large-breasts", "Housewife" to "housewife",
-            "Cheating" to "cheating", "Selingkuh" to "selingkuh", "Full Color" to "full-color",
-            "Paizuri" to "paizuri", "Berwarna" to "berwarna", "Breast Sucking" to "breast-sucking",
-            "Fingering" to "fingering", "Netorare" to "netorare", "Stockings" to "stockings",
-            "Bedroom" to "bedroom", "Handjob" to "handjob", "Anal" to "anal",
-            "Threesome" to "threesome", "Vanilla" to "vanilla", "Sedarah" to "sedarah",
-            "Anime" to "anime", "Glasses" to "glasses", "Bikini" to "bikini",
-        )
+        private val SORT_NAMES = arrayOf("Default", "Terbaru", "Populer", "A-Z", "Acak")
+        private val SORT_VALUES = arrayOf("", "date:desc", "comment_count:desc", "title:asc", "rand:desc")
+        // Full category list from WP REST categories, live 29 Dec 2026.
+        private val GENRES = listOf("3D" to "3d", "Anal" to "anal", "Anime" to "anime", "Athlete" to "athlete", "Attack On Titan" to "attack-on-titan", "Bath" to "bath", "BBW" to "bbw", "Beach" to "beach", "Bedroom" to "bedroom", "Berwarna" to "berwarna", "Best" to "best", "Big Boobs" to "big-boobs", "Big butt" to "big-butt", "Bikini" to "bikini", "Blackmail" to "blackmail", "Blowjob" to "blowjob", "Bondage" to "bondage", "Breast Expansion" to "breast-expansion", "Breast Feeding" to "breast-feeding", "Breast Sucking" to "breast-sucking", "Bukkake" to "bukkake", "Cheating" to "cheating", "Chubby" to "chubby", "Classroom" to "classroom", "Comedy" to "comedy", "Consensual" to "consensual", "Cosplay" to "cosplay", "Cousin" to "cousin", "Cowgirl" to "cowgirl", "Daughter" to "daughter", "Doctor" to "doctor", "Doggy" to "doggy", "Double Penetration" to "double-penetration", "Doujinshi" to "doujinshi", "Dragon Ball" to "dragon-ball", "Drama" to "drama", "English Translated" to "english-translated", "Fantasy" to "fantasy", "Fat" to "fat", "Festival" to "festival", "Fingering" to "fingering", "Footjob" to "footjob", "Full Color" to "full-color", "Futanari" to "futanari", "Gangbang" to "gangbang", "Giantess" to "giantess", "Girlfriend" to "girlfriend", "Girls und Panzer" to "girls-und-panzer", "Glasses" to "glasses", "Groping" to "groping", "Gundam Seed Destiny" to "gundam-seed-destiny", "Handjob" to "handjob", "Harem" to "harem", "Hinata" to "hinata", "Horror" to "horror", "Hospital" to "hospital", "Hot pants" to "hot-pants", "Hotel" to "hotel", "Housewife" to "housewife", "Hypnosis" to "hypnosis", "Impregnation" to "impregnation", "Kantai Collection" to "kantai-collection", "Kimono" to "kimono", "Large Breasts" to "large-breasts", "Lolicon" to "lolicon", "Macross Frontier" to "macross-frontier", "Masturbation" to "masturbation", "Milf" to "milf", "Missionary" to "missionary", "Modern" to "modern", "Mom" to "mom", "Mother" to "mother", "Naruto" to "naruto", "Netorare" to "netorare", "Ngentot Mama" to "ngentot-mama", "Ngentot Tante" to "ngentot-tante", "Nurse" to "nurse", "Office lady" to "office-lady", "One Piece" to "one-piece", "Outdoor" to "outdoor", "Paizuri" to "paizuri", "Pantyhose" to "pantyhose", "Pemerkosaan" to "pemerkosaan", "Perawan" to "perawan", "Pokemon" to "pokemon", "Pool" to "pool", "Pregnant" to "pregnant", "Public Fuck" to "public-fuck", "Restaurant" to "restaurant", "Restroom" to "restroom", "Romance" to "romance", "Sakura" to "sakura", "School" to "school", "Sedarah" to "sedarah", "Selingkuh" to "selingkuh", "Sex Toys" to "sex-toys", "Shotacon" to "shotacon", "Shower" to "shower", "Small Breasts" to "small-breasts", "Small Tits" to "small-tits", "Spiderman" to "spiderman", "Step Father" to "step-father", "Step Mom" to "step-mom", "Step Mother" to "step-mother", "Step Sister" to "step-sister", "Stockings" to "stockings", "Student" to "student", "Sub Indo" to "komik-hentai-indonesia", "Superhero" to "superhero", "Swimsuit" to "swimsuit", "Teacher" to "teacher", "Teenager" to "teenager", "The Avengers" to "the-avengers", "Threesome" to "threesome", "Toilet" to "toilet", "Toket Besar" to "toket-besar", "Twintails" to "twintails", "Uncategorized" to "uncategorized", "Uncensored" to "uncensored", "Uncle" to "uncle", "Uniform" to "uniform", "Vanilla" to "vanilla", "Virgin" to "virgin", "Warrior" to "warrior", "Wife" to "wife", "Workmate" to "workmate", "Yuri" to "yuri")
     }
 }

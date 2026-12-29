@@ -19,7 +19,9 @@ import java.net.URLEncoder
  * Search uses the site's own /search/<query> route (its form redirects
  * there); the shared WordPress ?s= search returned the archive instead.
  */
-class NarasiNinja : MangaThemesiaSource("NarasiNinja", "https://narasininja.net", archivePath = "komik") {
+class NarasiNinja : MangaThemesiaSource("NarasiNinja", "https://narasininja.net", archivePath = "komik",
+    genreList = listOf("Action" to "action", "Adaptation" to "adaptation", "Adventure" to "adventure", "Comedy" to "comedy", "Crossdressing" to "crossdressing", "Drama" to "drama", "Fantasy" to "fantasy", "Harem" to "harem", "Historical" to "historical", "Horror" to "horror", "Martial Arts" to "martial-arts", "Mature" to "mature", "Mystery" to "mystery", "Romance" to "romance", "School Life" to "school-life", "Sci-fi" to "sci-fi", "Seinen" to "seinen", "Shounen" to "shounen", "Slice of Life" to "slice-of-life", "Super Power" to "super-power", "Supernatural" to "supernatural", "Tragedy" to "tragedy"),
+) {
 
     // Full page (archive 21, search 20) means another page exists; the
     // JS-filled pagination container cannot be trusted server-side.

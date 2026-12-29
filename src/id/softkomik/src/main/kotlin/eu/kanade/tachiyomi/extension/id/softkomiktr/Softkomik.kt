@@ -53,11 +53,15 @@ class Softkomik : HttpSource() {
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
 
+
+    private class TypeFilter : Filter.Select<String>("Tipe", TYPE_NAMES) {
+        val value: String get() = TYPE_VALUES[state]
+    }
     private class GenreFilter(name: String) : Filter.TriState(name)
     private class GenreGroup(genres: List<String>) :
         Filter.Group<GenreFilter>("Genre", genres.map { GenreFilter(it) })
 
-    override fun getFilterList(): FilterList = FilterList(GenreGroup(GENRES))
+    override fun getFilterList(): FilterList = FilterList(TypeFilter(), GenreGroup(GENRES))
 
     override suspend fun getPopularManga(page: Int): MangasPage {
         // EXT-9.3: homepage "Populer Hari Ini" section; the list
@@ -86,8 +90,10 @@ class Softkomik : HttpSource() {
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         val included = mutableListOf<String>()
+        var type = ""
         val excluded = mutableSetOf<String>()
         filters.forEach { filter ->
+            if (filter is TypeFilter) type = filter.value
             if (filter is GenreGroup) {
                 filter.state.forEach { g ->
                     when (g.state) {
@@ -100,6 +106,8 @@ class Softkomik : HttpSource() {
         }
         val genre = included.firstOrNull().orEmpty()
         val url = when {
+            type.isNotBlank() && genre.isBlank() && query.isBlank() ->
+                "$baseUrl/komik/type/$type" + if (page > 1) "?page=$page" else ""
             genre.isNotBlank() -> "$baseUrl/komik/genre/${genre.replace(" ", "%20")}" +
                 if (page > 1) "?page=$page" else ""
             query.isNotBlank() -> "$baseUrl/komik/list".toHttpUrl().newBuilder()
@@ -309,6 +317,8 @@ class Softkomik : HttpSource() {
         // (NEXT_PUBLIC_ENCRYPTION_KEY fallback, live 27 Dec 2026).
         private const val PASSPHRASE = "nYTInq9MwR4pWa8yeXtu/2iO3t9nGP65WHpWEvqpEdU="
 
+        private val TYPE_NAMES = arrayOf("Semua", "Manga", "Manhwa", "Manhua")
+        private val TYPE_VALUES = arrayOf("", "manga", "manhwa", "manhua")
         private val GENRES = listOf(
             "Action", "Adult", "Adventure", "Comedy", "Drama", "Ecchi", "Fantasy",
             "Harem", "Historical", "Horror", "Isekai", "Josei", "Martial Arts",

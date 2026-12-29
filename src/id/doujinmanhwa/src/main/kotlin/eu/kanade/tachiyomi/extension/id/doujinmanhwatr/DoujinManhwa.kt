@@ -93,6 +93,16 @@ class DoujinManhwa : HttpSource() {
     // Genre filter: catalogue items carry genres[] (284 distinct
     // live 29 Dec 2026); list = genres on >=10 titles.
     // Include = all must match, exclude = none may match.
+
+    private class SortFilter : Filter.Select<String>("Urutan", SORT_NAMES) {
+        val value: String get() = SORT_VALUES[state]
+    }
+    private class StatusFilter : Filter.Select<String>("Status", STATUS_NAMES) {
+        val value: String get() = STATUS_VALUES[state]
+    }
+    private class TypeFilter : Filter.Select<String>("Tipe", TYPE_NAMES) {
+        val value: String get() = TYPE_VALUES[state]
+    }
     private class GenreFilter(name: String) : Filter.TriState(name)
 
     private class GenreGroup : Filter.Group<GenreFilter>(
@@ -100,7 +110,7 @@ class DoujinManhwa : HttpSource() {
         GENRES.map { GenreFilter(it) },
     )
 
-    override fun getFilterList(): FilterList = FilterList(GenreGroup())
+    override fun getFilterList(): FilterList = FilterList(SortFilter(), StatusFilter(), TypeFilter(), GenreGroup())
 
     private fun genresOf(obj: JSONObject): Set<String> {
         val arr = obj.optJSONArray("genres") ?: return emptySet()
@@ -116,7 +126,16 @@ class DoujinManhwa : HttpSource() {
         val excluded = group?.state.orEmpty()
             .filter { it.state == Filter.TriState.STATE_EXCLUDE }
             .map { it.name }.toSet()
+        val sort = filters.filterIsInstance<SortFilter>().firstOrNull()?.value.orEmpty()
+        val status = filters.filterIsInstance<StatusFilter>().firstOrNull()?.value.orEmpty()
+        val type = filters.filterIsInstance<TypeFilter>().firstOrNull()?.value.orEmpty()
         var items = catalogue()
+        if (status.isNotBlank()) {
+            items = items.filter { it.optText("status").orEmpty() == status }
+        }
+        if (type.isNotBlank()) {
+            items = items.filter { it.optText("type").orEmpty() == type }
+        }
         if (included.isNotEmpty() || excluded.isNotEmpty()) {
             items = items.filter { obj ->
                 val genres = genresOf(obj)
@@ -124,10 +143,17 @@ class DoujinManhwa : HttpSource() {
                     genres.none { it in excluded }
             }
         }
-        val filtered = if (query.isBlank()) {
-            items.sortedByDescending { it.optInt("views") }
+        val matched = if (query.isBlank()) {
+            items
         } else {
             items.filter { it.optText("title").orEmpty().contains(query.trim(), true) }
+        }
+        val filtered = when (sort) {
+            "rating" -> matched.sortedByDescending { it.optDouble("rating", 0.0) }
+            "updated" -> matched.sortedByDescending { it.optText("updatedAt").orEmpty() }
+            "title" -> matched.sortedBy { it.optText("title").orEmpty().lowercase() }
+            "chapters" -> matched.sortedByDescending { it.optInt("chapterCount") }
+            else -> matched.sortedByDescending { it.optInt("views") }
         }
         return paged(filtered, page)
     }
@@ -252,42 +278,14 @@ class DoujinManhwa : HttpSource() {
 
     private companion object {
         const val PAGE_SIZE = 30
-        val GENRES = listOf(
-            "Action", "Adult", "Adventure", "Ahegao",
-            "Anal", "Apron", "Aunt", "Bald",
-            "Bathroom", "Bbm", "Bbw", "Beauty Mark",
-            "Big Areolae", "Big Ass", "Big Breasts", "Big Dick",
-            "Big Penis", "Bikini", "Blackmail", "Blowjob",
-            "Blowjob Face", "Bondage", "Booty", "Bukkake",
-            "Bunny girl", "Busty", "Cheating", "Chubby",
-            "Comedy", "Condom", "Cosplay", "Creampie",
-            "Cunnilingus", "Dark skin", "Darkskin", "Deepthroat",
-            "Dilf", "Double Penetration", "Drama", "Ecchi",
-            "Elf", "Exhibitionism", "Eyebrows", "Fangs",
-            "Fantasy", "Femdom", "Ffm threesome", "Filming",
-            "Fingering", "Full Color", "Gangbang", "Glasses",
-            "Group", "Gyaru", "hairy", "Handjob",
-            "Harem", "Heart Pupils", "Hidden sex", "House wife",
-            "HouseWife", "Huge boobs", "Huge breasts", "Humiliation",
-            "Impregnation", "Incest", "Inseki", "Inverted Nipples",
-            "Isekai", "Kemonomimi", "Kimono", "Kissing",
-            "Kogal", "Lactation", "Lingerie", "Lolicon",
-            "Love Hotel", "Magic", "Maid", "Manga",
-            "Manhwa", "Mantap", "Masturbation", "Mating Press",
-            "Mature", "MILF", "Mmf Threesome", "Monster Girl",
-            "Mother", "Nakadashi", "Netorare", "Netorase",
-            "Ntr", "Office lady", "Osananajimi", "Outdoors",
-            "Oyakodon", "Paizuri", "Pantyhose", "Parody",
-            "Ponytail", "Pregnant", "Prostitution", "Psychological",
-            "Pubic hair", "Rape", "Reincarnation", "Romance",
-            "School Girl", "School girl uniform", "School Life", "Schoolgirl outfit",
-            "Seinen", "Short Hair", "Shotacon", "Shounen",
-            "Sister", "Slice of Life", "Smut", "Sole Female",
-            "Sole Male", "Squirting", "Stockings", "Story Arc",
-            "Supernatural", "Swimsuit", "Tall girl", "Teacher",
-            "Threesome", "Tomboy", "Twintails", "Uncensored",
-            "Vanilla", "Virgin", "Webtoon",
-        )
+        private val SORT_NAMES = arrayOf("Populer", "Terbaru", "Rating", "A-Z", "Chapter Terbanyak")
+        private val SORT_VALUES = arrayOf("views", "updated", "rating", "title", "chapters")
+        private val STATUS_NAMES = arrayOf("Semua", "Ongoing", "Completed", "Hiatus")
+        private val STATUS_VALUES = arrayOf("", "Ongoing", "Completed", "Hiatus")
+        private val TYPE_NAMES = arrayOf("Semua", "Manga", "Manhwa", "Manhua", "Comic")
+        private val TYPE_VALUES = arrayOf("", "Manga", "Manhwa", "Manhua", "Comic")
+        // Full genre list from catalogue genres[], live 29 Dec 2026.
+        val GENRES = listOf("Action", "Adilt", "Adult", "Adventure", "Aheago", "Ahegao", "Ahego", "Anal", "Anal intercourse", "Apron", "Armpit", "Aunt", "BDSM", "Bald", "Bathroom", "Bbew", "Bbm", "Bbw", "Beach", "Beauty Mark", "Big Areolae", "Big Ass", "Big Breast", "Big Breasts", "Big Dick", "Big Penis", "Big nipples", "Bikini", "Biting", "Black mail", "Blackmail", "Blindfold", "Blinfold", "Blowjob", "Blowjob Face", "Body swap", "Bondage", "Booty", "Breast feeding", "Bride", "Bss", "Bukake", "Bukkake", "Bun hair", "Bunny girl", "Business suit", "Busty", "Cat girl", "Catgirl", "Cheating", "Chubby", "Closed eyes", "Co-workers", "Collar", "College", "Comedy", "Condom", "Cooking", "Cosplay", "Cosplaying", "Cousin", "Cow girl", "Cow girls", "Cowgirl", "Creampie", "Cunnilingus", "Curly hair", "Dark skin", "Darkskin", "Daughter", "Deepthroat", "Defloration", "Demon", "Demons", "Dilf", "Dog girl", "Double Penetration", "Drama", "Drugs", "Drunk", "Ecchi", "Elf", "Emotionless sex", "Exhibitionism", "Eyebrows", "Face mask", "Facesitting", "Facial", "Fangs", "Fantasy", "Femdom", "Fffm foursome", "Ffm threesome", "Filming", "Fingering", "Fivesome plus", "Footjob", "Forced", "Foreigner", "Fox girl", "Full Color", "Game", "Gangbang", "Garter belt", "Gater belt", "Gender Bender", "Ghost", "Ghotic Lolita", "Glasses", "Granddaughter", "Group", "Gyaru", "Hair buns", "Handjob", "Harem", "Heart Pupils", "Hentai", "Hidden sex", "High School", "Hipnotis", "Historical", "Hons", "Horn", "Horns", "Horror", "Hot spring", "Hotpants", "Hotspring", "House wife", "HouseWife", "Huge", "Huge boobs", "Huge breasts", "Huge penis", "Humiliation", "Impregnant", "Impregnate", "Impregnation", "Incesst", "Incest", "Inseki", "Inverted Nipples", "Inverted nipple", "Isekai", "Josei", "Kemonomimi", "Kimono", "Kissing", "Kogal", "Kuudere", "Lactation", "Light Hair", "Lingerie", "Lolicon", "Lotion", "Love Hotel", "MILF", "Magic", "Magical Girl", "Maid", "Manga", "Manhwa", "Mantap", "Martial Arts", "Masturbation", "Mating Press", "Mature", "Mecha", "Miko", "Milftoon", "Military", "Milking", "Mind break", "Mind control", "Mmf Threesome", "Monster", "Monster Girl", "Monsters", "Mosaic censorship", "Mother", "Mouse girl", "Muscles", "Mystery", "Nakadashi", "Nakdashi", "Netorare", "Netorase", "Netori", "Niece", "Ntr", "Nun", "Nurse", "Office lady", "Ojousama", "Old Woman", "Old man", "Onee-San", "Oni", "Orgy", "Osananajimi", "Outdoors", "Oyakodon", "Paizuri", "Pantyhose", "Parody", "Pet play", "Petite", "Piercing", "Pony tail", "Ponytail", "Ponytails", "Pregnant", "Project", "Prostitution", "Psychological", "Pubic hair", "Rape", "Reincarnation", "Rimjob", "Robot", "Romance", "Rough translation", "Scat", "School", "School Girl", "School Life", "School girl uniform", "Schoolgirl outfit", "Sci-fi", "Seinen", "Senior Girl", "Sex toys", "Short Hair", "Shota", "Shotacon", "Shoujo", "Shoujo Ai", "Shounen", "Sister", "Slave", "Slice of Life", "Small breasts", "Smut", "Snake girl", "Sole Female", "Sole Male", "Some male", "Sports", "Sportswear", "Squirting", "Stockings", "Story Arc", "Succubus", "Supernatural", "Sweating", "Swimsuit", "Swinsuit", "Tail", "Tall girl", "Tankoubon", "Teacher", "Threesome", "Thriller", "Tomboy", "Toys", "Tragedy", "Tree", "Tsundere", "Twintails", "Ugly Bastard", "Uncencored", "Uncensored", "Uncle", "Vampire", "Vanilla", "Virgin", "Voyeurism", "Vtuber", "Webtoon", "Widow", "Yandere", "Yuri", "hairy", "muscle")
         val NUMBER_REGEX = Regex("""chapter[- ]?([\d]+(?:\.[\d]+)?)""", RegexOption.IGNORE_CASE)
     }
 }

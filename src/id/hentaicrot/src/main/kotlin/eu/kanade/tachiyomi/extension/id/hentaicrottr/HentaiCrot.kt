@@ -90,8 +90,12 @@ class HentaiCrot : HttpSource() {
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         val included = mutableListOf<String>()
+        var extraParams = ""
         val excluded = mutableSetOf<String>()
         filters.forEach { filter ->
+            if (filter is SortFilter && filter.value.isNotBlank()) {
+                extraParams = "&orderby=${filter.value}&order=desc"
+            }
             if (filter is GenreGroup) {
                 filter.state.forEach { g ->
                     when (g.state) {
@@ -108,7 +112,8 @@ class HentaiCrot : HttpSource() {
             query.isNotBlank() -> SEARCH_URL
             else -> POPULAR_URL
         }
-        val result = listing(page, template, query.trim(), genre)
+        val sep = if (template.contains("?")) "" else "?"
+        val result = listing(page, template + sep + extraParams.removePrefix("&"), query.trim(), genre)
         val extra = included.drop(1)
         val filtered = result.mangas.filter { manga ->
             val genres = manga.genre.orEmpty().split(",")
@@ -384,8 +389,12 @@ class HentaiCrot : HttpSource() {
 
     // ------------------------------------------------------------- filters
 
-    override fun getFilterList(): FilterList = FilterList(GenreGroup(GENRES))
+    override fun getFilterList(): FilterList = FilterList(SortFilter(), GenreGroup(GENRES))
 
+
+    private class SortFilter : Filter.Select<String>("Urutan", SORT_NAMES) {
+        val value: String get() = SORT_VALUES[state]
+    }
     private class GenreFilter(name: String, val slug: String) : Filter.TriState(name)
 
     private class GenreGroup(genres: List<Pair<String, String>>) :
@@ -407,19 +416,8 @@ class HentaiCrot : HttpSource() {
             """(\d+)\s*(seconds?|minutes?|hours?|days?|weeks?|months?|years?|detik|menit|jam|hari|minggu|bulan|tahun)\b""",
         )
         val IMAGE_URL_REGEX = Regex("""https?://[^\s"'\\]+\.(?:jpg|jpeg|png|webp|avif)(?:\?[^\s"'\\]*)?""")
-        val GENRES: List<Pair<String, String>> = listOf(
-            "Anal" to "anal",
-            "Berwarna" to "berwarna",
-            "Blowjob" to "blowjob",
-            "Doggy Style" to "doggy-style",
-            "Full Color" to "full-color",
-            "Milftoon" to "milftoon",
-            "Pelajar" to "pelajar",
-            "Sedarah" to "sedarah",
-            "Toket Besar" to "toket-besar",
-            "Tante Semok" to "tante-semok",
-            "Uncensored" to "uncensored",
-            "3D" to "3d",
-        )
+        private val SORT_NAMES = arrayOf("Terbaru", "Populer")
+        private val SORT_VALUES = arrayOf("", "comment_count")
+        val GENRES: List<Pair<String, String>> = listOf("3D" to "3d", "Anal" to "anal", "BBW" to "bbw", "Berwarna" to "berwarna", "Blowjob" to "blowjob", "Booty" to "booty", "Busty" to "busty", "Condom" to "condom", "Creampie" to "creampie", "Cunnilingus" to "cunnilingus", "Doggy Style" to "doggy-style", "Double Penetration" to "double-penetration", "Entot Mama" to "entot-mama", "Exhibitionism" to "exhibitionism", "Full Color" to "full-color", "Group" to "group", "Massage" to "massage", "Milftoon" to "milftoon", "Netorare" to "netorare", "Pelajar" to "pelajar", "Perkosa" to "perkosa", "Petite" to "petite", "Pubic Hair" to "pubic-hair", "Sedarah" to "sedarah", "Squirting" to "squirting", "Tante Semok" to "tante-semok", "Toket Besar" to "toket-besar", "Toket Kecil" to "toket-kecil", "Tomboy" to "tomboy", "Uncategorized" to "uncategorized", "Uncensored" to "uncensored")
     }
 }

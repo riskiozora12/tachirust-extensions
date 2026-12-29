@@ -50,11 +50,21 @@ class Riztranslation : HttpSource() {
         .set("Accept", "application/json")
         .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
 
+
+    private class SortFilter : Filter.Select<String>("Urutan", SORT_NAMES) {
+        val value: String get() = SORT_VALUES[state]
+    }
+    private class StatusFilter : Filter.Select<String>("Status", STATUS_NAMES) {
+        val value: String get() = STATUS_VALUES[state]
+    }
+    private class TypeFilter : Filter.Select<String>("Tipe", TYPE_NAMES) {
+        val value: String get() = TYPE_VALUES[state]
+    }
     private class GenreFilter(name: String) : Filter.TriState(name)
     private class GenreGroup(genres: List<String>) :
         Filter.Group<GenreFilter>("Genre", genres.map { GenreFilter(it) })
 
-    override fun getFilterList(): FilterList = FilterList(GenreGroup(GENRES))
+    override fun getFilterList(): FilterList = FilterList(SortFilter(), StatusFilter(), TypeFilter(), GenreGroup(GENRES))
 
     override suspend fun getPopularManga(page: Int): MangasPage = browse(page)
     override suspend fun getLatestUpdates(page: Int): MangasPage = browse(page)
@@ -68,8 +78,14 @@ class Riztranslation : HttpSource() {
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         if (page > 1) return MangasPage(emptyList(), false)
         val included = mutableSetOf<String>()
+        var sort = ""
+        var status = ""
+        var type = ""
         val excluded = mutableSetOf<String>()
         filters.forEach { filter ->
+            if (filter is SortFilter) sort = filter.value
+            if (filter is StatusFilter) status = filter.value
+            if (filter is TypeFilter) type = filter.value
             if (filter is GenreGroup) {
                 filter.state.forEach { g ->
                     when (g.state) {
@@ -79,7 +95,8 @@ class Riztranslation : HttpSource() {
                 }
             }
         }
-        if (query.isBlank() && included.isEmpty() && excluded.isEmpty()) return browse(1)
+        if (query.isBlank() && included.isEmpty() && excluded.isEmpty() &&
+            status.isBlank() && type.isBlank() && sort.isBlank()) return browse(1)
         // P7-105: walk every API page, not only the first 200 books.
         val all = mutableListOf<JSONObject>()
         var apiPage = 1
@@ -99,12 +116,21 @@ class Riztranslation : HttpSource() {
                 return@mapNotNull null
             }
             val genres = genreNames(book).map { it.lowercase(Locale.ROOT) }.toSet()
+            if (status.isNotBlank() &&
+                !book.optText("status").orEmpty().equals(status, true)) return@mapNotNull null
+            if (type.isNotBlank() &&
+                !book.optText("type").orEmpty().equals(type, true)) return@mapNotNull null
             if (included.isNotEmpty() && !genres.containsAll(included)) return@mapNotNull null
             if (excluded.isNotEmpty() && genres.any { it in excluded }) return@mapNotNull null
             parseBook(book)
         }
         // EXT17-05: empty search is a result, not an error
-        return MangasPage(mangas, false)
+        val sorted = if (sort == "az") {
+            mangas.sortedBy { it.title.lowercase(Locale.ROOT) }
+        } else {
+            mangas
+        }
+        return MangasPage(sorted, false)
     }
 
     private suspend fun fetchBooks(page: Int, limit: Int): List<JSONObject> {
@@ -246,6 +272,12 @@ class Riztranslation : HttpSource() {
         private const val PAGE_SIZE = 24
 
         // From GET /api/genres (live 27 Dec 2026).
+        private val SORT_NAMES = arrayOf("Default", "A-Z")
+        private val SORT_VALUES = arrayOf("", "az")
+        private val STATUS_NAMES = arrayOf("Semua", "Ongoing", "Completed", "Complete", "Oneshot")
+        private val STATUS_VALUES = arrayOf("", "ongoing", "completed", "complete", "oneshot")
+        private val TYPE_NAMES = arrayOf("Semua", "Manga", "Web Manga", "Web Novel", "Light Novel")
+        private val TYPE_VALUES = arrayOf("", "Manga", "Web Manga", "Web Novel", "Light Novel")
         private val GENRES = listOf(
             "Action", "Adventure", "Comedy", "Drama", "Fantasy", "Isekai",
             "Lucid Dream", "Mysteri", "Romance", "School Life", "Sci-Fi",

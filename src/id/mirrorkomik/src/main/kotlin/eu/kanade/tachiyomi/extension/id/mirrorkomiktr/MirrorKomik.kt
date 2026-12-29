@@ -132,7 +132,7 @@ class MirrorKomik : HttpSource() {
                 created.title = title
                 created.thumbnail_url = card.selectFirst("img")?.let { imgOf(it) }
             }
-        }.distinctBy { it.url }
+        }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
         if (mangas.isEmpty()) return parseBsx(doc, page)
         return MangasPage(mangas, mangas.size >= 15)
     }
@@ -510,12 +510,7 @@ class MirrorKomik : HttpSource() {
             "cdngue", "uangjajan", "gifyu", "lazyload.gif", "trakteer",
             "histats", "copynime",
         )
-        private val GENRES = listOf(
-            "Action", "Adventure", "Comedy", "Drama", "Ecchi", "Fantasy", "Harem",
-            "Historical", "Horror", "Isekai", "Josei", "Magic", "Martial Arts",
-            "Mature", "Mystery", "Reincarnation", "Romance", "School Life",
-            "Sci-fi", "Seinen", "Shoujo", "Shounen", "Slice of Life", "Supernatural",
-            "Thriller", "Webtoons", "Yaoi", "Yuri",
-        )
+        // Full genre list from site sidebar /genre/ links, live 29 Dec 2026.
+        private val GENRES = listOf("18+", "4 Koma", "Action", "Adaptation", "adventure", "age gap", "aliens", "animals", "anthology", "BDSM", "beasts", "bloody", "bodyswap", "boys", "business", "campus", "celebrity", "cheating", "childhood friends", "college life", "comedy", "cooking", "crime", "crossdressing", "cunnilingus", "delinguents", "dementia", "demons", "doujinshi", "drama", "dungeons", "ecchi", "exhibitionism", "fantasy", "femdom", "fetish", "fingering", "game", "gender bender", "ghosts", "girls", "glasses", "gore", "guideverse", "gyaru", "harem", "hentai", "Historical", "Horror", "incest", "infidelity", "Isekai", "Josei", "kids", "Lolicon", "mafia", "magic", "martial art", "mature", "mecha", "medical", "milf", "military", "monsters", "mtl", "music", "mystery", "Nakadashi", "ninja", "non human", "ntr", "obsession", "office workers", "omegaverse", "one shot", "parodi", "philosophical", "police", "post apocalyptic", "project", "psychological", "Regression", "reincarnation", "revenge", "reverse harem", "reverse isekai", "romance", "royal family", "Royalty", "samurai", "school", "sci fi", "Seinen", "shotacon", "Shoujo", "shoujo ai", "Shounen", "shounen ai", "Shounen+Ai", "showbiz", "Slice of Life", "Slice+of+Life", "sport", "super power", "supernatural", "survival", "system", "Thriller", "time travel", "tragedy", "transmigration", "vampire", "vanilla", "villain", "villainess", "violence", "virgin", "virtual reality", "Webtoons", "yakuzas", "yaoi", "Yuri", "zombies")
     }
 }

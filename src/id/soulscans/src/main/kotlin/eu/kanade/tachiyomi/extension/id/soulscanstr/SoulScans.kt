@@ -56,19 +56,30 @@ class SoulScans : HttpSource() {
         .set("Accept", "application/json")
         .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
 
+
+    private class SortFilter : Filter.Select<String>("Urutan", SORT_NAMES) {
+        val value: String get() = SORT_VALUES[state]
+    }
+    private class StatusFilter : Filter.Select<String>("Status", STATUS_NAMES) {
+        val value: String get() = STATUS_VALUES[state]
+    }
     private class GenreFilter(name: String, val slug: String) : Filter.TriState(name)
     private class GenreGroup(genres: List<Pair<String, String>>) :
         Filter.Group<GenreFilter>("Genre", genres.map { GenreFilter(it.first, it.second) })
 
-    override fun getFilterList(): FilterList = FilterList(GenreGroup(GENRES))
+    override fun getFilterList(): FilterList = FilterList(SortFilter(), StatusFilter(), GenreGroup(GENRES))
 
     override suspend fun getPopularManga(page: Int): MangasPage = browse(page, sort = "popular")
     override suspend fun getLatestUpdates(page: Int): MangasPage = browse(page, sort = "latest")
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         val included = mutableListOf<String>()
+        var sort = ""
+        var status = ""
         val excluded = mutableSetOf<String>()
         filters.forEach { filter ->
+            if (filter is SortFilter) sort = filter.value
+            if (filter is StatusFilter) status = filter.value
             if (filter is GenreGroup) {
                 filter.state.forEach { g ->
                     when (g.state) {
@@ -80,7 +91,8 @@ class SoulScans : HttpSource() {
         }
         val genre = included.firstOrNull().orEmpty()
         return browse(
-            page, sort = "latest", query = query, genre = genre,
+            page, sort = sort.ifBlank { "latest" }, query = query, genre = genre,
+            status = status,
             excluded = excluded, extraGenres = included.drop(1),
         )
     }
@@ -90,6 +102,7 @@ class SoulScans : HttpSource() {
         sort: String,
         query: String = "",
         genre: String = "",
+        status: String = "",
         excluded: Set<String> = emptySet(),
         extraGenres: List<String> = emptyList(),
     ): MangasPage {
@@ -101,6 +114,7 @@ class SoulScans : HttpSource() {
             .addQueryParameter("order", "desc")
         if (query.isNotBlank()) builder.addQueryParameter("q", query)
         if (genre.isNotBlank()) builder.addQueryParameter("genre", genre)
+        if (status.isNotBlank()) builder.addQueryParameter("status", status)
         val json = apiGet(builder.build().toString())
         val data = json.optJSONArray("data") ?: JSONArray()
         val mangas = (0 until data.length()).mapNotNull { i ->
@@ -214,7 +228,7 @@ class SoulScans : HttpSource() {
                     created.chapter_number = number ?: -1f
                     created.date_upload = parseIsoDate(unit.optText("created_at").orEmpty())
                 }
-            }.distinctBy { it.url }
+            }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
         } else {
             chapters
         }
@@ -287,32 +301,10 @@ class SoulScans : HttpSource() {
         private val TYPE_NAMES = setOf("manga", "manhwa", "manhua", "comic", "novel")
 
         // From GET /api/genres, 27 Dec 2026 (name to slug).
-        private val GENRES = listOf(
-            "4 Koma" to "4-koma", "Action" to "action", "Adaptation" to "adaptation",
-            "Adult" to "adult", "Adventure" to "adventure", "Comedy" to "comedy",
-            "Cooking" to "cooking", "Crime" to "crime", "Crossdressing" to "crossdressing",
-            "Cultivation" to "cultivation", "Dark Fantasy" to "dark-fantasy",
-            "Demon" to "demon", "Demons" to "demons", "Drama" to "drama",
-            "Ecchi" to "ecchi", "Fantasy" to "fantasy", "Game" to "game",
-            "Gender Bender" to "gender-bender", "Girls Love" to "girls-love",
-            "Gore" to "gore", "Harem" to "harem", "Hentai" to "hentai",
-            "Historical" to "historical", "Horror" to "horror", "Isekai" to "isekai",
-            "Josei" to "josei", "Lolicon" to "lolicon", "Magic" to "magic",
-            "Magical Girls" to "magical-girls", "Martial Arts" to "martial-arts",
-            "Mature" to "mature", "Mecha" to "mecha", "Medical" to "medical",
-            "Military" to "military", "Monsters" to "monsters", "Murim" to "murim",
-            "Music" to "music", "Mystery" to "mystery", "Necromancer" to "necromancer",
-            "One Shot" to "one-shot", "Psychological" to "psychological",
-            "Regression" to "regression", "Reincarnation" to "reincarnation",
-            "Reverse Harem" to "reverse-harem", "Romance" to "romance",
-            "School" to "school", "School Life" to "school-life", "Sci Fi" to "sci-fi",
-            "Seinen" to "seinen", "Shotacon" to "shotacon", "Shoujo" to "shoujo",
-            "Shoujo Ai" to "shoujo-ai", "Shounen" to "shounen",
-            "Shounen Ai" to "shounen-ai", "Slice Of Life" to "slice-of-life",
-            "Smut" to "smut", "Sports" to "sports", "Superhero" to "superhero",
-            "Supernatural" to "supernatural", "Survival" to "survival",
-            "Thriller" to "thriller", "Tragedy" to "tragedy", "Webtoon" to "webtoon",
-            "Wuxia" to "wuxia", "Xianxia" to "xianxia", "Yaoi" to "yaoi", "Yuri" to "yuri",
-        )
+        private val SORT_NAMES = arrayOf("Terbaru", "Populer", "Rating")
+        private val SORT_VALUES = arrayOf("latest", "popular", "rating")
+        private val STATUS_NAMES = arrayOf("Semua", "Ongoing", "Completed")
+        private val STATUS_VALUES = arrayOf("", "ONGOING", "COMPLETED")
+        private val GENRES = listOf("4 Koma" to "4-koma", "Action" to "action", "Adaptation" to "adaptation", "Adult" to "adult", "Adventure" to "adventure", "Comedy" to "comedy", "Cooking" to "cooking", "Crime" to "crime", "Crossdressing" to "crossdressing", "Cultivation" to "cultivation", "Dark Fantasy" to "dark-fantasy", "Demon" to "demon", "Demons" to "demons", "Drama" to "drama", "Ecchi" to "ecchi", "Fantas" to "fantas", "Fantasy" to "fantasy", "Game" to "game", "Gender Bender" to "gender-bender", "Girls Love" to "girls-love", "Gore" to "gore", "Harem" to "harem", "Hentai" to "hentai", "Historical" to "historical", "Horror" to "horror", "Isekai" to "isekai", "Josei" to "josei", "Lolicon" to "lolicon", "Magic" to "magic", "Magical Girls" to "magical-girls", "Martial Art" to "martial-art", "Martial Arts" to "martial-arts", "Mature" to "mature", "Mecha" to "mecha", "Medical" to "medical", "Military" to "military", "Monsters" to "monsters", "Murim" to "murim", "Music" to "music", "Mystery" to "mystery", "Necromancer" to "necromancer", "One Shot" to "one-shot", "Philosophical" to "philosophical", "Project" to "project", "Psychological" to "psychological", "Regression" to "regression", "Reincarnation" to "reincarnation", "Reverse Harem" to "reverse-harem", "Romance" to "romance", "School" to "school", "School Life" to "school-life", "Sci Fi" to "sci-fi", "Seinen" to "seinen", "Shotacon" to "shotacon", "Shoujo" to "shoujo", "Shoujo Ai" to "shoujo-ai", "Shoujog" to "shoujog", "Shounen" to "shounen", "Shounen Ai" to "shounen-ai", "Slice Of Life" to "slice-of-life", "Smut" to "smut", "Sport" to "sport", "Sports" to "sports", "Superhero" to "superhero", "Supernatural" to "supernatural", "Supranatural" to "supranatural", "Survival" to "survival", "Thriller" to "thriller", "Tragedy" to "tragedy", "Webtoon" to "webtoon", "Webtoons" to "webtoons", "Wuxia" to "wuxia", "Xianxia" to "xianxia", "Yaoi" to "yaoi", "Yuri" to "yuri")
     }
 }

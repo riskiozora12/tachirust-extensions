@@ -103,8 +103,29 @@ open class InkwellSource(
         return MangasPage(mangas, mangas.isNotEmpty() && hasNext)
     }
 
-    override fun getFilterList(): FilterList = FilterList(GenreGroup())
+    override fun getFilterList(): FilterList = FilterList(SortFilter(), StatusFilter(), TypeFilter(), GenreGroup())
 
+
+    private class SortFilter : Filter.Select<String>(
+        "Urutan",
+        arrayOf("Terbaru", "Seri Baru", "A-Z"),
+    ) {
+        val value: String get() = arrayOf("latest", "added", "title")[state]
+    }
+
+    private class StatusFilter : Filter.Select<String>(
+        "Status",
+        arrayOf("Semua", "Ongoing", "Completed", "Hiatus", "Cancelled"),
+    ) {
+        val value: String get() = arrayOf("", "ONGOING", "COMPLETED", "ON_HIATUS", "CANCELLED")[state]
+    }
+
+    private class TypeFilter : Filter.Select<String>(
+        "Tipe",
+        arrayOf("Semua", "Manga", "Webtoon", "Manhwa", "Manhua"),
+    ) {
+        val value: String get() = arrayOf("all", "manga", "webtoon", "manhwa", "manhua")[state]
+    }
     private class GenreCheckBox(name: String) : Filter.CheckBox(name)
 
     private class GenreGroup : Filter.Group<GenreCheckBox>(
@@ -124,8 +145,15 @@ open class InkwellSource(
             .joinToString("") {
                 "&genre=" + URLEncoder.encode(it.name, "UTF-8")
             }
-        val url = "$baseUrl/search?lang=$lang&kind=all" +
-            "&q=$encoded$genres&page=$page"
+        val kind = filters.filterIsInstance<TypeFilter>()
+            .firstOrNull()?.value ?: "all"
+        val status = filters.filterIsInstance<StatusFilter>()
+            .firstOrNull()?.value.orEmpty()
+        val sort = filters.filterIsInstance<SortFilter>()
+            .firstOrNull()?.value ?: "latest"
+        val url = "$baseUrl/search?lang=$lang&kind=$kind" +
+            "&q=$encoded$genres&page=$page&sort=$sort" +
+            if (status.isNotBlank()) "&status=$status" else ""
         val document = fetchDocumentOrNullOn404(url, page)
             ?: return MangasPage(emptyList(), false)
         val mangas = parseCards(document)

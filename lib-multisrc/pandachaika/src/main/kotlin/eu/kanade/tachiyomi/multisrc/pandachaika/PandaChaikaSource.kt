@@ -100,8 +100,22 @@ abstract class PandaChaikaSource(
     override suspend fun getLatestUpdates(page: Int): MangasPage =
         listPage(page, sort = "public_date", titleQuery = null)
 
-    override fun getFilterList(): FilterList = FilterList(GenreGroup())
+    override fun getFilterList(): FilterList = FilterList(SortFilter(), CategoryFilter(), GenreGroup())
 
+
+    private class SortFilter : Filter.Select<String>(
+        "Urutan",
+        arrayOf("Terbaru", "Rating", "Judul A-Z", "Chapter Terbanyak"),
+    ) {
+        val value: String get() = arrayOf("public_date", "rating", "title", "filecount")[state]
+    }
+
+    private class CategoryFilter : Filter.Select<String>(
+        "Kategori",
+        arrayOf("Semua", "Doujinshi", "Manga", "Artist CG", "Game CG", "Western", "Non-H", "Image Set", "Cosplay", "Asian Porn", "Misc"),
+    ) {
+        val value: String get() = arrayOf("", "doujinshi", "manga", "artistcg", "gamecg", "western", "non-h", "imageset", "cosplay", "asianporn", "misc")[state]
+    }
     private class GenreCheckBox(name: String, val tag: String) :
         Filter.CheckBox(name)
 
@@ -120,9 +134,12 @@ abstract class PandaChaikaSource(
             .filter { it.state }.map { it.tag }
         return listPage(
             page,
-            sort = "public_date",
+            sort = filters.filterIsInstance<SortFilter>().firstOrNull()?.value
+                ?: "public_date",
             titleQuery = query.trim().takeIf { it.isNotBlank() },
             extraTags = tags,
+            category = filters.filterIsInstance<CategoryFilter>()
+                .firstOrNull()?.value.orEmpty(),
         )
     }
 
@@ -131,10 +148,12 @@ abstract class PandaChaikaSource(
         sort: String,
         titleQuery: String?,
         extraTags: List<String> = emptyList(),
+        category: String = "",
     ): MangasPage {
         val url = buildString {
             append("$baseUrl/search/?view=cover&sort=$sort")
             append("&asc_desc=desc&page=$page")
+            if (category.isNotBlank()) append("&category=$category")
             // Site tags param is comma-AND (verified live
             // 29 Dec 2026: two tags comma = narrower than one).
             val tags = listOfNotNull(languageTag) + extraTags

@@ -280,7 +280,7 @@ class Komikzoid : HttpSource() {
                     ?.groupValues?.get(1)?.toFloatOrNull() ?: -1f
                 date_upload = parseChapterDate(link.parent()?.text().orEmpty())
             }
-        }.distinctBy { it.url }
+        }.distinctBy { it.url }.sortedByDescending { it.chapter_number }
         if (chapters.isEmpty()) {
             throw IOException(
                 "Tidak ada chapter ditemukan / no chapters parsed " +

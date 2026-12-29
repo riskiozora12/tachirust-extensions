@@ -5648,6 +5648,42 @@ class MegaUpdate20261228Test(unittest.TestCase):
             for needle in needles:
                 self.assertIn(needle, src, path)
 
+    def test_id_az_filter_batch_20261229(self):
+        # Regression 29 Dec 2026 (user: semua extension Indonesia
+        # A-Z filter+genre lengkap sesuai web, chapter urut):
+        # genre-only filters gained sort/status/type where the site
+        # proves them; genre lists replaced with site lists.
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        def read(rel):
+            return open(os.path.join(root, rel)).read()
+        checks = [
+            ("src/id/komikucom/src/main/kotlin/eu/kanade/tachiyomi/"
+             "extension/id/komikucomtr/KomikuCom.kt",
+             ("SortFilter", "StatusFilter", "TypeFilter")),
+            ("src/id/lumoskomik/src/main/kotlin/eu/kanade/tachiyomi/"
+             "extension/id/lumoskomiktr/LumosKomik.kt",
+             ("SortFilter", "data-bf-genre-name")),
+            ("src/id/hatsu/src/main/kotlin/eu/kanade/tachiyomi/"
+             "extension/id/hatsutr/Hatsu.kt",
+             ("SortFilter", "/api/user/genres")),
+            ("lib-multisrc/mangaball/src/main/kotlin/eu/kanade/"
+             "tachiyomi/multisrc/mangaball/MangaBallSource.kt",
+             ("SortFilter", "StatusFilter",
+              "sortedByDescending { it.chapter_number }")),
+            ("lib-multisrc/saymanhwa/src/main/kotlin/eu/kanade/"
+             "tachiyomi/multisrc/saymanhwa/SayManhwaSource.kt",
+             ("SortFilter", "ChaptersFilter")),
+            ("lib-multisrc/zeistmanga/src/main/kotlin/eu/kanade/"
+             "tachiyomi/multisrc/zeistmanga/ZeistMangaSource.kt",
+             ("StatusFilter", "TypeFilter",
+              "sortedByDescending { it.chapter_number }")),
+        ]
+        for path, needles in checks:
+            src = read(path)
+            for needle in needles:
+                self.assertIn(needle, src, path)
+
+
 if __name__ == "__main__":
     unittest.main()
 

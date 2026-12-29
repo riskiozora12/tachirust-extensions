@@ -90,8 +90,20 @@ class Ikiru : HttpSource() {
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         val included = mutableListOf<String>()
+        var extraParams = ""
         val excluded = mutableSetOf<String>()
         filters.forEach { filter ->
+            when (filter) {
+                is SortFilter -> if (filter.value.isNotBlank()) {
+                    extraParams += "&sort=${filter.value}"
+                }
+                is StatusFilter -> if (filter.value.isNotBlank()) {
+                    extraParams += "&status=${filter.value}"
+                }
+                is TypeFilter -> if (filter.value.isNotBlank()) {
+                    extraParams += "&type=${filter.value}"
+                }
+            }
             if (filter is GenreGroup) {
                 filter.state.forEach { g ->
                     when (g.state) {
@@ -102,14 +114,14 @@ class Ikiru : HttpSource() {
                 }
             }
         }
-        val genre = included.firstOrNull().orEmpty()
+        val genre = included.joinToString(",")
         val template = when {
             genre.isNotBlank() && GENRE_URL.isNotBlank() -> GENRE_URL
             query.isNotBlank() -> SEARCH_URL
             else -> POPULAR_URL
         }
-        val result = listing(page, template, query.trim(), genre)
-        val extra = included.drop(1)
+        val result = listing(page, template + extraParams, query.trim(), genre)
+        val extra = emptyList<String>()
         val filtered = result.mangas.filter { manga ->
             val genres = manga.genre.orEmpty().split(",")
                 .map { it.trim().lowercase(Locale.ROOT).replace(' ', '-') }
@@ -384,8 +396,18 @@ class Ikiru : HttpSource() {
 
     // ------------------------------------------------------------- filters
 
-    override fun getFilterList(): FilterList = FilterList(GenreGroup(GENRES))
+    override fun getFilterList(): FilterList = FilterList(SortFilter(), StatusFilter(), TypeFilter(), GenreGroup(GENRES))
 
+
+    private class SortFilter : Filter.Select<String>("Urutan", SORT_NAMES) {
+        val value: String get() = SORT_VALUES[state]
+    }
+    private class StatusFilter : Filter.Select<String>("Status", STATUS_NAMES) {
+        val value: String get() = STATUS_VALUES[state]
+    }
+    private class TypeFilter : Filter.Select<String>("Tipe", TYPE_NAMES) {
+        val value: String get() = TYPE_VALUES[state]
+    }
     private class GenreFilter(name: String, val slug: String) : Filter.TriState(name)
 
     private class GenreGroup(genres: List<Pair<String, String>>) :
@@ -407,31 +429,12 @@ class Ikiru : HttpSource() {
             """(\d+)\s*(seconds?|minutes?|hours?|days?|weeks?|months?|years?|detik|menit|jam|hari|minggu|bulan|tahun)\b""",
         )
         val IMAGE_URL_REGEX = Regex("""https?://[^\s"'\\]+\.(?:jpg|jpeg|png|webp|avif)(?:\?[^\s"'\\]*)?""")
-        val GENRES: List<Pair<String, String>> = listOf(
-            "Action" to "action",
-            "Adult" to "adult",
-            "Adventure" to "adventure",
-            "Comedy" to "comedy",
-            "Drama" to "drama",
-            "Ecchi" to "ecchi",
-            "Fantasy" to "fantasy",
-            "Harem" to "harem",
-            "Historical" to "historical",
-            "Horror" to "horror",
-            "Isekai" to "isekai",
-            "Josei" to "josei",
-            "Martial Arts" to "martial-arts",
-            "Mature" to "mature",
-            "Romance" to "romance",
-            "School Life" to "school-life",
-            "Seinen" to "seinen",
-            "Shoujo" to "shoujo",
-            "Shounen" to "shounen",
-            "Slice Of Life" to "slice-of-life",
-            "Smut" to "smut",
-            "Supernatural" to "supernatural",
-            "Yaoi" to "yaoi",
-            "Yuri" to "yuri",
-        )
+        private val SORT_NAMES = arrayOf("Populer", "Terbaru", "Seri Baru", "Rating", "A-Z")
+        private val SORT_VALUES = arrayOf("popular", "update", "added", "rating", "title")
+        private val STATUS_NAMES = arrayOf("Semua", "Ongoing", "Completed")
+        private val STATUS_VALUES = arrayOf("", "Ongoing", "Completed")
+        private val TYPE_NAMES = arrayOf("Semua", "Manga", "Manhwa", "Manhua", "Novel")
+        private val TYPE_VALUES = arrayOf("", "Manga", "Manhwa", "Manhua", "Novel")
+        val GENRES: List<Pair<String, String>> = listOf("Action" to "Action", "Adult" to "Adult", "Adventure" to "Adventure", "Bocil" to "Bocil", "Business" to "Business", "Comedy" to "Comedy", "Demons" to "Demons", "Doujinshi" to "Doujinshi", "Drama" to "Drama", "Ecchi" to "Ecchi", "Entertainment" to "Entertainment", "Fantasy" to "Fantasy", "Gender Bender" to "Gender Bender", "Gore" to "Gore", "Harem" to "Harem", "Healing" to "Healing", "Hentai" to "Hentai", "Historical" to "Historical", "Horror" to "Horror", "Isekai" to "Isekai", "Josei" to "Josei", "Lolicon" to "Lolicon", "Magic" to "Magic", "Martial Arts" to "Martial Arts", "Mature" to "Mature", "Mecha" to "Mecha", "Medical" to "Medical", "Music" to "Music", "Mystery" to "Mystery", "One-Shot" to "One-Shot", "Parody" to "Parody", "Posession" to "Posession", "Psychological" to "Psychological", "Regresi" to "Regresi", "Romance" to "Romance", "School Life" to "School Life", "Sci-fi" to "Sci-fi", "Seinen" to "Seinen", "Shotacon" to "Shotacon", "Shoujo" to "Shoujo", "Shoujo Ai" to "Shoujo Ai", "Shounen" to "Shounen", "Shounen Ai" to "Shounen Ai", "Smut" to "Smut", "Sports" to "Sports", "Supernatural" to "Supernatural", "Time Travel" to "Time Travel", "Tragedy" to "Tragedy", "Transmigation" to "Transmigation", "Yaoi" to "Yaoi", "Yuri" to "Yuri")
     }
 }
