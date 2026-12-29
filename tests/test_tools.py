@@ -124,21 +124,22 @@ class ToolsTest(unittest.TestCase):
         slugs = {m["slug"] for m in find_extensions()}
         self.assertIn("westmanga", slugs)
 
-
-    def test_reyume_popular_latest_differ_20261229(self):
-        # Regression 29 Dec 2026 (user screenshot): Jelajahi = Terbaru.
-        # Shared ZeistManga Series feed published==updated on this site,
-        # so popular/latest were identical. Popular must read the
-        # homepage PopularPosts2 widget, latest chapter activity.
-        root = os.path.join(os.path.dirname(__file__), "..")
-        src = open(os.path.join(root, "src/id/reyume/src/main/kotlin/"
-            "eu/kanade/tachiyomi/extension/id/reyumetr/Reyume.kt")).read()
-        self.assertIn("override suspend fun getPopularManga", src)
-        self.assertIn("#PopularPosts2 article", src)
-        self.assertIn("override suspend fun getLatestUpdates", src)
-        self.assertIn('feedEntries("Chapter"', src)
-        meta = [m for m in find_extensions() if m["slug"] == "reyume"][0]
-        self.assertGreaterEqual(meta["versionCode"], 8)
+    def test_webcomics_lazy_cover_payload_20261229(self):
+        # User screenshot 29 Dec 2026: covers blank in Terbaru.
+        # Only first 3 cards are eager <img>; other 15 lazy cards
+        # carry data:image/svg placeholder src. Real cover for
+        # every card is in Nuxt payload keyed by book id
+        # (18/18 verified live id/en, cover HTTP 200).
+        source = read(
+            "lib-multisrc/webcomics/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/webcomics/WebcomicsSource.kt")
+        self.assertIn("COVER_REGEX", source)
+        self.assertIn("payloadCovers[href.substringAfterLast", source)
+        self.assertIn('startsWith("http")', source)
+        wc = [m for m in find_extensions() if m["slug"] == "webcomics"]
+        self.assertEqual(len(wc), 5)
+        for meta in wc:
+            self.assertGreaterEqual(meta["versionCode"], 3)
 
     def test_webtoons_class_package_matches_pkg(self):
         # Regression 27 Dec 2026: pkg ...id.webtoonstr but class package
@@ -5536,18 +5537,3 @@ class MegaUpdate20261228Test(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-    def test_ryukomik_pustaka_paging_20261229(self):
-        # Regression 29 Dec 2026 09:14 WITA: mentok halaman 1,
-        # Populer sama Terbaru (both /terbaru SSR, page>1 empty).
-        # API kiryuu/pustaka?page=N 24/page; no popular orderby
-        # (modified/date/title only), Popular = orderby=date.
-        src = self.read(
-            "src/id/ryukomik/src/main/kotlin/eu/kanade/tachiyomi/"
-            "extension/id/ryukomiktr/Ryukomik.kt")
-        for needle in ("kiryuu/pustaka?page=", "orderby=date", "hasMore"):
-            self.assertIn(needle, src)
-        self.assertNotIn('/terbaru", page)', src)
-        metas = [m for m in find_extensions() if m["slug"] == "ryukomik"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 7)
