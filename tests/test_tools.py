@@ -5536,3 +5536,18 @@ class MegaUpdate20261228Test(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_ryukomik_pustaka_paging_20261229(self):
+        # Regression 29 Dec 2026 09:14 WITA: mentok halaman 1,
+        # Populer sama Terbaru (both /terbaru SSR, page>1 empty).
+        # API kiryuu/pustaka?page=N 24/page; no popular orderby
+        # (modified/date/title only), Popular = orderby=date.
+        src = self.read(
+            "src/id/ryukomik/src/main/kotlin/eu/kanade/tachiyomi/"
+            "extension/id/ryukomiktr/Ryukomik.kt")
+        for needle in ("kiryuu/pustaka?page=", "orderby=date", "hasMore"):
+            self.assertIn(needle, src)
+        self.assertNotIn('/terbaru", page)', src)
+        metas = [m for m in find_extensions() if m["slug"] == "ryukomik"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 7)
