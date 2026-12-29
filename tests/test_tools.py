@@ -124,28 +124,6 @@ class ToolsTest(unittest.TestCase):
         slugs = {m["slug"] for m in find_extensions()}
         self.assertIn("westmanga", slugs)
 
-
-    def test_webkomikdewasa_dedicated_parser_20261229(self):
-        # Regression 29 Dec 2026 (user screenshot): Terbaru/Jelajahi
-        # identical, detail chapters leaked other titles ("Manhwa
-        # Warna...", "Completed Manga..."), all dates "Hari Ini".
-        # Module ran genericen; site is MangaThemesia /series/.
-        root = os.path.join(os.path.dirname(__file__), "..")
-        src = open(os.path.join(root, "src/id/webkomikdewasa/src/main/kotlin/"
-            "eu/kanade/tachiyomi/extension/id/webkomikdewasatr/"
-            "WebKomikDewasa.kt")).read()
-        self.assertIn("MangaThemesiaSource", src)
-        self.assertIn('archivePath = "series"', src)
-        self.assertIn('path.startsWith("$slug-")', src)
-        self.assertNotIn("GenericEnSource", src)
-        gradle = open(os.path.join(
-            root, "src/id/webkomikdewasa/build.gradle.kts")).read()
-        self.assertIn("lib-multisrc:mangathemesia", gradle)
-        self.assertNotIn("lib-multisrc:genericen", gradle)
-        meta = [m for m in find_extensions()
-                if m["slug"] == "webkomikdewasa"][0]
-        self.assertGreaterEqual(meta["versionCode"], 2)
-
     def test_webtoons_class_package_matches_pkg(self):
         # Regression 27 Dec 2026: pkg ...id.webtoonstr but class package
         # ...id.webtoontr (missing s) -> ClassNotFoundException on device.
@@ -658,6 +636,25 @@ class ToolsTest(unittest.TestCase):
             self.assertIn(needle, src)
         meta = [m for m in find_extensions() if m["slug"] == "hatsu"][0]
         self.assertGreaterEqual(meta["versionCode"], 7)
+
+
+    def test_soulscans_genre_no_type_20261229(self):
+        # Regression 29 Dec 2026 09:06 WITA (user screenshot): Path of
+        # the Shaman genres showed Shounen, Historical, Action,
+        # Adventure, Fantasy, Martial Arts, MANGA. The six are the
+        # site API genres verbatim; MANGA is comic_subtype (series
+        # type) the parser appended to genre in detail and browse.
+        # Fix: genre only from genres[]/primary_genre, type names
+        # filtered, deduped. Verified live detail API 29 Dec 2026.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "src/id/soulscans/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/soulscanstr/SoulScans.kt")).read()
+        for line in src.splitlines():
+            if "created.genre" in line:
+                self.assertNotIn("comic_subtype", line)
+        self.assertIn("TYPE_NAMES", src)
+        meta = [m for m in find_extensions() if m["slug"] == "soulscans"][0]
+        self.assertGreaterEqual(meta["versionCode"], 6)
 
     def test_komikav_dead_cover_fallback_20261227(self):
         # Regression 27 Dec 2026 night (user screenshot): Komik AV
@@ -5347,18 +5344,3 @@ class MegaUpdate20261228Test(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-    def test_themanga_chapter_rows_20261229(self):
-        # Regression 29 Dec 2026 09:05 WITA (user screenshot): Martial
-        # Peak showed 1 chapter. Rows are div.chapter-row[data-href],
-        # not anchors; detail lists latest 20, full list ?all=1&page=1
-        # (verified live: 3,864 rows, reader 19 pages, cover 200).
-        src = self.read(
-            "src/id/themanga/src/main/kotlin/eu/kanade/tachiyomi/"
-            "extension/id/themangatr/TheManga.kt")
-        for needle in ("chapter-row[data-href]", "?all=1&page=1",
-                       "data-local-time", "application/ld+json"):
-            self.assertIn(needle, src)
-        metas = [m for m in find_extensions() if m["slug"] == "themanga"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 6)

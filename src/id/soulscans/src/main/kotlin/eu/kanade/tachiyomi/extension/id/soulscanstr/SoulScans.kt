@@ -120,8 +120,11 @@ class SoulScans : HttpSource() {
             created.title = title
             created.thumbnail_url = imageUrl(item.optText("poster_image_url").orEmpty())
             created.author = item.optText("author_name").orEmpty().ifBlank { null }
-            created.genre = listOf(item.optText("primary_genre").orEmpty(), item.optText("comic_subtype").orEmpty())
-                .filter { it.isNotBlank() }.joinToString().ifBlank { null }
+            // comic_subtype (MANGA/MANHWA/...) is the series type, not a
+            // genre; user screenshot 29 Dec 2026 showed "MANGA" as a
+            // genre chip on Path of the Shaman.
+            created.genre = item.optText("primary_genre").orEmpty()
+                .takeIf { it.isNotBlank() && it.lowercase(Locale.ROOT) !in TYPE_NAMES }
             created.status = parseStatus(item.optText("comic_status").orEmpty().ifBlank { item.optText("series_status").orEmpty() })
         }
     }
@@ -160,7 +163,8 @@ class SoulScans : HttpSource() {
             val genres = json.optJSONArray("genres") ?: JSONArray()
             val genreNames = (0 until genres.length()).mapNotNull { i ->
                 genres.optJSONObject(i)?.optText("name").orEmpty()?.ifBlank { null }
-            }
+            }.filter { it.lowercase(Locale.ROOT) !in TYPE_NAMES }
+                .distinctBy { it.lowercase(Locale.ROOT) }
             SManga.create().also { created ->
                 created.url = manga.url
                 created.title = json.optText("title").orEmpty().ifBlank { manga.title }
@@ -172,8 +176,7 @@ class SoulScans : HttpSource() {
                     json.optText("alternative_titles").orEmpty().takeIf { it.isNotBlank() && it != "null" }
                         ?.let { "Judul alternatif: $it" },
                 ).joinToString("\n\n").ifBlank { null }
-                created.genre = (genreNames + listOfNotNull(json.optText("comic_subtype").orEmpty().ifBlank { null }))
-                    .joinToString().ifBlank { null }
+                created.genre = genreNames.joinToString().ifBlank { null }
                 created.status = parseStatus(
                     json.optText("comic_status").orEmpty().ifBlank { json.optText("series_status").orEmpty() },
                 )
@@ -266,6 +269,9 @@ class SoulScans : HttpSource() {
     }
 
     companion object {
+        // Series types, never genres (comic_subtype values).
+        private val TYPE_NAMES = setOf("manga", "manhwa", "manhua", "comic", "novel")
+
         // From GET /api/genres, 27 Dec 2026 (name to slug).
         private val GENRES = listOf(
             "4 Koma" to "4-koma", "Action" to "action", "Adaptation" to "adaptation",
