@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.multisrc.inkwell
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
 import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -34,7 +35,16 @@ import java.net.URLEncoder
  *    streamed in a hidden div identified by its Prev/Next
  *    page link to #latest). lang=<en|id> per module.
  *  - Search: /search?lang=<lang>&kind=all&q=<query>&page=<n>,
- *    24 cards per page.
+ *    24 cards per page. Genre filter (user screenshot
+ *    29 Dec 2026 09:00 WITA: filter sheet had no genre):
+ *    the site's own browse select lists 43 genres and takes
+ *    repeated genre=<Name> params (AND), verified live.
+ *  - Duplicate titles: the site lists the same series under
+ *    two title ids ("A Regressor's Tale..." / "The
+ *    Regressor's Tale...", same cover, same latest chapter).
+ *    Cards dedupe on the article-stripped normalized title
+ *    plus the latest-chapter label, so a genuinely different
+ *    series sharing a title keeps its own card.
  *  - Detail: /title/<id> h1, og:image cover, meta description,
  *    genre links, author from JSON-LD.
  *  - Chapters: RSC payload "chapters" array (id/name/number/
@@ -91,14 +101,29 @@ open class InkwellSource(
         return MangasPage(mangas, hasNext)
     }
 
+    override fun getFilterList(): FilterList = FilterList(GenreGroup())
+
+    private class GenreCheckBox(name: String) : Filter.CheckBox(name)
+
+    private class GenreGroup : Filter.Group<GenreCheckBox>(
+        "Genre",
+        GENRES.map { GenreCheckBox(it) },
+    )
+
     override suspend fun getSearchManga(
         page: Int,
         query: String,
         filters: FilterList,
     ): MangasPage {
         val encoded = URLEncoder.encode(query.trim(), "UTF-8")
+        val genres = filters.filterIsInstance<GenreGroup>()
+            .firstOrNull()?.state.orEmpty()
+            .filter { it.state }
+            .joinToString("") {
+                "&genre=" + URLEncoder.encode(it.name, "UTF-8")
+            }
         val url = "$baseUrl/search?lang=$lang&kind=all" +
-            "&q=$encoded&page=$page"
+            "&q=$encoded$genres&page=$page"
         val document = fetchDocumentOrNullOn404(url, page)
             ?: return MangasPage(emptyList(), false)
         val mangas = parseCards(document)
@@ -115,13 +140,32 @@ open class InkwellSource(
                 .substringBefore('?')
             if (!TITLE_PATH_REGEX.matches(path)) return@mapNotNull null
             val title = link.text().trim().ifEmpty { return@mapNotNull null }
+            val latest = card.selectFirst(".comic-meta a[href^=/read/]")
+                ?.text()?.trim().orEmpty()
             SManga.create().also { manga ->
                 manga.title = title
                 manga.url = path
                 manga.thumbnail_url = card.selectFirst("img[src]")
                     ?.attr("abs:src")?.trim()?.ifEmpty { null }
-            }
-        }.distinctBy { it.url }
+            } to latest
+        }.distinctBy { it.first.url }
+            .distinctBy { (manga, latest) ->
+                normalizeTitle(manga.title) + "|" + latest.lowercase()
+            }.map { it.first }
+
+    /** "A Regressor's Tale" and "The Regressor's Tale" are
+     * the same series listed twice; strip the leading article
+     * and punctuation so the pair collapses to one card. */
+    private fun normalizeTitle(title: String): String = title
+        .lowercase()
+        .replace('’', '\'')
+        .replace(NON_ALNUM_REGEX, " ")
+        .trim()
+        .removePrefix("the ")
+        .removePrefix("an ")
+        .removePrefix("a ")
+        .replace(WHITESPACE_REGEX, " ")
+        .trim()
 
     override suspend fun getMangaUpdate(
         manga: SManga,
@@ -322,6 +366,21 @@ open class InkwellSource(
 
     companion object {
         private const val SEARCH_PAGE_SIZE = 24
+        // The site's own browse genre select, verified live
+        // 29 Dec 2026; repeated genre= params combine as AND.
+        private val GENRES = listOf(
+            "Action", "Adventure", "Animals", "Comedy", "Cooking",
+            "Crime", "Demon", "Drama", "Fantasy", "Gender Bender",
+            "Heartwarming", "Historical", "Horror", "Isekai",
+            "Magic", "Martial Arts", "Mecha", "Medical",
+            "Military", "Monsters", "Murim", "Music", "Mystery",
+            "Psychological", "Reincarnation", "Revenge", "Romance",
+            "Royalty", "School Life", "Sci-Fi", "Short Story",
+            "Slice of Life", "Sports", "Superhero", "Supernatural",
+            "Superpowers", "Survival", "Thriller", "Time Travel",
+            "Tragedy", "Video Games", "Villainess", "Wuxia",
+        )
+        private val NON_ALNUM_REGEX = """[^a-z0-9]+""".toRegex()
         private val TITLE_PATH_REGEX = """/title/\d+""".toRegex()
         private val WHITESPACE_REGEX = """\s+""".toRegex()
         private val CHAPTERS_ARRAY_REGEX =

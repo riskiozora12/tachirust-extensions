@@ -5342,5 +5342,30 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
+    def test_inkwell_genre_filter_dedupe_20261229(self):
+        # Regression 29 Dec 2026 09:00 WITA (user screenshot):
+        # filter sheet had no genre, and the same series was
+        # listed twice ("A Regressor's Tale of Cultivation"
+        # /title/4709 vs "The Regressor's Tale..." /title/13324,
+        # same cover, same latest Ch. 44). The site browse
+        # select lists 43 genres and takes repeated genre=
+        # params (AND), verified live via impit_tls: genre=
+        # Action and genre=Action&genre=Romance both return
+        # filtered 24-card pages, genre=Martial+Arts works.
+        # Cards dedupe on article-stripped normalized title
+        # plus latest-chapter label.
+        src = self.read(
+            "lib-multisrc/inkwell/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/inkwell/InkwellSource.kt")
+        for needle in ("GenreGroup", "Filter.CheckBox",
+                       "&genre=", "normalizeTitle",
+                       '"Martial Arts"', '"Wuxia"'):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "inkwell"]
+        self.assertEqual(len(metas), 2)
+        for meta in metas:
+            self.assertGreaterEqual(meta["versionCode"], 3)
+
 if __name__ == "__main__":
     unittest.main()
