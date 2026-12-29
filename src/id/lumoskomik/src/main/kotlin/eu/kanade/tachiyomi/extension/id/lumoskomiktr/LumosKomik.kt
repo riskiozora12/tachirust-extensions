@@ -77,6 +77,7 @@ class LumosKomik : HttpSource() {
             is SortFilter -> if (it.value.isNotBlank()) sort = it.value
             is StatusFilter -> status = it.value
             is TypeFilter -> type = it.value
+            else -> Unit
         } }
         return browse(page, query, genre, sort, status, type)
     }

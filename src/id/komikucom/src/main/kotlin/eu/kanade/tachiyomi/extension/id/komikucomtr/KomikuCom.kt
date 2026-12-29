@@ -95,6 +95,7 @@ class KomikuCom : HttpSource() {
                 is SortFilter -> sort = it.value
                 is StatusFilter -> status = it.value
                 is TypeFilter -> type = it.value
+                else -> Unit
             }
         }
         val filtered = genre.isNotBlank() || sort.isNotBlank() ||
