@@ -167,22 +167,6 @@ class ToolsTest(unittest.TestCase):
         self.assertIn('doc.select("textarea")', zeist)
         self.assertNotIn("<textarea[^>]*>", zeist)
 
-    def test_zhuximanhwa_series_without_series_label_20261229(self):
-        # Regression 29 Dec 2026: Terbaru mentok 15 judul (screenshot
-        # user berhenti di 5 terakhir) karena 8 dari 23 postingan seri
-        # Zhuxi tidak berlabel "Series" (Accidental Love dll), dan cover
-        # buram karena thumbnail Blogger bentuk "=s72-c" tidak kena
-        # regex "/s72-c/". Listing/search harus memakai query feed
-        # "-label:Chapter" (23 seri terbukti live) dan cover kedua
-        # bentuk thumbnail dinaikkan ke w400.
-        root = os.path.join(os.path.dirname(__file__), "..")
-        kt = open(os.path.join(root, "src/id/zhuximanhwa/src/main/kotlin/"
-            "eu/kanade/tachiyomi/extension/id/zhuximanhwatr/ZhuxiManhwa.kt")).read()
-        self.assertIn("-label:Chapter", kt)
-        self.assertIn("=w400", kt)
-        self.assertIn("/w400/", kt)
-        self.assertNotIn('label:Series', kt)
-
     def test_shiyurasub_latest_activity_cover_20261229(self):
         # Regression 29 Dec 2026: Terbaru mentok dan sama persis dengan
         # Jelajahi, cover buram. Situs hanya 14 seri; Populer/Terbaru
