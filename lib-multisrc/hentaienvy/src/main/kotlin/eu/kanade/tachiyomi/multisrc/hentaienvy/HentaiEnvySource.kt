@@ -265,6 +265,17 @@ abstract class HentaiEnvySource(
     private suspend fun fetchDocument(url: String): Document = try {
         val body = client.newCall(GET(url, headers)).awaitSuccessRetry()
             .use { it.body.string() }
+        // Audit G-03: challenge detection (see HentaiCosplay).
+        val head = body.take(20_000)
+        if (head.contains("Just a moment", true) ||
+            head.contains("cf-challenge", true) ||
+            head.contains("Attention Required", true)
+        ) {
+            throw IOException(
+                "Cloudflare challenge — buka situs di WebView dulu / " +
+                    "open the site in WebView first: $url",
+            )
+        }
         Jsoup.parse(body, url)
     } catch (e: IOException) {
         throw e

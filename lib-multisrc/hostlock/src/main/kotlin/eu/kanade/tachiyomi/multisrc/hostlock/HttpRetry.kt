@@ -43,12 +43,24 @@ suspend fun Call.awaitSuccessRetry(maxAttempts: Int = 3): Response {
         val code = response.code
         val url = response.request.url
         val retryAfterMs = parseRetryAfterMs(response.header("Retry-After"))
+        // Audit G-01: challenge detection only ran on HTTP 200, so a
+        // 403/503 Cloudflare page surfaced as a generic HTTP error and
+        // the user was never told to open WebView. Peek the body of a
+        // final failure for challenge markers.
+        val challenge = code in setOf(403, 503) && runCatching {
+            val head = response.peekBody(32_768).string().lowercase(Locale.ROOT)
+            "just a moment" in head || "cf-challenge" in head ||
+                "attention required" in head || "challenge-platform" in head
+        }.getOrDefault(false)
         response.close()
         val canRetry = retryableMethod &&
             code in RETRYABLE_CODES &&
             attempt < maxAttempts &&
             (retryAfterMs == null || retryAfterMs <= MAX_RETRY_AFTER_MS)
         if (!canRetry) {
+            if (challenge) {
+                throw IOException("Cloudflare challenge — HTTP $code — $url")
+            }
             throw IOException("HTTP $code — $url")
         }
         delay(retryAfterMs ?: (1_000L shl (attempt - 1)) + Random.nextLong(0, 250))

@@ -237,6 +237,18 @@ abstract class HentaiCosplaySource : HttpSource() {
     private suspend fun fetchDocument(url: String): Document = try {
         val body = client.newCall(GET(url, headers)).awaitSuccessRetry()
             .use { it.body.string() }
+        // Audit G-03: no challenge detection; a CF page parsed as an
+        // empty gallery instead of telling the user to open WebView.
+        val head = body.take(20_000)
+        if (head.contains("Just a moment", true) ||
+            head.contains("cf-challenge", true) ||
+            head.contains("Attention Required", true)
+        ) {
+            throw IOException(
+                "Cloudflare challenge — buka situs di WebView dulu / " +
+                    "open the site in WebView first: $url",
+            )
+        }
         Jsoup.parse(body, url)
     } catch (e: IOException) {
         if (e.message?.contains("HTTP 429") == true) {

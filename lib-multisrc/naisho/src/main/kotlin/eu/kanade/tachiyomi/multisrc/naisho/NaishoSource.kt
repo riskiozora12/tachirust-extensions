@@ -90,7 +90,13 @@ open class NaishoSource : HttpSource() {
         var nextPage: Int,
     )
 
-    private val gridStates = mutableMapOf<String, GridState>()
+    // Audit G-07: unbounded per-query state (snapshot strings) grew
+    // forever; keep the 8 most recent grids, evict eldest.
+    private val gridStates = object : LinkedHashMap<String, GridState>(16, 0.75f, true) {
+        override fun removeEldestEntry(
+            eldest: MutableMap.MutableEntry<String, GridState>?,
+        ): Boolean = size > 8
+    }
 
     private class LivewirePage(
         val doc: Document,

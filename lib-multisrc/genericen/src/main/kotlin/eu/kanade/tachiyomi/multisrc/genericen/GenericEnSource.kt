@@ -89,7 +89,22 @@ abstract class GenericEnSource(
     // hotlink-protect.
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Referer", "$baseUrl/")
-        .set("Accept-Language", "en-US,en;q=0.9")
+        // Audit A6-06: 1507 non-English modules sent en-US and got the
+        // English version / language redirect of their own site.
+        .set("Accept-Language", acceptLanguage())
+
+    private fun acceptLanguage(): String {
+        val tag = when (lang.lowercase(Locale.ROOT)) {
+            "pt-br" -> "pt-BR"; "zh-hans", "zh-cn" -> "zh-CN"
+            "zh-hant", "zh-tw", "zh-hk" -> "zh-TW"; "es-419" -> "es-419"
+            else -> lang.lowercase(Locale.ROOT).substringBefore('-')
+        }
+        return if (tag == "en") "en-US,en;q=0.9" else "$tag,$tag;q=0.9,en;q=0.5"
+    }
+
+    /** Path prefix of a path-ful baseUrl (https://site/en), audit A6-05. */
+    private val basePath: String =
+        runCatching { URI(baseUrl).rawPath.orEmpty().trimEnd('/') }.getOrDefault("")
 
     override fun getFilterList(): FilterList = genericEnFilters()
 
@@ -120,11 +135,25 @@ abstract class GenericEnSource(
         } catch (e: Exception) {
             // awaitSuccessRetry throws with the HTTP code in its message;
             // always attach the URL so the user sees what actually failed.
+            if (e.message?.contains("Cloudflare challenge") == true) {
+                throw CloudflareException(url)
+            }
             throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
         }
         response.use {
             if (!it.isSuccessful) throw IOException("HTTP ${it.code} — $url")
-            val html = it.body.string()
+            // Audit D6-1: cap the body; a hostile/huge page must not OOM
+            // a low-end phone. 8 MiB is far above any listing/detail HTML.
+            val html = it.body.byteStream().use { stream ->
+                val buf = ByteArray(8 * 1024 * 1024)
+                var total = 0
+                while (total < buf.size) {
+                    val read = stream.read(buf, total, buf.size - total)
+                    if (read < 0) break
+                    total += read
+                }
+                String(buf, 0, total, Charsets.UTF_8)
+            }
             if (html.isBlank()) throw IOException("Respons kosong / empty response — $url")
             if (isCloudflareChallenge(html)) throw CloudflareException(url)
             return html
@@ -278,6 +307,7 @@ abstract class GenericEnSource(
                 onWinner = { searchStrategy = it },
                 emptyIsError = false,
                 modeLabel = "search",
+                query = query.trim(),
             )
         }
         val sort = filters.filterIsInstance<SortFilter>().firstOrNull()?.value ?: "popular"
@@ -308,6 +338,7 @@ abstract class GenericEnSource(
         onWinner: (Int) -> Unit,
         emptyIsError: Boolean,
         modeLabel: String,
+        query: String = "",
     ): MangasPage {
         val order = if (cachedIndex in strategies.indices) {
             listOf(cachedIndex) + strategies.indices.filter { it != cachedIndex }
@@ -316,6 +347,13 @@ abstract class GenericEnSource(
         }
         var anyDocument = false
         var lastError: String? = null
+        // Audit C3-13: a wrong-post_type search can return the latest
+        // grid/sidebar and used to win + get cached as "search". On
+        // page 1, results sharing no token with the query are only a
+        // fallback while later strategies are probed.
+        val queryTokens = query.lowercase(Locale.ROOT)
+            .split(Regex("[^\\p{L}\\p{N}]+")).filter { it.length >= 3 }
+        var fallback: MangasPage? = null
         for (index in order) {
             val url = strategies[index].url(page)
             val doc = try {
@@ -344,6 +382,17 @@ abstract class GenericEnSource(
                 ) {
                     return MangasPage(emptyList(), false)
                 }
+                if (page == 1 && queryTokens.isNotEmpty() &&
+                    items.none { item ->
+                        val t = item.title.lowercase(Locale.ROOT)
+                        queryTokens.any { it in t }
+                    }
+                ) {
+                    if (fallback == null) {
+                        fallback = MangasPage(items, hasNextPage(doc, items, page))
+                    }
+                    continue
+                }
                 lastListingMode = modeLabel
                 lastListingPage = page
                 lastListingUrls = urls
@@ -355,6 +404,10 @@ abstract class GenericEnSource(
             // titles the user already saw.
             if (index == cachedIndex && page > 1) return MangasPage(emptyList(), false)
         }
+        if (fallback != null) return fallback
+        // Audit D6-2: a cached winner that now parses nothing on page 1
+        // (site changed theme) must not stay cached forever.
+        if (page == 1 && cachedIndex in strategies.indices) onWinner(-1)
         if (page == 1 && (emptyIsError || !anyDocument)) {
             val tried = strategies.joinToString(", ") { it.label }
             val cause = lastError?.let { " Last error: $it." } ?: ""
@@ -434,7 +487,7 @@ abstract class GenericEnSource(
             val elements = doc.select(selector).filterNot { isInChrome(it) }
             val items = mainGridElements(elements)
                 .mapNotNull { parseCard(it) }
-                .distinctBy { it.url }
+                .distinctBy { normalizeUrlKey(it.url) }
             if (items.isNotEmpty()) candidates += items
         }
         var anchors = anchorFallback(doc, includeWidget = false)
@@ -540,7 +593,7 @@ abstract class GenericEnSource(
                     ?: anchor.selectFirst("img")?.attr("alt")?.ifBlank { null }
                     ?: anchor.text(),
             )
-            val key = pathOf(href)
+            val key = normalizeUrlKey(pathOf(href))
             val existing = byUrl[key]
             if (existing == null) {
                 if (title == null) continue
@@ -553,9 +606,20 @@ abstract class GenericEnSource(
                 if (title != null && title.length > existing.title.length) existing.title = title
                 if (existing.thumbnail_url == null) existing.thumbnail_url = coverOf(anchor)
             }
-            if (byUrl.size >= 100) break
+            if (byUrl.size >= 1000) break // audit GE-3: cap was 100
         }
         return byUrl.values.toList()
+    }
+
+    /** Dedupe key: trailing slash and tracking params are not identity
+     * (audit GE-3: /manga/x/ vs /manga/x vs ?utm= were three entries). */
+    private fun normalizeUrlKey(url: String): String {
+        val path = url.substringBefore('?').trimEnd('/').ifBlank { "/" }
+        val query = url.substringAfter('?', "")
+            .split('&').filter { it.isNotBlank() }
+            .filterNot { it.substringBefore('=').startsWith("utm_") }
+            .sorted()
+        return if (query.isEmpty()) path else path + "?" + query.joinToString("&")
     }
 
     /** Cover from an <img>, a data-setbg/data-bg element, or CSS background. */
@@ -580,19 +644,34 @@ abstract class GenericEnSource(
             // Cloudflare Rocket Loader: real URL in data-cfsrc, src is a
             // data: placeholder.
             img.attr("abs:data-cfsrc"),
-            // Largest srcset entry is conventionally listed last.
-            srcset.split(",").lastOrNull()?.trim()?.substringBefore(" ")
-                ?.let { resolveUrl(it) },
+            // Audit A6-20: pick the widest srcset entry by descriptor;
+            // splitting on "," broke CDN URLs containing commas
+            // (w_300,h_400 transforms) and last != largest.
+            srcsetUrl(srcset),
             img.attr("abs:src"),
         )
         return candidates.firstOrNull { candidate ->
             !candidate.isNullOrBlank() &&
                 !candidate.startsWith("data:") &&
-                !candidate.lowercase(Locale.ROOT).endsWith(".svg") &&
+                !candidate.lowercase(Locale.ROOT).substringBefore('?').endsWith(".svg") &&
                 "/flags/" !in candidate &&
-                "placeholder" !in candidate.lowercase(Locale.ROOT) &&
-                "gravatar" !in candidate.lowercase(Locale.ROOT)
+                listOf("placeholder", "gravatar", "avatar", "logo", "banner",
+                    "favicon", "sprite").none {
+                    it in candidate.lowercase(Locale.ROOT)
+                        .substringAfterLast('/').substringBefore('?')
+                }
         }
+    }
+
+    /** Widest entry of a srcset, comma-in-URL safe. */
+    private fun srcsetUrl(srcset: String): String? {
+        if (srcset.isBlank()) return null
+        val entries = Regex("""(\S+)\s+(\d+)w""").findAll(srcset)
+            .map { it.groupValues[1] to (it.groupValues[2].toIntOrNull() ?: 0) }
+            .toList()
+        val best = entries.maxByOrNull { it.second }?.first
+            ?: srcset.split(",").lastOrNull()?.trim()?.substringBefore(" ")
+        return best?.let { resolveUrl(it) }
     }
 
     private fun resolveUrl(raw: String?): String? {
@@ -600,9 +679,15 @@ abstract class GenericEnSource(
         return when {
             url.isBlank() || url.startsWith("data:") -> null
             url.startsWith("http://") || url.startsWith("https://") -> url
-            url.startsWith("//") -> "https:$url"
+            url.startsWith("//") ->
+                // Keep the site scheme; forcing https killed http-only CDNs.
+                baseUrl.substringBefore("://") + ":" + url
             url.startsWith("/") -> origin() + url
-            else -> null
+            // Audit A6-20: relative without leading slash (images/x.jpg,
+            // ../x.jpg) resolved against the base URL instead of dropped.
+            else -> runCatching {
+                URI("$baseUrl/").resolve(url).toString()
+            }.getOrNull()?.takeIf { it.startsWith("http") }
         }
     }
 
@@ -622,8 +707,16 @@ abstract class GenericEnSource(
         if (hostOf(href) != null && hostOf(href) != hostOf(baseUrl)) return href
         return runCatching {
             val uri = URI(href)
+            var path = uri.rawPath.ifBlank { "/" }
+            // Audit A6-05: baseUrl https://site/en + stored /en/series/x
+            // became /en/en/series/x in getMangaUrl.
+            if (basePath.isNotEmpty() &&
+                (path == basePath || path.startsWith("$basePath/"))
+            ) {
+                path = path.removePrefix(basePath).ifBlank { "/" }
+            }
             buildString {
-                append(uri.rawPath.ifBlank { "/" })
+                append(path)
                 uri.rawQuery?.let { append("?").append(it) }
             }
         }.getOrDefault(href.removePrefix(baseUrl))
@@ -705,8 +798,17 @@ abstract class GenericEnSource(
         // MangaThemesia .fmed/.imptdt/.spe, generic tables and dt/dd.
         val info = mutableMapOf<String, String>()
         fun putInfo(label: String, value: String) {
-            val key = label.lowercase(Locale.ROOT).trim().trimEnd(':')
+            val rawKey = label.lowercase(Locale.ROOT).trim().trimEnd(':')
                 .removeSuffix("(s)").trim()
+            // Audit A6-09: plural labels never matched infoOf("author").
+            val key = when (rawKey) {
+                "authors" -> "author"; "artists" -> "artist"
+                "alternative names", "other names", "alt names" -> "alternative"
+                "genres" -> "genre"; "types" -> "type"
+                "statuses" -> "status"; "writers" -> "writer"
+                "creators" -> "creator"; "illustrators" -> "illustrator"
+                else -> rawKey
+            }
             val clean = value.replace(WHITESPACE_REGEX, " ").trim().trimStart(':', ' ')
             if (key.isNotBlank() && key.length <= 40 && clean.isNotBlank() && clean != "-") {
                 info.putIfAbsent(key, clean)
@@ -796,15 +898,28 @@ abstract class GenericEnSource(
         }
     }
 
-    private fun parseStatus(text: String?): Int = when {
-        text == null -> SManga.UNKNOWN
-        text.contains("ongoing", true) || text.contains("on going", true) ||
-            text.contains("updating", true) -> SManga.ONGOING
-        text.contains("completed", true) || text.contains("complete", true) ||
-            text.contains("finished", true) || text.contains("ended", true) -> SManga.COMPLETED
-        text.contains("hiatus", true) -> SManga.ON_HIATUS
-        text.contains("cancel", true) || text.contains("dropped", true) -> SManga.CANCELLED
-        else -> SManga.UNKNOWN
+    private fun parseStatus(text: String?): Int {
+        // Audit A6-09/A6-06: word boundaries ("Incomplete" contained
+        // "complete"), hiatus/cancel before completed ("completed
+        // season, hiatus"), and common non-English status words.
+        val t = text?.lowercase(Locale.ROOT)?.trim().orEmpty()
+        if (t.isBlank()) return SManga.UNKNOWN
+        fun has(vararg words: String) = words.any {
+            Regex("\\b" + Regex.escape(it) + "\\b").containsMatchIn(t) || it in t && ' ' in it
+        }
+        return when {
+            // "Belum Tamat" = not finished yet, never COMPLETED.
+            t.startsWith("belum") || t.startsWith("not yet") -> SManga.ONGOING
+            has("incomplete", "incompleto") -> SManga.ONGOING
+            has("hiatus", "pausado", "en pausa", "ara verildi") -> SManga.ON_HIATUS
+            has("cancelled", "canceled", "cancelado", "dropped", "iptal") -> SManga.CANCELLED
+            has("ongoing", "on going", "updating", "en curso", "en emisión",
+                "em andamento", "em lançamento", "devam ediyor", "güncel",
+                "berjalan", "on-going") -> SManga.ONGOING
+            has("completed", "complete", "finished", "ended", "finalizado",
+                "concluído", "completo", "tamamlandı", "tamat") -> SManga.COMPLETED
+            else -> SManga.UNKNOWN
+        }
     }
 
     /**
@@ -827,32 +942,48 @@ abstract class GenericEnSource(
                 ".chapter-list li a[href], ul.chapters a[href], #chapters a[href], " +
                 ".chapterlist a[href], .episodes li a[href], .episode-list a[href]",
         ).filterNot { isInChrome(it) }
-        var chapters = known.mapNotNull { parseChapter(it, mangaUrl) }.distinctBy { it.url }
-        if (chapters.size < 3) {
-            // Known selectors matched nothing (or only first/last-chapter
-            // buttons): generic scan for chapter-shaped anchors, keep
-            // whichever list is larger.
-            val generic = root.select("a[href]")
-                .filter { anchor -> !isInChrome(anchor) && isChapterAnchor(anchor) }
-                .mapNotNull { parseChapter(it, mangaUrl) }
-                .distinctBy { it.url }
-            if (generic.size > chapters.size) chapters = generic
+        var chapters = known.mapNotNull { parseChapter(it, mangaUrl) }
+            .distinctBy { normalizeUrlKey(it.url) }
+        // Audit A6-08: a known selector yielding >= 3 (first/last/latest
+        // buttons) used to disable the generic scan entirely. Always
+        // scan; merge when the generic list is larger.
+        val generic = root.select("a[href]")
+            .filter { anchor -> !isInChrome(anchor) && isChapterAnchor(anchor) }
+            .mapNotNull { parseChapter(it, mangaUrl) }
+            .distinctBy { normalizeUrlKey(it.url) }
+        if (generic.size > chapters.size) {
+            val knownKeys = chapters.map { normalizeUrlKey(it.url) }.toSet()
+            chapters = chapters + generic.filter {
+                normalizeUrlKey(it.url) !in knownKeys
+            }
         }
         // "Latest chapters" widgets link other series; when enough
-        // chapters carry this series' slug, keep only those.
+        // chapters carry this series' slug as a path segment, keep only
+        // those. Substring matching mixed solo into solo-leveling.
         val slug = pathOnly(mangaUrl).trim('/').substringAfterLast('/')
         if (slug.isNotBlank()) {
-            val own = chapters.filter { it.url.contains(slug, ignoreCase = true) }
+            val own = chapters.filter { ch ->
+                pathOnly(ch.url).split('/').any { seg ->
+                    seg.equals(slug, true) ||
+                        seg.startsWith("$slug-chapter", true) ||
+                        seg.startsWith("$slug-episode", true)
+                }
+            }
             if (own.size >= 3) chapters = own
         }
         // Newest first. Only sort when most numbers are known, otherwise
         // document order (already newest-first on these themes) is safer.
+        // Unnumbered chapters (prologue/extra) keep their document
+        // neighbourhood instead of sinking to the oldest end (A6-08).
         val numbered = chapters.count { it.chapter_number >= 0f }
-        return if (chapters.isNotEmpty() && numbered * 2 >= chapters.size) {
-            chapters.sortedWith(compareByDescending { it.chapter_number })
-        } else {
-            chapters
+        if (chapters.isEmpty() || numbered * 2 < chapters.size) return chapters
+        var lastNumber = Float.MAX_VALUE
+        val effective = chapters.map { ch ->
+            if (ch.chapter_number >= 0f) lastNumber = ch.chapter_number
+            ch to if (ch.chapter_number >= 0f) ch.chapter_number
+            else lastNumber - 0.001f
         }
+        return effective.sortedByDescending { it.second }.map { it.first }
     }
 
     private fun isChapterAnchor(anchor: Element): Boolean {
@@ -873,6 +1004,13 @@ abstract class GenericEnSource(
         if (pathOf(href) == pathOf(mangaUrl)) return null
         val rawText = anchor.text().replace(WHITESPACE_REGEX, " ").trim()
         val number = CHAPTER_TEXT_REGEX.find(rawText)?.groupValues?.get(1)?.toFloatOrNull()
+            ?: Regex("""第\s*(\d+(?:\.\d+)?)\s*[话話回]""").find(rawText)
+                ?.groupValues?.get(1)?.toFloatOrNull()
+            // Audit C3-13: chapter-12-5 is 12.5, not 12.
+            ?: Regex("""(?:chapter|episode)[-_/](\d+)-(\d+)(?:[-_/]|$)""",
+                RegexOption.IGNORE_CASE).find(pathOnly(href))?.let { m ->
+                "${m.groupValues[1]}.${m.groupValues[2]}".toFloatOrNull()
+            }
             ?: CHAPTER_HREF_REGEX.find(pathOnly(href))?.let { match ->
                 (match.groupValues[1].ifBlank { match.groupValues[2] }).toFloatOrNull()
             }
@@ -979,12 +1117,27 @@ abstract class GenericEnSource(
     override suspend fun getPageList(chapter: SChapter): List<Page> {
         val url = getChapterUrl(chapter)
         val doc = fetchDocument(url)
-        var images = tsReaderImages(doc)?.takeIf { it.isNotEmpty() }
-            ?: containerImages(doc).ifEmpty { genericReaderImages(doc) }
+        // Audit A6-07: a known container/script with 1-2 images (cover/
+        // promo) used to win over the real generic page set. Compare
+        // candidates and take the largest; ties keep the known source.
+        val knownImages = tsReaderImages(doc)?.takeIf { it.isNotEmpty() }
+            ?: containerImages(doc)
+        var images = if (knownImages.size >= 3) {
+            knownImages
+        } else {
+            val generic = genericReaderImages(doc)
+            if (generic.size > knownImages.size) generic else knownImages
+        }
+        images = distinctConsecutive(images)
         // The cover (og:image) sometimes rides along in the reader
-        // container; it is not page 1 when real pages follow.
+        // container; drop it only when it is not plausibly page 1
+        // (audit C3-13: page 1 identical to cover was deleted).
         val cover = resolveUrl(doc.selectFirst("meta[property=og:image]")?.attr("content"))
-        if (cover != null && images.size > 1) images = images.filter { it != cover }
+        if (cover != null && images.size > 1 &&
+            (images.count { it == cover } > 1 || images.first() != cover)
+        ) {
+            images = images.filter { it != cover }
+        }
         if (images.isEmpty()) {
             if (doc.selectFirst(".post-password-form") != null) {
                 throw IOException("Chapter dilindungi password / password-protected chapter — $url")
@@ -1037,9 +1190,12 @@ abstract class GenericEnSource(
                     }
                 }
             }
-            IMAGE_LIST_REGEX.findAll(text).forEach { match ->
-                parseImageArray(match.groupValues[1])?.let { return it }
-            }
+            // Audit A6-07: a gallery/cover script before the real reader
+            // script used to win; take the largest image array instead.
+            val arrays = IMAGE_LIST_REGEX.findAll(text)
+                .mapNotNull { parseImageArray(it.groupValues[1]) }
+                .toList()
+            arrays.maxByOrNull { it.size }?.let { return it }
             // Manga18.Club: page URLs only exist as a base64 array
             // (var slides_p_path = ["aHR0cHM6...", ...]) that JS
             // injects into .chapter_boxImages; no <img> in the HTML.
@@ -1079,16 +1235,20 @@ abstract class GenericEnSource(
 
     private fun parseTsReaderSources(jsonText: String): List<String>? = runCatching {
         val sources = JSONObject(jsonText).optJSONArray("sources") ?: return null
-        // First source with images (Server 1); later sources are mirrors.
+        // Largest source wins; a partial first mirror must not truncate
+        // the chapter when a later source is complete.
+        var best: List<String>? = null
         for (i in 0 until sources.length()) {
             val source = sources.optJSONObject(i) ?: continue
             val images = source.optJSONArray("images")
                 ?: source.optJSONArray("imageUrls")
                 ?: continue
             val urls = imageArrayUrls(images)
-            if (urls.isNotEmpty()) return urls
+            if (urls.isNotEmpty() && (best == null || urls.size > best.size)) {
+                best = urls
+            }
         }
-        null
+        best
     }.getOrNull()
 
     private fun parseImageArray(arrayText: String): List<String>? = runCatching {
@@ -1109,7 +1269,7 @@ abstract class GenericEnSource(
             }
             .mapNotNull { resolveUrl(it) }
             .filter { isPageImage(it) }
-            .distinct()
+            .let { distinctConsecutive(it) }
             .takeIf { it.isNotEmpty() }
     }.getOrNull()
 
@@ -1124,7 +1284,7 @@ abstract class GenericEnSource(
             }
             .mapNotNull { resolveUrl(it) }
             .filter { isPageImage(it) }
-            .distinct()
+            .let { distinctConsecutive(it) }
 
     /** Known reader containers: Madara, MangaThemesia, MangaReader-style. */
     private fun containerImages(doc: Document): List<String> =
@@ -1141,7 +1301,7 @@ abstract class GenericEnSource(
             .filterNot { isSmallIcon(it) }
             .mapNotNull { imgUrl(it) }
             .filter { isPageImage(it) }
-            .distinct()
+            .let { distinctConsecutive(it) }
 
     /**
      * Last-resort reader scan for unknown containers. Page images are
@@ -1183,6 +1343,11 @@ abstract class GenericEnSource(
         return bodyImgs.ifEmpty { embedded.distinct() }
     }
 
+    /** Drop only back-to-back repeats (selector overlap); a legit page
+     * URL repeated later in the chapter survives (audit A6-07/C3-13). */
+    private fun distinctConsecutive(urls: List<String>): List<String> =
+        urls.filterIndexed { i, url -> i == 0 || url != urls[i - 1] }
+
     /** Declared tiny dimensions: icon/avatar, not a page. */
     private fun isSmallIcon(img: Element): Boolean {
         val width = img.attr("width").toIntOrNull() ?: return false
@@ -1198,7 +1363,10 @@ abstract class GenericEnSource(
             "favicon", "icon-", "-icon", "ads.", "/ads/", "gravatar",
             "sprite", "spinner", "loading",
         ) + if (strict) listOf("cover", "thumbnail", "thumb") else emptyList()
-        if (banned.any { it in lower }) return false
+        // Banned words only in the file name: a /banner/ directory or a
+        // loading- segment in the path is not proof of a non-page.
+        val fileName = lower.substringAfterLast('/').substringBefore('?')
+        if (banned.any { it in fileName }) return false
         // Small WordPress thumbnails (cover/avatar sizes), e.g. -150x150;
         // real pages are full-size or large.
         WP_THUMB_REGEX.find(lower)?.let { match ->
@@ -1209,11 +1377,17 @@ abstract class GenericEnSource(
         return true
     }
 
-    override fun getMangaUrl(manga: SManga): String =
-        if (manga.url.startsWith("http")) manga.url else baseUrl + manga.url
+    override fun getMangaUrl(manga: SManga): String = absoluteUrl(manga.url)
 
-    override fun getChapterUrl(chapter: SChapter): String =
-        if (chapter.url.startsWith("http")) chapter.url else baseUrl + chapter.url
+    override fun getChapterUrl(chapter: SChapter): String = absoluteUrl(chapter.url)
+
+    private fun absoluteUrl(url: String): String = when {
+        url.startsWith("http") -> url
+        // Legacy stored URL already carrying the base path prefix.
+        basePath.isNotEmpty() && (url == basePath || url.startsWith("$basePath/")) ->
+            origin() + url
+        else -> baseUrl + url
+    }
 
     // ------------------------------------------------------------------
     // Dates: English relative and absolute
@@ -1222,25 +1396,39 @@ abstract class GenericEnSource(
     internal fun parseDate(text: String, now: Long = System.currentTimeMillis()): Long {
         val clean = text.trim().lowercase(Locale.ROOT)
         if (clean.isBlank()) return 0L
-        if (clean.contains("just now") || clean == "today") return now
-        if (clean.contains("yesterday")) return now - DAY_MS
+        // Audit DATE-1: relative dates quantized to day start so
+        // date_upload does not move on every refresh within a day.
+        val dayStart = now - (now % DAY_MS)
+        if (clean.contains("just now") || clean == "today" ||
+            clean == "hari ini" || clean == "hoy" || clean == "hoje"
+        ) return dayStart
+        if (clean.contains("yesterday") || clean.contains("kemarin") ||
+            clean.contains("ayer") || clean.contains("ontem")
+        ) return dayStart - DAY_MS
 
         RELATIVE_REGEX.find(clean)?.let { match ->
-            val amount = when (match.groupValues[1]) {
-                "a", "an" -> 1L
-                else -> match.groupValues[1].toLongOrNull() ?: return@let
+            val amountText = match.groupValues[1].ifBlank {
+                match.groupValues[3].ifBlank { match.groupValues[5] }
             }
-            val unitMs = when (match.groupValues[2]) {
-                "second", "sec" -> 1_000L
-                "minute", "min" -> 60_000L
-                "hour", "hr" -> 3_600_000L
-                "day" -> DAY_MS
-                "week" -> 7 * DAY_MS
-                "month" -> 30 * DAY_MS
-                "year" -> 365 * DAY_MS
+            val amount = when (amountText) {
+                "a", "an" -> 1L
+                else -> amountText.toLongOrNull() ?: return@let
+            }
+            val unit = match.groupValues[2].ifBlank {
+                match.groupValues[4].ifBlank { match.groupValues[6] }
+            }
+            val unitMs = when (unit) {
+                "second", "sec", "detik", "segundo", "segundos" -> 1_000L
+                "minute", "min", "menit", "minuto", "minutos" -> 60_000L
+                "hour", "hr", "jam", "hora", "horas" -> 3_600_000L
+                "day", "hari", "día", "dia", "dias", "días" -> DAY_MS
+                "week", "minggu", "semana", "semanas" -> 7 * DAY_MS
+                "month", "bulan", "mes", "meses", "mês" -> 30 * DAY_MS
+                "year", "tahun", "año", "años", "ano", "anos" -> 365 * DAY_MS
                 else -> return@let
             }
-            return now - amount * unitMs
+            val at = now - amount * unitMs
+            return if (unitMs >= DAY_MS) at - (at % DAY_MS) else at
         }
 
         // "January 5, 2026" / "Jan 5 2026"
@@ -1273,11 +1461,19 @@ abstract class GenericEnSource(
         return 0L
     }
 
-    private fun calendarTime(year: Int, monthZeroBased: Int, day: Int): Long =
-        Calendar.getInstance().apply {
+    private fun calendarTime(year: Int, monthZeroBased: Int, day: Int): Long {
+        // Audit DATE-2: lenient Calendar rolled 2026-02-31 into March
+        // and month 13 into next year; invalid dates are unknown (0).
+        if (monthZeroBased !in 0..11 || day !in 1..31 || year !in 1970..2100) {
+            return 0L
+        }
+        val cal = Calendar.getInstance().apply {
             clear()
+            isLenient = false
             set(year, monthZeroBased, day)
-        }.timeInMillis
+        }
+        return runCatching { cal.timeInMillis }.getOrDefault(0L)
+    }
 
     private companion object {
         const val DAY_MS = 86_400_000L
@@ -1307,7 +1503,7 @@ abstract class GenericEnSource(
             RegexOption.IGNORE_CASE,
         )
         val CHAPTER_TEXT_REGEX = Regex(
-            """\b(?:chapter|episode|chap|ch|ep)\.?\s*[-#:]?\s*(\d+(?:\.\d+)?)""",
+            """\b(?:chapter|episode|chap|ch|ep|cap[ií]tulo|chapitre|kapitel|bölüm|bolum|bab|cap)\.?\s*[-#:]?\s*(\d+(?:\.\d+)?)""",
             RegexOption.IGNORE_CASE,
         )
         val CHAPTER_LABEL_REGEX = Regex(
@@ -1340,7 +1536,7 @@ abstract class GenericEnSource(
         )
         val WP_THUMB_REGEX = Regex("""-(\d+)x(\d+)\.(?:jpe?g|png|webp|avif)(?:\?|$)""")
         val RELATIVE_REGEX = Regex(
-            """(\d+|a|an)\s+(second|sec|minute|min|hour|hr|day|week|month|year)s?\s+ago""",
+            """(\d+|a|an)\s+(second|sec|minute|min|hour|hr|day|week|month|year)s?\s+ago|(\d+)\s+(detik|menit|jam|hari|minggu|bulan|tahun)\s+(?:yang\s+)?lalu|(\d+)\s+(segundos?|minutos?|horas?|d[ií]as?|semanas?|mes(?:es)?|a[ñn]os?)\s+atr[aá]s""",
         )
         val MONTH_FIRST_REGEX = Regex("""([a-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})""")
         val DAY_FIRST_REGEX = Regex("""(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]+)\s+(\d{4})""")
