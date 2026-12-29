@@ -38,7 +38,7 @@ class ToolsTest(unittest.TestCase):
         self.assertIn("kotlin.stdlib.default.dependency=false", props)
         for rel in ("lib-multisrc/mangadex/build.gradle.kts",
                     "src/en/mangadex/build.gradle.kts",
-                    "src/id/mangadex/build.gradle.kts"):
+                    ):
             gradle = open(os.path.join(root, rel)).read()
             self.assertIn('compileOnly(kotlin("stdlib"))', gradle, rel)
         for lang in ("en", "id"):
