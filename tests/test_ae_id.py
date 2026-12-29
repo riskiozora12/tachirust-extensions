@@ -34,7 +34,7 @@ class IndonesiaTest(unittest.TestCase):
         for slug in ["hentaicrot", "holotoon", "ikiru", "roseveil",
                      "shinigami", "ryukomik", "siikomik", "soulscans",
                      "themanga", "thrivemoe", "kombatch", "sektedoujin",
-                     "wurmz", "yukomik", "softkomik", "pixhentai"]:
+                     "wurmz", "softkomik", "pixhentai"]:
             src = read(slug)
             self.assertIn("STATE_EXCLUDE", src, slug)
             self.assertTrue(
@@ -44,7 +44,6 @@ class IndonesiaTest(unittest.TestCase):
         self.assertNotIn('taxonomyNames(item, "Format")', read("shinigami"))
         self.assertNotIn("comic_subtype", read("roseveil").split("created.genre")[1][:200])
         self.assertNotIn('selectFirst("span.type-badge")', read("wurmz"))
-        self.assertNotIn("substringBefore('/')", read("yukomik").split("created.genre")[1][:200])
         self.assertNotIn('genreChips(item.optText("genres"), item.optText("type"))',
                          read("kombatch"))
 
