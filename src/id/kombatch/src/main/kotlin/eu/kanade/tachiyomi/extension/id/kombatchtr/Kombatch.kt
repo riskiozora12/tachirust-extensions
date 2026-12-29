@@ -28,6 +28,10 @@ import java.util.TimeZone
  * successor domain directly; same public JSON API as the KumaPoi
  * extension, live-tested 27 Dec 2026):
  *  - Browse/search: GET /api/latest?page&limit&q&genre&type&status
+ *  - Popular: no popular endpoint (sort/order params are ignored,
+ *    /api/popular 404, live-tested 29 Dec 2026); the site's own
+ *    popular order is /api/bootstrap popularToday, then the
+ *    catalogue re-sorted by views desc (cached pool, paged 30).
  *  - Detail+chapters: GET /api/series/{slug}
  *  - Reader: GET /api/read/{slug}/{chapter_number}
  * versionId = 2 so the source ID differs from Keiyoushi's Kombatch.
@@ -83,8 +87,52 @@ class Kombatch : HttpSource() {
     // Lists
     // ------------------------------------------------------------------
 
-    override suspend fun getPopularManga(page: Int): MangasPage = browse(page)
+    override suspend fun getPopularManga(page: Int): MangasPage = popular(page)
     override suspend fun getLatestUpdates(page: Int): MangasPage = browse(page)
+
+    /**
+     * Popular must differ from Latest (user screenshot 29 Dec 2026:
+     * both tabs identical because both called browse()). The site
+     * has no popular endpoint; its homepage popular order comes
+     * from /api/bootstrap popularToday. Page 1 starts with that
+     * exact order, then the catalogue (6 pages x 48) re-sorted by
+     * views desc, deduped against the head, paged 30 at a time.
+     * Pool cached 10 minutes.
+     */
+    private suspend fun popular(page: Int): MangasPage {
+        val now = System.currentTimeMillis()
+        var pool = popularPool
+        if (pool.isEmpty() || now - popularPoolAt > POPULAR_CACHE_MS) {
+            val head = runCatching {
+                val array = apiGet("$baseUrl/api/bootstrap").optJSONArray("popularToday")
+                    ?: JSONArray()
+                (0 until array.length()).mapNotNull { i ->
+                    array.optJSONObject(i)?.let { parseManga(it) }
+                }
+            }.getOrDefault(emptyList())
+            val seen = head.map { it.url }.toMutableSet()
+            val catalogue = mutableListOf<JSONObject>()
+            for (p in 1..POPULAR_CATALOGUE_PAGES) {
+                val items = apiGet("$baseUrl/api/latest?page=$p&limit=48")
+                    .optJSONArray("items") ?: JSONArray()
+                for (i in 0 until items.length()) {
+                    items.optJSONObject(i)?.let { catalogue += it }
+                }
+            }
+            val rest = catalogue
+                .sortedByDescending { it.optLong("views") }
+                .mapNotNull { parseManga(it) }
+                .filter { seen.add(it.url) }
+            pool = head + rest
+            if (pool.isEmpty()) throw IOException("Daftar populer kosong / popular list empty")
+            popularPool = pool
+            popularPoolAt = now
+        }
+        val from = (page - 1) * PAGE_SIZE
+        if (from >= pool.size) return MangasPage(emptyList(), false)
+        val to = minOf(from + PAGE_SIZE, pool.size)
+        return MangasPage(pool.subList(from, to), to < pool.size)
+    }
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         var genre = ""
@@ -304,6 +352,13 @@ class Kombatch : HttpSource() {
     }
 
     companion object {
+        private const val PAGE_SIZE = 30
+        private const val POPULAR_CATALOGUE_PAGES = 6
+        private const val POPULAR_CACHE_MS = 10 * 60 * 1000L
+
+        @Volatile private var popularPool: List<SManga> = emptyList()
+        @Volatile private var popularPoolAt: Long = 0L
+
         private val GENRES = listOf(
             "Action", "Adult", "Adventure", "Ahegao", "Big Breasts", "Comedy",
             "Demons", "Doujinshi", "Drama", "Ecchi", "Fantasy", "Gender Bender",

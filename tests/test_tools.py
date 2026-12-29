@@ -5682,3 +5682,23 @@ if __name__ == "__main__":
         metas = [m for m in find_extensions() if m["slug"] == "koronaxscan"]
         self.assertEqual(len(metas), 1)
         self.assertGreaterEqual(metas[0]["versionCode"], 7)
+
+    def test_kombatch_popular_not_latest_20261229(self):
+        # Regression 29 Dec 2026 10:05 WITA (user screenshot):
+        # Terbaru sama Jelajahi karena Popular dan Latest sama-sama
+        # browse() /api/latest. Situs tidak punya endpoint populer
+        # (sort/order diabaikan, /api/popular 404); urutan populer
+        # situs dari /api/bootstrap popularToday, lanjut katalog
+        # diurut views desc, paging 30. Live: pool 291/10 halaman,
+        # p1 mulai Kelas Rahasia, p2 beda tanpa overlap, cari
+        # counselor 2 hasil, detail 2 bab, reader 32 halaman.
+        src = self.read(
+            "src/id/kombatch/src/main/kotlin/eu/kanade/tachiyomi/"
+            "extension/id/kombatchtr/Kombatch.kt")
+        self.assertIn("getPopularManga(page: Int): MangasPage = popular(page)", src)
+        self.assertIn("getLatestUpdates(page: Int): MangasPage = browse(page)", src)
+        for needle in ("popularToday", "sortedByDescending", "POPULAR_CACHE_MS"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions() if m["slug"] == "kombatch"]
+        self.assertEqual(len(metas), 1)
+        self.assertGreaterEqual(metas[0]["versionCode"], 7)
