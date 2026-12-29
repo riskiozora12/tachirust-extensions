@@ -3,7 +3,7 @@
   "slug": "bacami",
   "pkg": "eu.kanade.tachiyomi.extension.id.bacamitr",
   "lang": "id",
-  "versionCode": 6,
+  "versionCode": 7,
   "libVersion": "1.6",
   "contentWarning": "MIXED",
   "sources": [

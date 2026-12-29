@@ -4,14 +4,29 @@
 Outputs modern index.json plus legacy index.min.json + repo.json so both
 new and old clients can add this store.
 """
-import argparse, html, json, os, shutil, sys
+import argparse, html, json, os, re, shutil, sys, zipfile
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from tools.common import apk_name, find_extensions, source_id
+from tools.common import ROOT, apk_name, find_extensions, source_id
 
 BASE = "https://raw.githubusercontent.com/riskiozora12/tachirust-extensions/repo"
 
-def build(apk_dir, out_dir, fingerprint):
-    exts = find_extensions()
+def _verify_apk(path):
+    """Fail closed on a corrupt/reused APK (audit A6-03): a real APK is a
+    zip carrying a binary manifest and at least one dex. Package/version/
+    signer identity is checked in publish.yml by tools/verify_apks.py."""
+    if not zipfile.is_zipfile(path):
+        raise SystemExit(f"not a valid APK (zip): {path}")
+    with zipfile.ZipFile(path) as z:
+        names = z.namelist()
+    if "AndroidManifest.xml" not in names or not any(
+            re.fullmatch(r"classes\d*\.dex", n) for n in names):
+        raise SystemExit(f"APK missing manifest/dex: {path}")
+
+
+def build(apk_dir, out_dir, fingerprint, root=None):
+    if not re.fullmatch(r"[0-9a-fA-F]{64}", fingerprint or ""):
+        raise SystemExit("fingerprint must be 64 hex chars (SHA-256)")
+    exts = find_extensions(root or ROOT)
     os.makedirs(os.path.join(out_dir, "apk"), exist_ok=True)
     os.makedirs(os.path.join(out_dir, "icon"), exist_ok=True)
     modern, legacy = [], []
@@ -20,6 +35,7 @@ def build(apk_dir, out_dir, fingerprint):
         src_apk = os.path.join(apk_dir, apk)
         if not os.path.isfile(src_apk):
             raise SystemExit(f"missing built apk: {src_apk}")
+        _verify_apk(src_apk)
         shutil.copyfile(src_apk, os.path.join(out_dir, "apk", apk))
         shutil.copyfile(os.path.join(m["_dir"], "icon.png"),
                         os.path.join(out_dir, "icon", m["pkg"] + ".png"))
@@ -40,15 +56,28 @@ def build(apk_dir, out_dir, fingerprint):
             "name": "Tachiyomi: " + m["name"], "pkg": m["pkg"], "apk": apk,
             "lang": m["lang"], "code": m["versionCode"],
             "version": f"{m['libVersion']}.{m['versionCode']}",
-            "nsfw": 1 if m["contentWarning"] == "NSFW" else 0,
+            "nsfw": 0 if m["contentWarning"] == "SAFE" else 1,
             "sources": [{"id": s["id"], "lang": s["language"], "name": s["name"],
                          "baseUrl": s["homeUrl"]} for s in sources],
         })
+    # Audit A6-14: drop stale APKs/icons from a previous catalog in the
+    # same out_dir, and never point iconUrl at a deleted module.
+    keep_apk = {apk_name(m) for m in exts}
+    keep_icon = {m["pkg"] + ".png" for m in exts}
+    for sub, keep in (("apk", keep_apk), ("icon", keep_icon)):
+        sub_dir = os.path.join(out_dir, sub)
+        for fn in os.listdir(sub_dir):
+            if fn not in keep:
+                os.remove(os.path.join(sub_dir, fn))
+    icon_pkg = ("eu.kanade.tachiyomi.extension.en.mangadextr"
+                if any(m["pkg"] == "eu.kanade.tachiyomi.extension.en.mangadextr"
+                       for m in exts)
+                else (exts[0]["pkg"] if exts else ""))
     store = {
         "name": "TachiRust Extensions", "badgeLabel": "TachiRust",
         "signingKey": fingerprint,
         "contact": {"website": "https://github.com/riskiozora12/tachirust-extensions"},
-        "iconUrl": f"{BASE}/icon/eu.kanade.tachiyomi.extension.en.mangadextr.png",
+        "iconUrl": f"{BASE}/icon/{icon_pkg}.png",
         "extensionList": {"extensions": modern},
     }
     with open(os.path.join(out_dir, "index.json"), "w", encoding="utf-8") as f:

@@ -7,3 +7,7 @@ local.properties
 keystore.properties
 repo-out/
 __pycache__/
+*.p12
+*.pem
+*.apk
+dist-apks/

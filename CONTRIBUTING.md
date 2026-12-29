@@ -1,10 +1,10 @@
 # Contributing
 
-English and Indonesian sources only (`src/en/`, `src/id/`). Other languages are
-rejected by `tools/validate.py` on purpose: this store stays small and maintained.
+All languages are accepted (owner order 28 Dec 2026: semua bahasa juga).
+One source per extension APK, each with its own site-logo icon.
 
 1. Scaffold: `python3 tools/new_source.py en mysite --name "My Site" --base-url https://example.com`
-   (or `id` for Indonesian).
+   (any allowed language code).
 2. Copy `build.gradle.kts`, `src/main/AndroidManifest.xml` and `icon.png` from
    `src/en/mangadex`, adjust package/class names.
 3. Implement the source against extensions-lib **1.6** (suspend API). Prefer an
@@ -19,7 +19,8 @@ rejected by `tools/validate.py` on purpose: this store stays small and maintaine
 ```bash
 python3 -m unittest discover -s tests -v
 python3 tools/validate.py
-./gradlew assembleRelease
+# compile only the module you changed, never the whole catalog:
+MODULES_FILE=<(echo :src:en:mysite) bash tools/build_chunks.sh
 ```
 
 Rules: no embedded credentials or cookies, no anti-bot solver, no scraping behind a

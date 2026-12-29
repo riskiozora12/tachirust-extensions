@@ -57,8 +57,11 @@ class ToolsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             apk_dir, out = os.path.join(td, "apks"), os.path.join(td, "repo")
             os.makedirs(apk_dir)
+            import zipfile
             for m in find_extensions():
-                open(os.path.join(apk_dir, apk_name(m)), "wb").write(b"PK fake")
+                with zipfile.ZipFile(os.path.join(apk_dir, apk_name(m)), "w") as z:
+                    z.writestr("AndroidManifest.xml", b"\x03\x00")
+                    z.writestr("classes.dex", b"dex")
             self.assertEqual(build(apk_dir, out, "ab" * 32), len(find_extensions()))
             store = json.load(open(os.path.join(out, "index.json")))
             self.assertEqual(len(store["extensionList"]["extensions"]), len(find_extensions()))
@@ -1925,7 +1928,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("lib-multisrc:cosplaytele", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
-    def test_cosplayrule34_dedicated_parser_20261228(self):
+    def test_cosplayrule34_dedicated_parser_20261228_dup2(self):
         # Regression 28 Dec 2026 (user screenshot): CosplayRule34
         # Terbaru listed, but detail showed "0 bab" and the next
         # list page toasted "Hasil tidak ditemukan". The module
@@ -1956,7 +1959,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
-    def test_comick_dedicated_parser_20261228(self):
+    def test_comick_dedicated_parser_20261228_dup2(self):
         # Regression 28 Dec 2026 (user screenshot): Comick
         # (Unoriginal) Terbaru "no titles parsed", last error
         # HTTP 404 /series/?page=1. comick.live is a custom
@@ -1986,7 +1989,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
-    def test_elitebabes_dedicated_parser_20261228(self):
+    def test_elitebabes_dedicated_parser_20261228_dup2(self):
         # Regression 28 Dec 2026 (user screenshot): Elite Babes
         # Terbaru "no titles parsed", last error HTTP 404
         # /series/?page=1. elitebabes.com is a WordPress photo-
@@ -2170,7 +2173,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("lib-multisrc:ftvhunter", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
-    def test_foamgirl_dedicated_parser_20261228(self):
+    def test_foamgirl_dedicated_parser_20261228_dup2(self):
         # Regression 28 Dec 2026 (user screenshots): FoamGirl
         # Terbaru showed only the 2 featured-slider albums
         # (Bomi/Lenti) then endless loading, and album detail
@@ -2356,7 +2359,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
 
 
 
-    def test_hentaienvy_dedicated_parser_20261228(self):
+    def test_hentaienvy_dedicated_parser_20261228_dup2(self):
         # Regression 28 Dec 2026 (user screenshot): HentaiEnvy detail
         # showed "0 bab / Tidak ada bab yang ditemukan" for a gallery
         # with 75 pages. All 8 language modules used the generic
@@ -2389,7 +2392,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
             self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
-    def test_hentaiclap_dedicated_parser_20261228(self):
+    def test_hentaiclap_dedicated_parser_20261228_dup2(self):
         # Regression 28 Dec 2026 (user screenshot): HentaiClap grid
         # titles were the category ("Artist CG", "Western") and
         # detail showed "0 bab". Card markup puts category h3
@@ -2423,7 +2426,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
 
 
 
-    def test_hentainame_dedicated_parser_20261228(self):
+    def test_hentainame_dedicated_parser_20261228_dup2(self):
         # Regression 28 Dec 2026 (user screenshot): Hentai.name
         # Terbaru/Jelajahi showed a single "Last Searches" card
         # with no cover. The all module used the generic engine
@@ -2458,7 +2461,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
 
 
 
-    def test_hentaifox_dedicated_parser_20261228(self):
+    def test_hentaifox_dedicated_parser_20261228_dup2(self):
         # Regression 28 Dec 2026 (user screenshot): HentaiFox detail
         # showed "0 bab" / "Tidak ada bab yang ditemukan". All five
         # modules used the generic engine, which knows no chapter
@@ -2520,7 +2523,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
-    def test_hentaihand_dedicated_parser_20261228(self):
+    def test_hentaihand_dedicated_parser_20261228_dup2(self):
         # Regression 28 Dec 2026 (user screenshot): HentaiHand
         # detail loads (title/cover/description) but "0 bab".
         # hentaihand.com is a JSON-API gallery site, not a manga
@@ -3540,7 +3543,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
-    def test_onlyhaven_dedicated_parser_20261228(self):
+    def test_onlyhaven_dedicated_parser_20261228_dup2(self):
         # Regression 28 Dec 2026 (user screenshot): OnlyHaven
         # Terbaru "no titles parsed", last error HTTP 404
         # /series/?page=1. cum.st is a SvelteKit SPA with a
@@ -3569,7 +3572,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
-    def test_onisaga_dedicated_parser_20261228(self):
+    def test_onisaga_dedicated_parser_20261228_dup2(self):
         # Regression 28 Dec 2026 (user screenshots): OniSaga
         # Terbaru showed only 5 titles and Populer loaded
         # forever, titles glued with "No cover on file ...".
@@ -3609,7 +3612,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
 
 
 
-    def test_rokuhentai_dedicated_parser_20261228(self):
+    def test_rokuhentai_dedicated_parser_20261228_dup2(self):
         # Regression 28 Dec 2026 (user screenshot): Roku Hentai
         # Terbaru "no titles parsed", last error HTTP 404
         # /series/?page=1. rokuhentai.com is a custom gallery site,
@@ -3660,7 +3663,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertEqual(len(metas), 1)
         self.assertGreaterEqual(metas[0]["versionCode"], 3)
 
-    def test_pururin_dedicated_parser_20261228(self):
+    def test_pururin_dedicated_parser_20261228_dup2(self):
         # Regression 28 Dec 2026 (user screenshot): Pururin detail
         # "The Price of Sin" showed a chapter from another gallery
         # and reader "no page images found". The 3 modules
@@ -3694,7 +3697,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
             self.assertIn("lib-multisrc:pururin", gradle, meta["lang"])
             self.assertNotIn("lib-multisrc:genericen", gradle, meta["lang"])
 
-    def test_naisho_dedicated_parser_20261228(self):
+    def test_naisho_dedicated_parser_20261228_dup2(self):
         # Regression 28 Dec 2026 (user screenshot): Naisho Terbaru
         # CloudflareException even though WebView opens the site.
         # Two causes: (1) generic engine isCloudflareChallenge
@@ -3728,7 +3731,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
             self.assertNotIn("lib-multisrc:genericen", gradle, meta["lang"])
 
 
-    def test_pornsticky_dedicated_parser_20261228(self):
+    def test_pornsticky_dedicated_parser_20261228_dup2(self):
         # Regression 28 Dec 2026 (user screenshot): PornSticky
         # Terbaru "no titles parsed", last error HTTP 404
         # pornsticky.com/series/?page=1. The module used the
@@ -3764,7 +3767,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
 
 
 
-    def test_simplycosplay_dedicated_parser_20261228(self):
+    def test_simplycosplay_dedicated_parser_20261228_dup2(self):
         # Regression 28 Dec 2026 (user screenshot): Simply Cosplay
         # detail "Chainsaw Man" loaded but "0 bab". Site is a
         # Next.js photo-set gallery: listing cards a.th ->
@@ -3792,7 +3795,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
 
 
 
-    def test_pandachaika_dedicated_parser_20261228(self):
+    def test_pandachaika_dedicated_parser_20261228_dup2(self):
         # Regression 28 Dec 2026 (user screenshot): PandaChaika
         # Terbaru "no titles parsed", last error HTTP 404
         # /series/?page=1. panda.chaika.moe is a zip-archive
@@ -3837,7 +3840,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
                              meta["lang"])
 
 
-    def test_xarthunter_dedicated_parser_20261228(self):
+    def test_xarthunter_dedicated_parser_20261228_dup2(self):
         # Regression 28 Dec 2026 (user screenshot): XArt Hunter
         # Terbaru "no titles parsed", last error HTTP 404
         # /series/?page=1. xarthunter.com is a WordPress
@@ -3869,7 +3872,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("lib-multisrc:xarthunter", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
-    def test_photos18_dedicated_parser_20261228(self):
+    def test_photos18_dedicated_parser_20261228_dup2(self):
         # Regression 28 Dec 2026 (user screenshot): Photos18 detail
         # "[LE] LERB-241" loaded but "0 bab / Tidak ada bab yang
         # ditemukan", cover was the site logo. photos18.com is a
@@ -5039,7 +5042,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("lib-multisrc:erofus", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
-    def test_ahrigallery_dedicated_parser_20261228(self):
+    def test_ahrigallery_dedicated_parser_20261228_dup2(self):
         # Regression 28 Dec 2026 (user screenshot): Ahri Gallery
         # Terbaru "no titles parsed", last error HTTP 404
         # /series/?page=1. ahri-gallery.com is a gallery site
@@ -5068,7 +5071,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
             self.assertIn("lib-multisrc:ahrigallery", gradle, meta["lang"])
             self.assertNotIn("lib-multisrc:genericen", gradle, meta["lang"])
 
-    def test_akuma_dedicated_parser_20261228(self):
+    def test_akuma_dedicated_parser_20261228_dup2(self):
         # Regression 28 Dec 2026 (user screenshot): Akuma Terbaru
         # showed one coverless entry, then "Hasil tidak ditemukan".
         # All 27 language modules used the generic engine; Akuma is
@@ -5094,7 +5097,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
             self.assertIn("lib-multisrc:akuma", gradle)
             self.assertNotIn("lib-multisrc:genericen", gradle)
 
-    def test_cinblue_dedicated_parser_20261228(self):
+    def test_cinblue_dedicated_parser_20261228_dup2(self):
         # Regression 28 Dec 2026 (user screenshot): Cin.blue Terbaru
         # "no titles parsed", last error HTTP 404 /series/?page=1.
         # cin.blue is a Next.js gallery site, not Madara/MangaThemesia.
@@ -5120,7 +5123,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
             self.assertIn("lib-multisrc:cinblue", gradle, meta["lang"])
             self.assertNotIn("lib-multisrc:genericen", gradle, meta["lang"])
 
-    def test_airibox_dedicated_parser_20261228(self):
+    def test_airibox_dedicated_parser_20261228_dup2(self):
         # Regression 28 Dec 2026 (user screenshot): Airibox Terbaru
         # "no titles parsed", last error HTTP 404 /series/?page=1.
         # airibox.top is a plain WordPress photo-album blog
@@ -5150,7 +5153,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("lib-multisrc:airibox", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
-    def test_metarthunter_dedicated_parser_20261228(self):
+    def test_metarthunter_dedicated_parser_20261228_dup2(self):
         # Regression 28 Dec 2026 (user screenshot): Metart Hunter
         # Terbaru "no titles parsed", last error HTTP 404
         # /series/?page=1. metarthunter.com is a WordPress
@@ -5184,7 +5187,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
 
-    def test_8musesunoriginal_dedicated_parser_20261229(self):
+    def test_8musesunoriginal_dedicated_parser_20261229_dup2(self):
         # Regression 29 Dec 2026 (user screenshot): 8Muses
         # (unoriginal) Terbaru generic titles (Adopted/Artwork
         # repeated), detail 0 chapters. Generic engine guessed

@@ -67,13 +67,17 @@ class PlanTest(unittest.TestCase):
             self.assertEqual(len(p["modules"]), 4, path)
 
     def test_no_relevant_change_builds_nothing(self):
-        p = plan(["README.md", "tests/test_tools.py",
-                  ".github/workflows/publish.yml",
-                  "tools/changed_modules.py", "tools/generate_index.py"],
-                 self.root)
+        p = plan(["README.md", "tests/test_tools.py"], self.root)
         self.assertFalse(p["full"])
         self.assertEqual(p["modules"], [])
         self.assertEqual(p["removed"], [])
+        self.assertFalse(p["index_only"])
+
+    def test_index_tooling_change_publishes_without_rebuild(self):
+        # Audit G-NEW-001: generate_index-only fix must still publish.
+        p = plan(["tools/generate_index.py"], self.root)
+        self.assertEqual(p["modules"], [])
+        self.assertTrue(p["index_only"])
 
 
 if __name__ == "__main__":
