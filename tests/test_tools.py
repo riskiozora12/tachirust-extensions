@@ -2811,7 +2811,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
         # "no titles parsed (popular; tried: Madara views, ...,
         # homepage)". Only en/id used the dedicated api.mangadex.org
         # parser; the other 60 language modules added in the
-        # all-languages batch (plus id/mangadex2) still used the
+        # all-languages batch still used the
         # generic Madara/MangaThemesia engine, which cannot parse
         # MangaDex at all. Every MangaDex module must use the API
         # parser, with MangaDex language-code mapping (es-419 ->
@@ -2829,8 +2829,8 @@ class MegaUpdate20261228Test(unittest.TestCase):
             self.assertIn(needle, src)
         self.assertNotIn('addQueryParameter("m_orderby"', src)
         metas = [m for m in find_extensions()
-                 if m["slug"] in ("mangadex", "mangadex2")]
-        self.assertGreaterEqual(len(metas), 62)
+                 if m["slug"] == "mangadex"]
+        self.assertEqual(len(metas), 2)
         for meta in metas:
             gradle = self.read(
                 f"src/{meta['lang']}/{meta['slug']}/build.gradle.kts")
