@@ -11,6 +11,8 @@ import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import eu.kanade.tachiyomi.source.online.HttpSource
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import okhttp3.Headers
 import org.json.JSONArray
 import org.json.JSONObject
@@ -51,6 +53,11 @@ import java.util.TimeZone
  * Cover/page CDN (m1.relay-core.com) answers 403 without a
  * fropi.net Referer and 200 with it, so headersBuilder sets it.
  * No User-Agent override. versionId = 2, host-locked, own icon.
+ *
+ * Audit putaran 3 HIGH-1 (29 Dec 2026): cursor pages are cached
+ * per listing params, so scrolling to page N costs N requests
+ * total, not 1+2+...+N. A page past the end returns empty
+ * instead of repeating the last page.
  */
 // Compile-check trigger after parallel settings fix, 29 Dec 2026.
 abstract class FropiSource : HttpSource() {
@@ -84,39 +91,91 @@ abstract class FropiSource : HttpSource() {
         return listing(page, "q=$q")
     }
 
-    // The API paginates by cursor, the host by page number: walk
-    // cursors from page 1 up to the requested page (pages are
-    // normally requested in order, so this is one extra request
-    // at most in practice after a restart).
-    private suspend fun listing(page: Int, params: String): MangasPage {
-        var cursor: String? = null
-        var items = JSONArray()
-        var hasNext = false
-        for (current in 1..page) {
-            val url = "$baseUrl/api/v1/series?limit=24&$params" +
-                (cursor?.let { "&cursor=" + URLEncoder.encode(it, "UTF-8") } ?: "")
-            val json = fetchJson(url)
-            items = json.optJSONArray("items") ?: JSONArray()
-            cursor = json.optText("nextCursor")
-            hasNext = cursor != null
-            if (!hasNext && current < page) break
-        }
-        val mangas = (0 until items.length()).mapNotNull { i ->
-            val item = items.optJSONObject(i) ?: return@mapNotNull null
-            val slug = item.optText("slug") ?: return@mapNotNull null
-            val title = item.optText("title") ?: return@mapNotNull null
-            SManga.create().also { manga ->
-                manga.title = title
-                manga.url = "/series/$slug"
-                manga.thumbnail_url = item.optJSONObject("cover")
-                    ?.optText("url")
-            }
-        }.distinctBy { it.url }
-        if (mangas.isEmpty() && page == 1) {
-            throw IOException("Tidak ada hasil / no results — $name")
-        }
-        return MangasPage(mangas, hasNext)
+    // The API paginates by cursor, the host by page number.
+    // Fetched pages are cached per params (audit HIGH-1): page N
+    // after 1..N-1 costs one request, a repeat costs none, and
+    // only a cold jump walks cursors from the deepest cached
+    // page. Raw slug/title/cover triples are cached, not SManga
+    // instances the host may mutate.
+    private class CachedPage(
+        val items: List<Triple<String, String, String?>>,
+        val nextCursor: String?,
+    )
+
+    private class CachedListing {
+        val pages = mutableListOf<CachedPage>()
+        var fetchedAtMs = 0L
     }
+
+    private val listingMutex = Mutex()
+    private val listingCache =
+        LinkedHashMap<String, CachedListing>()
+
+    private suspend fun listing(page: Int, params: String): MangasPage =
+        listingMutex.withLock {
+            val wanted = page.coerceAtLeast(1)
+            val entry = listingCache.getOrPut(params) { CachedListing() }
+            val pages = entry.pages
+            // Freshness: a page-1 request after the TTL refetches
+            // (Latest must not serve a stale first page forever);
+            // deeper pages keep serving the cached walk so an
+            // in-progress scroll stays consistent.
+            val now = System.currentTimeMillis()
+            if (wanted == 1 && pages.isNotEmpty() &&
+                now - entry.fetchedAtMs > LISTING_TTL_MS
+            ) {
+                pages.clear()
+            }
+            if (pages.isEmpty()) entry.fetchedAtMs = now
+            // Bound memory: keep the 8 most recent listings
+            // (popular/latest plus a few searches).
+            while (listingCache.size > 8) {
+                val eldest = listingCache.keys.firstOrNull { it != params }
+                    ?: break
+                listingCache.remove(eldest)
+            }
+            while (pages.size < wanted) {
+                val cursor = pages.lastOrNull()?.nextCursor
+                if (pages.isNotEmpty() && cursor == null) break
+                val url = "$baseUrl/api/v1/series?limit=24&$params" +
+                    (cursor?.let {
+                        "&cursor=" + URLEncoder.encode(it, "UTF-8")
+                    } ?: "")
+                val json = fetchJson(url)
+                val items = json.optJSONArray("items") ?: JSONArray()
+                val parsed = (0 until items.length()).mapNotNull { i ->
+                    val item = items.optJSONObject(i)
+                        ?: return@mapNotNull null
+                    val slug = item.optText("slug")
+                        ?: return@mapNotNull null
+                    val title = item.optText("title")
+                        ?: return@mapNotNull null
+                    Triple(
+                        slug,
+                        title,
+                        item.optJSONObject("cover")?.optText("url"),
+                    )
+                }.distinctBy { it.first }
+                // A cursor that does not advance would loop
+                // forever on the next page request: treat as end.
+                val next = json.optText("nextCursor")
+                    ?.takeIf { it != cursor }
+                pages += CachedPage(parsed, next)
+            }
+            val cached = pages.getOrNull(wanted - 1)
+                ?: return@withLock MangasPage(emptyList(), false)
+            if (cached.items.isEmpty() && wanted == 1) {
+                throw IOException("Tidak ada hasil / no results — $name")
+            }
+            val mangas = cached.items.map { (slug, title, cover) ->
+                SManga.create().also { manga ->
+                    manga.title = title
+                    manga.url = "/series/$slug"
+                    manga.thumbnail_url = cover
+                }
+            }
+            MangasPage(mangas, cached.nextCursor != null)
+        }
 
     override suspend fun getMangaUpdate(
         manga: SManga,
@@ -248,6 +307,10 @@ abstract class FropiSource : HttpSource() {
 
     override fun getChapterUrl(chapter: SChapter): String =
         baseUrl + chapter.url.substringBefore("#")
+
+    private companion object {
+        const val LISTING_TTL_MS = 5 * 60 * 1000L
+    }
 
     private fun formatNumber(number: Double): String =
         if (number % 1.0 == 0.0) {

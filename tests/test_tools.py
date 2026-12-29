@@ -5427,5 +5427,73 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertGreaterEqual(metas[0]["versionCode"], 7)
 
 
+    def test_audit3_parser_high_fixes_20261229(self):
+        # Audit putaran 3 parser HIGH-1..5 (29 Dec 2026), live
+        # verified same day: fropi popular/latest/search 24,
+        # detail, chapters 50+cursor, reader 21 pages;
+        # comicomoe popular 23, latest 12, search 5, Uzaki-chan
+        # 6 providers (MangaDex 189 en chapters, ch.141 from
+        # several scanlators is real), reader direct/Atsu 15
+        # pages (proxy open 502 from VM egress); comix home
+        # trending 50 + latest 31 and detail via Scrapling +
+        # phone proxy (Cloudflare 403 from VM), chapter URL
+        # /title/<hid>-<slug>/<id>-chapter-<n> from
+        # first/latestChapterUrl, search/chapters/reader stay
+        # WebView-rendered; bbato popular 30 rank, latest/
+        # search 20 cards, detail 20 own-slug chapters, reader
+        # 97 pages; crotpedia latest/popular 16 cards, search
+        # bride-maid, detail 7 chapters, open reader pages,
+        # login page carries banner images and an open reader
+        # contains a .login-register widget.
+        cases = {
+            "fropi": (
+                "lib-multisrc/fropi/src/main/kotlin/eu/kanade/"
+                "tachiyomi/multisrc/fropi/FropiSource.kt",
+                ("listingCache", "LISTING_TTL_MS",
+                 "MangasPage(emptyList(), false)"),
+                1, 3,
+            ),
+            "comicomoe": (
+                "lib-multisrc/comicomoe/src/main/kotlin/eu/kanade/"
+                "tachiyomi/multisrc/comicomoe/ComicomoeSource.kt",
+                ("Semaphore(3)", "Semaphore(4)",
+                 "distinctBy { it.url }", '"/reader/$id"'),
+                40, 3,
+            ),
+            "comix": (
+                "lib-multisrc/comix/src/main/kotlin/eu/kanade/"
+                "tachiyomi/multisrc/comix/ComixSource.kt",
+                ("ownPrefix", "startsWith(own)"),
+                1, 3,
+            ),
+            "bbato": (
+                "lib-multisrc/bbato/src/main/kotlin/eu/kanade/"
+                "tachiyomi/multisrc/bbato/BbatoSource.kt",
+                ("ownSlug", '"/read/$ownSlug/"'),
+                1, 3,
+            ),
+            "crotpedia": (
+                "lib-multisrc/crotpedia/src/main/kotlin/eu/kanade/"
+                "tachiyomi/multisrc/crotpedia/CrotPediaSource.kt",
+                ("finalPath.endsWith", "readerImages",
+                 "form#loginform"),
+                1, 7,
+            ),
+        }
+        for slug, (rel, needles, count, min_code) in cases.items():
+            src = self.read(rel)
+            for needle in needles:
+                self.assertIn(needle, src, f"{slug}: {needle}")
+            metas = [m for m in find_extensions()
+                     if m["slug"] == slug]
+            self.assertEqual(len(metas), count, slug)
+            for meta in metas:
+                self.assertGreaterEqual(
+                    meta["versionCode"], min_code, slug)
+        # The unbounded fan-out / null-id chapter URL is gone.
+        comico = self.read(cases["comicomoe"][0])
+        self.assertNotIn('"/reader/${optText("id")}"', comico)
+
+
 if __name__ == "__main__":
     unittest.main()

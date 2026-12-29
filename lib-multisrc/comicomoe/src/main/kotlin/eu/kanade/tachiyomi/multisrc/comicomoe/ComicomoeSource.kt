@@ -20,6 +20,8 @@ import eu.kanade.tachiyomi.source.online.HttpSource
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import okhttp3.Headers
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
@@ -68,6 +70,13 @@ import java.util.TimeZone
  * CI recheck after parallel settings cleanup. No desktop
  * UA override: app/WebView mobile UA stays so any Cloudflare
  * clearance cookie remains valid. versionId = 2, host-locked.
+ *
+ * Audit putaran 3 HIGH-2 (29 Dec 2026): chapter fan-out is
+ * bounded (3 providers, 4 chapter pages at a time), chapters
+ * without an id are dropped instead of sharing "/reader/null",
+ * and duplicates are removed by url and by (number, scanlator);
+ * the same number from another scanlator stays (verified live:
+ * Uzaki-chan ch.141 from several groups is real).
  */
 open class ComicomoeSource(
     private val sourceLang: String = "en",
@@ -215,6 +224,8 @@ open class ComicomoeSource(
             val providers = fetchJsonArray(
                 "$baseUrl/api/manga/$mangaId/sources",
             )
+            val providerGate = Semaphore(3)
+            val pageGate = Semaphore(4)
             (0 until providers.length()).mapNotNull { index ->
                 providers.optJSONObject(index)
                     ?.takeIf { it.optInt("readableChapterCount", 0) > 0 }
@@ -224,11 +235,21 @@ open class ComicomoeSource(
                     if (sourceId == null) {
                         emptyList()
                     } else {
-                        providerChapters(mangaId, sourceId)
-                            .map { it.toSChapter(providerName) }
+                        providerGate.withPermit {
+                            providerChapters(mangaId, sourceId, pageGate)
+                                .mapNotNull { it.toSChapter(providerName) }
+                        }
                     }
                 }
             }.awaitAll().flatten()
+                .distinctBy { it.url }
+                .distinctBy {
+                    if (it.chapter_number >= 0f) {
+                        "${it.chapter_number}|${it.scanlator}|${it.name}"
+                    } else {
+                        it.url
+                    }
+                }
                 .sortedByDescending {
                     it.chapter_number.takeUnless { n -> n.isNaN() }
                         ?: Float.NEGATIVE_INFINITY
@@ -238,6 +259,7 @@ open class ComicomoeSource(
     private suspend fun providerChapters(
         mangaId: String,
         provider: String,
+        pageGate: Semaphore,
     ): List<JSONObject> = coroutineScope {
         fun url(offset: Int) = "$baseUrl/api/manga/$mangaId/chapters" +
             "?source=$provider&language=$siteLanguage" +
@@ -247,8 +269,10 @@ open class ComicomoeSource(
         val rest = (CHAPTER_PAGE_SIZE until total step CHAPTER_PAGE_SIZE)
             .map { offset ->
                 async {
-                    fetchJson(url(offset)).optJSONArray("items")
-                        ?.toObjectList().orEmpty()
+                    pageGate.withPermit {
+                        fetchJson(url(offset)).optJSONArray("items")
+                            ?.toObjectList().orEmpty()
+                    }
                 }
             }
         first.optJSONArray("items")?.toObjectList().orEmpty() +
@@ -258,9 +282,12 @@ open class ComicomoeSource(
     private fun JSONArray.toObjectList(): List<JSONObject> =
         (0 until length()).mapNotNull { optJSONObject(it) }
 
-    private fun JSONObject.toSChapter(provider: String?): SChapter =
-        SChapter.create().also { chapter ->
-            chapter.url = "/reader/${optText("id")}"
+    private fun JSONObject.toSChapter(provider: String?): SChapter? {
+        // No id means no reader URL; never emit "/reader/null"
+        // (audit HIGH-2: every such chapter would collide).
+        val id = optText("id")?.takeIf { it.isNotBlank() } ?: return null
+        return SChapter.create().also { chapter ->
+            chapter.url = "/reader/$id"
             chapter.name = buildString {
                 optText("volume")?.let { append("Vol. ", it, " ") }
                 optText("number")?.let { append("Ch. ", it) }
@@ -276,6 +303,7 @@ open class ComicomoeSource(
             ).distinct().joinToString().ifEmpty { null }
             chapter.date_upload = parseIsoDate(optText("publishedAt"))
         }
+    }
 
     override suspend fun getPageList(chapter: SChapter): List<Page> {
         val chapterId = chapter.url.substringAfterLast('/')

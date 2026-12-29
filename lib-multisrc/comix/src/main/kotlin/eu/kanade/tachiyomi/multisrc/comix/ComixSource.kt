@@ -48,6 +48,13 @@ import kotlin.coroutines.resume
  * 31), title 200 (detail + first/latest chapter urls),
  * cover 200. WebView DOM extraction is not phone-proven yet.
  * versionId = 2, host-locked, own icon.
+ *
+ * Audit putaran 3 HIGH-3 (29 Dec 2026): chapter links are
+ * filtered to this title's own prefix
+ * (/title/<hid>-<slug>/<id>-chapter-<n>, verified live from
+ * firstChapterUrl/latestChapterUrl) in both the DOM script
+ * and Kotlin, so recommendation/latest blocks of other
+ * titles cannot leak into the chapter list.
  */
 abstract class ComixSource : HttpSource() {
     init { HostLock.verify() }
@@ -187,11 +194,14 @@ abstract class ComixSource : HttpSource() {
                         "kembali / open this title in WebView " +
                         "once, then retry: $pageUrl",
                 )
-            JSONArray(json).let { array ->
+            val ownPrefix = manga.url.trimEnd('/') + "/"
+            val chapters = JSONArray(json).let { array ->
                 (0 until array.length()).mapNotNull { i ->
                     val item = array.optJSONObject(i)
                         ?: return@mapNotNull null
                     val url = item.optText("url")
+                        ?.removePrefix(baseUrl)
+                        ?.takeIf { it.startsWith(ownPrefix) }
                         ?: return@mapNotNull null
                     val number = CHAPTER_NUMBER_REGEX.find(url)
                         ?.groupValues?.get(1)?.toFloatOrNull()
@@ -208,6 +218,15 @@ abstract class ComixSource : HttpSource() {
                 }
             }.distinctBy { it.url }
                 .sortedByDescending { it.chapter_number }
+            if (chapters.isEmpty()) {
+                throw IOException(
+                    "Bab tidak ditemukan / no chapters found — " +
+                        "buka judul ini di WebView sekali, lalu " +
+                        "kembali / open this title in WebView " +
+                        "once, then retry: $pageUrl",
+                )
+            }
+            chapters
         } else {
             chapters
         }
@@ -363,9 +382,13 @@ abstract class ComixSource : HttpSource() {
             (() => {
               const out = [];
               const seen = new Set();
+              const own = location.pathname.replace(/\/$/, '') + '/';
               for (const a of document.querySelectorAll('a[href*="-chapter-"]')) {
-                const href = a.getAttribute('href');
-                if (!href || seen.has(href)) continue;
+                const raw = a.getAttribute('href');
+                if (!raw) continue;
+                const href = raw.replace(location.origin, '');
+                if (seen.has(href)) continue;
+                if (!href.startsWith(own)) continue;
                 seen.add(href);
                 out.push({url: href,
                   name: (a.textContent || '').trim().replace(/\s+/g, ' ')});

@@ -44,6 +44,12 @@ import java.net.URLEncoder
  * (196 pages). A Cloudflare challenge is not automated: the
  * error says to open the site in WebView once and retry.
  * versionId = 2, host-locked, own icon.
+ *
+ * Audit putaran 3 HIGH-4 (29 Dec 2026): chapter links are
+ * filtered to this title's own slug (/read/<slug>/chapter-N)
+ * so latest/recommendation widgets of other titles cannot
+ * leak into the chapter list. Verified live: detail page
+ * chapter links all carry the own slug today.
  */
 abstract class BbatoSource : HttpSource() {
     init { HostLock.verify() }
@@ -175,8 +181,12 @@ abstract class BbatoSource : HttpSource() {
             manga
         }
         val chapterList = if (fetchChapters) {
+            val ownSlug = manga.url.removePrefix("/manga/").trim('/')
             doc.select("a[href*=/read/]").mapNotNull { link ->
                 val url = normalizeUrl(link.attr("href"))
+                if (!url.startsWith("/read/$ownSlug/")) {
+                    return@mapNotNull null
+                }
                 if (!CHAPTER_REGEX.matches(url)) return@mapNotNull null
                 val name = link.selectFirst(".mt-chap-item-name")
                     ?.text()?.trim()?.takeIf { it.isNotBlank() }
