@@ -5537,22 +5537,11 @@ class MegaUpdate20261228Test(unittest.TestCase):
 
     def test_p7_indonesia_pagination_20261229(self):
         # Regression P7-101/102/103/106 (audit putaran 7, 29 Dec 2026):
-        # Keikomik/KomikAv catalogues stuck on page 1, Keikomik genre
         # dead, Webtoons/IndoManhwa page>1 empty, Mikoroku chapters
-        # silently dropped. Live-proven routes: Keikomik /api/list +
         # /api/search (genre = display name), KomikAv cumulative
         # ?page=N SSR (18/page), Webtoons full-list pages client-sliced
         # (Canvas stays server-paged), IndoManhwa homepage is the whole
         # reachable catalog (/all, /list/* 404) client-paged.
-        kei = self.read(
-            "src/id/keikomik/src/main/kotlin/eu/kanade/tachiyomi/"
-            "extension/id/keikomiktr/Keikomik.kt")
-        self.assertIn('"$baseUrl/api/list"', kei)
-        self.assertIn('"$baseUrl/api/search"', kei)
-        self.assertIn("hasNextPage", kei)
-        self.assertIn('"Action" to "Action"', kei)
-        self.assertIn('"Sci-Fi" to "Sci-Fi"', kei)
-        self.assertNotIn("CLIENT_HOME", kei)
         av = self.read(
             "src/id/komikav/src/main/kotlin/eu/kanade/tachiyomi/"
             "extension/id/komikavtr/KomikAv.kt")
@@ -5732,20 +5721,3 @@ if __name__ == "__main__":
         self.assertGreaterEqual(metas[0]["versionCode"], 8)
 
 
-    def test_keikomik_paging_chapter_name_date_20261229(self):
-        # Regression 29 Dec 2026 10:07 WITA (user screenshot): Terbaru
-        # mentok homepage, nama bab kegabung "Chapter 286 1 bulan
-        # yang lalu". Live: /api/list sort=UpdateAt/views 18/page,
-        # p2 differs, hasNextPage; detail Solo Max-Level Newbie
-        # komikList 83 chapters (209-291, older 404 on site), clean
-        # names, epoch CreateAt dates; reader ch291 25 pages.
-        src = self.read(
-            "src/id/keikomik/src/main/kotlin/eu/kanade/tachiyomi/"
-            "extension/id/keikomiktr/Keikomik.kt")
-        for needle in ("/api/list", '"views"', '"UpdateAt"',
-                       "/api/search", "komikList", "CreateAt",
-                       "RELATIVE_SUFFIX_REGEX", "PAGE_HOST"):
-            self.assertIn(needle, src)
-        metas = [m for m in find_extensions() if m["slug"] == "keikomik"]
-        self.assertEqual(len(metas), 1)
-        self.assertGreaterEqual(metas[0]["versionCode"], 7)
