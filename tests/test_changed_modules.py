@@ -66,6 +66,22 @@ class PlanTest(unittest.TestCase):
             self.assertTrue(p["full"], path)
             self.assertEqual(len(p["modules"]), 4, path)
 
+    def test_disabled_language_never_planned(self):
+        # 29 Dec 2026: other-language code stays, disabled from
+        # catalog -- changing it builds nothing, counts nothing,
+        # and is not "removed" (no publish triggered by it).
+        make_module(self.root, "es", "alpha", ["hostlock", "sharedlib"])
+        p = plan(["src/es/alpha/src/main/kotlin/Alpha.kt"], self.root)
+        self.assertEqual(p["modules"], [])
+        self.assertEqual(p["removed"], [])
+        self.assertEqual(p["total"], 4)
+        p = plan(["lib-multisrc/sharedlib/src/main/kotlin/Shared.kt"],
+                 self.root)
+        self.assertEqual(p["modules"], [":src:all:alpha", ":src:en:alpha"])
+        p = plan(["build.gradle.kts"], self.root)
+        self.assertTrue(p["full"])
+        self.assertEqual(len(p["modules"]), 4)
+
     def test_no_relevant_change_builds_nothing(self):
         p = plan(["README.md", "tests/test_tools.py"], self.root)
         self.assertFalse(p["full"])

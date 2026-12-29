@@ -171,6 +171,27 @@ class GenerateTest(unittest.TestCase):
                 build(apk_dir, out, "zz-not-hex", root=root)
 
 
+class CatalogLangsTest(unittest.TestCase):
+    def test_disabled_language_not_in_catalog(self):
+        # 29 Dec 2026: es code kept in repo, disabled from catalog;
+        # build needs no APK for it and drops its stale APK.
+        with tempfile.TemporaryDirectory() as root:
+            module(root, "en", "alpha", ["hostlock"])
+            module(root, "es", "beta", ["hostlock"])
+            apk_dir, out = os.path.join(root, "apks"), os.path.join(root, "out")
+            os.makedirs(apk_dir)
+            for name in ("tachiyomi-en.alpha-v1.6.1.apk",
+                         "tachiyomi-es.beta-v1.6.1.apk"):
+                with zipfile.ZipFile(os.path.join(apk_dir, name), "w") as z:
+                    z.writestr("AndroidManifest.xml", b"\x03\x00")
+                    z.writestr("classes.dex", b"dex")
+            self.assertEqual(build(apk_dir, out, "ab" * 32, root=root), 1)
+            legacy = json.load(open(os.path.join(out, "index.min.json")))
+            self.assertEqual([e["lang"] for e in legacy], ["en"])
+            self.assertEqual(os.listdir(os.path.join(out, "apk")),
+                             ["tachiyomi-en.alpha-v1.6.1.apk"])
+
+
 class MiscTest(unittest.TestCase):
     def test_health_probe_url_host_exact(self):
         self.assertEqual(probe_url("https://mangadex.org"),

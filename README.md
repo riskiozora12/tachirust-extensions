@@ -1,7 +1,7 @@
 # TachiRust Extensions
 
-Extension repository for **TachiRust**, focused on **English (`en`) and Indonesian (`id`) sources only**.
-Repositori extension untuk **TachiRust**, fokus **sumber English (`en`) dan Indonesia (`id`) saja**.
+Extension repository for **TachiRust**, catalog focused on **All (`all`), English (`en`) and Indonesian (`id`) sources only**.
+Repositori extension untuk **TachiRust**, katalog fokus **sumber All (`all`), English (`en`) dan Indonesia (`id`) saja**.
 
 ## Add this store / Tambahkan store ini
 
@@ -28,8 +28,10 @@ https://raw.githubusercontent.com/riskiozora12/tachirust-extensions/repo/index.m
 - **Fast updates / Cepat terupdate**: latest feed cached only 30 seconds, details
   and chapter lists fetched in parallel, long chapter lists paged concurrently,
   browsing cached briefly so the API is not hammered, optional data-saver images.
-- **English + Indonesian only**: enforced by validation, so every source here is
-  maintained for these two languages instead of rotting in a huge catalog.
+- **All + English + Indonesian catalog only** (29 Dec 2026): other-language
+  code is kept in this repo and still validated, but disabled from the
+  published catalog (single catalog, not split), so publish/verify only
+  covers the catalog languages.
 
 ## Sources / Sumber
 
@@ -81,6 +83,7 @@ system installer. Extension adalah APK terpasang di sistem, tidak dibenamkan di 
 ## How this repo is organised / Struktur
 
 ```
+src/all/<source>/    All-language extension modules
 src/en/<source>/     English extension modules
 src/id/<source>/     Indonesian extension modules
 lib-multisrc/        Shared source implementations (one codebase, en + id)
@@ -521,9 +524,9 @@ its respective owners; takedown requests via GitHub issues.
 | Zazamanga | English | MIXED | https://www.zazamanga.com |
 | ZipComic | English | SAFE | https://www.zipcomic.com |
 
-## All languages (28 Dec 2026)
+## All languages (28 Dec 2026, disabled from catalog 29 Dec 2026)
 
-2298 more sources in 150 languages added at owner order (semua bahasa; paid sources kept) from the Keiyoushi catalog, on the shared generic multi-theme engine, each own APK + site icon, host-locked to TachiRust. Counts: es 223, ja 221, pt-BR 176, tr 132, all 131, fr 128, zh 125, vi 112, ar 92, th 86, ko 75, ru 73, it 53, de 49, id 37, pt 25, uk 25, pl 21, hu 17, cs 17, zh-Hant 17, hi 14, nl 13, bg 13, zh-Hans 13, ca 12, es-419 12, da 11, el 11, fi 10, he 10, ro 10, other 9, jv 8, ceb 8, bn 8, fil 8, ms 8, sr 8, sv 8, la 8, eo 7, fa 7, no 7, ta 7, mn 7, sk 7, et 6, lt 6, my 6, ga 5, eu 5, hr 5, sq 5, sl 5, tl 5, is 5, ml 5, ne 5, be 5, ka 5, te 5, ur 4, kn 4, af 4, gu 4, mr 4, az 3, cv 3, kk 3, uz 3, km 3, zu 3, gl 3, lv 3, si 3, am 2, gn 2, hy 2, ig 2, lb 2, lo 2, mg 2, mi 2, mk 2, mt 2, ny 2, sd 2, sm 2, sn 2, sw 2, yo 2, zh-tw 2, mo 2, sh 2, ss 2, co 1, br 1, vec 1, lmo 1, zh-TW 1, ko-KR 1, es-MX 1, zh-CN 1, es-AR 1, zh-HK 1, as 1, bho 1, bo 1, cnr 1, cy 1, doi 1, dv 1, ee 1, haw 1, hmn 1, ilo 1, kok 1, lg 1, ln 1, lus 1, mai 1, mni 1, mww 1, nso 1, or 1, pa 1, qu 1, ro-MD 1, rw 1, sa 1, ts 1, xh 1, yi 1, tk 1, to 1, ti 1, tg 1, so 1, st 1, rm 1, ps 1, ky 1, ku 1, ha 1, ht 1, fo 1, bs 1, ab 1, none 1.
+Code for these languages is retained in the repo; only all/en/id are published. Originally 2298 more sources in 150 languages added at owner order (semua bahasa; paid sources kept) from the Keiyoushi catalog, on the shared generic multi-theme engine, each own APK + site icon, host-locked to TachiRust. Counts: es 223, ja 221, pt-BR 176, tr 132, all 131, fr 128, zh 125, vi 112, ar 92, th 86, ko 75, ru 73, it 53, de 49, id 37, pt 25, uk 25, pl 21, hu 17, cs 17, zh-Hant 17, hi 14, nl 13, bg 13, zh-Hans 13, ca 12, es-419 12, da 11, el 11, fi 10, he 10, ro 10, other 9, jv 8, ceb 8, bn 8, fil 8, ms 8, sr 8, sv 8, la 8, eo 7, fa 7, no 7, ta 7, mn 7, sk 7, et 6, lt 6, my 6, ga 5, eu 5, hr 5, sq 5, sl 5, tl 5, is 5, ml 5, ne 5, be 5, ka 5, te 5, ur 4, kn 4, af 4, gu 4, mr 4, az 3, cv 3, kk 3, uz 3, km 3, zu 3, gl 3, lv 3, si 3, am 2, gn 2, hy 2, ig 2, lb 2, lo 2, mg 2, mi 2, mk 2, mt 2, ny 2, sd 2, sm 2, sn 2, sw 2, yo 2, zh-tw 2, mo 2, sh 2, ss 2, co 1, br 1, vec 1, lmo 1, zh-TW 1, ko-KR 1, es-MX 1, zh-CN 1, es-AR 1, zh-HK 1, as 1, bho 1, bo 1, cnr 1, cy 1, doi 1, dv 1, ee 1, haw 1, hmn 1, ilo 1, kok 1, lg 1, ln 1, lus 1, mai 1, mni 1, mww 1, nso 1, or 1, pa 1, qu 1, ro-MD 1, rw 1, sa 1, ts 1, xh 1, yi 1, tk 1, to 1, ti 1, tg 1, so 1, st 1, rm 1, ps 1, ky 1, ku 1, ha 1, ht 1, fo 1, bs 1, ab 1, none 1.
 
 | Source | Language | Content | Site |
 |---|---|---|---|

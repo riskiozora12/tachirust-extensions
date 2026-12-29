@@ -27,6 +27,7 @@ Prints JSON: {"full": bool, "reason": str, "modules": [":src:en:x", ...],
 import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from tools.common import ROOT, find_extensions
+from tools.generate_index import CATALOG_LANGS
 
 FULL_PATHS = {"build.gradle.kts", "gradle.properties",
               "tools/common.py", "tools/build_chunks.sh"}
@@ -37,7 +38,8 @@ FULL_PREFIXES = ("gradle/",)
 INDEX_PATHS = {"tools/generate_index.py", "tools/validate.py",
                "tools/changed_modules.py", "tools/health_check.py",
                "tools/new_source.py", "tools/verify_apks.py",
-               "tools/check_bumps.py", "tools/mass_bump_dependents.py", "settings.gradle.kts",
+               "tools/check_bumps.py", "tools/mass_bump_dependents.py",
+               "tools/bump_unbumped.py", "settings.gradle.kts",
                ".github/workflows/publish.yml"}
 # Audit AE (C3-06/A6-02/G-NEW-002): validator accepts spaced declarations
 # and hyphen/underscore lib names; the planner must read the same forms,
@@ -53,9 +55,16 @@ def _lib_key(name):
 
 
 def module_deps(root=ROOT):
-    """Map lib name -> set of module projects depending on it, plus all modules."""
+    """Map lib name -> catalog module projects depending on it.
+
+    Only CATALOG_LANGS modules are planned/built; other-language
+    code stays in the repo, disabled from the catalog
+    (29 Dec 2026), so it is never rebuilt or bumped.
+    """
     dependents, modules = {}, {}
     for m in find_extensions(root):
+        if m["lang"] not in CATALOG_LANGS:
+            continue
         project = f":src:{m['lang']}:{m['slug']}"
         modules[(m["lang"], m["slug"])] = project
         gradle = os.path.join(m["_dir"], "build.gradle.kts")
@@ -121,6 +130,8 @@ def plan(changed_files, root=ROOT):
             continue
         parts = path.split("/")
         if len(parts) >= 3 and parts[0] == "src":
+            if parts[1] not in CATALOG_LANGS:
+                continue  # disabled language: code kept, never published
             key = (parts[1], parts[2])
             if key in modules:
                 build.add(modules[key])

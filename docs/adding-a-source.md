@@ -3,7 +3,8 @@
 A source module is one installable extension APK:
 
 ```
-src/<lang>/<slug>/  (all languages)
+src/<lang>/<slug>/  (catalog lang: all, en or id; other-language
+                      code is retained but disabled from catalog)
   extension.json        name, pkg, lang, versionCode, libVersion, contentWarning, sources[]
   build.gradle.kts      reads extension.json; signing from env or keystore.properties
   icon.png              256x256 catalog icon

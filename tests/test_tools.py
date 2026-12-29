@@ -1,7 +1,7 @@
 import json, os, sys, tempfile, unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from tools.common import apk_name, find_extensions, source_id
-from tools.generate_index import build
+from tools.generate_index import CATALOG_LANGS, build
 from tools.validate import validate
 
 class ToolsTest(unittest.TestCase):
@@ -48,10 +48,18 @@ class ToolsTest(unittest.TestCase):
             self.assertIn("-keep class kotlinx.**", rules)
 
     def test_only_en_and_id(self):
-        # 28 Dec 2026 owner order: semua bahasa juga (all languages).
+        # 29 Dec 2026 owner order: jangan hapus kode, nonaktifkan
+        # bahasa lain dari katalog, sisakan all/en/id, katalog
+        # tetap satu. Code keeps every language; catalog does not.
         langs = {m["lang"] for m in find_extensions()}
         self.assertTrue({"en", "id", "es", "ja", "pt-BR", "all"} <= langs)
         self.assertGreater(len(langs), 70)
+        self.assertEqual(CATALOG_LANGS, {"all", "en", "id"})
+        catalog = [m for m in find_extensions()
+                   if m["lang"] in CATALOG_LANGS]
+        self.assertEqual({m["lang"] for m in catalog}, CATALOG_LANGS)
+        self.assertGreater(len(catalog), 500)
+        self.assertLess(len(catalog), len(find_extensions()))
 
     def test_generate_index(self):
         with tempfile.TemporaryDirectory() as td:
@@ -62,11 +70,13 @@ class ToolsTest(unittest.TestCase):
                 with zipfile.ZipFile(os.path.join(apk_dir, apk_name(m)), "w") as z:
                     z.writestr("AndroidManifest.xml", b"\x03\x00")
                     z.writestr("classes.dex", b"dex")
-            self.assertEqual(build(apk_dir, out, "ab" * 32), len(find_extensions()))
+            catalog = [m for m in find_extensions()
+                       if m["lang"] in CATALOG_LANGS]
+            self.assertEqual(build(apk_dir, out, "ab" * 32), len(catalog))
             store = json.load(open(os.path.join(out, "index.json")))
-            self.assertEqual(len(store["extensionList"]["extensions"]), len(find_extensions()))
+            self.assertEqual(len(store["extensionList"]["extensions"]), len(catalog))
             legacy = json.load(open(os.path.join(out, "index.min.json")))
-            self.assertTrue({"en", "id", "es", "ja"} <= {e["lang"] for e in legacy})
+            self.assertEqual({e["lang"] for e in legacy}, CATALOG_LANGS)
             self.assertTrue(os.path.isfile(os.path.join(out, "repo.json")))
 
     def test_audit_fixes_165(self):

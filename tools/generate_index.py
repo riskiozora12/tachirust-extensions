@@ -3,12 +3,20 @@
 
 Outputs modern index.json plus legacy index.min.json + repo.json so both
 new and old clients can add this store.
+
+Owner order 29 Dec 2026: jangan hapus kode -- other-language modules
+stay in the repo (still validated), but are DISABLED from the catalog.
+Only all/en/id are published, in the same single catalog (not split).
 """
 import argparse, html, json, os, re, shutil, sys, zipfile
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from tools.common import ROOT, apk_name, find_extensions, source_id
 
 BASE = "https://raw.githubusercontent.com/riskiozora12/tachirust-extensions/repo"
+
+# Catalog languages (29 Dec 2026). Code for other languages is kept
+# in src/ and still validated; it is simply not published.
+CATALOG_LANGS = {"all", "en", "id"}
 
 def _verify_apk(path):
     """Fail closed on a corrupt/reused APK (audit A6-03): a real APK is a
@@ -26,7 +34,8 @@ def _verify_apk(path):
 def build(apk_dir, out_dir, fingerprint, root=None):
     if not re.fullmatch(r"[0-9a-fA-F]{64}", fingerprint or ""):
         raise SystemExit("fingerprint must be 64 hex chars (SHA-256)")
-    exts = find_extensions(root or ROOT)
+    exts = [m for m in find_extensions(root or ROOT)
+            if m["lang"] in CATALOG_LANGS]
     os.makedirs(os.path.join(out_dir, "apk"), exist_ok=True)
     os.makedirs(os.path.join(out_dir, "icon"), exist_ok=True)
     modern, legacy = [], []

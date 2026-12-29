@@ -1,10 +1,11 @@
 # Contributing
 
-All languages are accepted (owner order 28 Dec 2026: semua bahasa juga).
+Catalog languages are `all`, `en`, `id` only (owner order 29 Dec 2026:
+other-language code is kept in the repo, disabled from the catalog).
 One source per extension APK, each with its own site-logo icon.
 
 1. Scaffold: `python3 tools/new_source.py en mysite --name "My Site" --base-url https://example.com`
-   (any allowed language code).
+   (lang must be all, en or id).
 2. Copy `build.gradle.kts`, `src/main/AndroidManifest.xml` and `icon.png` from
    `src/en/mangadex`, adjust package/class names.
 3. Implement the source against extensions-lib **1.6** (suspend API). Prefer an

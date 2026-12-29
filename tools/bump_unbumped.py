@@ -10,12 +10,15 @@ Usage: bump_unbumped.py <prev-catalog-index.json>
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from tools.common import find_extensions
+from tools.generate_index import CATALOG_LANGS
 
 def main():
     prev = {e["packageName"]: e["versionCode"]
             for e in json.load(open(sys.argv[1]))["extensionList"]["extensions"]}
     bumped = 0
     for m in find_extensions():
+        if m["lang"] not in CATALOG_LANGS:
+            continue  # disabled from catalog: never bump
         old = prev.get(m["pkg"])
         if old is not None and m["versionCode"] <= old:
             meta = {k: v for k, v in m.items() if not k.startswith("_")}
