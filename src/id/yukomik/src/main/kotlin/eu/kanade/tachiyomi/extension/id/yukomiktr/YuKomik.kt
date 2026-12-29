@@ -17,7 +17,9 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import java.io.IOException
+import java.text.SimpleDateFormat
 import java.util.Locale
+import java.util.TimeZone
 
 /**
  * YuKomik (https://v1.yukomik.com): Indonesian custom Qwik SSR site,
@@ -33,9 +35,12 @@ import java.util.Locale
  *    (user screenshot 27 Dec 2026 night).
  *  - Popular pagination is cumulative SSR: ?page=N returns the first
  *    18*N cards, so page N is sliced out of the cumulative list.
- *  - Detail: GET /{type}/{slug}/ — h1, a[href^=/tax/genre/] genre chips,
- *    "Author" info row, chapter anchors a[href$=/chapter-{n}/] labelled
- *    "Chapter {n}" + relative date ("1 mgg lalu")
+ *  - Detail: GET /{type}/{slug}/ — h1, a[href^=/tax/genre/] genre chips
+ *    (junk chips "18+ 18+" and "Genre List" dropped), "Author" info row.
+ *    Chapter anchors only carry chapter 1 + the latest 15, so the full
+ *    list comes from the JSON-LD hasPart entries (url + datePublished,
+ *    verified 29 Dec 2026: Academy's Genius Swordmaster 168 chapters,
+ *    anchors alone showed 16 = "152 bab hilang" on the phone).
  *  - Reader: GET /{type}/{slug}/chapter-{n}/ — #readerarea img.imgku
  * Cover/page images are signed imgkomik.xyz URLs served in the HTML.
  * versionId = 2. Own extension + site icon
@@ -196,7 +201,8 @@ class YuKomik : HttpSource() {
                 created.genre = a.parents().take(3)
                     .firstNotNullOfOrNull { parent ->
                         parent.select("a[href^=/tax/genre/]")
-                            .joinToString { it.text().trim() }
+                            .mapNotNull { cleanGenre(it.attr("href"), it.text()) }
+                            .joinToString()
                             .ifBlank { null }
                     }
             }
@@ -236,8 +242,7 @@ class YuKomik : HttpSource() {
                     .filter { it.length > 80 }
                     .maxByOrNull { it.length }
                 created.genre = doc.select("a[href^=/tax/genre/]")
-                    .map { it.text().trim() }
-                    .filter { it.isNotBlank() && it != "18+" }
+                    .mapNotNull { cleanGenre(it.attr("href"), it.text()) }
                     .distinct().joinToString().ifBlank { null }
                 created.status = parseStatus(bodyText)
             }
@@ -245,8 +250,29 @@ class YuKomik : HttpSource() {
             manga
         }
         val chapterList = if (fetchChapters) {
-            doc.select("a[href*=/chapter-]").mapNotNull { a ->
+            // Anchors only render chapter 1 + the latest 15; the full
+            // list lives in the JSON-LD hasPart entries. Merge both,
+            // own-slug only, newest first.
+            val fromJsonLd = doc.select("script[type=application/ld+json]")
+                .flatMap { script ->
+                    Regex(
+                        Regex.escape(manga.url) +
+                            "chapter-([0-9]+(?:\\.[0-9]+)?)/\"\\s*,\\s*\"datePublished\"\\s*:\\s*\"([^\"]+)\"",
+                    ).findAll(script.data()).mapNotNull { match ->
+                        val number = match.groupValues[1].toFloatOrNull()
+                            ?: return@mapNotNull null
+                        SChapter.create().also { created ->
+                            created.url = manga.url +
+                                "chapter-${match.groupValues[1]}/"
+                            created.name = "Chapter ${trimNumber(number)}"
+                            created.chapter_number = number
+                            created.date_upload = parseIsoDate(match.groupValues[2])
+                        }
+                    }.toList()
+                }
+            val fromAnchors = doc.select("a[href*=/chapter-]").mapNotNull { a ->
                 val href = a.attr("href")
+                if (!href.startsWith(manga.url + "chapter-")) return@mapNotNull null
                 val number = Regex("chapter-([0-9]+(?:\\.[0-9]+)?)")
                     .find(href)?.groupValues?.get(1)?.toFloatOrNull()
                 if (href.isBlank() || number == null) return@mapNotNull null
@@ -256,7 +282,10 @@ class YuKomik : HttpSource() {
                     created.chapter_number = number
                     created.date_upload = parseRelativeDate(a.text())
                 }
-            }.distinctBy { it.url }
+            }
+            (fromJsonLd + fromAnchors)
+                .distinctBy { it.url }
+                .sortedByDescending { it.chapter_number }
         } else {
             chapters
         }
@@ -264,6 +293,32 @@ class YuKomik : HttpSource() {
             throw IOException("Tidak ada chapter ditemukan / no chapters — ${manga.url}")
         }
         return SMangaUpdate(details, chapterList)
+    }
+
+    /** Drops junk chips: "Genre List" (/tax/genre/) and "18+ 18+". */
+    private fun cleanGenre(href: String, text: String): String? {
+        val name = text.trim().replace(Regex("\\s+"), " ")
+        if (name.isBlank() || href.trimEnd('/') == "/tax/genre") return null
+        if (name == "Genre List") return null
+        if (Regex("^(18\\+\\s*)+$").matches(name)) return null
+        return name
+    }
+
+    /** JSON-LD datePublished, e.g. "2026-12-22T19:00:07.450Z". */
+    private fun parseIsoDate(text: String): Long {
+        for (pattern in listOf(
+            "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+            "yyyy-MM-dd'T'HH:mm:ss'Z'",
+        )) {
+            try {
+                val format = SimpleDateFormat(pattern, Locale.US)
+                format.timeZone = TimeZone.getTimeZone("UTC")
+                return format.parse(text)?.time ?: 0L
+            } catch (e: Exception) {
+                // try the next pattern
+            }
+        }
+        return 0L
     }
 
     private fun trimNumber(value: Float): String =

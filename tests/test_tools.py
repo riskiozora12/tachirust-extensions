@@ -324,6 +324,22 @@ class ToolsTest(unittest.TestCase):
         meta = [m for m in find_extensions() if m["slug"] == "yukomik"][0]
         self.assertGreaterEqual(meta["versionCode"], 5)
 
+    def test_yukomik_chapters_jsonld_genre_junk_20261229(self):
+        # User screenshot 29 Dec 2026: Academy's Genius Swordmaster
+        # showed 16 chapters / "152 bab hilang" and genre chips
+        # "18+18+" + "Genre List". Detail anchors only render
+        # chapter 1 + latest 15; full list is JSON-LD hasPart
+        # (168 chapters live-verified). Junk genre chips dropped.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "src/id/yukomik/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/yukomiktr/YuKomik.kt")).read()
+        self.assertIn("application/ld+json", src)
+        self.assertIn("datePublished", src)
+        self.assertIn("cleanGenre", src)
+        self.assertIn('"Genre List"', src)
+        meta = [m for m in find_extensions() if m["slug"] == "yukomik"][0]
+        self.assertGreaterEqual(meta["versionCode"], 10)
+
     def test_mgkomik_search_archive_20261227(self):
         # Regression 27 Dec 2026 night (user screenshot): MG Komik
         # Terbaru 404'd on /manga/?status=&type=&order=update&page=1
