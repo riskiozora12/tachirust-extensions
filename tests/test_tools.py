@@ -2782,7 +2782,9 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertNotIn('addQueryParameter("m_orderby"', src)
         metas = [m for m in find_extensions()
                  if m["slug"] == "mangadex"]
-        self.assertEqual(len(metas), 2)
+        # en/id + all (All added 29 Dec 2026 at owner order;
+        # "all" sends no language filter, see apiLang above).
+        self.assertEqual(len(metas), 3)
         for meta in metas:
             gradle = self.read(
                 f"src/{meta['lang']}/{meta['slug']}/build.gradle.kts")
