@@ -1396,14 +1396,12 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
     def test_enam_sumber_indo_20261228(self):
-        # Owner order 28 Dec 2026: add IndoManhwa, Indokomik,
         # with data-start chapter offsets + sequential
         # /img/img{id}_{page}.webp pages; doujinmanhwa JSON API
         # /api/public-comics + /api/public-comic?slug=;
         # komikdoujin .komik-card /series/ + /chapter/;
         # webkomikdewasa MangaThemesia .bsx + ts_reader (generic).
         want = {
-            "indomanhwa": "https://indomanhwa.com",
             "indokomik": "https://indokomik.com",
             "webkomikdewasa": "https://webkomikdewasa.top",
             "komikdoujin": "https://komikdoujin.com",
@@ -5537,10 +5535,8 @@ class MegaUpdate20261228Test(unittest.TestCase):
 
     def test_p7_indonesia_pagination_20261229(self):
         # Regression P7-101/102/103/106 (audit putaran 7, 29 Dec 2026):
-        # dead, Webtoons/IndoManhwa page>1 empty, Mikoroku chapters
         # /api/search (genre = display name), KomikAv cumulative
         # ?page=N SSR (18/page), Webtoons full-list pages client-sliced
-        # (Canvas stays server-paged), IndoManhwa homepage is the whole
         # reachable catalog (/all, /list/* 404) client-paged.
         av = self.read(
             "src/id/komikav/src/main/kotlin/eu/kanade/tachiyomi/"
@@ -5553,11 +5549,6 @@ class MegaUpdate20261228Test(unittest.TestCase):
             "extension/id/webtoonstr/Webtoons.kt")
         self.assertIn("drop((page - 1) * PAGE_SIZE)", wt)
         self.assertIn("serverPaged = type == \"canvas\"", wt)
-        indo = self.read(
-            "src/id/indomanhwa/src/main/kotlin/eu/kanade/tachiyomi/"
-            "extension/id/indomanhwatr/IndoManhwa.kt")
-        self.assertIn("pageOf(filtered, page)", indo)
-        self.assertIn("tokens.all { it in haystack }", indo)
         miko = self.read(
             "src/id/mikoroku/src/main/kotlin/eu/kanade/tachiyomi/"
             "extension/id/mikorokutr/MikoRoku.kt")

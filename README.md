@@ -2149,7 +2149,6 @@ its respective owners; takedown requests via GitHub issues.
 | 咕咚漫畫 | zh-Hant | MIXED | https://www.kutoon.com |
 | Pixiv | zh-tw | MIXED | https://www.pixiv.net |
 | XCOMIC | zu | MIXED | https://xcomic.me |
-| IndoManhwa | Indonesia | MIXED | https://indomanhwa.com |
 | Indokomik | Indonesia | NSFW | https://indokomik.com |
 | Web Komik Dewasa | Indonesia | NSFW | https://webkomikdewasa.top |
 | KomikDoujin | Indonesia | NSFW | https://komikdoujin.com |
