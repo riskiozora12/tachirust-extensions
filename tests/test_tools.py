@@ -5559,6 +5559,27 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertEqual(len(metas), 1)
         self.assertGreaterEqual(metas[0]["versionCode"], 7)
 
+    def test_xcomic_genre_filter_20261229(self):
+        # Regression 29 Dec 2026 (user screenshot): no genre
+        # filter. Site URL builder uses genres_in/genres_ex
+        # comma slugs (128 genres from _categorys state),
+        # query + genre combine. Verified live via phone
+        # proxy: romance 48/page p2 different, action+word
+        # solo 47, exclude romance changes results.
+        src = self.read(
+            "lib-multisrc/xcomic/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/xcomic/XComicSource.kt")
+        for needle in ("genres_in", "genres_ex", "getFilterList",
+                       "Filter.TriState", '"Action" to "action"',
+                       '"Romance" to "romance"'):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "xcomic"]
+        self.assertGreaterEqual(len(metas), 1)
+        for meta in metas:
+            self.assertGreaterEqual(meta["versionCode"], 3)
+
+
 if __name__ == "__main__":
     unittest.main()
 

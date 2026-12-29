@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.multisrc.xcomic
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
 import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -40,6 +41,8 @@ import java.io.IOException
  *  - Reader: /chapter/<id> embeds "imageUrls":[...] in the
  *    Qwik state (122 pages for Chapter 124), images on
  *    iNN.imgNN.org. No <img> tags in the SSR HTML.
+ * Genre filter added 29 Dec 2026 (user: no genre filter):
+ * TriState over the site's 128 genres, genres_in/genres_ex.
  * Chapters merged across sources (cap 12, most chapters
  * first), deduped by chapter number, scanlator = source
  * badge. No desktop UA override. versionId = 2, host-locked.
@@ -64,16 +67,58 @@ open class XComicSource(
         page: Int,
         query: String,
         filters: FilterList,
-    ): MangasPage = browse(page, word = query.trim())
+    ): MangasPage {
+        val included = mutableListOf<String>()
+        val excluded = mutableListOf<String>()
+        filters.filterIsInstance<GenreGroup>()
+            .flatMap { it.state }
+            .forEach { genre ->
+                when (genre.state) {
+                    Filter.TriState.STATE_INCLUDE -> included += genre.slug
+                    Filter.TriState.STATE_EXCLUDE -> excluded += genre.slug
+                }
+            }
+        return browse(
+            page,
+            word = query.trim(),
+            genresIn = included,
+            genresEx = excluded,
+        )
+    }
+
+    override fun getFilterList(): FilterList = FilterList(
+        Filter.Header("Genre: ketuk untuk sertakan, ketuk lagi untuk kecualikan"),
+        GenreGroup(GENRES),
+    )
+
+    private class GenreFilter(name: String, val slug: String) :
+        Filter.TriState(name)
+
+    private class GenreGroup(genres: List<Pair<String, String>>) :
+        Filter.Group<GenreFilter>(
+            "Genre",
+            genres.map { (name, slug) -> GenreFilter(name, slug) },
+        )
 
     private suspend fun browse(
         page: Int,
         sortby: String? = null,
         word: String? = null,
+        genresIn: List<String> = emptyList(),
+        genresEx: List<String> = emptyList(),
     ): MangasPage {
         val url = "$baseUrl/search".toHttpUrl().newBuilder().apply {
             if (!sortby.isNullOrBlank()) addQueryParameter("sortby", sortby)
             if (!word.isNullOrBlank()) addQueryParameter("word", word)
+            // Site URL builder (verified live 29 Dec 2026):
+            // genres_in=action,romance / genres_ex=... slugs from
+            // the _categorys state; query + genre combine.
+            if (genresIn.isNotEmpty()) {
+                addQueryParameter("genres_in", genresIn.joinToString(","))
+            }
+            if (genresEx.isNotEmpty()) {
+                addQueryParameter("genres_ex", genresEx.joinToString(","))
+            }
             addQueryParameter("page", page.toString())
         }.build().toString()
         val doc = fetchDocument(url)
@@ -300,6 +345,136 @@ open class XComicSource(
     }
 
     companion object {
+        private val GENRES = listOf(
+            "Action" to "action",
+            "Adult" to "adult",
+            "Adventure" to "adventure",
+            "Age Gap" to "age_gap",
+            "Aliens" to "aliens",
+            "Animals" to "animals",
+            "Art-by-AI" to "art_by_ai",
+            "Bara" to "bara",
+            "Beasts" to "beasts",
+            "Blackmail" to "blackmail",
+            "Bloody" to "bloody",
+            "Bodyswap" to "bodyswap",
+            "Boys" to "boys",
+            "Boys Love" to "boys_love",
+            "Brocon Siscon" to "brocon_siscon",
+            "Cars" to "cars",
+            "Cheating/Infidelity" to "cheating_infidelity",
+            "Childhood Friends" to "childhood_friends",
+            "College life" to "college_life",
+            "Comedy" to "comedy",
+            "Comic" to "comic",
+            "Contest winning" to "contest_winning",
+            "Cooking" to "cooking",
+            "Crime" to "crime",
+            "Crossdressing" to "crossdressing",
+            "Cultivation" to "cultivation",
+            "Death Game" to "death_game",
+            "Degeneratemc" to "degeneratemc",
+            "Delinquents" to "delinquents",
+            "Dementia" to "dementia",
+            "Demons" to "demons",
+            "Drama" to "drama",
+            "Dungeons" to "dungeons",
+            "Ecchi" to "ecchi",
+            "Emperor's Daughter" to "emperors_daughter",
+            "Fantasy" to "fantasy",
+            "Female-protagonists" to "female_protagonists",
+            "Fetish" to "fetish",
+            "Futa" to "futa",
+            "Game" to "game",
+            "Genderswap" to "genderswap",
+            "Ghosts" to "ghosts",
+            "Girls" to "girls",
+            "Girls Love" to "girls_love",
+            "Gore" to "gore",
+            "Gyaru" to "gyaru",
+            "Harem" to "harem",
+            "Harlequin" to "harlequin",
+            "Hentai" to "hentai",
+            "Historical" to "historical",
+            "Horror" to "horror",
+            "Incest" to "incest",
+            "Isekai" to "isekai",
+            "Kids" to "kids",
+            "Loli" to "loli",
+            "Mafia" to "mafia",
+            "Magic" to "magic",
+            "Magical Girls" to "magical_girls",
+            "Mahjong" to "mahjong",
+            "Male-protagonists" to "male_protagonists",
+            "Martial Arts" to "martial_arts",
+            "Master-Servant" to "master_servant",
+            "Mature" to "mature",
+            "Mecha" to "mecha",
+            "Medical" to "medical",
+            "Milf" to "milf",
+            "Military" to "military",
+            "Monster Girls" to "monster_girls",
+            "Monsters" to "monsters",
+            "Music" to "music",
+            "Mystery" to "mystery",
+            "Netorare/NTR" to "netorare_ntr",
+            "Netori" to "netori",
+            "Ninja" to "ninja",
+            "Office Workers" to "office_workers",
+            "Omegaverse" to "omegaverse",
+            "Parody" to "parody",
+            "Philosophical" to "philosophical",
+            "Police" to "police",
+            "Post-Apocalyptic" to "post_apocalyptic",
+            "Psychological" to "psychological",
+            "Regression" to "regression",
+            "Reincarnation" to "reincarnation",
+            "Revenge" to "revenge",
+            "Reverse Harem" to "reverse_harem",
+            "Reverse Isekai" to "reverse_isekai",
+            "Romance" to "romance",
+            "Royal family" to "royal_family",
+            "Royalty" to "royalty",
+            "Samurai" to "samurai",
+            "School Life" to "school_life",
+            "Sci-Fi" to "sci_fi",
+            "Sexual Violence" to "sexual_violence",
+            "Shota" to "shota",
+            "Shoujo ai" to "shoujo_ai",
+            "Shounen ai" to "shounen_ai",
+            "Showbiz" to "showbiz",
+            "Slice of Life" to "slice_of_life",
+            "SM/BDSM/SUB-DOM" to "sm_bdsm_sub_dom",
+            "Smut" to "smut",
+            "Space" to "space",
+            "Sports" to "sports",
+            "Spy" to "spy",
+            "Step-family" to "step_family",
+            "Story-by-AI" to "story_by_ai",
+            "Super Power" to "super_power",
+            "Superhero" to "superhero",
+            "Supernatural" to "supernatural",
+            "Survival" to "survival",
+            "Suspense" to "suspense",
+            "Teacher-Student" to "teacher_student",
+            "Thriller" to "thriller",
+            "Time Travel" to "time_travel",
+            "Tower Climbing" to "tower_climbing",
+            "Traditional Games" to "traditional_games",
+            "Tragedy" to "tragedy",
+            "Transmigration" to "transmigration",
+            "Vampires" to "vampires",
+            "Video Games" to "video_games",
+            "Villainess" to "villainess",
+            "Violence" to "violence",
+            "Virtual Reality" to "virtual_reality",
+            "Wuxia" to "wuxia",
+            "Xianxia" to "xianxia",
+            "Xuanhuan" to "xuanhuan",
+            "Yakuzas" to "yakuzas",
+            "Youkai" to "youkai",
+            "Zombies" to "zombies",
+        )
         private const val PAGE_SIZE = 48
         private const val MAX_SOURCES = 12
         private val TITLE_PATH = Regex("""/title/[A-Za-z0-9]+""")
