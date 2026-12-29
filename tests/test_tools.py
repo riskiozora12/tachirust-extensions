@@ -5555,5 +5555,25 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertGreaterEqual(metas[0]["versionCode"], 6)
 
 
+    def test_pandachaika_dedupe_genre_filter_20261229(self):
+        # Regression 29 Dec 2026 09:18 WITA (user screenshot):
+        # Terbaru showed the same work twice (9th/10th Day variants
+        # [English]/[Digital]/[Decensored]/"+ extra") and no genre
+        # filter. Fix: collapse normalized-title variants, add
+        # Genre/Tag checkbox filter sent as comma-AND tags= param
+        # (verified live: big_breasts+stockings 2,693 of 7,698).
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "lib-multisrc/pandachaika/src/main/"
+            "kotlin/eu/kanade/tachiyomi/multisrc/pandachaika/"
+            "PandaChaikaSource.kt")).read()
+        self.assertIn("distinctBy { normalizeTitle(it.title) }", src)
+        self.assertIn("getFilterList", src)
+        self.assertIn("female:big_breasts", src)
+        self.assertNotIn("female:creampie", src)
+        metas = [m for m in find_extensions() if m["slug"] == "pandachaika"]
+        self.assertEqual(len(metas), 5)
+        for meta in metas:
+            self.assertGreaterEqual(meta["versionCode"], 3)
+
 if __name__ == "__main__":
     unittest.main()

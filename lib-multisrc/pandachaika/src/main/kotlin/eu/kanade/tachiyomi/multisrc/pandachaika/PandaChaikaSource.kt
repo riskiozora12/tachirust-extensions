@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -99,26 +100,47 @@ abstract class PandaChaikaSource(
     override suspend fun getLatestUpdates(page: Int): MangasPage =
         listPage(page, sort = "public_date", titleQuery = null)
 
+    override fun getFilterList(): FilterList = FilterList(GenreGroup())
+
+    private class GenreCheckBox(name: String, val tag: String) :
+        Filter.CheckBox(name)
+
+    private class GenreGroup : Filter.Group<GenreCheckBox>(
+        "Genre / Tag",
+        GENRE_TAGS.map { GenreCheckBox(it.first, it.second) },
+    )
+
     override suspend fun getSearchManga(
         page: Int,
         query: String,
         filters: FilterList,
     ): MangasPage {
-        if (query.isBlank()) return getLatestUpdates(page)
-        return listPage(page, sort = "public_date", titleQuery = query.trim())
+        val tags = filters.filterIsInstance<GenreGroup>()
+            .firstOrNull()?.state.orEmpty()
+            .filter { it.state }.map { it.tag }
+        return listPage(
+            page,
+            sort = "public_date",
+            titleQuery = query.trim().takeIf { it.isNotBlank() },
+            extraTags = tags,
+        )
     }
 
     private suspend fun listPage(
         page: Int,
         sort: String,
         titleQuery: String?,
+        extraTags: List<String> = emptyList(),
     ): MangasPage {
         val url = buildString {
             append("$baseUrl/search/?view=cover&sort=$sort")
             append("&asc_desc=desc&page=$page")
-            languageTag?.let {
+            // Site tags param is comma-AND (verified live
+            // 29 Dec 2026: two tags comma = narrower than one).
+            val tags = listOfNotNull(languageTag) + extraTags
+            if (tags.isNotEmpty()) {
                 append("&tags=")
-                append(URLEncoder.encode(it, "UTF-8"))
+                append(URLEncoder.encode(tags.joinToString(","), "UTF-8"))
             }
             titleQuery?.let {
                 append("&title=")
@@ -155,6 +177,27 @@ abstract class PandaChaikaSource(
                     ?.attr("src")?.let { absoluteUrl(it) }
             }
         }.distinctBy { it.url }
+            // Same work re-uploaded as [English]/[Digital]/
+            // [Decensored]/"+ extra" variants flooded Terbaru
+            // with look-alike cards (user screenshot 29 Dec
+            // 2026: 9th/10th Day twice each). Collapse variants
+            // of one normalized title, keep first (newest).
+            .distinctBy { normalizeTitle(it.title) }
+
+    private fun normalizeTitle(title: String): String {
+        var normalized = title.lowercase()
+        // Strip trailing variant brackets repeatedly, then a
+        // trailing "+ bonus" segment, then brackets again.
+        while (true) {
+            val stripped = normalized
+                .replace(TRAILING_BRACKET_REGEX, "")
+                .replace(TRAILING_PLUS_REGEX, "")
+                .trim()
+            if (stripped == normalized) break
+            normalized = stripped
+        }
+        return normalized.replace(WHITESPACE_REGEX, " ").trim()
+    }
 
     private fun hasNextPage(doc: Document, page: Int): Boolean =
         doc.select("a.page-link").any { link ->
@@ -486,6 +529,10 @@ abstract class PandaChaikaSource(
     }
 
     companion object {
+        private val TRAILING_BRACKET_REGEX =
+            Regex("""\s*\[[^\]]*\]\s*$""")
+        private val TRAILING_PLUS_REGEX = Regex("""\s*\+\s+.*$""")
+        private val WHITESPACE_REGEX = Regex("""\s+""")
         private val PAGE_REGEX = Regex("""[?&]page=(\d+)""")
         private val ARCHIVE_ID_REGEX = Regex("""/archive/(\d+)""")
         private val IMAGE_EXTENSIONS = setOf(
@@ -503,6 +550,40 @@ abstract class PandaChaikaSource(
         private const val CENTRAL_HEADER_BYTES = 46
         private const val HEADER_SLACK = 1024
         private const val MAX_PAGE_BYTES = 64L * 1024 * 1024
+
+        // Curated site tags (namespace:value), each verified
+        // live to return results 29 Dec 2026.
+        private val GENRE_TAGS = listOf(
+            "Big Breasts" to "female:big_breasts",
+            "Stockings" to "female:stockings",
+            "Blowjob" to "female:blowjob",
+            "Ahegao" to "female:ahegao",
+            "Masturbation" to "female:masturbation",
+            "Exhibitionism" to "female:exhibitionism",
+            "Anal" to "female:anal",
+            "Paizuri" to "female:paizuri",
+            "Harem" to "female:harem",
+            "Yaoi" to "male:yaoi",
+            "Defloration" to "female:defloration",
+            "Facesitting" to "female:facesitting",
+            "Glasses" to "female:glasses",
+            "Maid" to "female:maid",
+            "Swimsuit" to "female:swimsuit",
+            "Schoolgirl Uniform" to "female:schoolgirl_uniform",
+            "Incest" to "female:incest",
+            "MILF" to "female:milf",
+            "Cheating" to "female:cheating",
+            "Group" to "mixed:group",
+            "Yuri" to "female:yuri",
+            "Pregnant" to "female:pregnant",
+            "Lactation" to "female:lactation",
+            "Footjob" to "female:footjob",
+            "Handjob" to "female:handjob",
+            "Cunnilingus" to "female:cunnilingus",
+            "Mind Control" to "female:mind_control",
+            "Tomboy" to "female:tomboy",
+            "Sole Female" to "female:sole_female",
+        )
 
         // Only english/japanese language tags exist on the site
         // (verified live 28 Dec 2026); id/zh/all stay unfiltered.
