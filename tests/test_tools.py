@@ -1030,9 +1030,11 @@ class MegaUpdate20261228Test(unittest.TestCase):
         open(os.path.join(mod, "build.gradle.kts"), "w").write(
             'dependencies { implementation(project(":lib-multisrc:hostlock")) }\n' + gradle_extra)
         open(os.path.join(mod, "src/main/AndroidManifest.xml"), "w").write(
-            '<manifest><uses-feature android:name="tachiyomi.extension" />'
+            '<manifest xmlns:android="http://schemas.android.com/apk/res/android">'
+            '<uses-feature android:name="tachiyomi.extension" />'
             '<meta-data android:name="tachiyomi.extension.class" android:value=".Fixture" />'
-            '<meta-data android:name="tachiyomix.extensionLib" android:value="1.6" /></manifest>')
+            '<meta-data android:name="tachiyomix.extensionLib" android:value="1.6" />'
+            '<meta-data android:name="tachiyomix.contentWarning" android:value="0" /></manifest>')
         open(os.path.join(mod, "src/main/kotlin/eu/kanade/tachiyomi/extension/id/fixturetr/Fixture.kt"), "w").write(
             "package eu.kanade.tachiyomi.extension.id.fixturetr\n" + kt_body)
         if settings:
