@@ -60,7 +60,6 @@ https://raw.githubusercontent.com/riskiozora12/tachirust-extensions/repo/index.m
 | Rosyscans | Indonesia | MIXED | https://rosyscans.com |
 | Sasangeyou | Indonesia | NSFW | https://sasangeyou.net |
 | Shiro Doujin | Indonesia | NSFW | https://shirodoujin.com |
-| ShiyuraSub | Indonesia | SAFE | https://shiyurasub.blogspot.com |
 
 | Doujinku | Indonesia | NSFW | https://doujinku.org |
 | Kombatch | Indonesia | NSFW | https://kombatch.cc |
