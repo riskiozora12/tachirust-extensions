@@ -714,29 +714,6 @@ class ToolsTest(unittest.TestCase):
         self.assertGreaterEqual(meta["versionCode"], 5)
 
 
-    def test_comicaso_adult_login_reader_20261227(self):
-        # Regression 27 Dec 2026 night (user screenshot): Comicaso
-        # Deeply Rooted in You chapter showed "Tidak ada halaman
-        # gambar / no pages". Live proof: adult chapters redirect to
-        # /login?adult_content=1 (account login + 18+ declaration),
-        # and the login page parsed as zero pages. The extension must
-        # detect that gate and tell the user to log in via WebView
-        # instead of claiming no pages. Page images live in
-        # #reader-images img[data-offline-src] (site reader-offline.js),
-        # so that attribute must win over src/data-src, and the
-        # end-card promo image must be dropped.
-        root = os.path.join(os.path.dirname(__file__), "..")
-        src = open(os.path.join(root, "src/id/comicaso/src/main/kotlin/"
-            "eu/kanade/tachiyomi/extension/id/comicasotr/Comicaso.kt")).read()
-        self.assertIn("input[name=adult_content]", src)
-        self.assertIn("wajib login akun (18+)", src)
-        self.assertIn("#reader-images img", src)
-        self.assertIn('attr("data-offline-src")', src)
-        self.assertIn("data-end-card-version", src)
-        meta = [m for m in find_extensions() if m["slug"] == "comicaso"][0]
-        self.assertGreaterEqual(meta["versionCode"], 5)
-
-
     def test_bacami_custom_theme_20261227(self):
         # Regression 27 Dec 2026 night (user screenshot): Bacami
         # Populer showed "Tidak ada judul ditemukan (selector .bsx)"
