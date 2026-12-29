@@ -95,7 +95,7 @@ abstract class ChikariSource : HttpSource() {
         filters: FilterList,
     ): MangasPage {
         val sort = filters.filterIsInstance<SortFilter>()
-            .firstOrNull()?.selected ?: SORTS.first()
+            .firstOrNull()?.selectedSort ?: SORTS.first()
         val types = filters.filterIsInstance<TypeFilter>()
             .firstOrNull()?.checked?.ifEmpty { DEFAULT_TYPES }
             ?: DEFAULT_TYPES
@@ -424,7 +424,7 @@ abstract class ChikariSource : HttpSource() {
 
     private class SortFilter :
         Filter.Select<String>("Sort by", SORTS.map { it.name }.toTypedArray()) {
-        val selected: Sort get() = SORTS[state]
+        val selectedSort: Sort get() = SORTS[state]
     }
 
     private class CheckBoxOption(name: String, val value: String, state: Boolean) :
