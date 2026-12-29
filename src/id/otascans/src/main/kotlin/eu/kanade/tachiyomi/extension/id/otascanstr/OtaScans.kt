@@ -32,8 +32,11 @@ import javax.crypto.spec.SecretKeySpec
 /**
  * Ota Scans (YuriLabs, yurilab.top): Indonesian NSFW Madara-theme
  * WordPress source. Live-tested 27 Dec 2026:
- *  - Archive: GET /manga/page/N/?m_orderby=views|latest (.manga__item
- *    cards, /series/<slug>/); genre: /series-genre/<slug>/
+ *  - Archive: GET /manga/page/N/ latest, GET /popular/page/N/ popular
+ *    (.manga__item cards, /series/<slug>/); genre: /series-genre/<slug>/
+ *    Site ignores m_orderby (views/latest/trending/rating/alphabet all
+ *    returned identical lists, verified live 29 Dec 2026), so Popular
+ *    must use the site's own /popular/ archive (homepage "See All").
  *  - Search: GET /?s=<query>&post_type=wp-manga
  *  - Detail: .summary__content synopsis, .genres-content a genres;
  *    chapters via POST <series>/ajax/chapters/?t=1
@@ -64,8 +67,8 @@ class OtaScans : HttpSource() {
 
     override fun getFilterList(): FilterList = FilterList(GenreGroup(GENRES))
 
-    override suspend fun getPopularManga(page: Int): MangasPage = archive(page, "views")
-    override suspend fun getLatestUpdates(page: Int): MangasPage = archive(page, "latest")
+    override suspend fun getPopularManga(page: Int): MangasPage = archive(page, "popular")
+    override suspend fun getLatestUpdates(page: Int): MangasPage = archive(page, "manga")
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         var genre = ""
@@ -95,10 +98,8 @@ class OtaScans : HttpSource() {
         return parseCards(fetchDocument(url), page, url, excluded)
     }
 
-    private suspend fun archive(page: Int, orderby: String): MangasPage {
-        val base = if (page > 1) "$baseUrl/manga/page/$page/" else "$baseUrl/manga/"
-        val url = base.toHttpUrl().newBuilder()
-            .addQueryParameter("m_orderby", orderby).build().toString()
+    private suspend fun archive(page: Int, section: String): MangasPage {
+        val url = if (page > 1) "$baseUrl/$section/page/$page/" else "$baseUrl/$section/"
         return parseCards(fetchDocument(url), page, url)
     }
 

@@ -3,7 +3,7 @@
   "slug": "otascans",
   "pkg": "eu.kanade.tachiyomi.extension.id.otascanstr",
   "lang": "id",
-  "versionCode": 5,
+  "versionCode": 6,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [

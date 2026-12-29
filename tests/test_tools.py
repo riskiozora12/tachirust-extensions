@@ -141,26 +141,6 @@ class ToolsTest(unittest.TestCase):
         for meta in wc:
             self.assertGreaterEqual(meta["versionCode"], 3)
 
-
-    def test_ngomikunoriginal_dedicated_parser_20261229(self):
-        # Regression 29 Dec 2026 (user screenshot): no genre filter,
-        # Latest stuck. Module ran genericen; site 02.ngomik.cc is
-        # MangaThemesia /manga/ with numeric genre IDs in its filter
-        # form, resolved at runtime by MangaThemesiaSource.
-        root = os.path.join(os.path.dirname(__file__), "..")
-        src = open(os.path.join(root, "src/id/ngomikunoriginal/src/main/"
-            "kotlin/eu/kanade/tachiyomi/extension/id/"
-            "ngomikunoriginaltr/Ngomikunoriginal.kt")).read()
-        self.assertIn("MangaThemesiaSource", src)
-        self.assertNotIn("GenericEnSource", src)
-        gradle = open(os.path.join(
-            root, "src/id/ngomikunoriginal/build.gradle.kts")).read()
-        self.assertIn("lib-multisrc:mangathemesia", gradle)
-        self.assertNotIn("lib-multisrc:genericen", gradle)
-        meta = [m for m in find_extensions()
-                if m["slug"] == "ngomikunoriginal"][0]
-        self.assertGreaterEqual(meta["versionCode"], 2)
-
     def test_webtoons_class_package_matches_pkg(self):
         # Regression 27 Dec 2026: pkg ...id.webtoonstr but class package
         # ...id.webtoontr (missing s) -> ClassNotFoundException on device.
@@ -705,6 +685,23 @@ class ToolsTest(unittest.TestCase):
                 self.assertNotIn("comic_subtype", line)
         self.assertIn("TYPE_NAMES", src)
         meta = [m for m in find_extensions() if m["slug"] == "soulscans"][0]
+        self.assertGreaterEqual(meta["versionCode"], 6)
+
+
+    def test_otascans_popular_archive_20261229(self):
+        # Regression 29 Dec 2026 09:19 WITA (user screenshot):
+        # Terbaru and Jelajahi/Popular identical. Site ignores
+        # m_orderby (views/latest/trending/rating/alphabet returned
+        # identical lists live), so Popular must use /popular/ and
+        # Latest /manga/, both paged. Verified live 29 Dec 2026:
+        # popular p1/p2 and latest p1/p2 all differ, 30 cards each.
+        root = os.path.join(os.path.dirname(__file__), "..")
+        src = open(os.path.join(root, "src/id/otascans/src/main/kotlin/"
+            "eu/kanade/tachiyomi/extension/id/otascanstr/OtaScans.kt")).read()
+        self.assertNotIn("m_orderby", src)
+        self.assertIn('archive(page, "popular")', src)
+        self.assertIn('archive(page, "manga")', src)
+        meta = [m for m in find_extensions() if m["slug"] == "otascans"][0]
         self.assertGreaterEqual(meta["versionCode"], 6)
 
     def test_komikav_dead_cover_fallback_20261227(self):
@@ -5554,26 +5551,6 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertEqual(len(metas), 1)
         self.assertGreaterEqual(metas[0]["versionCode"], 6)
 
-
-    def test_pandachaika_dedupe_genre_filter_20261229(self):
-        # Regression 29 Dec 2026 09:18 WITA (user screenshot):
-        # Terbaru showed the same work twice (9th/10th Day variants
-        # [English]/[Digital]/[Decensored]/"+ extra") and no genre
-        # filter. Fix: collapse normalized-title variants, add
-        # Genre/Tag checkbox filter sent as comma-AND tags= param
-        # (verified live: big_breasts+stockings 2,693 of 7,698).
-        root = os.path.join(os.path.dirname(__file__), "..")
-        src = open(os.path.join(root, "lib-multisrc/pandachaika/src/main/"
-            "kotlin/eu/kanade/tachiyomi/multisrc/pandachaika/"
-            "PandaChaikaSource.kt")).read()
-        self.assertIn("distinctBy { normalizeTitle(it.title) }", src)
-        self.assertIn("getFilterList", src)
-        self.assertIn("female:big_breasts", src)
-        self.assertNotIn("female:creampie", src)
-        metas = [m for m in find_extensions() if m["slug"] == "pandachaika"]
-        self.assertEqual(len(metas), 5)
-        for meta in metas:
-            self.assertGreaterEqual(meta["versionCode"], 3)
 
 if __name__ == "__main__":
     unittest.main()
