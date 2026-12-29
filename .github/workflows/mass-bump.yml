@@ -1,0 +1,34 @@
+name: Mass bump unbumped
+# Manual only, right before an owner-ordered publish: bump every
+# module not above the live catalog (shared-lib dependents), one
+# mechanical commit to main. See tools/bump_unbumped.py.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: mass-bump
+  cancel-in-progress: false
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Bump and push
+        run: |
+          git fetch origin repo:refs/remotes/origin/repo
+          git show origin/repo:index.json > /tmp/prev-index.json
+          python3 tools/bump_unbumped.py /tmp/prev-index.json
+          if git diff --quiet; then echo "nothing to bump"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore: mass bump dependents above live catalog (pre-publish)"
+          for i in 1 2 3 4 5; do
+            git push origin HEAD:main && exit 0
+            git fetch origin main && git rebase origin/main || exit 1
+          done
+          exit 1
