@@ -5283,5 +5283,34 @@ class MegaUpdate20261228Test(unittest.TestCase):
         self.assertIn("lib-multisrc:comix", gradle)
         self.assertNotIn("lib-multisrc:genericen", gradle)
 
+    def test_xcomic_dedicated_parser_20261229(self):
+        # Regression 29 Dec 2026 (user screenshot): Popular stuck
+        # at 5 titles + "Hasil tidak ditemukan", detail Tutor's
+        # Efforts 9 of 124 chapters, all dates "Hari Ini".
+        # Generic engine guessed WordPress routes on this Qwik
+        # SSR aggregator. xcomic.me: /search?sortby=field_follow
+        # (Popular) / field_update (Latest) / word=<q>, page=N,
+        # 48 cards; detail /title/<id> "Sources N" grid, chapters
+        # on /source/<id> rows with time[data-time]; reader
+        # /chapter/<id> "imageUrls" in Qwik state. Verified live
+        # via phone proxy: 48 cards/page, Tutor's Efforts merged
+        # 124 chapters across 9 sources, reader 122 pages.
+        src = self.read(
+            "lib-multisrc/xcomic/src/main/kotlin/eu/kanade/"
+            "tachiyomi/multisrc/xcomic/XComicSource.kt")
+        for needle in ("HostLock.verify()", "field_follow",
+                       "field_update", "imageUrls", "data-time",
+                       "/source/", "distinctBy { it.url }"):
+            self.assertIn(needle, src)
+        metas = [m for m in find_extensions()
+                 if m["slug"] == "xcomic"]
+        self.assertGreaterEqual(len(metas), 1)
+        for meta in metas:
+            self.assertGreaterEqual(meta["versionCode"], 2)
+        gradle = self.read("src/en/xcomic/build.gradle.kts")
+        self.assertIn("lib-multisrc:xcomic", gradle)
+        self.assertNotIn("lib-multisrc:genericen", gradle)
+
+
 if __name__ == "__main__":
     unittest.main()

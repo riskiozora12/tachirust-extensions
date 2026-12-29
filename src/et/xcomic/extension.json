@@ -3,7 +3,7 @@
   "slug": "xcomic",
   "pkg": "eu.kanade.tachiyomi.extension.et.xcomictr",
   "lang": "et",
-  "versionCode": 1,
+  "versionCode": 2,
   "libVersion": "1.6",
   "contentWarning": "MIXED",
   "sources": [

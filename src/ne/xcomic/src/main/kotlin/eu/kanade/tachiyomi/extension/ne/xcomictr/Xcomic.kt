@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.extension.ne.xcomictr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.xcomic.XComicSource
 
-/** XCOMIC (ne): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Xcomic : GenericEnSource("XCOMIC", "https://xcomic.me", "ne")
+/** XCOMIC (ne): dedicated parser 29 Dec 2026, own icon. */
+class Xcomic : XComicSource("ne")

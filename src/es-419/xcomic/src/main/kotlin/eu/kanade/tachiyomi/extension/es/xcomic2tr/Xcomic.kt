@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.extension.es.xcomic2tr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.xcomic.XComicSource
 
-/** XCOMIC (es-419): source added 28 Dec 2026 from the Keiyoushi catalog
- * (owner order: all languages). Generic multi-theme engine; own icon. */
-class Xcomic : GenericEnSource("XCOMIC", "https://xcomic.me", "es-419")
+/** XCOMIC (es-419): dedicated parser 29 Dec 2026, own icon. */
+class Xcomic : XComicSource("es-419")
