@@ -4,6 +4,7 @@ import android.util.Base64
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
 import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 import eu.kanade.tachiyomi.multisrc.hostlock.optText
+import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -82,62 +83,122 @@ abstract class AllMangaSource : HttpSource() {
         page: Int,
         query: String,
         filters: FilterList,
-    ): MangasPage = search(page, query, selectedGenre(filters), emptyIsError = false)
+    ): MangasPage = search(page, query, filters, emptyIsError = false)
 
-    // MED-6: genre filter (search-term backed where the site has no
-    // genre API; the term is combined with the query, never replaces it).
-    private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+    // Genre checklist multi-select (user order 31 Dec 2026): TriState
+    // include/exclude, API genres/excludeGenres arrays proven live
+    // (Action+Romance differs from Action alone, exclude removes).
+    // 71 genres are the site's own list. Sort/country/year/adult are
+    // the site's SearchInput fields, each proven to change results;
+    // types/excludeTypes are ignored by the API, so not offered.
+    private class GenreCheck(name: String) : Filter.TriState(name)
+
+    private class GenreGroup : Filter.Group<GenreCheck>(
         "Genre",
+        listOf(
+            "Drama", "Fantasy", "Romance", "Comedy",
+            "Action", "Manhwa", "Shounen", "Adventure",
+            "Slice of Life", "Seinen", "Supernatural", "Josei",
+            "Webtoons", "Magic", "Shoujo", "Isekai",
+            "Historical", "Adult", "Harem", "Ecchi",
+            "Reincarnation", "Mystery", "Psychological", "Martial Arts",
+            "Manhua", "Mature", "Sci-Fi", "Demons",
+            "Horror", "School", "Thriller", "Tragedy",
+            "Monster Girls", "Smut", "Yuri", "Girls' Love",
+            "Sports", "Military", "Super Power", "Wuxia",
+            "Cooking", "Shoujo Ai", "Shounen Ai", "Gender Bender",
+            "Boys' Love", "Crime", "Mecha", "Loli",
+            "Crossdressing", "Gyaru", "Superhero", "Zombies",
+            "Medical", "Music", "Shota", "Police",
+            "Game", "Magical Girls", "Reverse Harem", "Youkai",
+            "Kids", "Philosophical", "Samurai", "Parody",
+            "Vampire", "Doujinshi", "Space", "One Shot",
+            "Post Apocalyptic", "Cars", "4 Koma",
+        ).map { GenreCheck(it) },
+    )
+
+    private class SortFilter : Filter.Select<String>(
+        "Sort",
         arrayOf(
-            "All", "Drama", "Fantasy", "Romance",
-            "Comedy", "Action", "Manhwa", "Shounen",
-            "Adventure", "Slice of Life", "Seinen", "Supernatural",
-            "Josei", "Webtoons", "Magic", "Shoujo",
-            "Isekai", "Historical", "Adult", "Harem",
-            "Ecchi", "Reincarnation", "Mystery", "Psychological",
-            "Martial Arts", "Manhua", "Mature", "Sci-Fi",
-            "Demons", "Horror", "School", "Thriller",
-            "Tragedy", "Monster Girls", "Smut", "Yuri",
-            "Girls' Love", "Sports", "Military", "Super Power",
-            "Wuxia", "Cooking", "Shoujo Ai", "Shounen Ai",
-            "Gender Bender", "Boys' Love", "Crime", "Mecha",
-            "Loli", "Crossdressing", "Gyaru", "Superhero",
-            "Zombies", "Medical", "Music", "Shota",
-            "Police", "Game", "Magical Girls", "Reverse Harem",
-            "Youkai", "Kids", "Philosophical", "Samurai",
-            "Parody", "Vampire", "Doujinshi", "Space",
-            "One Shot", "Post Apocalyptic", "Cars", "4 Koma",
+            "Latest Update", "Top", "Popular", "Trending", "Recent",
+            "Release Year", "Name A-Z", "Name Z-A",
         ),
     ) {
-        val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
+        val value: String? get() = arrayOf(
+            null, "Top", "Popular", "Trending", "Recent",
+            "Release_Year", "Name_ASC", "Name_DESC",
+        )[state]
     }
 
-    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+    private class CountryFilter : Filter.Select<String>(
+        "Country Origin",
+        arrayOf("All", "Japan", "China", "Korea", "Other"),
+    ) {
+        val value: String get() =
+            arrayOf("ALL", "JP", "CN", "KR", "OTHER")[state]
+    }
 
-    private fun selectedGenre(filters: FilterList): String? =
-        filters.filterIsInstance<GenreFilter>().firstOrNull()?.value
+    private class YearFilter : Filter.Select<String>(
+        "Year",
+        arrayOf("All") + (2026 downTo 1990).map { it.toString() },
+    ) {
+        val value: Int? get() = if (state == 0) null else 2027 - state
+    }
+
+    private class AdultFilter : Filter.CheckBox("Allow Adult", false)
+
+    override fun getFilterList(): FilterList = FilterList(
+        GenreGroup(),
+        SortFilter(),
+        CountryFilter(),
+        YearFilter(),
+        AdultFilter(),
+    )
 
     private suspend fun search(
         page: Int,
         query: String,
-        genre: String? = null,
+        filters: FilterList = FilterList(),
         emptyIsError: Boolean = true,
     ): MangasPage {
+        val genreGroup = filters.filterIsInstance<GenreGroup>()
+            .firstOrNull()
+        val includeGenres = genreGroup?.state
+            ?.filter { it.isIncluded() }?.map { it.name }.orEmpty()
+        val excludeGenres = genreGroup?.state
+            ?.filter { it.isExcluded() }?.map { it.name }.orEmpty()
+        val sortBy = filters.filterIsInstance<SortFilter>()
+            .firstOrNull()?.value
+        val country = filters.filterIsInstance<CountryFilter>()
+            .firstOrNull()?.value ?: "ALL"
+        val year = filters.filterIsInstance<YearFilter>()
+            .firstOrNull()?.value
+        val allowAdult = filters.filterIsInstance<AdultFilter>()
+            .firstOrNull()?.state ?: false
         val cleaned = query.replace(UNSEARCHABLE, " ").trim()
         val search = JSONObject()
             .put("query", cleaned.ifEmpty { JSONObject.NULL })
-            .put("sortBy", JSONObject.NULL)
-            .put("genres", genre?.let { org.json.JSONArray().put(it) } ?: JSONObject.NULL)
-            .put("excludeGenres", JSONObject.NULL)
+            .put("sortBy", sortBy ?: JSONObject.NULL)
+            .put(
+                "genres",
+                if (includeGenres.isEmpty()) JSONObject.NULL
+                else org.json.JSONArray(includeGenres),
+            )
+            .put(
+                "excludeGenres",
+                if (excludeGenres.isEmpty()) JSONObject.NULL
+                else org.json.JSONArray(excludeGenres),
+            )
             .put("isManga", true)
-            .put("allowAdult", false)
+            .put("allowAdult", allowAdult)
+            .put("year", year ?: JSONObject.NULL)
             .put("allowUnknown", false)
         val variables = JSONObject()
             .put("search", search)
             .put("size", LIMIT)
             .put("page", page)
             .put("translationType", "sub")
-            .put("countryOrigin", "ALL")
+            .put("countryOrigin", country)
         val data = graphQL(SEARCH_QUERY, variables)
         val edges = data.optJSONObject("mangas")
             ?.optJSONArray("edges") ?: JSONArray()
