@@ -49,15 +49,22 @@ class KomikIndoID : HttpSource() {
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
 
-    private class GenreFilter : Filter.Select<String>("Genre", GENRE_NAMES) {
-        val value: String get() = GENRE_VALUES[state]
-    }
+    // Genre checklist multi (31 Dec 2026): arsip server satu
+    // genre, sisa include/exclude client dari link genre kartu.
+    private class GenreCheck(name: String, val slug: String) :
+        Filter.TriState(name)
+
+    private class GenreGroup : Filter.Group<GenreCheck>(
+        "Genre",
+        GENRE_NAMES.drop(1).zip(GENRE_VALUES.drop(1))
+            .map { GenreCheck(it.first, it.second) },
+    )
 
     private class SortFilter : Filter.Select<String>(
         "Sort", arrayOf("Terbaru", "Populer"),
     )
 
-    override fun getFilterList(): FilterList = FilterList(SortFilter(), GenreFilter())
+    override fun getFilterList(): FilterList = FilterList(SortFilter(), GenreGroup())
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         browse(page, "", "", popular = true)
@@ -66,13 +73,24 @@ class KomikIndoID : HttpSource() {
         browse(page, "", "", popular = false)
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        var genre = ""
+        var includes = emptyList<String>()
+        var excludes = emptyList<String>()
         var popular = false
-        filters.forEach {
-            if (it is GenreFilter) genre = it.value
-            if (it is SortFilter) popular = it.state == 1
+        filters.forEach { f ->
+            if (f is GenreGroup) {
+                includes = f.state
+                    .filter { it.state == Filter.TriState.STATE_INCLUDE }
+                    .map { it.slug }
+                excludes = f.state
+                    .filter { it.state == Filter.TriState.STATE_EXCLUDE }
+                    .map { it.slug }
+            }
+            if (f is SortFilter) popular = f.state == 1
         }
-        return browse(page, query, genre, popular = popular)
+        return browse(
+            page, query, includes.firstOrNull().orEmpty(),
+            popular = popular, includes = includes, excludes = excludes,
+        )
     }
 
     private fun listUrl(page: Int, query: String, genre: String, popular: Boolean): String = when {
@@ -91,13 +109,23 @@ class KomikIndoID : HttpSource() {
         query: String,
         genre: String,
         popular: Boolean,
+        includes: List<String> = emptyList(),
+        excludes: List<String> = emptyList(),
     ): MangasPage {
         val doc = fetchDocument(listUrl(page, query, genre, popular))
         val allMangas = parseCards(doc)
-        val mangas = if (genre.isNotBlank() && query.isNotBlank()) {
+        var mangas = if (genre.isNotBlank() && query.isNotBlank()) {
             allMangas.filter { it.title.contains(query.trim(), true) }
         } else {
             allMangas
+        }
+        if (includes.size > 1 || excludes.isNotEmpty()) {
+            mangas = mangas.filter { item ->
+                val slugs = item.genre.orEmpty().split(",")
+                    .map { it.trim().lowercase().replace(' ', '-') }
+                includes.all { it in slugs } &&
+                    excludes.none { it in slugs }
+            }
         }
         if (mangas.isEmpty() && page == 1 && query.isBlank()) {
             throw IOException("Tidak ada komik ditemukan / no manga found — $name")
@@ -141,6 +169,14 @@ class KomikIndoID : HttpSource() {
                     url = path
                     this.title = title
                     thumbnail_url = img?.let { imageUrl(it) }
+                    // Genre slugs kartu untuk AND client multi.
+                    genre = card.select("a[href*=/genres/]")
+                        .map {
+                            it.attr("href").substringAfter("/genres/")
+                                .trim('/').substringBefore('/')
+                        }.filter { it.isNotBlank() }
+                        .distinct().joinToString()
+                        .takeIf { it.isNotBlank() }
                 }
             }
             if (result.isNotEmpty()) return result

@@ -43,13 +43,36 @@ class Asmori : HttpSource() {
 
 
     private class SortFilter : Filter.Select<String>(
-        "Urutan", arrayOf("Terbaru", "Populer"),
+        "Urutan",
+        arrayOf("Terbaru", "Populer", "Seri Baru", "Rating", "A-Z"),
     ) {
-        val value: String get() = arrayOf("latest_update", "popular")[state]
+        val value: String
+            get() = arrayOf(
+                "latest_update", "popular", "new_series", "rating", "az",
+            )[state]
     }
 
-    private class GenreFilter : Filter.Select<String>("Genre", GENRES) {
-        val value: String get() = if (state == 0) "" else GENRES[state].lowercase(Locale.ROOT).replace(' ', '-')
+    private class BrowseTypeFilter : Filter.Select<String>(
+        "Sumber", arrayOf("Semua", "Mirror", "Project"),
+    ) {
+        val value: String get() = arrayOf("all", "mirror", "project")[state]
+    }
+
+    private class MinChaptersFilter : Filter.Text("Min. chapter")
+
+    // Genre checklist multi (31 Dec 2026): browse_genres[]
+    // checkbox web, AND terbukti action+romance 15 vs 24/24.
+    private class GenreCheck(name: String) : Filter.CheckBox(name) {
+        val slug: String
+            get() = name.lowercase(Locale.ROOT).replace(' ', '-')
+    }
+
+    private class GenreGroup : Filter.Group<GenreCheck>(
+        "Genre",
+        GENRES.drop(1).map { GenreCheck(it) },
+    ) {
+        val slugs: List<String>
+            get() = state.filter { it.state }.map { it.slug }
     }
 
     private class StatusFilter : Filter.Select<String>(
@@ -65,7 +88,7 @@ class Asmori : HttpSource() {
     }
 
     override fun getFilterList(): FilterList =
-        FilterList(SortFilter(), GenreFilter(), StatusFilter(), FormatFilter())
+        FilterList(SortFilter(), GenreGroup(), StatusFilter(), FormatFilter(), BrowseTypeFilter(), MinChaptersFilter())
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         browse(page, "popular", "", FilterList())
@@ -94,9 +117,18 @@ class Asmori : HttpSource() {
                 if (query.isNotBlank()) addQueryParameter("browse_search", query)
                 filters.forEach { f ->
                     when (f) {
-                        is GenreFilter -> if (f.value.isNotBlank()) {
-                            addQueryParameter("browse_genres[]", f.value)
+                        is GenreGroup -> f.slugs.forEach {
+                            addQueryParameter("browse_genres[]", it)
                         }
+                        is BrowseTypeFilter -> if (f.value != "all") {
+                            addQueryParameter("browse_type", f.value)
+                        }
+                        is MinChaptersFilter -> f.state.trim()
+                            .toIntOrNull()?.takeIf { it > 0 }?.let {
+                                addQueryParameter(
+                                    "min_chapters", it.toString(),
+                                )
+                            }
                         is StatusFilter -> if (f.value.isNotBlank()) {
                             addQueryParameter("browse_status", f.value)
                         }

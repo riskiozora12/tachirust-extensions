@@ -190,7 +190,7 @@ abstract class ZeistMangaSource(
     private fun hasNext(page: Int, total: Int, raw: Int): Boolean =
         if (total > 0) page * PAGE_SIZE < total else raw >= PAGE_SIZE
 
-    override fun getFilterList(): FilterList = FilterList(StatusFilter(), TypeFilter(), GenreFilter())
+    override fun getFilterList(): FilterList = FilterList(StatusFilter(), TypeFilter(), GenreGroup())
 
 
     private class StatusFilter : Filter.Select<String>(
@@ -206,14 +206,21 @@ abstract class ZeistMangaSource(
     ) {
         val value: String get() = arrayOf("", "Manga", "Manhwa", "Manhua", "Novel")[state]
     }
-    private class GenreFilter : Filter.Select<String>(
+    // Genre checklist multi (31 Dec 2026): label Blogger AND
+    // terbukti Action+Romance+Series 17 vs 44/56.
+    private class GenreCheck(name: String) : Filter.CheckBox(name)
+
+    private class GenreGroup : Filter.Group<GenreCheck>(
         "Genre",
-        arrayOf("Semua") + GENRE_LIST.toTypedArray(),
-    )
+        GENRE_LIST.map { GenreCheck(it) },
+    ) {
+        val labels: List<String>
+            get() = state.filter { it.state }.map { it.name }
+    }
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        val genre = filters.filterIsInstance<GenreFilter>().firstOrNull()
-            ?.let { GENRE_LIST.getOrNull(it.state - 1) }
+        val genres = filters.filterIsInstance<GenreGroup>()
+            .firstOrNull()?.labels.orEmpty()
         val status = filters.filterIsInstance<StatusFilter>()
             .firstOrNull()?.value.orEmpty()
         val type = filters.filterIsInstance<TypeFilter>()
@@ -222,15 +229,18 @@ abstract class ZeistMangaSource(
             // Z-1: /-/Genre/Series is a server-side AND, so paging and
             // total count series only (filtering after paging used to
             // return short pages and stop early).
-            val labels = listOfNotNull(genre, status.ifBlank { null },
-                type.ifBlank { null }, "Series")
+            val labels = genres + listOfNotNull(
+                status.ifBlank { null }, type.ifBlank { null }, "Series",
+            )
             val (entries, total, raw) = feed(labels = labels, page = page)
             val series = entries.filter { "Series" in it.cats }
             MangasPage(series.map(::entryToManga), hasNext(page, total, raw))
         } else {
             val q = buildString {
                 append("label:Series ")
-                if (genre != null) append("label:\"").append(genre).append("\" ")
+                genres.forEach {
+                    append("label:\"").append(it).append("\" ")
+                }
                 if (status.isNotBlank()) append("label:\"").append(status).append("\" ")
                 if (type.isNotBlank()) append("label:\"").append(type).append("\" ")
                 append(query.trim())

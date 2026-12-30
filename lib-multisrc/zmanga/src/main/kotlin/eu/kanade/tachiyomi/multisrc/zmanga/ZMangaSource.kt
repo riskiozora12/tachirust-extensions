@@ -179,13 +179,13 @@ abstract class ZMangaSource(
     }
 
     private fun advancedSearchUrl(
-        page: Int, order: String, query: String? = null, genreSlug: String? = null,
+        page: Int, order: String, query: String? = null, genreSlugs: List<String> = emptyList(),
         status: String = "", type: String = "",
     ): String {
         val path = if (page > 1) "/advanced-search/page/$page/" else "/advanced-search/"
         val builder = abs(path).toHttpUrl().newBuilder().addQueryParameter("order", order)
         if (!query.isNullOrBlank()) builder.addQueryParameter("title", query.trim())
-        if (genreSlug != null) builder.addQueryParameter("genre[]", genreSlug)
+        genreSlugs.forEach { builder.addQueryParameter("genre[]", it) }
         if (status.isNotBlank()) builder.addQueryParameter("status", status)
         if (type.isNotBlank()) builder.addQueryParameter("type", type)
         return builder.build().toString()
@@ -227,21 +227,30 @@ abstract class ZMangaSource(
 
     // Filter lengkap sesuai form advanced-search situs (29 Dec 2026).
     override fun getFilterList(): FilterList =
-        FilterList(SortFilter(), StatusFilter(), TypeFilter(), GenreFilter())
+        FilterList(SortFilter(), StatusFilter(), TypeFilter(), GenreGroup())
 
     // Sites override with their own genre list (CrotPedia tags
     // do not match the generic list, user report 29 Dec 2026).
     protected open val genreList: List<Pair<String, String>>
         get() = GENRE_LIST
 
-    private inner class GenreFilter : Filter.Select<String>(
+    // Genre checklist multi (31 Dec 2026): form web genre[]
+    // checkbox, AND terbukti 4/4 situs zmanga.
+    private inner class GenreCheck(name: String, val slug: String) :
+        Filter.CheckBox(name)
+
+    private inner class GenreGroup : Filter.Group<GenreCheck>(
         "Genre",
-        arrayOf("Semua") + genreList.map { it.first }.toTypedArray(),
-    )
+        genreList.map { GenreCheck(it.first, it.second) },
+    ) {
+        val slugs: List<String>
+            get() = state.filter { it.state }.map { it.slug }
+    }
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        val genre = filters.filterIsInstance<GenreFilter>().firstOrNull()
-            ?.let { genreList.getOrNull(it.state - 1) }
+        val genres = filters.filterIsInstance<GenreGroup>()
+            .firstOrNull()?.slugs.orEmpty()
+        val genre = genres.singleOrNull()
         val sort = filters.filterIsInstance<SortFilter>().firstOrNull()?.value ?: "latest"
         val status = filters.filterIsInstance<StatusFilter>().firstOrNull()?.value.orEmpty()
         val type = filters.filterIsInstance<TypeFilter>().firstOrNull()?.value.orEmpty()
@@ -250,16 +259,16 @@ abstract class ZMangaSource(
         if (query.isBlank() && genre != null && plain) {
             // Classic archive /genres/{slug}/, new variant /genre/{slug}/.
             for (prefix in listOf("/genres/", "/genre/")) {
-                val path = prefix + genre.second + if (page > 1) "/page/$page/" else "/"
+                val path = prefix + genre + if (page > 1) "/page/$page/" else "/"
                 val result = runCatching { listing(abs(path), page) }.getOrNull()
                 if (result != null && result.mangas.isNotEmpty()) return result
             }
             return MangasPage(emptyList(), false) // P11-202: end of archive is not an error
         }
         val result = runCatching {
-            listing(advancedSearchUrl(page, sort, query, genre?.second, status, type), page)
+            listing(advancedSearchUrl(page, sort, query, genres, status, type), page)
         }.getOrNull()
-        if (result != null && (result.mangas.isNotEmpty() || genre != null)) return result
+        if (result != null && (result.mangas.isNotEmpty() || genres.isNotEmpty())) return result
         val searchPath = if (page > 1) "/page/$page/" else "/"
         val url = abs(searchPath).toHttpUrl().newBuilder()
             .addQueryParameter("s", query.trim()).build().toString()

@@ -3,7 +3,7 @@
   "slug": "mangapoi",
   "pkg": "eu.kanade.tachiyomi.extension.id.mangapoitr",
   "lang": "id",
-  "versionCode": 8,
+  "versionCode": 9,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [

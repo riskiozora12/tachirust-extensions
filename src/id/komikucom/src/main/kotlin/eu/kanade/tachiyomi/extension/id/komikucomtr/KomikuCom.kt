@@ -46,8 +46,17 @@ class KomikuCom : HttpSource() {
         .set("Accept", "application/json")
         .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
 
-    private class GenreFilter : Filter.Select<String>("Genre", GENRES) {
-        val value: String get() = if (state == 0) "" else GENRES[state]
+    // Genre checklist multi (31 Dec 2026): API genres=A,B koma
+    // = AND terbukti 3927/2118 -> 537.
+    private class GenreCheck(name: String) : Filter.CheckBox(name)
+
+    private class GenreGroup : Filter.Group<GenreCheck>(
+        "Genre",
+        GENRES.drop(1).map { GenreCheck(it) },
+    ) {
+        val value: String
+            get() = state.filter { it.state }
+                .joinToString(",") { it.name }
     }
 
     // Sort/status/type proven live 29 Dec 2026 on /api/v2/comics
@@ -72,7 +81,7 @@ class KomikuCom : HttpSource() {
     }
 
     override fun getFilterList(): FilterList =
-        FilterList(SortFilter(), StatusFilter(), TypeFilter(), GenreFilter())
+        FilterList(SortFilter(), StatusFilter(), TypeFilter(), GenreGroup())
 
     override suspend fun getPopularManga(page: Int): MangasPage {
         if (page > 1) return MangasPage(emptyList(), false)
@@ -91,7 +100,7 @@ class KomikuCom : HttpSource() {
         var type = ""
         filters.forEach {
             when (it) {
-                is GenreFilter -> genre = it.value
+                is GenreGroup -> genre = it.value
                 is SortFilter -> sort = it.value
                 is StatusFilter -> status = it.value
                 is TypeFilter -> type = it.value

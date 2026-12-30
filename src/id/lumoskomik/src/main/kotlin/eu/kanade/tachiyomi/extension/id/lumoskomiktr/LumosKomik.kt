@@ -53,11 +53,24 @@ class LumosKomik : HttpSource() {
     private class TypeFilter : Filter.Select<String>("Tipe", TYPE_NAMES) {
         val value: String get() = TYPE_VALUES[state]
     }
-    private class GenreFilter : Filter.Select<String>("Genre", GENRE_NAMES) {
-        val value: String get() = GENRE_VALUES[state]
+    // Genre checklist multi (31 Dec 2026): web JS join koma ke
+    // hidden genre, AND terbukti. MinChapters filter web.
+    private class GenreCheck(name: String, val slug: String) :
+        Filter.CheckBox(name)
+
+    private class GenreGroup : Filter.Group<GenreCheck>(
+        "Genre",
+        GENRE_NAMES.drop(1).zip(GENRE_VALUES.drop(1))
+            .map { GenreCheck(it.first, it.second) },
+    ) {
+        val value: String
+            get() = state.filter { it.state }
+                .joinToString(",") { it.slug }
     }
 
-    override fun getFilterList(): FilterList = FilterList(SortFilter(), StatusFilter(), TypeFilter(), GenreFilter())
+    private class MinChaptersFilter : Filter.Text("Min. chapter")
+
+    override fun getFilterList(): FilterList = FilterList(SortFilter(), StatusFilter(), TypeFilter(), GenreGroup(), MinChaptersFilter())
 
     override suspend fun getPopularManga(page: Int): MangasPage {
         // Site sort: /browse?sort=popular differs from sort=latest
@@ -72,28 +85,33 @@ class LumosKomik : HttpSource() {
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
         var genre = ""; var sort = "latest"; var status = ""; var type = ""
+        var minChapters = ""
         filters.forEach { when (it) {
-            is GenreFilter -> genre = it.value
+            is GenreGroup -> genre = it.value
+            is MinChaptersFilter -> minChapters =
+                it.state.trim().toIntOrNull()?.takeIf { n -> n > 0 }
+                    ?.toString().orEmpty()
             is SortFilter -> if (it.value.isNotBlank()) sort = it.value
             is StatusFilter -> status = it.value
             is TypeFilter -> type = it.value
             else -> Unit
         } }
-        return browse(page, query, genre, sort, status, type)
+        return browse(page, query, genre, sort, status, type, minChapters)
     }
 
-    private fun listUrl(page: Int, query: String, genre: String, sort: String, status: String = "", type: String = ""): String {
+    private fun listUrl(page: Int, query: String, genre: String, sort: String, status: String = "", type: String = "", minChapters: String = ""): String {
         val b = "$baseUrl/browse".toHttpUrl().newBuilder().addQueryParameter("page", page.toString())
             .addQueryParameter("sort", sort)
         if (query.isNotBlank()) b.addQueryParameter("q", query)
         if (genre.isNotBlank()) b.addQueryParameter("genre", genre)
+        if (minChapters.isNotBlank()) b.addQueryParameter("minChapters", minChapters)
         if (status.isNotBlank()) b.addQueryParameter("status", status)
         if (type.isNotBlank()) b.addQueryParameter("type", type)
         return b.build().toString()
     }
 
-    private suspend fun browse(page: Int, query: String, genre: String, sort: String, status: String = "", type: String = ""): MangasPage {
-        val doc = fetchDocument(listUrl(page, query, genre, sort, status, type))
+    private suspend fun browse(page: Int, query: String, genre: String, sort: String, status: String = "", type: String = "", minChapters: String = ""): MangasPage {
+        val doc = fetchDocument(listUrl(page, query, genre, sort, status, type, minChapters))
         val mangas = parseCards(doc)
         if (mangas.isEmpty() && page == 1) {
             throw IOException("Tidak ada komik ditemukan / no manga found — $name")

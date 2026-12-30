@@ -99,22 +99,36 @@ class Hatsu : HttpSource() {
         libraryListing(page, "updated", "", "")
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        var genre = ""
+        var includes = emptyList<String>()
+        var excludes = emptyList<String>()
         var sort = "popular"
         var status = ""
         var type = ""
         filters.forEach { filter ->
             when (filter) {
-                is GenreGroup -> filter.state
-                    .firstOrNull { it.state == Filter.TriState.STATE_INCLUDE }
-                    ?.let { genre = it.slug }
+                is GenreGroup -> {
+                    includes = filter.state
+                        .filter {
+                            it.state == Filter.TriState.STATE_INCLUDE
+                        }.map { it.name }
+                    excludes = filter.state
+                        .filter {
+                            it.state == Filter.TriState.STATE_EXCLUDE
+                        }.map { it.name }
+                }
                 is SortFilter -> sort = filter.value
                 is StatusFilter -> status = filter.value
                 is TypeFilter -> type = filter.value
                 else -> Unit
             }
         }
-        return libraryListing(page, sort, query.trim(), genre, status, type)
+        val firstSlug = GENRES.firstOrNull {
+            it.first.equals(includes.firstOrNull(), true)
+        }?.second.orEmpty()
+        return libraryListing(
+            page, sort, query.trim(), firstSlug, status, type,
+            includes, excludes,
+        )
     }
 
     private suspend fun libraryListing(
@@ -124,6 +138,8 @@ class Hatsu : HttpSource() {
         genreSlug: String,
         status: String = "",
         type: String = "",
+        includes: List<String> = emptyList(),
+        excludes: List<String> = emptyList(),
     ): MangasPage {
         if (query.isNotBlank() && query.length < 3) {
             // Site search ignores queries under 3 chars and would
@@ -169,7 +185,23 @@ class Hatsu : HttpSource() {
             }
         }
         val total = data.optInt("total", items.size)
-        return MangasPage(items, page * PAGE_SIZE < total)
+        // Multi-genre AND client (31 Dec 2026): server repeat =
+        // OR, jadi genre pertama server-side, sisa include +
+        // exclude dari metadata.genre item. Halaman bisa pendek.
+        val filtered = if (includes.size > 1 || excludes.isNotEmpty()) {
+            items.filter { item ->
+                val names = item.genre.orEmpty().split(",")
+                    .map { it.trim() }
+                includes.all { inc ->
+                    names.any { it.equals(inc, true) }
+                } && excludes.none { exc ->
+                    names.any { it.equals(exc, true) }
+                }
+            }
+        } else {
+            items
+        }
+        return MangasPage(filtered, page * PAGE_SIZE < total)
     }
 
     /** Genre filter needs the site genre id, resolved by slug. */
