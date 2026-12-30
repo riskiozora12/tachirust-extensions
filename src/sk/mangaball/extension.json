@@ -3,7 +3,7 @@
   "slug": "mangaball",
   "pkg": "eu.kanade.tachiyomi.extension.sk.mangaballtr",
   "lang": "sk",
-  "versionCode": 4,
+  "versionCode": 5,
   "libVersion": "1.6",
   "contentWarning": "MIXED",
   "sources": [
