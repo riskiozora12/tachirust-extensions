@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
 import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -34,11 +35,21 @@ import java.io.IOException
  *    homepage "Latest Updates" section (12 cards). Cards are
  *    a[href^=/series/][title] with a background-image cover div;
  *    /series/?genre= links inside cards are not series.
- *  - Search/browse: /library lists every series as
- *    button[id][title][tags] (401 cards; the site search form
- *    GET /series/?q= returns the same list and filters in JS),
- *    so search filters that list by title/alt titles locally,
- *    paginated 24/page.
+ *  - Search/browse + genre filter (30 Dec 2026, waveF): /series/
+ *    lists every series as button[id][title][tags][data-type]
+ *    [data-status] (653 cards live; /library only had 401) and
+ *    the site filters that list in JS (tagsIntersect: every
+ *    selected genre must be in the card's tags JSON, compared
+ *    lowercase; server ignores ?genre=, audit waveA 653/653
+ *    overlap). Search therefore filters the same 653 cards
+ *    locally by title/alt titles and by the selected genre
+ *    (trimmed lowercase both sides — site tags carry stray
+ *    spaces like " drama"), paginated 24/page. Verified live
+ *    via impit_tls: adult 407/653, romance 598, action 3,
+ *    josei 538, adult+romance (AND) 371; all 83 site genres
+ *    match at least 1 card after trimming. Genre list (83) is
+ *    the site's own /series/?genre= dropdown, junk included
+ *    (adultd, joseiv, sumt) exactly as the site offers it.
  *  - Detail: /series/<uid>/, h1 title, og:image cover,
  *    "Status ongoing|completed|hiatus", genre links
  *    /series/?genre=..., chapters a[href^=/chapter/] with
@@ -65,7 +76,15 @@ abstract class ErisScansSource : HttpSource() {
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "en-US,en;q=0.9")
 
-    override fun getFilterList(): FilterList = FilterList()
+    private class GenreFilter : Filter.Select<String>(
+        "Genre",
+        arrayOf("All genres", *GENRES.map { it.first }.toTypedArray()),
+    ) {
+        val value: String?
+            get() = if (state == 0) null else GENRES[state - 1].second
+    }
+
+    override fun getFilterList(): FilterList = FilterList(GenreFilter())
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         sectionPage("Trending", page)
@@ -133,9 +152,15 @@ abstract class ErisScansSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val doc = fetchDocument("$baseUrl/library")
+        val genre = filters.filterIsInstance<GenreFilter>()
+            .firstOrNull()?.value?.trim()?.lowercase()
+        val doc = fetchDocument("$baseUrl/series/")
         val q = query.trim().lowercase()
-        val all = doc.select("button[id][title]").mapNotNull { button ->
+        val cards = doc.select("button[id][title]")
+        if (cards.isEmpty()) {
+            throw IOException("Tidak ada hasil / no results — $name")
+        }
+        val all = cards.mapNotNull { button ->
             val link = button.selectFirst("a[href^=/series/]")
                 ?: return@mapNotNull null
             val title = button.attr("alt").trim()
@@ -147,29 +172,35 @@ abstract class ErisScansSource : HttpSource() {
             if (q.isNotEmpty() && q !in haystack) {
                 return@mapNotNull null
             }
+            val tags = button.attr("tags")
+                .removeSurrounding("[", "]")
+                .split(",")
+                .map { it.trim().trim('"').trim() }
+                .filter { it.isNotBlank() }
+            if (genre != null &&
+                tags.none { it.lowercase() == genre }
+            ) {
+                return@mapNotNull null
+            }
             SManga.create().also { manga ->
                 manga.title = title
                 manga.url = link.attr("href").substringBefore("?")
                     .removeSuffix("/")
                 manga.thumbnail_url = coverFrom(button)
-                manga.genre = button.attr("tags")
-                    .removeSurrounding("[", "]")
-                    .split(",")
-                    .map { it.trim().trim('"') }
-                    .filter { it.isNotBlank() }
-                    .joinToString()
+                manga.genre = tags.joinToString()
                     .takeIf { it.isNotBlank() }
                 manga.status = when (button.attr("data-status")) {
                     "ongoing" -> SManga.ONGOING
                     "completed" -> SManga.COMPLETED
                     "hiatus" -> SManga.ON_HIATUS
+                    "dropped" -> SManga.CANCELLED
                     else -> SManga.UNKNOWN
                 }
             }
         }.distinctBy { it.url }
-        if (all.isEmpty() && page == 1) {
-            throw IOException("Tidak ada hasil / no results — $name")
-        }
+        // Cards parsed but query/genre matched none: honest empty
+        // page, not an error (cards.isEmpty() above is the error).
+        if (all.isEmpty()) return MangasPage(emptyList(), false)
         val from = (page - 1) * PAGE_SIZE
         if (from >= all.size) return MangasPage(emptyList(), false)
         val slice = all.subList(from, minOf(from + PAGE_SIZE, all.size))
@@ -306,6 +337,93 @@ abstract class ErisScansSource : HttpSource() {
 
     companion object {
         private const val PAGE_SIZE = 24
+
+        // Site /series/?genre= dropdown (83), 30 Dec 2026.
+        private val GENRES = listOf(
+            "Action" to "action",
+            "Adult" to "adult",
+            "Adult webtoon" to "adult webtoon",
+            "Adultd" to "adultd",
+            "Adventure" to "adventure",
+            "Affectionate woman" to "affectionate woman",
+            "Anthology" to "anthology",
+            "Bad woman" to "bad woman",
+            "Campus" to "campus",
+            "Campus stuff" to "campus stuff",
+            "Comedy" to "comedy",
+            "Complete" to "complete",
+            "Contemporary" to "contemporary",
+            "Crime" to "crime",
+            "Daily" to "daily",
+            "Dark romance" to "dark romance",
+            "Drama" to "drama",
+            "Drama." to "drama.",
+            "Ecchi" to "ecchi",
+            "Erotic romance" to "erotic romance",
+            "Erotica" to "erotica",
+            "Fantasy" to "fantasy",
+            "First love" to "first love",
+            "Forbidden love" to "forbidden love",
+            "Full color" to "full color",
+            "Gl" to "gl",
+            "Harem" to "harem",
+            "Hentai" to "hentai",
+            "High water level" to "high water level",
+            "Historical" to "historical",
+            "Horror" to "horror",
+            "Indifferent man" to "indifferent man",
+            "Isekai" to "isekai",
+            "Joise" to "joise",
+            "Josei" to "josei",
+            "Joseiv" to "joseiv",
+            "Marriage/cohabitation" to "marriage/cohabitation",
+            "Married couple" to "married couple",
+            "Mater" to "mater",
+            "Mature" to "mature",
+            "Maturemature" to "maturemature",
+            "Misunderstanding/disagreement" to "misunderstanding/disagreement",
+            "Modern background" to "modern background",
+            "Mystery" to "mystery",
+            "Office" to "office",
+            "Office romance" to "office romance",
+            "Omnibus" to "omnibus",
+            "Oriental style" to "oriental style",
+            "Period drama" to "period drama",
+            "Political marriage" to "political marriage",
+            "Possessiveness/exclusivity/jealousy" to "possessiveness/exclusivity/jealousy",
+            "Psychological" to "psychological",
+            "Pure girl" to "pure girl",
+            "Regression" to "regression",
+            "Reincarnation" to "reincarnation",
+            "Revenge" to "revenge",
+            "Reverse harem" to "reverse harem",
+            "Romace" to "romace",
+            "Romance" to "romance",
+            "School life" to "school life",
+            "Sci-fi" to "sci-fi",
+            "Seducer" to "seducer",
+            "Seinen" to "seinen",
+            "Short story" to "short story",
+            "Shoujo" to "shoujo",
+            "Slice of life" to "slice of life",
+            "Slice of life." to "slice of life.",
+            "Smart guy" to "smart guy",
+            "Smut" to "smut",
+            "Sports" to "sports",
+            "Ssulmanhwa​" to "ssulmanhwa​",
+            "Straightforward man" to "straightforward man",
+            "Sumt" to "sumt",
+            "Super power" to "super power",
+            "Supernatural" to "supernatural",
+            "Sweet water" to "sweet water",
+            "Thriller" to "thriller",
+            "Tragedy" to "tragedy",
+            "Unrivaled man" to "unrivaled man",
+            "Webtoon" to "webtoon",
+            "Yuri" to "yuri",
+            "Yuri gl" to "yuri gl",
+            "짝사랑과 정략결혼 했더니" to "짝사랑과 정략결혼 했더니",
+        )
         private val BG_URL_REGEX =
             Regex("""background-image:\s*url\(([^)]+)\)""")
         private val CHAPTER_NUMBER_REGEX =

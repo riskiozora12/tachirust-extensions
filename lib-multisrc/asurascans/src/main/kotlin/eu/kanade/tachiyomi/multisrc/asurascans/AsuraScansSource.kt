@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
 import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -12,6 +13,7 @@ import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import eu.kanade.tachiyomi.source.online.HttpSource
 import okhttp3.Headers
+import org.json.JSONObject
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import java.io.IOException
@@ -36,6 +38,17 @@ import java.net.URLEncoder
  *    (13 chapters on the screenshot title).
  *  - Reader: chapter page imgs on cdn.asurascans.com under
  *    /asura-images/chapters/ (30 pages on chapter 1).
+ * Genre filter (30 Dec 2026, waveF): the SSR /browse page ignores
+ * ?genres= (audit waveA: 19/20 overlap), but the site's own
+ * BrowseFilters island calls GET /api/series?sort=latest&order=desc
+ * &limit=20&offset=<n>&genres=<slug>[&search=<q>] — verified live
+ * via impit_tls: all total=435, romance total=23 (all 23 carry the
+ * romance slug, page 2 = 3), romance+action total=15,
+ * search=field+romance total=2, violence=7/game=25/demon=9;
+ * xianxia is in the site genre list but currently has 0 series
+ * (data=null) and honestly returns empty. Genre list (37) is the
+ * site's availableGenres from the /browse props. No genre selected
+ * keeps the proven HTML listing path unchanged.
  * No User-Agent override: the WebView clearance cookie must stay
  * valid if Cloudflare ever does challenge. versionId = 2,
  * host-locked, own icon.
@@ -53,7 +66,15 @@ abstract class AsuraScansSource : HttpSource() {
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "en-US,en;q=0.9")
 
-    override fun getFilterList(): FilterList = FilterList()
+    private class GenreFilter : Filter.Select<String>(
+        "Genre",
+        arrayOf("All genres", *GENRES.map { it.first }.toTypedArray()),
+    ) {
+        val value: String?
+            get() = if (state == 0) null else GENRES[state - 1].second
+    }
+
+    override fun getFilterList(): FilterList = FilterList(GenreFilter())
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         listing("$baseUrl/browse/comics?sort=popular&page=$page", page)
@@ -66,8 +87,68 @@ abstract class AsuraScansSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
+        val genre = filters.filterIsInstance<GenreFilter>()
+            .firstOrNull()?.value
+        if (genre != null) return apiListing(page, query.trim(), genre)
         val q = URLEncoder.encode(query.trim(), "UTF-8")
         return listing("$baseUrl/browse/comics?search=$q&page=$page", page)
+    }
+
+    /** Genre search via the site's own /api/series (see header). */
+    private suspend fun apiListing(
+        page: Int,
+        query: String,
+        genre: String,
+    ): MangasPage {
+        val offset = (page - 1) * PAGE_SIZE
+        var url = "$baseUrl/api/series?sort=latest&order=desc" +
+            "&limit=$PAGE_SIZE&offset=$offset&genres=$genre"
+        if (query.isNotBlank()) {
+            url += "&search=" + URLEncoder.encode(query, "UTF-8")
+        }
+        val root = JSONObject(fetchBody(url))
+        val data = root.optJSONArray("data")
+        val mangas = mutableListOf<SManga>()
+        if (data != null) {
+            for (i in 0 until data.length()) {
+                val item = data.optJSONObject(i) ?: continue
+                val title = item.optString("title").trim()
+                val publicUrl = item.optString("public_url").trim()
+                if (title.isBlank() || !publicUrl.startsWith("/comics/")) {
+                    continue
+                }
+                mangas += SManga.create().also { manga ->
+                    manga.title = title
+                    manga.url = publicUrl.removeSuffix("/")
+                    manga.thumbnail_url = item.optString("cover")
+                        .takeIf { it.startsWith("http") }
+                    val genres = item.optJSONArray("genres")
+                    if (genres != null) {
+                        manga.genre = (0 until genres.length())
+                            .mapNotNull {
+                                genres.optJSONObject(it)
+                                    ?.optString("name")?.trim()
+                            }
+                            .filter { it.isNotBlank() }
+                            .joinToString()
+                            .takeIf { it.isNotBlank() }
+                    }
+                    manga.status = when (item.optString("status")) {
+                        "ongoing" -> SManga.ONGOING
+                        "completed" -> SManga.COMPLETED
+                        "hiatus" -> SManga.ON_HIATUS
+                        else -> SManga.UNKNOWN
+                    }
+                }
+            }
+        }
+        val meta = root.optJSONObject("meta")
+        val total = meta?.optInt("total", -1) ?: -1
+        val hasNext = meta?.optBoolean("has_more", false) == true ||
+            (total > 0 && offset + mangas.size < total)
+        // Zero is a real answer here (e.g. xianxia has no series
+        // yet, or genre+query matches nothing): empty, not error.
+        return MangasPage(mangas.distinctBy { it.url }, hasNext)
     }
 
     private suspend fun listing(url: String, page: Int): MangasPage {
@@ -186,7 +267,10 @@ abstract class AsuraScansSource : HttpSource() {
     override fun getMangaUrl(manga: SManga): String = baseUrl + manga.url
     override fun getChapterUrl(chapter: SChapter): String = baseUrl + chapter.url
 
-    private suspend fun fetchDocument(url: String): Document = try {
+    private suspend fun fetchDocument(url: String): Document =
+        Jsoup.parse(fetchBody(url), url)
+
+    private suspend fun fetchBody(url: String): String = try {
         val body = client.newCall(GET(url, headers)).awaitSuccessRetry()
             .use { it.body.string() }
         // Normal pages carry the challenge-platform beacon; only a
@@ -200,7 +284,7 @@ abstract class AsuraScansSource : HttpSource() {
                     "first: $url",
             )
         }
-        Jsoup.parse(body, url)
+        body
     } catch (e: IOException) {
         throw e
     } catch (e: Exception) {
@@ -208,6 +292,49 @@ abstract class AsuraScansSource : HttpSource() {
     }
 
     companion object {
+        private const val PAGE_SIZE = 20
+
+        // Site availableGenres (37) from /browse props, 30 Dec 2026.
+        private val GENRES = listOf(
+            "Action" to "action",
+            "Adventure" to "adventure",
+            "Comedy" to "comedy",
+            "Crazy MC" to "crazy-mc",
+            "Dark Fantasy" to "dark-fantasy",
+            "Demon" to "demon",
+            "Drama" to "drama",
+            "Dungeons" to "dungeons",
+            "Fantasy" to "fantasy",
+            "Game" to "game",
+            "Genius MC" to "genius-mc",
+            "Isekai" to "isekai",
+            "Magic" to "magic",
+            "Martial Arts" to "martial-arts",
+            "Murim" to "murim",
+            "Mystery" to "mystery",
+            "Necromancer" to "necromancer",
+            "Overpowered" to "overpowered",
+            "Psychological" to "psychological",
+            "Regression" to "regression",
+            "Reincarnation" to "reincarnation",
+            "Revenge" to "revenge",
+            "Romance" to "romance",
+            "School Life" to "school-life",
+            "Sci-fi" to "sci-fi",
+            "Shoujo" to "shoujo",
+            "Shounen" to "shounen",
+            "Slice of Life" to "slice-of-life",
+            "Supernatural" to "supernatural",
+            "System" to "system",
+            "Tower" to "tower",
+            "Tragedy" to "tragedy",
+            "Transmigration" to "transmigration",
+            "Villain" to "villain",
+            "Violence" to "violence",
+            "Wuxia" to "wuxia",
+            "Xianxia" to "xianxia",
+        )
+
         private val RELATIVE_REGEX =
             Regex("""(\d+)\s+(minute|minutes|hour|hours|day|days|week|weeks|month|months)\s+ago""")
     }

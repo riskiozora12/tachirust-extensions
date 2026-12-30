@@ -3,7 +3,7 @@
   "slug": "erisscans",
   "pkg": "eu.kanade.tachiyomi.extension.en.erisscanstr",
   "lang": "en",
-  "versionCode": 7,
+  "versionCode": 8,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [
