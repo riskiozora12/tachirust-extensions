@@ -307,8 +307,6 @@ abstract class FsiComicsSource(
     }
 
     private var intersectCache: Triple<String, List<SManga>, Long>? = null
-            .firstOrNull()?.value,
-    )
 
     private suspend fun fetchPosts(
         page: Int,
