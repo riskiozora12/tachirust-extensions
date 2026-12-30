@@ -103,122 +103,117 @@ abstract class FsiComicsSource(
         return MangasPage(items, false)
     }
 
-    // Gelombang 3: kategori WP asli (riset3).
-    private class CategoryFilter :
-        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
-            "Category",
-            arrayOf(
-            "All", "Various Western", "Various Hentai Manga", "Nude Gallery",
-            "Porn Video", "Indian Porn Videos", "QuantumAI", "Seiren",
-            "Milftoon", "JABComix", "SquarePeg3D", "Indian Porn Photos",
-            "BlackAdder", "Mature3DComics", "Y3DF || Your3DFantasy", "3D Porn Comics",
-            "Crazy Dad 3D", "Other Porn Photos", "Savita Bhabhi English", "AiASAG",
-            "Savita Bhabhi Hindi", "TAB109", "CrazyXXX3DWorld", "Silk Route | Ira Raman",
-            "Velamma English", "3DZen", "Velamma Hindi", "Sexy3DComics by Gonzo",
-            "Tian3D", "AI8 Uploads", "Maxsmeagol", "Naughty Fam",
-            "SedesDiS", "Savita Bhabhi Videos", "Lost Family", "Tlameteotl",
-            "Velamma Tamil", "Hell Village", "Mom's Help", "Family Sins",
-            "Croc", "Rro.lled", "Mini Comics", "Tom Reynolds",
-            "AWE-SOME-Ryan", "Father In Law At Home", "AI Generated", "Eris3D",
-            "Doctor Brandie", "EMK3D", "Scyxar Studios", "BlackNWhiteComics",
-            "Neko Plus", "Vixensville Canon Story", "Alison Hale", "JoyboyAI",
-            "RawlyRawls", "DollStudio", "Rose Blue 3D", "Foster Mother",
-            "LoseKorntrol", "My Neighbors Widow", "The Simpsons", "3DK-X",
-            "DarkLord", "Super Melons", "Tufos", "Brown Shoes",
-            "Laliberte", "VGer", "Harafung", "Amanda",
-            "Renderpixel", "Kizaru3D", "NandoF", "The New Neighbors",
-            "Nonsane", "Pinup And Artwork", "The Nerd Stallion", "Lexx228",
-            "Mr.FOXX", "WC | TF", "Emma's Corruption", "Lite Comics",
-            "Nanakusa Amane", "Sleepy Gimp", "Mandelas", "Nenet3DX",
-            "Au Naturel", "Pirates of the Coal Sack", "Artworks", "Juan",
-            "MeowWithMe", "Just for You", "Peter Mittsuru", "The Hillbilly Farm",
-            "JDSeal", "Sandlust", "Dashole", "Dionysos || FantasyErotic",
-            "Various AI", "KennyComix", "Aunt, Cousins And Co.", "DaCreat0r",
-            "Forbidden Desire", "Rudy Saki", "Serge3DX", "Other Porn Videos",
-            "Antalore42", "EPOCH", "Madison", "Jay Marvel",
-            "Leticia Latex", "Minazuki Mikka", "Mynkx", "Pedro Voss",
-            "Father Love", "KAOS Comics", "Sirius Majikthise", "The Missus Ring",
-            "The Shepherd's Wife", "Pegasus Smith", "PigKing3D", "The Grandma",
-            "Gammer", "Big Black Cocks", "AaronTempleArt", "House Of Mom Joana",
-            "Yamamoto", "CrazySky3D", "Forbidden Love", "FTL",
-            "James McKenzie", "Remakes", "SexGazer", "Hiiragi Popura",
-            "Totempole", "Kinkymation", "Neighborhood", "Nun Isabella",
-            "Redoxa", "TRAPLust", "Caroline", "LBW",
-            "Sindy Anna Jones", "YTSnow", "ZeeAll", "CrazyDad3D Hindi",
-            "Gansoman", "Melissa N.", "Mr Cookie Comics", "Santo Fabbro",
-            "SneakyBastard", "The Prince", "Bacchus Comics", "Drah Navlag",
-            "Juna Juna Juice", "Lednah", "MaksenbergArt", "Mother Desire Forbidden",
-            "NotAvailableXXX", "Utpala Varna", "Jared999D", "Miranda",
-            "OrangeMaru", "XXX Apartments English", "Gammer Butterface", "Icstor",
-            "JL78", "TGLulu", "XXX Apartments Hindi", "ZettoNSFW",
-            "Alexander", "DarkFaust", "Immoral Desires", "Indian TG Stories",
-            "Kira Hiroyoshi", "ScarlettAnn", "Timmy's Hard Life", "Ugaromix",
-            "AICaptain", "ChocoHaze", "Deathstrike2", "Love Me Tender",
-            "Miss Rita English", "Queltza", "Savita Bhabhi Telugu", "ST-9Pol",
-            "The Omega Rabbit", "Casey Kane", "Incognitymous", "Queen Azalea",
-            "Rara8", "Teamwork", "VCP", "Velamma Dreams English",
-            "Beetlebomb", "Cassanta", "JMoz Comix", "Louise",
-            "Miss Rita Hindi",
-        ),
-        ) {
-        val value: String?
-            get() = listOf<String?>(
-                null, "2733", "4895", "248",
-                "976", "977", "2931", "2857",
-                "1785", "2174", "3057", "682",
-                "3150", "1709", "3225", "247",
-                "1251", "680", "232", "3208",
-                "312", "3422", "3292", "1582",
-                "373", "3591", "378", "3371",
-                "3327", "2798", "2889", "2456",
-                "2714", "321", "1659", "3279",
-                "3282", "1666", "1496", "1640",
-                "2544", "2804", "3113", "5564",
-                "3307", "1644", "2328", "3237",
-                "1401", "3058", "3295", "2759",
-                "3672", "2843", "2616", "2883",
-                "4824", "3939", "2122", "1443",
-                "2087", "2129", "2705", "4005",
-                "4393", "3928", "5569", "2189",
-                "4097", "4437", "3930", "1467",
-                "3517", "2391", "2285", "2272",
-                "4060", "2385", "2664", "2498",
-                "1684", "2380", "2271", "2478",
-                "4501", "2311", "3780", "3396",
-                "1500", "2643", "1635", "1672",
-                "3550", "1708", "4264", "2535",
-                "3548", "2206", "3689", "2986",
-                "2881", "4316", "2598", "2745",
-                "2728", "3929", "4106", "978",
-                "2269", "3285", "1442", "2746",
-                "2973", "3563", "3125", "6441",
-                "1667", "2996", "7353", "2509",
-                "1608", "1499", "1658", "1315",
-                "1660", "3100", "2815", "2700",
-                "3580", "4167", "1361", "4331",
-                "3454", "4882", "4042", "3801",
-                "5971", "6207", "2235", "2731",
-                "5819", "4435", "2836", "2736",
-                "5393", "4946", "5443", "4056",
-                "4775", "5815", "6452", "4039",
-                "2375", "1663", "5798", "4255",
-                "3502", "2839", "3204", "1366",
-                "4070", "3395", "2669", "2729",
-                "4458", "1359", "1662", "7133",
-                "3736", "6778", "1360", "3489",
-                "2649", "2864", "1542", "3270",
-                "4732", "3911", "2255", "4130",
-                "2855", "3304", "2755", "1312",
-                "421", "4421", "3363", "2159",
-                "3031", "5370", "1567", "1313",
-                "3768", "1692", "3996", "1336",
-                "2980", "3185", "6854", "2492",
-                "430",
-            )
-                .getOrNull(state)
+
+    private class Check(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Group<Check>(
+        label,
+        options.map { Check(it.first) },
+    ) {
+        private val pairs = options
+        val values: List<String>
+            get() = state.mapIndexedNotNull { index, check ->
+                if (check.state) pairs[index].second else null
+            }
     }
+
+    private class SelectFilter(
+        name: String,
+        private val options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        name,
+        options.map { it.first }.toTypedArray(),
+    ) {
+        val value: String get() = options[state].second
+    }
+
+
+    private class CategoryGroup : CheckGroup(
+        "Category",
+        listOf(
+            "Various Western" to "2733", "Various Hentai Manga" to "4895", "Nude Gallery" to "248",
+            "Porn Video" to "976", "Indian Porn Videos" to "977", "QuantumAI" to "2931",
+            "Seiren" to "2857", "Milftoon" to "1785", "JABComix" to "2174",
+            "SquarePeg3D" to "3057", "Indian Porn Photos" to "682", "BlackAdder" to "3150",
+            "Mature3DComics" to "1709", "Y3DF || Your3DFantasy" to "3225", "3D Porn Comics" to "247",
+            "Crazy Dad 3D" to "1251", "Other Porn Photos" to "680", "Savita Bhabhi English" to "232",
+            "AiASAG" to "3208", "Savita Bhabhi Hindi" to "312", "TAB109" to "3422",
+            "CrazyXXX3DWorld" to "3292", "Silk Route | Ira Raman" to "1582", "Velamma English" to "373",
+            "3DZen" to "3591", "Velamma Hindi" to "378", "Sexy3DComics by Gonzo" to "3371",
+            "Tian3D" to "3327", "AI8 Uploads" to "2798", "Maxsmeagol" to "2889",
+            "Naughty Fam" to "2456", "SedesDiS" to "2714", "Savita Bhabhi Videos" to "321",
+            "Lost Family" to "1659", "Tlameteotl" to "3279", "Velamma Tamil" to "3282",
+            "Hell Village" to "1666", "Mom's Help" to "1496", "Family Sins" to "1640",
+            "Croc" to "2544", "Rro.lled" to "2804", "Mini Comics" to "3113",
+            "Tom Reynolds" to "5564", "AWE-SOME-Ryan" to "3307", "Father In Law At Home" to "1644",
+            "AI Generated" to "2328", "Eris3D" to "3237", "Doctor Brandie" to "1401",
+            "EMK3D" to "3058", "Scyxar Studios" to "3295", "BlackNWhiteComics" to "2759",
+            "Neko Plus" to "3672", "Vixensville Canon Story" to "2843", "Alison Hale" to "2616",
+            "JoyboyAI" to "2883", "RawlyRawls" to "4824", "DollStudio" to "3939",
+            "Rose Blue 3D" to "2122", "Foster Mother" to "1443", "LoseKorntrol" to "2087",
+            "My Neighbors Widow" to "2129", "The Simpsons" to "2705", "3DK-X" to "4005",
+            "DarkLord" to "4393", "Super Melons" to "3928", "Tufos" to "5569",
+            "Brown Shoes" to "2189", "Laliberte" to "4097", "VGer" to "4437",
+            "Harafung" to "3930", "Amanda" to "1467", "Renderpixel" to "3517",
+            "Kizaru3D" to "2391", "NandoF" to "2285", "The New Neighbors" to "2272",
+            "Nonsane" to "4060", "Pinup And Artwork" to "2385", "The Nerd Stallion" to "2664",
+            "Lexx228" to "2498", "Mr.FOXX" to "1684", "WC | TF" to "2380",
+            "Emma's Corruption" to "2271", "Lite Comics" to "2478", "Nanakusa Amane" to "4501",
+            "Sleepy Gimp" to "2311", "Mandelas" to "3780", "Nenet3DX" to "3396",
+            "Au Naturel" to "1500", "Pirates of the Coal Sack" to "2643", "Artworks" to "1635",
+            "Juan" to "1672", "MeowWithMe" to "3550", "Just for You" to "1708",
+            "Peter Mittsuru" to "4264", "The Hillbilly Farm" to "2535", "JDSeal" to "3548",
+            "Sandlust" to "2206", "Dashole" to "3689", "Dionysos || FantasyErotic" to "2986",
+            "Various AI" to "2881", "KennyComix" to "4316", "Aunt, Cousins And Co." to "2598",
+            "DaCreat0r" to "2745", "Forbidden Desire" to "2728", "Rudy Saki" to "3929",
+            "Serge3DX" to "4106", "Other Porn Videos" to "978", "Antalore42" to "2269",
+            "EPOCH" to "3285", "Madison" to "1442", "Jay Marvel" to "2746",
+            "Leticia Latex" to "2973", "Minazuki Mikka" to "3563", "Mynkx" to "3125",
+            "Pedro Voss" to "6441", "Father Love" to "1667", "KAOS Comics" to "2996",
+            "Sirius Majikthise" to "7353", "The Missus Ring" to "2509", "The Shepherd's Wife" to "1608",
+            "Pegasus Smith" to "1499", "PigKing3D" to "1658", "The Grandma" to "1315",
+            "Gammer" to "1660", "Big Black Cocks" to "3100", "AaronTempleArt" to "2815",
+            "House Of Mom Joana" to "2700", "Yamamoto" to "3580", "CrazySky3D" to "4167",
+            "Forbidden Love" to "1361", "FTL" to "4331", "James McKenzie" to "3454",
+            "Remakes" to "4882", "SexGazer" to "4042", "Hiiragi Popura" to "3801",
+            "Totempole" to "5971", "Kinkymation" to "6207", "Neighborhood" to "2235",
+            "Nun Isabella" to "2731", "Redoxa" to "5819", "TRAPLust" to "4435",
+            "Caroline" to "2836", "LBW" to "2736", "Sindy Anna Jones" to "5393",
+            "YTSnow" to "4946", "ZeeAll" to "5443", "CrazyDad3D Hindi" to "4056",
+            "Gansoman" to "4775", "Melissa N." to "5815", "Mr Cookie Comics" to "6452",
+            "Santo Fabbro" to "4039", "SneakyBastard" to "2375", "The Prince" to "1663",
+            "Bacchus Comics" to "5798", "Drah Navlag" to "4255", "Juna Juna Juice" to "3502",
+            "Lednah" to "2839", "MaksenbergArt" to "3204", "Mother Desire Forbidden" to "1366",
+            "NotAvailableXXX" to "4070", "Utpala Varna" to "3395", "Jared999D" to "2669",
+            "Miranda" to "2729", "OrangeMaru" to "4458", "XXX Apartments English" to "1359",
+            "Gammer Butterface" to "1662", "Icstor" to "7133", "JL78" to "3736",
+            "TGLulu" to "6778", "XXX Apartments Hindi" to "1360", "ZettoNSFW" to "3489",
+            "Alexander" to "2649", "DarkFaust" to "2864", "Immoral Desires" to "1542",
+            "Indian TG Stories" to "3270", "Kira Hiroyoshi" to "4732", "ScarlettAnn" to "3911",
+            "Timmy's Hard Life" to "2255", "Ugaromix" to "4130", "AICaptain" to "2855",
+            "ChocoHaze" to "3304", "Deathstrike2" to "2755", "Love Me Tender" to "1312",
+            "Miss Rita English" to "421", "Queltza" to "4421", "Savita Bhabhi Telugu" to "3363",
+            "ST-9Pol" to "2159", "The Omega Rabbit" to "3031", "Casey Kane" to "5370",
+            "Incognitymous" to "1567", "Queen Azalea" to "1313", "Rara8" to "3768",
+            "Teamwork" to "1692", "VCP" to "3996", "Velamma Dreams English" to "1336",
+            "Beetlebomb" to "2980", "Cassanta" to "3185", "JMoz Comix" to "6854",
+            "Louise" to "2492", "Miss Rita Hindi" to "430",
+        ),
+    )
+
     override fun getFilterList(): FilterList =
-        FilterList(CategoryFilter())
+        FilterList(
+            eu.kanade.tachiyomi.source.model.Filter.Header(
+                "Multi kategori: pindai maks 800 post terbaru " +
+                    "gabungan, post harus memuat semua kategori",
+            ),
+            CategoryGroup(),
+        )
+
 
     override suspend fun getLatestUpdates(page: Int): MangasPage =
         fetchPosts(page, null)
@@ -227,10 +222,91 @@ abstract class FsiComicsSource(
         page: Int,
         query: String,
         filters: FilterList,
-    ): MangasPage = fetchPosts(
-        page,
-        query.trim().ifEmpty { null },
-        filters.filterIsInstance<CategoryFilter>()
+    ): MangasPage {
+        // Checklist AND 31 Dec 2026: WP REST categories=koma
+        // adalah OR, post memuat field categories, jadi
+        // pindai hasil OR (per_page=100, maks 8 halaman,
+        // cache 10 menit) dan saring post yang memuat semua
+        // kategori tercentang. Query search gabung server.
+        val categories = filters.filterIsInstance<CategoryGroup>()
+            .firstOrNull()?.values.orEmpty()
+        val q = query.trim().ifEmpty { null }
+        if (categories.size <= 1) {
+            return fetchPosts(page, q, categories.firstOrNull())
+        }
+        val key = (categories + q.orEmpty()).joinToString("|")
+        val now = System.currentTimeMillis()
+        val cached = intersectCache
+        val all = if (cached != null && cached.first == key &&
+            now - cached.third < 600_000L
+        ) {
+            cached.second
+        } else {
+            val wanted = categories.mapNotNull { it.toIntOrNull() }
+                .toSet()
+            val collected = mutableListOf<SManga>()
+            var p = 1
+            while (p <= 8) {
+                val search = q?.let {
+                    "&search=" + URLEncoder.encode(it, "UTF-8")
+                }.orEmpty() +
+                    "&categories=" + categories.joinToString(",")
+                val url = "$baseUrl/wp-json/wp/v2/posts" +
+                    "?per_page=100&page=$p" +
+                    "&_embed=wp:featuredmedia" +
+                    "&_fields=id,slug,link,title,date,categories" +
+                    ",_links,_embedded" + search
+                val (body, totalPages) = fetchText(url)
+                val posts = try {
+                    JSONArray(body)
+                } catch (e: Exception) {
+                    break
+                }
+                if (posts.length() == 0) break
+                collected += (0 until posts.length())
+                    .mapNotNull { index ->
+                        val post = posts.optJSONObject(index)
+                            ?: return@mapNotNull null
+                        val postCats = post.optJSONArray("categories")
+                        val catIds = if (postCats == null) {
+                            emptySet()
+                        } else {
+                            (0 until postCats.length())
+                                .map { postCats.optInt(it) }.toSet()
+                        }
+                        if (!catIds.containsAll(wanted)) {
+                            return@mapNotNull null
+                        }
+                        val slug = post.optText("slug")
+                            ?: return@mapNotNull null
+                        val title = post.optJSONObject("title")
+                            ?.optText("rendered")
+                            ?.let { Jsoup.parse(it).text().trim() }
+                            ?.ifEmpty { null }
+                            ?: return@mapNotNull null
+                        val cover = post.optJSONObject("_embedded")
+                            ?.optJSONArray("wp:featuredmedia")
+                            ?.optJSONObject(0)?.optText("source_url")
+                        SManga.create().also { manga ->
+                            manga.title = title
+                            manga.url = "/$slug/"
+                            manga.thumbnail_url = cover
+                        }
+                    }
+                if (p >= totalPages) break
+                p++
+            }
+            val deduped = collected.distinctBy { it.url }
+            intersectCache = Triple(key, deduped, now)
+            deduped
+        }
+        val from = (page - 1) * 22
+        if (from >= all.size) return MangasPage(emptyList(), false)
+        val slice = all.subList(from, minOf(from + 22, all.size))
+        return MangasPage(slice, from + 22 < all.size)
+    }
+
+    private var intersectCache: Triple<String, List<SManga>, Long>? = null
             .firstOrNull()?.value,
     )
 

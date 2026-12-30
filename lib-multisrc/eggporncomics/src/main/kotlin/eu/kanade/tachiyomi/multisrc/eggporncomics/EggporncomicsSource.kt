@@ -65,12 +65,47 @@ open class EggporncomicsSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val genre = selectedGenre(filters)
-        if (query.isBlank() && genre != null) {
-            // Gelombang 2: kategori asli situs /category/<id>/<slug>.
-            return parseListing(
-                fetchDocument("$baseUrl/category/$genre?page=$page"),
-                page,
+        // Checklist 31 Dec 2026: kategori
+        // /category/<id>/<slug> satu saja (plus 404), multi =
+        // gabungan/OR tiap kategori label jujur. Query teks +
+        // kategori error terlihat.
+        val categories = filters.filterIsInstance<GenreGroup>()
+            .firstOrNull()?.values.orEmpty()
+        if (categories.isNotEmpty()) {
+            if (query.isNotBlank()) {
+                throw IOException(
+                    "Kosongkan pencarian untuk memakai filter " +
+                        "kategori / clear search to use category",
+                )
+            }
+            if (categories.size > 12) {
+                throw IOException(
+                    "Maksimal 12 kategori sekaligus / max 12",
+                )
+            }
+            val mangas = mutableListOf<SManga>()
+            var hasNext = false
+            for (category in categories) {
+                val result = parseListing(
+                    fetchDocument(
+                        "$baseUrl/category/$category?page=$page",
+                    ),
+                    page,
+                    emptyIsError = false,
+                )
+                mangas += result.mangas
+                if (result.hasNextPage) hasNext = true
+            }
+            val deduped = mangas.distinctBy { it.url }
+            if (deduped.isEmpty() && page == 1) {
+                throw IOException(
+                    "Tidak ada judul ditemukan / no titles — " +
+                        "kategori terpilih",
+                )
+            }
+            return MangasPage(
+                deduped,
+                deduped.isNotEmpty() && hasNext,
             )
         }
         val term = query.trim()
@@ -79,26 +114,61 @@ open class EggporncomicsSource : HttpSource() {
         val body = FormBody.Builder()
             .add("SearchForm[query]", term)
             .build()
-        return parseListing(fetchDocument(url, body), page, emptyIsError = false)
+        return parseListing(
+            fetchDocument(url, body),
+            page,
+            emptyIsError = false,
+        )
     }
 
-    // MED-6: genre filter (search-term backed where the site has no
-    // genre API; the term is combined with the query, never replaces it).
-    private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
-        "Category",
-        arrayOf("All", "7/3d-comics", "1/anime-comics", "2/cartoon",
-            "6/dickgirls-shemale", "19/doujinshi", "4/furry",
-            "3/games-comics", "10/hentai-manga", "14/interracial",
-            "11/milf", "15/mindcontrol", "12/western",
-            "8/yaoi-and-gay", "9/yuri-and-lesbian", "5/family-therapy", "16/porn-comix", "17/jab-comix", "18/8muses"),
+
+    private class Check(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Group<Check>(
+        label,
+        options.map { Check(it.first) },
     ) {
-        val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
+        private val pairs = options
+        val values: List<String>
+            get() = state.mapIndexedNotNull { index, check ->
+                if (check.state) pairs[index].second else null
+            }
     }
 
-    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+    private class SelectFilter(
+        name: String,
+        private val options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        name,
+        options.map { it.first }.toTypedArray(),
+    ) {
+        val value: String get() = options[state].second
+    }
 
-    private fun selectedGenre(filters: FilterList): String? =
-        filters.filterIsInstance<GenreFilter>().firstOrNull()?.value
+
+    private class GenreGroup : CheckGroup(
+        "Category (gabungan)",
+        listOf(
+            "3D Comics" to "7/3d-comics", "Anime Comics" to "1/anime-comics", "Cartoon" to "2/cartoon",
+            "Dickgirls Shemale" to "6/dickgirls-shemale", "Doujinshi" to "19/doujinshi", "Furry" to "4/furry",
+            "Games Comics" to "3/games-comics", "Hentai Manga" to "10/hentai-manga", "Interracial" to "14/interracial",
+            "Milf" to "11/milf", "Mindcontrol" to "15/mindcontrol", "Western" to "12/western",
+            "Yaoi And Gay" to "8/yaoi-and-gay", "Yuri And Lesbian" to "9/yuri-and-lesbian", "Family Therapy" to "5/family-therapy",
+            "Porn Comix" to "16/porn-comix", "Jab Comix" to "17/jab-comix", "8Muses" to "18/8muses",
+        ),
+    )
+
+    override fun getFilterList(): FilterList = FilterList(
+        eu.kanade.tachiyomi.source.model.Filter.Header(
+            "Genre tercentang digabung (OR); situs hanya " +
+                "mendukung satu genre per permintaan",
+        ),
+        GenreGroup(),
+    )
 
     private fun parseListing(
         document: Document,

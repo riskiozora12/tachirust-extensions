@@ -64,51 +64,69 @@ open class FreeAdultComixSource(
     private val archivePath: String
         get() = if (lang == "es") "/category/spanish/" else "/"
 
-    override fun getFilterList(): FilterList =
-        FilterList(CategoryFilter())
 
-    private class CategoryFilter : Filter.Select<String>(
-        "Category",
-        arrayOf(
-            "All", "3D", "Adult Comix", "AI generated",
-            "Arabatos", "Black & White", "Crazy Dad", "Croc",
-            "Daval3D", "Devin Dickie", "Doujinshi", "Dragon Ball",
-            "Dsan", "Erotic Comics", "Family Sex", "Felsala",
-            "Feminization", "Fred Perry", "Free Comix", "Furry",
-            "Futanari", "Gay | Yaoi", "Gay Comix", "Giantess",
-            "Hentai", "Illustrated", "Interracial", "JABCOMIX",
-            "Jay Marvel", "John Persons", "Kaos Comics", "Lesbian",
-            "LuciusLogan", "Melkor-Mancin", "Milftoon", "Mom-Son",
-            "Nandof", "Naruto", "Parody", "Pegasus Smith",
-            "Pigking", "Porn Comic", "Rabies", "Rule 34",
-            "Shadbase", "Shadman", "Spanish", "Steven Universe",
-            "Super heroes", "Superheroine", "Teen Titans", "The Simpsons",
-            "Tracy Scops", "Transmorpher DDS", "Uncategorized", "western",
-            "Y3DF",
-        ),
+    private class Check(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Group<Check>(
+        label,
+        options.map { Check(it.first) },
     ) {
-        val value: String? get() = VALUES.getOrNull(state)
-
-        companion object {
-            private val VALUES = listOf<String?>(
-                null, "3d", "adult-comix", "ai-generated",
-                "arabatos", "black-white", "crazy-dad", "croc",
-                "daval3d", "devin-dickie", "doujinshi", "dragon-ball",
-                "dsan", "erotic-comics", "family-sex", "felsala",
-                "feminization", "fred-perry", "free-comix", "furry",
-                "futanari", "gay-yao", "gay-comix", "giantess",
-                "hentai", "illustrated", "interracial", "jabcomix",
-                "jay-marvel", "john-persons", "kaos-comics", "lesbian",
-                "luciuslogan", "melkor-mancin", "milftoon", "mom-son",
-                "nandof", "naruto", "parody", "pegasus-smith",
-                "pigking", "porn-comic", "rabies", "rule-34",
-                "shadbase", "shadman", "spanish", "steven-universe",
-                "super-heroes", "superheroine", "teen-titans", "the-simpsons",
-                "tracy-scops", "transmorpher-dds", "uncategorized", "western",
-                "y3df",
-            )
-        }
+        private val pairs = options
+        val values: List<String>
+            get() = state.mapIndexedNotNull { index, check ->
+                if (check.state) pairs[index].second else null
+            }
     }
+
+    private class SelectFilter(
+        name: String,
+        private val options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        name,
+        options.map { it.first }.toTypedArray(),
+    ) {
+        val value: String get() = options[state].second
+    }
+
+
+    private class CategoryGroup : CheckGroup(
+        "Category (gabungan)",
+        listOf(
+            "3D" to "3d", "Adult Comix" to "adult-comix", "AI generated" to "ai-generated",
+            "Arabatos" to "arabatos", "Black & White" to "black-white", "Crazy Dad" to "crazy-dad",
+            "Croc" to "croc", "Daval3D" to "daval3d", "Devin Dickie" to "devin-dickie",
+            "Doujinshi" to "doujinshi", "Dragon Ball" to "dragon-ball", "Dsan" to "dsan",
+            "Erotic Comics" to "erotic-comics", "Family Sex" to "family-sex", "Felsala" to "felsala",
+            "Feminization" to "feminization", "Fred Perry" to "fred-perry", "Free Comix" to "free-comix",
+            "Furry" to "furry", "Futanari" to "futanari", "Gay | Yaoi" to "gay-yao",
+            "Gay Comix" to "gay-comix", "Giantess" to "giantess", "Hentai" to "hentai",
+            "Illustrated" to "illustrated", "Interracial" to "interracial", "JABCOMIX" to "jabcomix",
+            "Jay Marvel" to "jay-marvel", "John Persons" to "john-persons", "Kaos Comics" to "kaos-comics",
+            "Lesbian" to "lesbian", "LuciusLogan" to "luciuslogan", "Melkor-Mancin" to "melkor-mancin",
+            "Milftoon" to "milftoon", "Mom-Son" to "mom-son", "Nandof" to "nandof",
+            "Naruto" to "naruto", "Parody" to "parody", "Pegasus Smith" to "pegasus-smith",
+            "Pigking" to "pigking", "Porn Comic" to "porn-comic", "Rabies" to "rabies",
+            "Rule 34" to "rule-34", "Shadbase" to "shadbase", "Shadman" to "shadman",
+            "Spanish" to "spanish", "Steven Universe" to "steven-universe", "Super heroes" to "super-heroes",
+            "Superheroine" to "superheroine", "Teen Titans" to "teen-titans", "The Simpsons" to "the-simpsons",
+            "Tracy Scops" to "tracy-scops", "Transmorpher DDS" to "transmorpher-dds", "Uncategorized" to "uncategorized",
+            "western" to "western", "Y3DF" to "y3df",
+        ),
+    )
+
+    override fun getFilterList(): FilterList =
+        FilterList(
+        eu.kanade.tachiyomi.source.model.Filter.Header(
+            "Genre tercentang digabung (OR); situs hanya " +
+                "mendukung satu genre per permintaan",
+        ),
+            CategoryGroup(),
+        )
+
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         getLatestUpdates(page)
@@ -127,30 +145,48 @@ open class FreeAdultComixSource(
         query: String,
         filters: FilterList,
     ): MangasPage {
-        if (query.isBlank()) {
-            // Category filter: the 56 categories from the site
-            // category select (audit 30 Dec 2026; the ~1900 tags
-            // are deliberately not hardcoded). Verified live
-            // 30 Dec 2026 via impit_tls: /category/3d/ = 24 cards
-            // (overlap 4/24 with homepage, 0/24 with
-            // /category/hentai/), /category/3d/page/2/ = 24
-            // different cards.
-            val category = filters.filterIsInstance<CategoryFilter>()
-                .firstOrNull()?.value ?: return getLatestUpdates(page)
+        // Checklist 31 Dec 2026: arsip /category/<slug>/ satu
+        // saja (koma = kategori pertama), multi = gabungan/OR
+        // tiap kategori label jujur. Query teks + kategori
+        // error terlihat. WP REST posts sempat 502 dari VM,
+        // jadi rute arsip HTML yang sudah terbukti dipakai.
+        val categories = filters.filterIsInstance<CategoryGroup>()
+            .firstOrNull()?.values.orEmpty()
+        if (categories.isEmpty()) {
+            if (query.isBlank()) return getLatestUpdates(page)
+            val encoded = URLEncoder.encode(query.trim(), "UTF-8")
+            val url = if (page <= 1) {
+                "$baseUrl/?s=$encoded"
+            } else {
+                "$baseUrl/page/$page/?s=$encoded"
+            }
+            return parseListing(fetchDocument(url), page)
+        }
+        if (query.isNotBlank()) {
+            throw IOException(
+                "Kosongkan pencarian untuk memakai filter " +
+                    "kategori / clear search to use category filter",
+            )
+        }
+        if (categories.size > 12) {
+            throw IOException(
+                "Maksimal 12 kategori sekaligus / max 12 categories",
+            )
+        }
+        val mangas = mutableListOf<SManga>()
+        var hasNext = false
+        for (category in categories) {
             val url = if (page <= 1) {
                 "$baseUrl/category/$category/"
             } else {
                 "$baseUrl/category/$category/page/$page/"
             }
-            return parseListing(fetchDocument(url), page)
+            val result = parseListing(fetchDocument(url), page)
+            mangas += result.mangas
+            if (result.hasNextPage) hasNext = true
         }
-        val encoded = URLEncoder.encode(query.trim(), "UTF-8")
-        val url = if (page <= 1) {
-            "$baseUrl/?s=$encoded"
-        } else {
-            "$baseUrl/page/$page/?s=$encoded"
-        }
-        return parseListing(fetchDocument(url), page)
+        val deduped = mangas.distinctBy { it.url }
+        return MangasPage(deduped, deduped.isNotEmpty() && hasNext)
     }
 
     private fun parseListing(document: Document, page: Int): MangasPage {

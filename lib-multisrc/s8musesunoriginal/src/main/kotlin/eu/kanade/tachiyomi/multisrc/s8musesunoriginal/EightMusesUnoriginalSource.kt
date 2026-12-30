@@ -60,29 +60,68 @@ abstract class EightMusesUnoriginalSource : HttpSource() {
         .set("Accept-Language", "en-US,en;q=0.9")
 
 
-    // Category/tag lists harvested live 30 Dec 2026 from
-    // /comics (every /category/<slug> and /tag/<slug> link).
-    private class CategoryFilter : Filter.Select<String>(
-        "Category",
-        arrayOf("Any", *CATEGORIES.map { it.first }.toTypedArray()),
+
+    private class Check(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Group<Check>(
+        label,
+        options.map { Check(it.first) },
     ) {
-        val slug: String?
-            get() = if (state == 0) null else CATEGORIES[state - 1].second
+        private val pairs = options
+        val values: List<String>
+            get() = state.mapIndexedNotNull { index, check ->
+                if (check.state) pairs[index].second else null
+            }
     }
 
-    private class TagFilter : Filter.Select<String>(
-        "Tag",
-        arrayOf("Any", *TAGS.map { it.first }.toTypedArray()),
+    private class SelectFilter(
+        name: String,
+        private val options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        name,
+        options.map { it.first }.toTypedArray(),
     ) {
-        val slug: String?
-            get() = if (state == 0) null else TAGS[state - 1].second
+        val value: String get() = options[state].second
     }
+
+
+    private class CategoryGroup : CheckGroup(
+        "Category (gabungan)",
+        listOf(
+            "3d porn comics" to "3d-porn-comics", "3dmonsterstories" to "3dmonsterstories", "8muses" to "8muses",
+            "aarokira" to "aarokira", "abimboleb" to "abimboleb", "accel-art" to "accel-art",
+            "adult porn comics" to "adult-porn-comics", "adultcomicsclub" to "adultcomicsclub", "allporncomics" to "allporncomics",
+            "cartoon porn" to "cartoon-porn", "dbsm comics" to "dbsm-comics", "expansion fan comics" to "expansion-fan-comics",
+            "free porn comics" to "free-porn-comics", "incase comics" to "incase-comics", "jay marvel comics" to "jay-marvel-comics",
+            "john persons comics" to "john-persons-comics", "naruto porn comics" to "naruto-porn", "norasuko" to "norasuko",
+            "poonnet" to "poonnet", "porn comics" to "porn-comics", "seiren comics" to "seiren-comics",
+            "sex comics" to "sex-comics", "superheroinecomixxx" to "superheroinecomixxx", "tease comix" to "tease-comix",
+            "theme collections" to "theme-collections",
+        ),
+    )
+
+    private class TagGroup : CheckGroup(
+        "Tag (gabungan)",
+        listOf(
+            "3d" to "3d", "3d-anime-porn" to "3d-anime-porn", "3d-porn" to "3d-porn",
+            "3d-porn-comics" to "3d-porn-comics", "3d-sex-comic" to "3d-sex-comic", "8muses" to "8muses",
+            "8muses-comics" to "8muses-comics", "8muses-porn-comics" to "8muses-porn-comics",
+        ),
+    )
 
     override fun getFilterList(): FilterList = FilterList(
-        Filter.Header("Category/Tag ignored if using text search"),
-        CategoryFilter(),
-        TagFilter(),
+        eu.kanade.tachiyomi.source.model.Filter.Header(
+            "Genre tercentang digabung (OR); situs hanya " +
+                "mendukung satu genre per permintaan",
+        ),
+        CategoryGroup(),
+        TagGroup(),
     )
+
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         listPage(page)
@@ -95,21 +134,44 @@ abstract class EightMusesUnoriginalSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
+        // Checklist 31 Dec 2026: arsip /category/<slug> dan
+        // /tag/<slug> satu saja (plus 404, wp-json categories
+        // 404), multi = gabungan/OR semua kategori+tag
+        // tercentang, label jujur. Query teks + filter error
+        // terlihat, tidak dibuang senyap.
+        val categories = filters.filterIsInstance<CategoryGroup>()
+            .firstOrNull()?.values.orEmpty()
+        val tags = filters.filterIsInstance<TagGroup>()
+            .firstOrNull()?.values.orEmpty()
         if (query.isNotBlank()) {
+            if (categories.isNotEmpty() || tags.isNotEmpty()) {
+                throw IOException(
+                    "Kosongkan pencarian untuk memakai filter " +
+                        "kategori/tag / clear search to use filters",
+                )
+            }
             if (page > 1) return MangasPage(emptyList(), false)
             val url = "$baseUrl/?s=" +
                 URLEncoder.encode(query.trim(), "UTF-8")
             return MangasPage(parseCards(fetchDocument(url)), false)
         }
-        val category = filters.filterIsInstance<CategoryFilter>()
-            .firstOrNull()?.slug
-        val tag = filters.filterIsInstance<TagFilter>()
-            .firstOrNull()?.slug
-        return when {
-            category != null -> taxonomyPage("category", category, page)
-            tag != null -> taxonomyPage("tag", tag, page)
-            else -> listPage(page)
+        val targets = categories.map { "category" to it } +
+            tags.map { "tag" to it }
+        if (targets.isEmpty()) return listPage(page)
+        if (targets.size > 12) {
+            throw IOException(
+                "Maksimal 12 kategori/tag sekaligus / max 12",
+            )
         }
+        val mangas = mutableListOf<SManga>()
+        var hasNext = false
+        for ((kind, slug) in targets) {
+            val result = taxonomyPage(kind, slug, page)
+            mangas += result.mangas
+            if (result.hasNextPage) hasNext = true
+        }
+        val deduped = mangas.distinctBy { it.url }
+        return MangasPage(deduped, deduped.isNotEmpty() && hasNext)
     }
 
     private suspend fun listPage(page: Int): MangasPage {

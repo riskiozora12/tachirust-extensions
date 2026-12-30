@@ -57,24 +57,53 @@ abstract class CutieComicsSource : HttpSource() {
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "en-US,en;q=0.9")
 
-    private class GenreFilter : Filter.Select<String>(
-        "Genre",
-        arrayOf("All genres", *GENRES.map { it.first }.toTypedArray()),
+
+    private class Check(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Group<Check>(
+        label,
+        options.map { Check(it.first) },
     ) {
-        val value: String?
-            get() = if (state == 0) null else GENRES[state - 1].second
+        private val pairs = options
+        val values: List<String>
+            get() = state.mapIndexedNotNull { index, check ->
+                if (check.state) pairs[index].second else null
+            }
     }
 
-    // Site categories from the nav (waveA audit probe HTML;
-    // the 4,964 /tags/ entries mix authors and are not
-    // hardcoded, and /hentaivideo/ is video, not comics).
-    // Category route /<slug>/ and /<slug>/page/N/ verified
-    // live 30 Dec 2026: /incest/ 20 cards, 2/20 overlap with
-    // homepage, page 2 disjoint from page 1.
-    override fun getFilterList(): FilterList = FilterList(
-        Filter.Header("Genre ignored if using text search"),
-        GenreFilter(),
+    private class SelectFilter(
+        name: String,
+        private val options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        name,
+        options.map { it.first }.toTypedArray(),
+    ) {
+        val value: String get() = options[state].second
+    }
+
+
+    private class GenreGroup : CheckGroup(
+        "Category (gabungan)",
+        listOf(
+            "Game characters" to "gamecharacters", "Incest" to "incest", "Rape" to "rape",
+            "Interracial" to "interracial", "Monsters" to "monsters", "Furry" to "furry",
+            "Futanari" to "futanari", "Cartoons" to "cartoons", "Hentai pictures" to "hentaipictures",
+            "MILF" to "milf", "Other" to "other",
+        ),
     )
+
+    override fun getFilterList(): FilterList = FilterList(
+        eu.kanade.tachiyomi.source.model.Filter.Header(
+            "Genre tercentang digabung (OR); situs hanya " +
+                "mendukung satu genre per permintaan",
+        ),
+        GenreGroup(),
+    )
+
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         listing(page)
@@ -100,15 +129,37 @@ abstract class CutieComicsSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
+        // Checklist 31 Dec 2026: kategori DLE /<slug>/ satu
+        // saja (plus 404), multi = gabungan/OR tiap kategori
+        // label jujur. Query teks + kategori error terlihat.
         val trimmed = query.trim()
+        val categories = filters.filterIsInstance<GenreGroup>()
+            .firstOrNull()?.values.orEmpty()
         if (trimmed.isBlank()) {
-            val category = filters.filterIsInstance<GenreFilter>()
-                .firstOrNull()?.value
-            return if (category == null) {
-                getLatestUpdates(page)
-            } else {
-                listing(page, category)
+            if (categories.isEmpty()) return getLatestUpdates(page)
+            if (categories.size > 12) {
+                throw IOException(
+                    "Maksimal 12 kategori sekaligus / max 12",
+                )
             }
+            val mangas = mutableListOf<SManga>()
+            var hasNext = false
+            for (category in categories) {
+                val result = listing(page, category)
+                mangas += result.mangas
+                if (result.hasNextPage) hasNext = true
+            }
+            val deduped = mangas.distinctBy { it.url }
+            return MangasPage(
+                deduped,
+                deduped.isNotEmpty() && hasNext,
+            )
+        }
+        if (categories.isNotEmpty()) {
+            throw IOException(
+                "Kosongkan pencarian untuk memakai filter " +
+                    "kategori / clear search to use category filter",
+            )
         }
         if (trimmed.length < 4) {
             throw IOException(
