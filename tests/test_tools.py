@@ -62,7 +62,7 @@ class ToolsTest(unittest.TestCase):
         self.assertGreater(len(catalog), 500)
         self.assertLess(len(catalog), len(find_extensions()))
         self.assertEqual(DISABLED_MODULES,
-                         {("en", "mangamtl"), ("en", "lhtranslation"), ("en", "lilymanga"), ("en", "komix"), ("en", "kotokotek"), ("en", "kingcomix"), ("en", "kissmangain"), ("en", "kodansha"), ("en", "kmanga"), ("en", "kaizenscan"), ("en", "hivescans"), ("en", "honeytoon"), ("en", "infinitescan"), ("en", "inkora"), ("en", "inkr"), ("en", "hentaixyuri"), ("en", "dreammanga"), ("en", "harimangacouk"), ("en", "harimangauscom"), ("en", "hdporncomics"), ("en", "elftoon"), ("en", "toptoon"), ("en", "uncensoredmanga"), ("en", "violetscans"), ("en", "yakshacomics"), ("en", "yurivan"),
+                         {("en", "mangaomega"), ("en", "mangatrend"), ("en", "mangacloud"), ("en", "mangade"), ("en", "mangamtl"), ("en", "lhtranslation"), ("en", "lilymanga"), ("en", "komix"), ("en", "kotokotek"), ("en", "kingcomix"), ("en", "kissmangain"), ("en", "kodansha"), ("en", "kmanga"), ("en", "kaizenscan"), ("en", "hivescans"), ("en", "honeytoon"), ("en", "infinitescan"), ("en", "inkora"), ("en", "inkr"), ("en", "hentaixyuri"), ("en", "dreammanga"), ("en", "harimangacouk"), ("en", "harimangauscom"), ("en", "hdporncomics"), ("en", "elftoon"), ("en", "toptoon"), ("en", "uncensoredmanga"), ("en", "violetscans"), ("en", "yakshacomics"), ("en", "yurivan"),
                           ("en", "zazamanga"),
                           ("en", "zipcomic")})
         self.assertFalse({(m["lang"], m["slug"]) for m in catalog}
