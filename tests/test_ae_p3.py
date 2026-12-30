@@ -14,8 +14,10 @@ class P3Test(unittest.TestCase):
             self.assertNotIn("page=${page + 1}", src, lib)
             self.assertIn("mangas.isNotEmpty() && hasNext", src, lib)
     def test_genre_filter_present(self):  # MED-6
-        for lib, name in [("flamecomics","FlameComicsSource.kt"),
-                          ("fropi","FropiSource.kt"),
+        # FlameComics checklist multi 31 Dec 2026: GenreGroup
+        # CheckBox AND client menggantikan selectedGenre satu.
+        self.assertIn("GenreGroup", read("flamecomics", "FlameComicsSource.kt"))
+        for lib, name in [("fropi","FropiSource.kt"),
                           ("hentaihand","HentaiHandSource.kt"),
                           ("doujinioj18","DoujinIoJ18Source.kt")]:
             self.assertIn("selectedGenre", read(lib, name), lib)
