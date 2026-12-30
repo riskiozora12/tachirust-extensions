@@ -189,9 +189,9 @@ abstract class GenericEnSource(
 
     /** Genre dari sitemap taxonomy WP: URL arsip genre persis situs. */
     private suspend fun fetchSitemapGenres(): List<Pair<String, String>> {
-        val locRegex = Regex("<loc>\s*([^<]+?)\s*</loc>")
+        val locRegex = Regex("<loc>\\s*([^<]+?)\\s*</loc>")
         val genrePath = Regex(
-            "^/(manga-genre|genres?|manga-tag)/([^/?#]+)/?$",
+            "^/(manga-genre|genres?|manga-tag)/([^/?#]+)/?\$",
         )
         for (path in listOf(
             "/wp-sitemap-taxonomies-manga-genre-1.xml",
@@ -272,7 +272,7 @@ abstract class GenericEnSource(
         val strict = linkedMapOf<String, String>()
         val loose = linkedMapOf<String, String>()
         val strictRegex = Regex(
-            "^/(manga-genre|genres?|manga-tag)/([^/?#]+)/?$",
+            "^/(manga-genre|genres?|manga-tag)/([^/?#]+)/?\$",
         )
         val looseRegex = Regex(
             "^/(tags?|category|categories)/([^/?#]+)/?$",
@@ -355,9 +355,9 @@ abstract class GenericEnSource(
 
     /** Label genre bersih: buang hitungan "(123)" / "123" di ekor. */
     private fun cleanGenreLabel(raw: String): String = raw
-        .replace(Regex("\s+"), " ")
-        .replace(Regex("\\s*\\(\\d[\\d.,]*\\)\\s*$"), "")
-        .replace(Regex("\\s+\\d[\\d.,]*\\s*$"), "")
+        .replace(Regex("\\s+"), " ")
+        .replace(Regex("\\s*\\(\\d[\\d.,]*\\)\\s*\$"), "")
+        .replace(Regex("\\s+\\d[\\d.,]*\\s*\$"), "")
         .trim()
         .trim('-', ':', '|')
         .trim()
@@ -1514,7 +1514,7 @@ abstract class GenericEnSource(
         }
         // Badge/views junk trailing the real name.
         name = name.replace(
-            Regex("\\s+(NEW|HOT|VIP|Premium|Free|Locked|\\d+(\\.\\d+)?[KkMm]?\\s*views?)\\s*$", RegexOption.IGNORE_CASE), "",
+            Regex("\\s+(NEW|HOT|VIP|Premium|Free|Locked|\\d+(\\.\\d+)?[KkMm]?\\s*views?)\\s*\$", RegexOption.IGNORE_CASE), "",
         ).trim().trimEnd('-', '|', '·', '•').trim()
         if (name.isBlank() || name.length > 120) {
             name = if (number >= 0f) "Chapter ${formatNumber(number)}" else return null
