@@ -101,10 +101,14 @@ abstract class MangaBoltSource : HttpSource() {
     ): MangasPage {
         val genre = selectedGenre(filters)
         val url = buildString {
-            if (query.isBlank() && genre != null) {
-                // Gelombang 2: rute genre asli /genres/<slug-hash>.
-                append(baseUrl).append("/genres/").append(genre)
-                    .append("?page=").append(page)
+            if (genre != null) {
+                // WaveH audit 30 Dec 2026: /genres/<slug-hash> now 404s;
+                // the site's own search form uses genre[]=<Label>
+                // (46 checkboxes on /search, Action vs Romance results
+                // verified different, .series-card cards).
+                append(baseUrl).append("/search?genre%5B%5D=")
+                    .append(URLEncoder.encode(genre, "UTF-8"))
+                    .append("&page=").append(page)
             } else {
                 append(baseUrl).append("/directory?page=").append(page)
             }
@@ -127,7 +131,7 @@ abstract class MangaBoltSource : HttpSource() {
 
     private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
         "Genre",
-        arrayOf("All", "action-64cff1319d2fd2cb", "adventure-9a3c16424750cbde", "cars-9e499e4cdaf42f92", "comedy-85f1c8c8e324b6be", "dementia-eb403cad8269bf3f", "demons-bd2a88c5ee97737d", "doujinshi-2bdd14f88eec1b48", "drama-da72bf5bbca4ca33", "ecchi-7322f2b65a684d62", "fantasy-542855513e4f74d0", "game-5c412a262086b970", "gender-bender-12b7f9398ce920f9", "harem-fa42346095c93353", "historical-7be303f8f3cb5566", "horror-271a22f75d73e13f", "isekai-595b77302778561f", "josei-667edb009f897a8b", "kids-8f5abd926df783c8", "magic-ed1a5a81b8121ad1", "martial-arts-7dc1d981910d1ae3", "mecha-86c6f21aa41b38f2", "military-b96da71c6bdcdbdf", "music-6eb00b4b2614a144", "mystery-9ed9b84aa0a7d0ba", "parody-d28ce796d313114e", "police-2efeeeb01318ac94", "psychological-988894c5b35c99aa", "romance-3bc3567a7fc6511a", "samurai-031cfd72a8550309", "school-6cd2e331855da821", "sci-fi-19437ff645c91301", "seinen-9931afeb6cc3f933", "shoujo-6fec73284cfd55ba", "shoujo-ai-9d31fe47a56076aa", "shounen-d71b993009c3d57f", "shounen-ai-12eb810e47de0150", "slice-of-life-28654d68e09fa093", "space-20eac5aae274985f", "sports-9b1f5daf0a3d610e", "supernatural-fe29726a1809673d", "super-power-05c2547beab9a4cc", "thriller-9360404e4f35ac20", "tragedy-afc51426a0ecf987", "vampire-ef177717b2d61a6a", "yaoi-984d21ef2c67daed", "yuri-5af45e38fe555dd5"),
+        arrayOf("All", "Action", "Adventure", "Cars", "Comedy", "Dementia", "Demons", "Doujinshi", "Drama", "Ecchi", "Fantasy", "Game", "Gender Bender", "Harem", "Historical", "Horror", "Isekai", "Josei", "Kids", "Magic", "Martial Arts", "Mecha", "Military", "Music", "Mystery", "Parody", "Police", "Psychological", "Romance", "Samurai", "School", "Sci-Fi", "Seinen", "Shoujo", "Shoujo Ai", "Shounen", "Shounen Ai", "Slice of Life", "Space", "Sports", "Supernatural", "Super Power", "Thriller", "Tragedy", "Vampire", "Yaoi", "Yuri"),
     ) {
         val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
     }

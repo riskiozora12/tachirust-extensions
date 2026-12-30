@@ -56,11 +56,37 @@ open class BaetoonSource : HttpSource() {
         .set("Referer", "$baseUrl/advanced-search")
         .set("Accept", "application/json")
 
-    // Gelombang 3 genre/kategori asli situs (riset3).
+    // Genre asli situs: 85 slug dari /genres (waveH audit 30 Dec 2026,
+    // sebelumnya cuma 14; /genre/4-koma dan /genre/aliens terbukti
+    // mengubah hasil, jaccard tautan 0.029).
     private class CategoryFilter :
         eu.kanade.tachiyomi.source.model.Filter.Select<String>(
             "Genre",
-            arrayOf("All", "long-strip", "full-color", "drama", "fantasy", "romance", "web-comic", "action", "comedy", "adaptation", "supernatural", "adventure", "school-life", "slice-of-life", "magic"),
+            arrayOf(
+                "All",
+                "4-koma", "action", "adaptation", "adventure",
+                "aliens", "animals", "anthology", "award-winning",
+                "boys-love", "comedy", "comic", "cooking",
+                "crime", "crossdressing", "delinquents", "demons",
+                "doujinshi", "drama", "ecchi", "fan-colored",
+                "fantasy", "full-color", "genderswap", "ghosts",
+                "girls-love", "gore", "gyaru", "harem",
+                "historical", "horror", "isekai", "josei-w",
+                "loli", "long-strip", "mafia", "magic",
+                "magical-girls", "manga", "manhua", "manhwa",
+                "martial-arts", "mature", "mecha", "medical",
+                "military", "monster-girls", "monsters", "music",
+                "mystery", "ninja", "office-workers", "official-colored",
+                "oneshot", "philosophical", "police", "post-apocalyptic",
+                "psychological", "reincarnation", "reverse-harem", "romance",
+                "samurai", "school-life", "sci-fi", "seinen",
+                "self-published", "sexual-violence", "shoujo-g", "shounen-ai",
+                "slice-of-life", "sports", "superhero", "supernatural",
+                "survival", "thriller", "time-travel", "traditional-games",
+                "tragedy", "vampires", "video-games", "villainess",
+                "virtual-reality", "web-comic", "wuxia", "yaoi",
+                "zombies",
+            ),
         ) {
         val value: String?
             get() = values.getOrNull(state)?.takeIf { it != "All" }

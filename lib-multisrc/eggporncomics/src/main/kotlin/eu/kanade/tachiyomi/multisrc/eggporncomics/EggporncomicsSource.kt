@@ -90,7 +90,7 @@ open class EggporncomicsSource : HttpSource() {
             "6/dickgirls-shemale", "19/doujinshi", "4/furry",
             "3/games-comics", "10/hentai-manga", "14/interracial",
             "11/milf", "15/mindcontrol", "12/western",
-            "8/yaoi-and-gay", "9/yuri-and-lesbian"),
+            "8/yaoi-and-gay", "9/yuri-and-lesbian", "5/family-therapy", "16/porn-comix", "17/jab-comix", "18/8muses"),
     ) {
         val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
     }
