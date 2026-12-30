@@ -71,7 +71,29 @@ abstract class HentaiEraSource(
             get() = values.getOrNull(state)?.takeIf { it != "All" }
     }
 
-    override fun getFilterList(): FilterList = FilterList(CategoryFilter())
+    // Tag populer asli situs dari /tags/popular/, 30 Dec 2026
+    // (impit_tls), maks 100; rute /tag/<slug>/ terverifikasi
+    // beda dari home. Ribuan tag situs tidak didump semua.
+    private class TagFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+            "Tag",
+            arrayOf(
+                "All",
+                "big-breasts", "sole-female", "sole-male", "nakadashi",
+                "anal", "lolicon", "blowjob", "group",
+                "stockings", "mosaic-censorship", "full-color", "schoolgirl-uniform",
+                "bondage", "dark-skin", "glasses", "ahegao",
+                "yaoi", "shotacon", "rape", "variant-set",
+                "big-penis", "paizuri", "furry", "x-ray",
+                "big-ass",
+            ),
+        ) {
+        val value: String?
+            get() = values.getOrNull(state)?.takeIf { it != "All" }
+    }
+
+    override fun getFilterList(): FilterList =
+        FilterList(CategoryFilter(), TagFilter())
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         listPage("/search/?key=&pp=1" + pageParam(page), page)
@@ -95,6 +117,18 @@ abstract class HentaiEraSource(
     ): MangasPage {
         val category = filters.filterIsInstance<CategoryFilter>()
             .firstOrNull()?.value
+        val tag = filters.filterIsInstance<TagFilter>()
+            .firstOrNull()?.value
+        if (tag != null) {
+            if (query.isNotBlank() || category != null) {
+                throw IOException(
+                    "Pilih salah satu: kosongkan pencarian dan " +
+                        "kategori untuk memakai filter tag / clear " +
+                        "search and category to use tag filter",
+                )
+            }
+            return listPage("/tag/$tag/" + if (page > 1) "?page=$page" else "", page)
+        }
         if (category != null) {
             if (query.isNotBlank()) {
                 throw IOException(

@@ -76,7 +76,27 @@ abstract class HentaiRoxSource(
             get() = values.getOrNull(state)?.takeIf { it != "All" }
     }
 
-    override fun getFilterList(): FilterList = FilterList(CategoryFilter())
+    // Tag populer asli situs dari /tags/popular/, 30 Dec 2026
+    // (impit_tls), maks 100; rute /tag/<slug>/ terverifikasi
+    // beda dari home. Ribuan tag situs tidak didump semua.
+    private class TagFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+            "Tag",
+            arrayOf(
+                "All",
+                "big-breasts", "sole-female", "sole-male", "anal",
+                "nakadashi", "group", "blowjob", "lolicon",
+                "full-color", "stockings", "yaoi", "schoolgirl-uniform",
+                "glasses", "furry", "shotacon", "rape",
+                "bondage", "males-only", "big-penis", "dark-skin",
+            ),
+        ) {
+        val value: String?
+            get() = values.getOrNull(state)?.takeIf { it != "All" }
+    }
+
+    override fun getFilterList(): FilterList =
+        FilterList(CategoryFilter(), TagFilter())
 
     override suspend fun getPopularManga(page: Int): MangasPage {
         val language = languageName
@@ -101,6 +121,18 @@ abstract class HentaiRoxSource(
     ): MangasPage {
         val category = filters.filterIsInstance<CategoryFilter>()
             .firstOrNull()?.value
+        val tag = filters.filterIsInstance<TagFilter>()
+            .firstOrNull()?.value
+        if (tag != null) {
+            if (query.isNotBlank() || category != null) {
+                throw IOException(
+                    "Pilih salah satu: kosongkan pencarian dan " +
+                        "kategori untuk memakai filter tag / clear " +
+                        "search and category to use tag filter",
+                )
+            }
+            return listPage("/tag/$tag/" + if (page > 1) "?page=$page" else "", page)
+        }
         if (category != null) {
             if (query.isNotBlank()) {
                 throw IOException(

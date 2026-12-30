@@ -75,7 +75,47 @@ abstract class NhentaiXxxSource(
     private class CategoryFilter :
         eu.kanade.tachiyomi.source.model.Filter.Text("Tag (slug)")
 
-    override fun getFilterList(): FilterList = FilterList(CategoryFilter())
+    // Tag populer asli situs dari /tags/popular/, 30 Dec 2026
+    // (impit_tls), maks 100; rute /tag/<slug>/ terverifikasi
+    // beda dari home. Ribuan tag situs tidak didump semua.
+    private class TagFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+            "Tag",
+            arrayOf(
+                "All",
+                "big-breasts", "sole-female", "sole-male", "anal",
+                "group", "nakadashi", "stockings", "lolicon",
+                "blowjob", "schoolgirl-uniform", "glasses", "full-color",
+                "yaoi", "rape", "shotacon", "multi-work-series",
+                "males-only", "mosaic-censorship", "bondage", "ahegao",
+                "incest", "x-ray", "milf", "dark-skin",
+                "paizuri", "sex-toys", "twintails", "double-penetration",
+                "defloration", "netorare", "futanari", "ponytail",
+                "tankoubon", "ffm-threesome", "anal-intercourse", "femdom",
+                "hairy", "yuri", "collar", "big-penis",
+                "swimsuit", "kemonomimi", "impregnation", "dilf",
+                "full-censorship", "muscle", "bbm", "kissing",
+                "cheating", "big-ass", "rough-translation", "sweating",
+                "pantyhose", "sister", "masturbation", "tentacles",
+                "uncensored", "mind-break", "mind-control", "bikini",
+                "lactation", "gloves", "crossdressing", "mmf-threesome",
+                "tomgirl", "schoolboy-uniform", "extraneous-ads", "pregnant",
+                "urination", "exhibitionism", "huge-breasts", "handjob",
+                "teacher", "females-only", "unusual-pupils", "maid",
+                "beauty-mark", "fingering", "furry", "gender-change",
+                "story-arc", "very-long-hair", "mother", "harem",
+                "horns", "lingerie", "condom", "tail",
+                "cunnilingus", "anthology", "footjob", "catgirl",
+                "gag", "drugs", "small-breasts", "piercing",
+                "prostitution", "garter-belt", "big-areolae", "stomach-deformation",
+            ),
+        ) {
+        val value: String?
+            get() = values.getOrNull(state)?.takeIf { it != "All" }
+    }
+
+    override fun getFilterList(): FilterList =
+        FilterList(TagFilter(), CategoryFilter())
 
     override suspend fun getPopularManga(page: Int): MangasPage {
         val language = languageName
@@ -97,14 +137,16 @@ abstract class NhentaiXxxSource(
         val category = filters.filterIsInstance<CategoryFilter>()
             .firstOrNull()?.state?.trim()?.lowercase()
             ?.replace(" ", "-")?.takeIf { it.isNotBlank() }
-        if (category != null) {
+        val tag = filters.filterIsInstance<TagFilter>()
+            .firstOrNull()?.value ?: category
+        if (tag != null) {
             if (query.isNotBlank()) {
                 throw IOException(
                     "Kosongkan pencarian untuk memakai filter " +
                         "tag / clear search to use tag filter",
                 )
             }
-            return listPage("/tag/$category/" + if (page > 1) "?page=$page" else "", page)
+            return listPage("/tag/$tag/" + if (page > 1) "?page=$page" else "", page)
         }
         val trimmed = query.trim()
         if (trimmed.isBlank()) return getLatestUpdates(page)

@@ -73,7 +73,47 @@ abstract class AsmHentaiSource(
             get() = values.getOrNull(state)?.takeIf { it != "All" }
     }
 
-    override fun getFilterList(): FilterList = FilterList(CategoryFilter())
+    // Tag populer asli situs dari /tags/popular/, 30 Dec 2026
+    // (impit_tls), maks 100; rute /tag/<slug>/ terverifikasi
+    // beda dari home. Ribuan tag situs tidak didump semua.
+    private class TagFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+            "Tag",
+            arrayOf(
+                "All",
+                "big-breasts", "sole-female", "sole-male", "group",
+                "anal", "nakadashi", "lolicon", "stockings",
+                "blowjob", "schoolgirl-uniform", "full-color", "glasses",
+                "yaoi", "shotacon", "mosaic-censorship", "rape",
+                "ahegao", "bondage", "males-only", "multi-work-series",
+                "milf", "incest", "dark-skin", "x-ray",
+                "paizuri", "netorare", "futanari", "sex-toys",
+                "tankoubon", "double-penetration", "ffm-threesome", "full-censorship",
+                "defloration", "yuri", "swimsuit", "twintails",
+                "femdom", "impregnation", "big-penis", "collar",
+                "ponytail", "rough-translation", "kemonomimi", "dilf",
+                "anal-intercourse", "cheating", "hairy", "pantyhose",
+                "kissing", "big-ass", "muscle", "bbm",
+                "tentacles", "uncensored", "sister", "bikini",
+                "mind-control", "masturbation", "crossdressing", "story-arc",
+                "lactation", "tomgirl", "mind-break", "huge-breasts",
+                "pregnant", "sweating", "schoolboy-uniform", "females-only",
+                "mmf-threesome", "maid", "exhibitionism", "teacher",
+                "handjob", "mother", "fingering", "unusual-pupils",
+                "harem", "gloves", "anthology", "condom",
+                "lingerie", "beauty-mark", "extraneous-ads", "cunnilingus",
+                "tail", "horns", "footjob", "urination",
+                "very-long-hair", "catgirl", "demon-girl", "small-breasts",
+                "big-areolae", "piercing", "elf", "bunny-girl",
+                "gag", "gyaru", "garter-belt", "prostitution",
+            ),
+        ) {
+        val value: String?
+            get() = values.getOrNull(state)?.takeIf { it != "All" }
+    }
+
+    override fun getFilterList(): FilterList =
+        FilterList(CategoryFilter(), TagFilter())
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         listPage(if (page <= 1) "/" else "/?page=$page", page)
@@ -92,6 +132,18 @@ abstract class AsmHentaiSource(
     ): MangasPage {
         val category = filters.filterIsInstance<CategoryFilter>()
             .firstOrNull()?.value
+        val tag = filters.filterIsInstance<TagFilter>()
+            .firstOrNull()?.value
+        if (tag != null) {
+            if (query.isNotBlank() || category != null) {
+                throw IOException(
+                    "Pilih salah satu: kosongkan pencarian dan " +
+                        "kategori untuk memakai filter tag / clear " +
+                        "search and category to use tag filter",
+                )
+            }
+            return listPage("/tag/$tag/" + if (page > 1) "?page=$page" else "", page)
+        }
         if (category != null) {
             if (query.isNotBlank()) {
                 throw IOException(

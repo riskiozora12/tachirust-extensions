@@ -75,7 +75,35 @@ abstract class HentaiZapSource(
     private class CategoryFilter :
         eu.kanade.tachiyomi.source.model.Filter.Text("Tag (slug)")
 
-    override fun getFilterList(): FilterList = FilterList(CategoryFilter())
+    // Tag populer asli situs dari /tags/popular/, 30 Dec 2026
+    // (impit_tls), maks 100; rute /tag/<slug>/ terverifikasi
+    // beda dari home. Ribuan tag situs tidak didump semua.
+    private class TagFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+            "Tag",
+            arrayOf(
+                "All",
+                "big-breasts", "sole-female", "sole-male", "nakadashi",
+                "anal", "lolicon", "blowjob", "group",
+                "stockings", "mosaic-censorship", "full-color", "schoolgirl-uniform",
+                "bondage", "dark-skin", "glasses", "ahegao",
+                "yaoi", "shotacon", "rape", "variant-set",
+                "big-penis", "paizuri", "furry", "x-ray",
+                "big-ass", "milf", "incest", "males-only",
+                "futanari", "comic", "sex-toys", "multi-work-series",
+                "muscle", "double-penetration", "swimsuit", "collar",
+                "netorare", "yuri", "impregnation", "twintails",
+                "kemonomimi", "defloration", "huge-breasts", "hairy",
+                "ponytail", "femdom", "tentacles", "pregnant",
+                "uncensored", "ffm-threesome",
+            ),
+        ) {
+        val value: String?
+            get() = values.getOrNull(state)?.takeIf { it != "All" }
+    }
+
+    override fun getFilterList(): FilterList =
+        FilterList(TagFilter(), CategoryFilter())
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         listPage(searchUrl("pp", null, page), page)
@@ -91,14 +119,16 @@ abstract class HentaiZapSource(
         val category = filters.filterIsInstance<CategoryFilter>()
             .firstOrNull()?.state?.trim()?.lowercase()
             ?.replace(" ", "-")?.takeIf { it.isNotBlank() }
-        if (category != null) {
+        val tag = filters.filterIsInstance<TagFilter>()
+            .firstOrNull()?.value ?: category
+        if (tag != null) {
             if (query.isNotBlank()) {
                 throw IOException(
                     "Kosongkan pencarian untuk memakai filter " +
                         "tag / clear search to use tag filter",
                 )
             }
-            return listPage("$baseUrl/tag/$category/" + if (page > 1) "?page=$page" else "", page)
+            return listPage("$baseUrl/tag/$tag/" + if (page > 1) "?page=$page" else "", page)
         }
         if (query.isBlank()) return getLatestUpdates(page)
         val doc = fetchDocument(searchUrl("lt", query.trim(), page))

@@ -19,6 +19,8 @@ import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import java.io.IOException
 import java.net.URLEncoder
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 /**
  * HentaiClap (https://hentaiclap.com) dedicated parser, 28 Dec 2026.
@@ -72,7 +74,29 @@ abstract class HentaiClapSource(
             get() = values.getOrNull(state)?.takeIf { it != "All" }
     }
 
-    override fun getFilterList(): FilterList = FilterList(CategoryFilter())
+    // Tag populer asli situs dari /tags/popular/, 30 Dec 2026
+    // (impit_tls), maks 100; rute /tag/<slug>/ terverifikasi
+    // beda dari home. Ribuan tag situs tidak didump semua.
+    private class TagFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+            "Tag",
+            arrayOf(
+                "All",
+                "big-breasts", "sole-female", "sole-male", "nakadashi",
+                "anal", "lolicon", "blowjob", "group",
+                "stockings", "mosaic-censorship", "full-color", "schoolgirl-uniform",
+                "bondage", "dark-skin", "glasses", "ahegao",
+                "yaoi", "shotacon", "rape", "variant-set",
+                "big-penis", "paizuri", "furry", "x-ray",
+                "big-ass",
+            ),
+        ) {
+        val value: String?
+            get() = values.getOrNull(state)?.takeIf { it != "All" }
+    }
+
+    override fun getFilterList(): FilterList =
+        FilterList(CategoryFilter(), TagFilter())
 
     override suspend fun getPopularManga(page: Int): MangasPage {
         val language = languageName ?: return listPage(pagePath("/", page), page)
@@ -91,6 +115,18 @@ abstract class HentaiClapSource(
     ): MangasPage {
         val category = filters.filterIsInstance<CategoryFilter>()
             .firstOrNull()?.value
+        val tag = filters.filterIsInstance<TagFilter>()
+            .firstOrNull()?.value
+        if (tag != null) {
+            if (query.isNotBlank() || category != null) {
+                throw IOException(
+                    "Pilih salah satu: kosongkan pencarian dan " +
+                        "kategori untuk memakai filter tag / clear " +
+                        "search and category to use tag filter",
+                )
+            }
+            return tagPage(tag, page)
+        }
         if (category != null) {
             if (query.isNotBlank()) {
                 throw IOException(
@@ -283,6 +319,61 @@ abstract class HentaiClapSource(
         }
         return System.currentTimeMillis() - amount * unitMs
     }
+
+    // hentaiclap.com /tag/<slug>/ menjawab HTTP 404 dengan body
+    // listing yang valid (soft-404, terverifikasi 30 Dec 2026
+    // impit_tls: 25 galeri, judul "Tag: ahegao", overlap home
+    // 6/25), jadi awaitSuccessRetry yang throw di non-2xx tidak
+    // bisa dipakai di rute ini; status lain tetap error jujur.
+    private suspend fun tagPage(tag: String, page: Int): MangasPage {
+        val path = "/tag/$tag/" + if (page > 1) "?page=$page" else ""
+        val url = baseUrl + path
+        val doc = fetchDocumentAllow404(url)
+        val mangas = parseList(doc)
+        if (mangas.isEmpty()) {
+            if (page == 1) {
+                throw IOException(
+                    "Daftar kosong / empty list \u2014 $name: $path",
+                )
+            }
+            return MangasPage(emptyList(), false)
+        }
+        return MangasPage(mangas, hasNextPage(doc, page))
+    }
+
+    private suspend fun fetchDocumentAllow404(url: String): Document {
+        val response = client.newCall(GET(url, headers)).awaitResponse()
+        return response.use {
+            if (!it.isSuccessful && it.code != 404) {
+                throw IOException("HTTP ${it.code} \u2014 $url")
+            }
+            Jsoup.parse(it.body.string(), url)
+        }
+    }
+
+    private suspend fun okhttp3.Call.awaitResponse(): okhttp3.Response =
+        kotlinx.coroutines.suspendCancellableCoroutine { cont ->
+            cont.invokeOnCancellation { cancel() }
+            enqueue(object : okhttp3.Callback {
+                override fun onFailure(
+                    call: okhttp3.Call,
+                    e: IOException,
+                ) {
+                    if (cont.isActive) cont.resumeWithException(e)
+                }
+
+                override fun onResponse(
+                    call: okhttp3.Call,
+                    response: okhttp3.Response,
+                ) {
+                    if (cont.isActive) {
+                        cont.resume(response)
+                    } else {
+                        response.close()
+                    }
+                }
+            })
+        }
 
     private suspend fun fetchDocument(url: String): Document = try {
         val body = client.newCall(GET(url, headers)).awaitSuccessRetry()

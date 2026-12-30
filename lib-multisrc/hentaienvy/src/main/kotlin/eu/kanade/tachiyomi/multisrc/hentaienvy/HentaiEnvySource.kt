@@ -71,7 +71,47 @@ abstract class HentaiEnvySource(
             get() = values.getOrNull(state)?.takeIf { it != "All" }
     }
 
-    override fun getFilterList(): FilterList = FilterList(CategoryFilter())
+    // Tag populer asli situs dari /tags/popular/, 30 Dec 2026
+    // (impit_tls), maks 100; rute /tag/<slug>/ terverifikasi
+    // beda dari home. Ribuan tag situs tidak didump semua.
+    private class TagFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+            "Tag",
+            arrayOf(
+                "All",
+                "big-breasts", "sole-female", "sole-male", "nakadashi",
+                "anal", "lolicon", "blowjob", "group",
+                "stockings", "mosaic-censorship", "full-color", "schoolgirl-uniform",
+                "bondage", "dark-skin", "glasses", "ahegao",
+                "yaoi", "shotacon", "rape", "variant-set",
+                "big-penis", "paizuri", "furry", "x-ray",
+                "big-ass", "milf", "incest", "males-only",
+                "futanari", "comic", "sex-toys", "multi-work-series",
+                "muscle", "double-penetration", "collar", "swimsuit",
+                "yuri", "netorare", "impregnation", "twintails",
+                "kemonomimi", "defloration", "huge-breasts", "hairy",
+                "ponytail", "femdom", "tentacles", "pregnant",
+                "uncensored", "ffm-threesome", "anal-intercourse", "bikini",
+                "lactation", "masturbation", "pantyhose", "western-imageset",
+                "sweating", "dilf", "bbm", "handjob",
+                "kissing", "gloves", "cheating", "mind-control",
+                "unusual-pupils", "western-cg", "sister", "urination",
+                "mind-break", "mmf-threesome", "tomgirl", "crossdressing",
+                "horns", "tankoubon", "exhibitionism", "very-long-hair",
+                "bukkake", "piercing", "mother", "big-areolae",
+                "no-penetration", "catgirl", "full-censorship", "lingerie",
+                "maid", "footjob", "stomach-deformation", "bunny-girl",
+                "tail", "gag", "females-only", "elf",
+                "cunnilingus", "bbw", "fingering", "demon-girl",
+                "beauty-mark", "shemale", "inflation", "harem",
+            ),
+        ) {
+        val value: String?
+            get() = values.getOrNull(state)?.takeIf { it != "All" }
+    }
+
+    override fun getFilterList(): FilterList =
+        FilterList(CategoryFilter(), TagFilter())
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         listPage(if (page <= 1) "/" else "/?page=$page", page)
@@ -90,6 +130,18 @@ abstract class HentaiEnvySource(
     ): MangasPage {
         val category = filters.filterIsInstance<CategoryFilter>()
             .firstOrNull()?.value
+        val tag = filters.filterIsInstance<TagFilter>()
+            .firstOrNull()?.value
+        if (tag != null) {
+            if (query.isNotBlank() || category != null) {
+                throw IOException(
+                    "Pilih salah satu: kosongkan pencarian dan " +
+                        "kategori untuk memakai filter tag / clear " +
+                        "search and category to use tag filter",
+                )
+            }
+            return listPage("/tag/$tag/" + if (page > 1) "?page=$page" else "", page)
+        }
         if (category != null) {
             if (query.isNotBlank()) {
                 throw IOException(

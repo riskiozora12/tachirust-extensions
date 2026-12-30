@@ -3,7 +3,7 @@
   "slug": "sirenscans",
   "pkg": "eu.kanade.tachiyomi.extension.en.sirenscanstr",
   "lang": "en",
-  "versionCode": 6,
+  "versionCode": 7,
   "libVersion": "1.6",
   "contentWarning": "SAFE",
   "sources": [
