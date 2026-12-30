@@ -5475,7 +5475,9 @@ class MegaUpdate20261228Test(unittest.TestCase):
             "src/id/webtoons/src/main/kotlin/eu/kanade/tachiyomi/"
             "extension/id/webtoonstr/Webtoons.kt")
         self.assertIn("drop((page - 1) * PAGE_SIZE)", wt)
-        self.assertIn("serverPaged = type == \"canvas\"", wt)
+        # Webtoons checklist OR 31 Dec 2026: cabang canvas
+        # eksplisit serverPaged, original gabung+slice lokal.
+        self.assertIn("serverPaged = true", wt)
         miko = self.read(
             "src/id/mikoroku/src/main/kotlin/eu/kanade/tachiyomi/"
             "extension/id/mikorokutr/MikoRoku.kt")

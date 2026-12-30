@@ -506,6 +506,10 @@ abstract class IndokomikSource(
 
     private companion object {
         const val LATEST_PAGE_SIZE = 12
+        val RESERVED = setOf(
+            "populer", "genre", "type", "status", "author", "search",
+            "terms", "privacy", "dmca", "contact",
+        )
         val DETAIL_REGEX = Regex("""/[a-z0-9][a-z0-9-]{2,}""")
         val NUMBER_REGEX = Regex("""(?:chapter|bab)\s*([\d]+(?:\.[\d]+)?)""", RegexOption.IGNORE_CASE)
         val TOTAL_REGEX = Regex(""""numberOfPages"\s*:\s*"?(\d+)""")

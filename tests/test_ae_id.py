@@ -21,10 +21,13 @@ class IndonesiaTest(unittest.TestCase):
         self.assertIn("MangasPage(mangas, hasNext)", src)
 
     def test_query_plus_genre_not_dropped(self):  # EXT-9.4/P11-210
-        for slug in ["komikdoujin", "bacakomik",
+        for slug in ["bacakomik",
                      "manhwaindo", "mirrorkomik", "softkomik",
                      "pixhentai", "ryukomik", "thrivemoe"]:
             self.assertIn("manga.title.contains(query", read(slug), slug)
+        # KomikDoujin checklist OR 31 Dec 2026: query judul
+        # disaring client di gabungan arsip genre.
+        self.assertIn("it.title.contains(query", read("komikdoujin"))
 
         self.assertIn("it.title.contains(query", read("komikindoid"))
         self.assertIn("it.title.contains(query", read("komikucom"))
