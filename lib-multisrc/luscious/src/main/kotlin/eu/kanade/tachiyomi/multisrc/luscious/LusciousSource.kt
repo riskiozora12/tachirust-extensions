@@ -67,10 +67,38 @@ abstract class LusciousSource(
     private class CategoryFilter :
         eu.kanade.tachiyomi.source.model.Filter.Select<String>(
             "Genre",
-            arrayOf("All", "3D Art", "AI Art", "Artist Collection", "BDSM", "Cosplay", "Cross-Dressing", "Fantasy/Monster Girls", "Fetish", "Furries", "Futanari", "Group Sex", "Harem", "Mature", "Lolicon", "Netorare/Cheating"),
+            arrayOf(
+            "All", "3D Art", "AI Art", "Artist Collection",
+            "BDSM", "Bestiality Hentai", "Cosplay", "Cross-Dressing",
+            "Defloration / First Time", "Ebony Girls", "Extreme Gore", "Extreme Scat",
+            "Fantasy / Monster Girls", "Fetish", "Furries", "Futanari",
+            "Group Sex", "Harem", "Humor", "Incest",
+            "Interracial", "Kemonomimi / Animal Ears", "Latina Girls", "Lolicon",
+            "Mature", "Members: Original Art", "Military", "Mind Control",
+            "Monsters & Tentacles", "NC / Reluctance", "Netorare / Cheating", "No Genre Given",
+            "Other Ethnicity Girls", "Private to Luscious", "Public Sex", "Romance",
+            "SFW", "School / College", "Sex Workers", "Shotacon",
+            "Softcore / Ecchi", "Superheroes", "TV / Movies", "Tankōbon",
+            "Tits/Ass", "Video Games", "Vintage", "Western",
+            "Workplace Sex",
+        ),
         ) {
         val value: String?
-            get() = listOf<String?>(null, "25", "63", "19", "27", "22", "30", "10", "2", "8", "31", "36", "56", "13", "3", "40")
+            get() = listOf<String?>(
+                null, "25", "63", "19",
+                "27", "5", "22", "30",
+                "59", "32", "60", "61",
+                "10", "2", "8", "31",
+                "36", "56", "41", "24",
+                "28", "39", "33", "3",
+                "13", "18", "48", "34",
+                "38", "37", "40", "1",
+                "57", "55", "43", "42",
+                "23", "35", "47", "4",
+                "9", "17", "51", "6",
+                "62", "15", "58", "11",
+                "50",
+            )
                 .getOrNull(state)
     }
     override fun getFilterList(): FilterList = FilterList(CategoryFilter())

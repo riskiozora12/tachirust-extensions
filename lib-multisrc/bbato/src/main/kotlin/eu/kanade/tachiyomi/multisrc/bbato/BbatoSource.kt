@@ -114,14 +114,35 @@ abstract class BbatoSource : HttpSource() {
     // genre API; the term is combined with the query, never replaces it).
     private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
         "Genre",
-        arrayOf("All", "Action", "Adventure", "Comedy", "Drama", "Ecchi",
-            "Fantasy", "Harem", "Historical", "Horror", "Isekai", "Josei",
-            "Magic", "Martial Arts", "Mature", "Mecha", "Military", "Mystery",
-            "Psychological", "Romance", "School Life", "Sci-Fi", "Seinen",
-            "Shoujo", "Shounen", "Slice of Life", "Sports", "Supernatural",
-            "Thriller", "Tragedy", "Yaoi", "Yuri"),
+        arrayOf(
+            "All", "Action", "Adventure", "Avant Garde",
+            "Boys Love", "Comedy", "Demons", "Drama",
+            "Ecchi", "Fantasy", "Girls Love", "Gourmet",
+            "Harem", "Horror", "Isekai", "Iyashikei",
+            "Josei", "Kids", "Magic", "Mahou Shoujo",
+            "Martial Arts", "Mecha", "Military", "Music",
+            "Mystery", "Parody", "Psychological", "Reverse Harem",
+            "Romance", "School", "Sci-Fi", "Seinen",
+            "Shoujo", "Shounen", "Slice of Life", "Space",
+            "Sports", "Super Power", "Supernatural", "Suspense",
+            "Thriller", "Vampire",
+        ),
     ) {
-        val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
+        val value: String?
+            get() = listOf<String?>(
+                null, "action", "adventure", "avant-garde",
+                "boys-love", "comedy", "demons", "drama",
+                "ecchi", "fantasy", "girls-love", "gourmet",
+                "harem", "horror", "isekai", "iyashikei",
+                "josei", "kids", "magic", "mahou-shoujo",
+                "martial-arts", "mecha", "military", "music",
+                "mystery", "parody", "psychological", "reverse-harem",
+                "romance", "school", "sci-fi", "seinen",
+                "shoujo", "shounen", "slice-of-life", "space",
+                "sports", "super-power", "supernatural", "suspense",
+                "thriller", "vampire",
+            )
+                .getOrNull(state)
     }
 
     override fun getFilterList(): FilterList = FilterList(GenreFilter())

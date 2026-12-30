@@ -3,7 +3,7 @@
   "slug": "mangatoday",
   "pkg": "eu.kanade.tachiyomi.extension.en.mangatodaytr",
   "lang": "en",
-  "versionCode": 5,
+  "versionCode": 6,
   "libVersion": "1.6",
   "contentWarning": "MIXED",
   "sources": [

@@ -3,7 +3,7 @@
   "slug": "achymanga",
   "pkg": "eu.kanade.tachiyomi.extension.en.achymangatr",
   "lang": "en",
-  "versionCode": 6,
+  "versionCode": 7,
   "libVersion": "1.6",
   "contentWarning": "MIXED",
   "sources": [

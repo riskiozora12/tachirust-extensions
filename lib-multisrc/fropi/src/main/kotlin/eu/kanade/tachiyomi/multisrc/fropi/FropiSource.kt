@@ -76,12 +76,17 @@ abstract class FropiSource : HttpSource() {
 
     private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
         "Genre",
-        arrayOf("All", "Action", "Adventure", "Comedy", "Drama", "Ecchi",
-            "Fantasy", "Harem", "Historical", "Horror", "Isekai", "Josei",
-            "Magic", "Martial Arts", "Mature", "Mecha", "Military", "Mystery",
-            "Psychological", "Romance", "School Life", "Sci-Fi", "Seinen",
-            "Shoujo", "Shounen", "Slice of Life", "Sports", "Supernatural",
-            "Thriller", "Tragedy", "Yaoi", "Yuri"),
+        arrayOf(
+            "All", "Romance", "Fantasy", "Shoujo",
+            "Drama", "Josei", "Comedy", "Historical",
+            "Smut", "Supernatural", "School Life", "Slice of Life",
+            "Adult", "Action", "Psychological", "Mature",
+            "Mystery", "Tragedy", "Adventure", "Harem",
+            "Martial Arts", "Gender Bender", "Horror", "Shoujo Ai",
+            "Yuri", "Shounen Ai", "Seinen", "Shounen",
+            "로맨스", "눈물샘자극", "후회물", "고자극로맨스",
+            "선결혼후연애", "로판", "소설원작",
+        ),
     ) {
         val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
     }
@@ -115,11 +120,16 @@ abstract class FropiSource : HttpSource() {
     ): MangasPage {
         // Gelombang 3: genre=<Nilai> param API asli, bukan kata q.
         val genre = selectedGenre(filters)
+        // Gelombang 4: q= kosong ditolak API 400; hilangkan q
+        // bila query kosong (genre saja harus jalan).
         val params = buildString {
-            append("q=")
-            append(URLEncoder.encode(query.trim(), "UTF-8"))
+            if (query.isNotBlank()) {
+                append("q=")
+                append(URLEncoder.encode(query.trim(), "UTF-8"))
+            }
             if (genre != null) {
-                append("&genre=")
+                if (isNotEmpty()) append("&")
+                append("genre=")
                 append(URLEncoder.encode(genre, "UTF-8"))
             }
         }

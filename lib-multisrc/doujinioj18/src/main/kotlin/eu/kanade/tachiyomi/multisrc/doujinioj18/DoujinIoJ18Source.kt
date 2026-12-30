@@ -124,14 +124,41 @@ open class DoujinIoJ18Source : HttpSource() {
     // genre API; the term is combined with the query, never replaces it).
     private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
         "Genre",
-        arrayOf("All", "Action", "Adventure", "Comedy", "Drama", "Ecchi",
-            "Fantasy", "Harem", "Historical", "Horror", "Isekai", "Josei",
-            "Magic", "Martial Arts", "Mature", "Mecha", "Military", "Mystery",
-            "Psychological", "Romance", "School Life", "Sci-Fi", "Seinen",
-            "Shoujo", "Shounen", "Slice of Life", "Sports", "Supernatural",
-            "Thriller", "Tragedy", "Yaoi", "Yuri"),
+        arrayOf(
+            "All", "Aggressive Sex", "Anal", "BBM",
+            "BSS", "Big Breasts", "Blowjob", "Bondage",
+            "Cheating", "Creampie", "Crossdressing", "Cunnilingus",
+            "Dark Skin", "Defloration", "Demon Girl", "Doll Joints",
+            "Elf", "Exhibitionism", "Family", "Femdom",
+            "Footjob", "Full Color", "Furry", "Futanari",
+            "Gender Bender", "Group", "Gyaru", "Gym Uniform",
+            "Kemonomimi", "Lactation", "Maid Uniform", "Mind Control",
+            "Mindbreak", "Monster Girl", "Muscle", "Netorare",
+            "Ninja Outfit", "Non-H", "Nun Outfit", "Nurse Outfit",
+            "Old Man", "Pay To Play", "Petite", "Pregnant",
+            "Rimjob", "School Uniform", "Small Breasts", "Solo Action",
+            "Swimsuit", "Tanlines", "Tentacles", "Titjob",
+            "Toys", "Urination", "Yaoi",
+        ),
     ) {
-        val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
+        val value: String?
+            get() = listOf<String?>(
+                null, "22", "23", "104",
+                "105", "62", "26", "27",
+                "29", "32", "33", "34",
+                "35", "36", "38", "112",
+                "41", "106", "107", "44",
+                "46", "49", "50", "51",
+                "53", "54", "55", "56",
+                "114", "61", "9", "65",
+                "108", "109", "69", "71",
+                "73", "74", "75", "76",
+                "78", "82", "80", "81",
+                "83", "84", "110", "63",
+                "90", "91", "92", "93",
+                "94", "95", "99",
+            )
+                .getOrNull(state)
     }
 
     override fun getFilterList(): FilterList = FilterList(GenreFilter())

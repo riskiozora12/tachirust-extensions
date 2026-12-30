@@ -88,12 +88,26 @@ abstract class AllMangaSource : HttpSource() {
     // genre API; the term is combined with the query, never replaces it).
     private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
         "Genre",
-        arrayOf("All", "Action", "Adventure", "Comedy", "Drama", "Ecchi",
-            "Fantasy", "Harem", "Historical", "Horror", "Isekai", "Josei",
-            "Magic", "Martial Arts", "Mature", "Mecha", "Military", "Mystery",
-            "Psychological", "Romance", "School Life", "Sci-Fi", "Seinen",
-            "Shoujo", "Shounen", "Slice of Life", "Sports", "Supernatural",
-            "Thriller", "Tragedy", "Yaoi", "Yuri"),
+        arrayOf(
+            "All", "Drama", "Fantasy", "Romance",
+            "Comedy", "Action", "Manhwa", "Shounen",
+            "Adventure", "Slice of Life", "Seinen", "Supernatural",
+            "Josei", "Webtoons", "Magic", "Shoujo",
+            "Isekai", "Historical", "Adult", "Harem",
+            "Ecchi", "Reincarnation", "Mystery", "Psychological",
+            "Martial Arts", "Manhua", "Mature", "Sci-Fi",
+            "Demons", "Horror", "School", "Thriller",
+            "Tragedy", "Monster Girls", "Smut", "Yuri",
+            "Girls' Love", "Sports", "Military", "Super Power",
+            "Wuxia", "Cooking", "Shoujo Ai", "Shounen Ai",
+            "Gender Bender", "Boys' Love", "Crime", "Mecha",
+            "Loli", "Crossdressing", "Gyaru", "Superhero",
+            "Zombies", "Medical", "Music", "Shota",
+            "Police", "Game", "Magical Girls", "Reverse Harem",
+            "Youkai", "Kids", "Philosophical", "Samurai",
+            "Parody", "Vampire", "Doujinshi", "Space",
+            "One Shot", "Post Apocalyptic", "Cars", "4 Koma",
+        ),
     ) {
         val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
     }

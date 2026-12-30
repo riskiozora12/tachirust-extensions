@@ -3,7 +3,7 @@
   "slug": "omegascans",
   "pkg": "eu.kanade.tachiyomi.extension.en.omegascanstr",
   "lang": "en",
-  "versionCode": 5,
+  "versionCode": 6,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [

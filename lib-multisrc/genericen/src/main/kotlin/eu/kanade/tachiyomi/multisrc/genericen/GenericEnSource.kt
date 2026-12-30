@@ -15,6 +15,10 @@ import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import eu.kanade.tachiyomi.source.online.HttpSource
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import okhttp3.FormBody
 import okhttp3.Headers
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -90,6 +94,13 @@ abstract class GenericEnSource(
     // (myhentaigallery/simplyhentai/webtoonlib/ezmanga/qiscans/
     // mangahub, riset gelombang 2).
     private val firstStrategy: String? = null,
+    // Gelombang 4: daftar genre ASLI situs ini (label to nilai),
+    // dipanen dari web-nya, untuk situs yang discovery dinamis
+    // tidak bisa melihat genre-nya (JS/API/challenge dari VM tapi
+    // normal di WebView). Nilai "/path/" = href arsip genre persis,
+    // "form:<slug>" = nilai form filter, lain = slug legacy.
+    // Null = discovery dinamis dari halaman situs sendiri.
+    private val genreList: List<Pair<String, String>>? = null,
 ) : HttpSource() {
     init { HostLock.verify() }
 
@@ -121,7 +132,245 @@ abstract class GenericEnSource(
     private val basePath: String =
         runCatching { URI(baseUrl).rawPath.orEmpty().trimEnd('/') }.getOrDefault("")
 
-    override fun getFilterList(): FilterList = genericEnFilters()
+    // Genre asli situs ini, dipanen dari halaman situs sendiri
+    // (gelombang 4). Null = belum termuat; daftar standar
+    // sama-semua gelombang 1 sudah dibuang.
+    @Volatile private var siteGenres: List<Pair<String, String>>? = null
+    @Volatile private var genreFetchStarted = false
+    private val genreScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    override fun getFilterList(): FilterList {
+        val genres = genreList ?: siteGenres
+        if (genres == null) ensureGenreFetch()
+        return genericEnFilters(genres)
+    }
+
+    /** Panen genre di latar, sekali, hanya saat sumber ini dipakai. */
+    private fun ensureGenreFetch() {
+        if (genreList != null || siteGenres != null || genreFetchStarted) return
+        genreFetchStarted = true
+        genreScope.launch {
+            val found = runCatching { fetchSiteGenres() }.getOrNull()
+            if (!found.isNullOrEmpty()) {
+                if ((siteGenres?.size ?: 0) < found.size) siteGenres = found
+            } else {
+                // Gagal (challenge/offline): izinkan coba lagi saat
+                // filter dibuka berikutnya, jangan kunci selamanya.
+                genreFetchStarted = false
+            }
+        }
+    }
+
+    /**
+     * Ambil daftar genre dari situs sendiri: homepage, arsip
+     * /manga/ (form filter MangaThemesia), halaman genre, lalu
+     * sitemap taxonomy WordPress. Berhenti saat >= 5 ketemu.
+     */
+    private suspend fun fetchSiteGenres(): List<Pair<String, String>> {
+        var best: List<Pair<String, String>> = emptyList()
+        for (path in listOf("/", "/manga/", "/genres/", "/genre/", "/browse/")) {
+            val doc = try {
+                fetchDocument(baseUrl + path)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                continue
+            }
+            val found = extractGenres(doc)
+            if (found.size > best.size) best = found
+            if (best.size >= 5) return best
+        }
+        if (best.size < 5) {
+            val fromSitemap = fetchSitemapGenres()
+            if (fromSitemap.size > best.size) best = fromSitemap
+        }
+        return best
+    }
+
+    /** Genre dari sitemap taxonomy WP: URL arsip genre persis situs. */
+    private suspend fun fetchSitemapGenres(): List<Pair<String, String>> {
+        val locRegex = Regex("<loc>\s*([^<]+?)\s*</loc>")
+        val genrePath = Regex(
+            "^/(manga-genre|genres?|manga-tag)/([^/?#]+)/?$",
+        )
+        for (path in listOf(
+            "/wp-sitemap-taxonomies-manga-genre-1.xml",
+            "/manga-genre-sitemap.xml",
+            "/genre-sitemap.xml",
+        )) {
+            val xml = try {
+                fetchHtml(baseUrl + path)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                continue
+            }
+            val found = linkedMapOf<String, String>()
+            for (m in locRegex.findAll(xml)) {
+                val url = m.groupValues[1].trim()
+                val p = url.removePrefix(baseUrl).substringBefore('?')
+                val seg = genrePath.matchEntire(p)?.groupValues?.get(2)
+                    ?: continue
+                if (seg == "page" || seg == "feed") continue
+                val label = seg.replace('-', ' ')
+                    .replaceFirstChar { it.titlecase(Locale.ROOT) }
+                if (p !in found) found[p] = label
+            }
+            if (found.size >= 3) {
+                return found.entries
+                    .map { it.value to it.key }
+                    .sortedBy { it.first.lowercase(Locale.ROOT) }
+                    .take(800)
+            }
+        }
+        return emptyList()
+    }
+
+    /**
+     * Ekstrak genre asli dari satu dokumen situs: nilai form
+     * filter (checkbox/select genre) + link arsip genre.
+     * Link tag/category hanya dipakai bila genre ketat < 5.
+     */
+    private fun extractGenres(doc: Document): List<Pair<String, String>> {
+        val form = linkedMapOf<String, String>()
+        val inputs = doc.select(
+            "input[name='genre[]'], input[name=genre][type=checkbox], " +
+                "input[name='genres[]']",
+        )
+        if (inputs.size >= 3) {
+            for (input in inputs) {
+                val value = input.attr("value").trim()
+                if (value.isEmpty()) continue
+                val label = cleanGenreLabel(
+                    input.closest("label")?.text()
+                        ?: input.parent()?.text()
+                        ?: value,
+                )
+                if (label.isNotEmpty() && value !in form) {
+                    form[value] = label
+                }
+            }
+        }
+        for (select in doc.select("select[name*=genre]")) {
+            val options = select.select("option[value]")
+                .filter { it.attr("value").isNotBlank() }
+            if (options.size < 3) continue
+            for (option in options) {
+                val value = option.attr("value").trim()
+                val label = cleanGenreLabel(option.text())
+                if (label.isNotEmpty() && value !in form) {
+                    form[value] = label
+                }
+            }
+        }
+        if (form.size >= 5) {
+            return form.entries
+                .map { it.value to "form:" + it.key }
+                .sortedBy { it.first.lowercase(Locale.ROOT) }
+                .take(800)
+        }
+        val strict = linkedMapOf<String, String>()
+        val loose = linkedMapOf<String, String>()
+        val strictRegex = Regex(
+            "^/(manga-genre|genres?|manga-tag)/([^/?#]+)/?$",
+        )
+        val looseRegex = Regex(
+            "^/(tags?|category|categories)/([^/?#]+)/?$",
+        )
+        for (a in doc.select("a[href]")) {
+            val href = a.absUrl("href")
+            if (!href.startsWith(baseUrl)) continue
+            val path = href.removePrefix(baseUrl).substringBefore('?')
+            val target = when {
+                strictRegex.matches(path) -> strict
+                looseRegex.matches(path) -> loose
+                else -> continue
+            }
+            val seg = path.trim('/').substringAfterLast('/')
+            if (seg == "page" || seg == "feed" || seg.isEmpty()) continue
+            val label = cleanGenreLabel(a.text())
+            if (label.isEmpty() || label.length > 40) continue
+            if (label.all { it.isDigit() }) continue
+            val low = label.lowercase(Locale.ROOT)
+            if (low in setOf("genre", "genres", "all", "view all", "more")) {
+                continue
+            }
+            if (path !in target) target[path] = label
+        }
+        // Pola custom gelombang 4: /<x>-category/<slug> (allporncomic),
+        // /manga-list/<Genre> (manga18club), link ?genre=<nilai>
+        // (webtoonlib). Hanya sah bila grupnya >= 5 link berbeda,
+        // supaya link seri biasa tidak jadi genre karangan.
+        val custom = linkedMapOf<String, String>()
+        val customGroups = mutableMapOf<String, MutableMap<String, String>>()
+        val customRegex = Regex(
+            "^/([a-z0-9-]*-category|manga-list)/([^/?#]+)/?$",
+        )
+        for (a in doc.select("a[href]")) {
+            val href = a.absUrl("href")
+            if (!href.startsWith(baseUrl)) continue
+            val path = href.removePrefix(baseUrl).substringBefore('?')
+            val query = href.substringAfter('?', "")
+            val label = cleanGenreLabel(a.text())
+            if (label.isEmpty() || label.length > 40) continue
+            if (label.all { it.isDigit() }) continue
+            val m = customRegex.matchEntire(path)
+            if (m != null) {
+                val seg = m.groupValues[2]
+                if (seg == "page" || seg == "feed") continue
+                val group = customGroups.getOrPut(m.groupValues[1]) {
+                    linkedMapOf()
+                }
+                if (path !in group) group[path] = label
+                continue
+            }
+            val genreParam = query.split('&')
+                .firstOrNull { it.startsWith("genre=") }
+                ?.removePrefix("genre=")
+                ?.takeIf { it.isNotBlank() }
+            if (genreParam != null && path.length <= 20) {
+                val value = "$path?genre=$genreParam"
+                val group = customGroups.getOrPut("?genre=") {
+                    linkedMapOf()
+                }
+                if (value !in group) group[value] = label
+            }
+        }
+        for ((_, group) in customGroups) {
+            if (group.size >= 5) custom.putAll(group)
+        }
+        val links = when {
+            strict.size >= 5 -> strict
+            custom.size >= 5 && strict.isEmpty() -> custom
+            else -> strict + loose + custom
+        }
+        val merged = linkedMapOf<String, String>()
+        for ((value, label) in form) merged["form:$value"] = label
+        for ((path, label) in links) merged[path] = label
+        return merged.entries
+            .map { it.value to it.key }
+            .sortedBy { it.first.lowercase(Locale.ROOT) }
+            .take(800)
+    }
+
+    /** Label genre bersih: buang hitungan "(123)" / "123" di ekor. */
+    private fun cleanGenreLabel(raw: String): String = raw
+        .replace(Regex("\s+"), " ")
+        .replace(Regex("\\s*\\(\\d[\\d.,]*\\)\\s*$"), "")
+        .replace(Regex("\\s+\\d[\\d.,]*\\s*$"), "")
+        .trim()
+        .trim('-', ':', '|')
+        .trim()
+
+    /** Simpan genre dari dokumen listing yang sudah terfetch. */
+    private fun harvestGenres(doc: Document) {
+        if (genreList != null) return
+        val found = runCatching { extractGenres(doc) }.getOrNull()
+            ?: return
+        if (found.size >= 3 && found.size > (siteGenres?.size ?: 0)) {
+            siteGenres = found
+        }
+    }
 
     // ------------------------------------------------------------------
     // HTTP
@@ -424,7 +673,28 @@ abstract class GenericEnSource(
             "latest" -> "latest"; "az" -> "alphabet"; else -> "views"
         }
         val urls = mutableListOf<String>()
-        if (genre != null && genreRoute != null) {
+        if (genre != null && genre.startsWith("/")) {
+            // Href arsip genre persis dari situs (gelombang 4):
+            // satu-satunya rute, status/type tidak bisa digabung.
+            if (status != null || type != null) throw IOException(
+                "Filter status/type tidak bisa digabung genre di $name; pakai genre saja.",
+            )
+            urls += if (page <= 1) {
+                baseUrl + genre
+            } else if ('?' in genre) {
+                "$baseUrl$genre&page=$page"
+            } else {
+                baseUrl + genre.trimEnd('/') + "/page/$page/"
+            }
+        } else if (genre != null && genre.startsWith("form:")) {
+            // Nilai form filter situs (MangaThemesia): genre[] asli.
+            val params = mutableListOf<Pair<String, String>>()
+            params += "genre[]" to genre.removePrefix("form:")
+            if (status != null) params += "status" to status
+            if (type != null) params += "type" to type
+            params += "order" to order
+            urls += queryUrl("/manga/", page, params = params.toTypedArray())
+        } else if (genre != null && genreRoute != null) {
             // Rute genre asli modul ini: satu-satunya rute, tanpa
             // fallback. Status/type tidak didukung rute custom:
             // error terlihat, jangan diterima lalu diabaikan diam.
@@ -477,6 +747,7 @@ abstract class GenericEnSource(
                 if (page > 1) return MangasPage(emptyList(), false)
                 continue
             }
+            harvestGenres(doc)
             val items = parseCards(doc)
             if (items.isNotEmpty()) {
                 return MangasPage(items, hasNextPage(doc, items, page))
@@ -536,6 +807,7 @@ abstract class GenericEnSource(
                 continue
             }
             anyDocument = true
+            harvestGenres(doc)
             val items = parseCards(doc)
             if (items.isNotEmpty()) {
                 // Page parameter ignored by the site: the exact same
