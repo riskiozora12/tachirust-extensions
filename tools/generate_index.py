@@ -21,7 +21,7 @@ CATALOG_LANGS = {"all", "en", "id"}
 # Disabled modules (30 Dec 2026 owner order): code kept in repo,
 # removed from published catalog. Installed copies need manual
 # uninstall on the phone.
-DISABLED_MODULES = {("en", "komix"), ("en", "kotokotek"), ("en", "kingcomix"), ("en", "kissmangain"), ("en", "kodansha"), ("en", "kmanga"), ("en", "kaizenscan"), ("en", "hivescans"), ("en", "honeytoon"), ("en", "infinitescan"), ("en", "inkora"), ("en", "inkr"), ("en", "hentaixyuri"), ("en", "harimangacouk"), ("en", "harimangauscom"), ("en", "hdporncomics"), ("en", "dreammanga"), ("en", "elftoon"), ("en", "toptoon"), ("en", "uncensoredmanga"), ("en", "violetscans"), ("en", "yakshacomics"), ("en", "yurivan"),
+DISABLED_MODULES = {("en", "lhtranslation"), ("en", "lilymanga"), ("en", "komix"), ("en", "kotokotek"), ("en", "kingcomix"), ("en", "kissmangain"), ("en", "kodansha"), ("en", "kmanga"), ("en", "kaizenscan"), ("en", "hivescans"), ("en", "honeytoon"), ("en", "infinitescan"), ("en", "inkora"), ("en", "inkr"), ("en", "hentaixyuri"), ("en", "harimangacouk"), ("en", "harimangauscom"), ("en", "hdporncomics"), ("en", "dreammanga"), ("en", "elftoon"), ("en", "toptoon"), ("en", "uncensoredmanga"), ("en", "violetscans"), ("en", "yakshacomics"), ("en", "yurivan"),
                     ("en", "zazamanga"), ("en", "zipcomic")}
 
 def _verify_apk(path):
