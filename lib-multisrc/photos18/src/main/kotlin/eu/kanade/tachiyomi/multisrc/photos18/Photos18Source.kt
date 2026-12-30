@@ -187,7 +187,7 @@ abstract class Photos18Source : HttpSource() {
     private suspend fun fetchDocument(url: String): Document = try {
         val body = client.newCall(GET(url, headers)).awaitSuccessRetry()
             .use { it.body.string() }
-        if (body.contains("Just a moment")) {
+        if (body.contains("<title>Just a moment", true)) {
             throw IOException(
                 "Cloudflare meminta verifikasi — buka situs di " +
                     "WebView sekali lalu coba lagi / open the site " +

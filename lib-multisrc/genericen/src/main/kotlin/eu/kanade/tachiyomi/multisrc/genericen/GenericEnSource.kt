@@ -175,22 +175,24 @@ abstract class GenericEnSource(
         }
     }
 
+    // Gelombang 3 (koreksi user): extension bilang Cloudflare
+    // padahal WebView normal tanpa verifikasi = deteksi palsu.
+    // Halaman normal di belakang Cloudflare membawa beacon JSD
+    // (/cdn-cgi/challenge-platform/...) dan kata-kata challenge
+    // di script; itu BUKAN challenge. Hanya vonis challenge bila
+    // judul halaman persis halaman challenge Cloudflare DAN ada
+    // markup challenge asli, dan halaman kecil tanpa konten.
     private fun isCloudflareChallenge(html: String): Boolean {
-        val head = html.take(20_000)
-        if (head.contains("Just a moment", ignoreCase = true) ||
-            head.contains("cf-challenge", ignoreCase = true) ||
-            head.contains("Attention Required", ignoreCase = true)
-        ) {
-            return true
-        }
-        // Normal pages behind Cloudflare carry the JSD beacon
-        // (/cdn-cgi/challenge-platform/scripts/jsd/main.js); that
-        // alone is not a challenge (Naisho, 28 Dec 2026: every
-        // page false-positived even after WebView clearance).
-        val withoutJsd = head.replace(
-            "challenge-platform/scripts/jsd", "", ignoreCase = true,
-        )
-        return withoutJsd.contains("challenge-platform", ignoreCase = true)
+        if (html.length > 120_000) return false
+        val head = html.take(30_000)
+        val titleChallenge =
+            head.contains("<title>Just a moment", true) ||
+                head.contains("<title>Attention Required", true)
+        if (!titleChallenge) return false
+        return head.contains("cf-chl", true) ||
+            head.contains("_cf_chl_opt", true) ||
+            head.contains("challenge-form", true) ||
+            head.contains("/cdn-cgi/challenge-platform/", true)
     }
 
     private suspend fun fetchDocument(url: String): Document =
@@ -1723,7 +1725,7 @@ abstract class GenericEnSource(
             "/page/(\\d+)|[?&](?:paged|page)=(\\d+)",
         )
         val SERIES_PATH_REGEX = Regex(
-            """/(?:manga|series|comic|comics|title|titles|book|novel|read|read-manga|title-detail|serie|webtoon|webtoons|porncomic|manhwa|manhua)/[^/]+""",
+            """/(?:manga|series|comic|comics|title|titles|book|novel|read|read-manga|title-detail|serie|webtoon|webtoons|porncomic|manhwa|manhua|view|gallery)/[^/]+""",
             RegexOption.IGNORE_CASE,
         )
         val CHAPTER_HREF_REGEX = Regex(

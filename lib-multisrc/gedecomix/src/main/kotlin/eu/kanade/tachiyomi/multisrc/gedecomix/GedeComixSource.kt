@@ -233,7 +233,7 @@ open class GedeComixSource : HttpSource() {
     private suspend fun fetchDocument(url: String): Document = try {
         val html = client.newCall(GET(url, headers)).awaitSuccessRetry()
             .use { it.body.string() }
-        if (html.contains("Just a moment")) {
+        if (html.contains("<title>Just a moment", true)) {
             throw IOException(
                 "Situs minta verifikasi / verification required — " +
                     "buka di WebView dulu: $url",

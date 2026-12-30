@@ -390,7 +390,7 @@ abstract class AkumaSource(
         val body = FormBody.Builder().add("view", "3").build()
         val html = client.newCall(POST(url, ajaxHeaders, body))
             .awaitSuccessRetry().use { it.body.string() }
-        if (html.contains("DDoS-Guard") || html.contains("Just a moment")) {
+        if ((html.contains("DDoS-Guard") && html.length < 30_000) || html.contains("<title>Just a moment", true)) {
             throw IOException(
                 "DDoS-Guard challenge — buka situs di WebView dulu / " +
                     "open the site in WebView first: $url",
@@ -402,7 +402,7 @@ abstract class AkumaSource(
     private suspend fun fetchDocument(url: String): Document = try {
         val body = client.newCall(GET(url, headers)).awaitSuccessRetry()
             .use { it.body.string() }
-        if (body.contains("DDoS-Guard") || body.contains("Just a moment")) {
+        if ((body.contains("DDoS-Guard") && body.length < 30_000) || body.contains("<title>Just a moment", true)) {
             throw IOException(
                 "DDoS-Guard challenge — buka situs di WebView dulu / " +
                     "open the site in WebView first: $url",

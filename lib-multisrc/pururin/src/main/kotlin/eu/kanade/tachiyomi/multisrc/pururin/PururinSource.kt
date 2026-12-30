@@ -64,6 +64,18 @@ abstract class PururinSource(
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Referer", "$baseUrl/")
 
+    // Gelombang 3 genre/kategori asli situs (riset3).
+    private class CategoryFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+            "Tag",
+            arrayOf("All", "abortion", "absorption", "age-progression", "age-regression", "ahegao", "alien", "alien-girl", "all-the-way-through", "amputee", "anal", "anal-birth", "angel", "anorexic", "anthology", "apron", "armpit-licking", "armpit-sex", "asphyxiation", "ass-expansion", "assjob", "aunt", "autofellatio", "autopaizuri", "bald", "ball-sucking", "balljob", "balls-expansion", "bandages", "bat"),
+        ) {
+        val value: String?
+            get() = listOf<String?>(null, "2196/abortion", "2035/absorption", "1877/age-progression", "1785/age-regression", "1591/ahegao", "1997/alien", "1881/alien-girl", "1959/all-the-way-through", "1624/amputee", "1576/anal", "2192/anal-birth", "1732/angel", "2269/anorexic", "1542/anthology", "1643/apron", "1897/armpit-licking", "1855/armpit-sex", "1960/asphyxiation", "2152/ass-expansion", "1736/assjob", "1766/aunt", "1905/autofellatio", "2070/autopaizuri", "20638/bald", "2076/ball-sucking", "2236/balljob", "2036/balls-expansion", "1941/bandages", "34401/bat")
+                .getOrNull(state)
+    }
+    override fun getFilterList(): FilterList = FilterList(CategoryFilter())
+
     override suspend fun getPopularManga(page: Int): MangasPage {
         val language = languagePath
         val path = if (language != null) {
@@ -87,6 +99,19 @@ abstract class PururinSource(
         query: String,
         filters: FilterList,
     ): MangasPage {
+        val tag = filters.filterIsInstance<CategoryFilter>()
+            .firstOrNull()?.value
+        if (tag != null) {
+            if (query.isNotBlank()) {
+                throw IOException(
+                    "Kosongkan pencarian untuk memakai filter tag",
+                )
+            }
+            return listPage(
+                "/browse/tags/content/$tag?page=$page",
+                page,
+            )
+        }
         if (query.isBlank()) return getLatestUpdates(page)
         val url = "$baseUrl/search?q=" +
             URLEncoder.encode(query.trim(), "UTF-8") +

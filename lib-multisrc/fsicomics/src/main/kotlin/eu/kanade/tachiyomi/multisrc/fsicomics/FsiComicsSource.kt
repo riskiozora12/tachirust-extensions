@@ -103,6 +103,19 @@ abstract class FsiComicsSource(
         return MangasPage(items, false)
     }
 
+    // Gelombang 3: kategori WP asli (riset3).
+    private class CategoryFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+            "Category",
+            arrayOf("All", "3D Porn Comics", "Pinup and Artwork"),
+        ) {
+        val value: String?
+            get() = listOf<String?>(null, "247", "2385")
+                .getOrNull(state)
+    }
+    override fun getFilterList(): FilterList =
+        FilterList(CategoryFilter())
+
     override suspend fun getLatestUpdates(page: Int): MangasPage =
         fetchPosts(page, null)
 
@@ -110,12 +123,21 @@ abstract class FsiComicsSource(
         page: Int,
         query: String,
         filters: FilterList,
-    ): MangasPage = fetchPosts(page, query.trim().ifEmpty { null })
+    ): MangasPage = fetchPosts(
+        page,
+        query.trim().ifEmpty { null },
+        filters.filterIsInstance<CategoryFilter>()
+            .firstOrNull()?.value,
+    )
 
-    private suspend fun fetchPosts(page: Int, query: String?): MangasPage {
+    private suspend fun fetchPosts(
+        page: Int,
+        query: String?,
+        category: String? = null,
+    ): MangasPage {
         val search = query?.let {
             "&search=" + URLEncoder.encode(it, "UTF-8")
-        }.orEmpty()
+        }.orEmpty() + (category?.let { "&categories=$it" }.orEmpty())
         val url = "$baseUrl/wp-json/wp/v2/posts?per_page=22&page=$page" +
             "&_embed=wp:featuredmedia" +
             "&_fields=id,slug,link,title,date,_links,_embedded" + search
@@ -288,7 +310,7 @@ abstract class FsiComicsSource(
             val totalPages = resp.header("X-WP-TotalPages")
                 ?.toIntOrNull() ?: 0
             val body = resp.body.string()
-            if (body.contains("Just a moment")) {
+            if (body.contains("<title>Just a moment", true)) {
                 throw IOException(
                     "Situs minta verifikasi / verification " +
                         "required — buka di WebView dulu: $url",

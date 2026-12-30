@@ -216,7 +216,7 @@ abstract class AiriboxSource : HttpSource() {
     private suspend fun fetchDocument(url: String): Document = try {
         val body = client.newCall(GET(url, headers)).awaitSuccessRetry()
             .use { it.body.string() }
-        if (body.contains("Just a moment")) {
+        if (body.contains("<title>Just a moment", true)) {
             throw IOException(
                 "Cloudflare challenge — buka situs di WebView dulu / " +
                     "open the site in WebView first: $url",

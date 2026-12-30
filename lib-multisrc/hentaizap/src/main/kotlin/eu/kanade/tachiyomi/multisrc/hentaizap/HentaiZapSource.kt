@@ -71,6 +71,12 @@ abstract class HentaiZapSource(
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Referer", "$baseUrl/")
 
+    // Gelombang 3 genre/kategori asli situs (riset3).
+    private class CategoryFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Text("Tag (slug)")
+
+    override fun getFilterList(): FilterList = FilterList(CategoryFilter())
+
     override suspend fun getPopularManga(page: Int): MangasPage =
         listPage(searchUrl("pp", null, page), page)
 
@@ -82,6 +88,18 @@ abstract class HentaiZapSource(
         query: String,
         filters: FilterList,
     ): MangasPage {
+        val category = filters.filterIsInstance<CategoryFilter>()
+            .firstOrNull()?.state?.trim()?.lowercase()
+            ?.replace(" ", "-")?.takeIf { it.isNotBlank() }
+        if (category != null) {
+            if (query.isNotBlank()) {
+                throw IOException(
+                    "Kosongkan pencarian untuk memakai filter " +
+                        "tag / clear search to use tag filter",
+                )
+            }
+            return listPage("$baseUrl/tag/$category/" + if (page > 1) "?page=$page" else "", page)
+        }
         if (query.isBlank()) return getLatestUpdates(page)
         val doc = fetchDocument(searchUrl("lt", query.trim(), page))
         val mangas = parseList(doc)

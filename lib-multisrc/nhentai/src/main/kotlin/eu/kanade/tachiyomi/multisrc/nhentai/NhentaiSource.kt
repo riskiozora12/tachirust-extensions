@@ -66,6 +66,11 @@ abstract class NhentaiSource(
         .set("Referer", "$baseUrl/")
         .set("Accept", "application/json")
 
+    // Gelombang 3 genre: tag:"<teks>" API asli (riset3).
+    private class TagFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Text("Tag")
+    override fun getFilterList(): FilterList = FilterList(TagFilter())
+
     override suspend fun getPopularManga(page: Int): MangasPage {
         val query = languageName?.let { "language:$it" } ?: "*"
         return searchPage(query, page, sort = "popular-today")
@@ -82,8 +87,11 @@ abstract class NhentaiSource(
         query: String,
         filters: FilterList,
     ): MangasPage {
+        val tag = filters.filterIsInstance<TagFilter>()
+            .firstOrNull()?.state?.trim()?.takeIf { it.isNotBlank() }
         val terms = listOfNotNull(
             languageName?.let { "language:$it" },
+            tag?.let { "tag:\"$it\"" },
             query.trim().takeIf { it.isNotBlank() },
         ).joinToString(" ")
         if (terms.isBlank()) return getLatestUpdates(page)

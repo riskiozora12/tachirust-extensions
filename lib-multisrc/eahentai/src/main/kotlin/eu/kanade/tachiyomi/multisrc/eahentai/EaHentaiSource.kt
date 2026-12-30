@@ -100,8 +100,11 @@ open class EaHentaiSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val term = listOf(query.trim(), selectedGenre(filters).orEmpty())
-            .filter { it.isNotBlank() }.joinToString(" ")
+        // Gelombang 3: tag:"<genre>" syntax asli situs.
+        val term = listOfNotNull(
+            query.trim().takeIf { it.isNotBlank() },
+            selectedGenre(filters)?.let { "tag:\"$it\"" },
+        ).joinToString(" ")
         val q = URLEncoder.encode(term, "UTF-8")
         return if (q.isEmpty()) {
             listing("$baseUrl/latest?p=$page", page)
@@ -289,7 +292,7 @@ open class EaHentaiSource : HttpSource() {
     private suspend fun fetchDoc(url: String): Document = try {
         val body = client.newCall(GET(url, headers))
             .awaitSuccessRetry().use { it.body.string() }
-        if (body.contains("Just a moment") &&
+        if (body.contains("<title>Just a moment", true) &&
             !body.contains("aria-label")
         ) {
             throw IOException(

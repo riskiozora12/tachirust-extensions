@@ -55,6 +55,17 @@ open class BaetoonSource : HttpSource() {
         .set("Referer", "$baseUrl/advanced-search")
         .set("Accept", "application/json")
 
+    // Gelombang 3 genre/kategori asli situs (riset3).
+    private class CategoryFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+            "Genre",
+            arrayOf("All", "long-strip", "full-color", "drama", "fantasy", "romance", "web-comic", "action", "comedy", "adaptation", "supernatural", "adventure", "school-life", "slice-of-life", "magic"),
+        ) {
+        val value: String?
+            get() = values.getOrNull(state)?.takeIf { it != "All" }
+    }
+    override fun getFilterList(): FilterList = FilterList(CategoryFilter())
+
     override suspend fun getPopularManga(page: Int): MangasPage =
         searchTitles(page, "most-view", "")
 
@@ -65,7 +76,45 @@ open class BaetoonSource : HttpSource() {
         page: Int,
         query: String,
         filters: FilterList,
-    ): MangasPage = searchTitles(page, "most-view", query.trim())
+    ): MangasPage {
+        val genre = filters.filterIsInstance<CategoryFilter>()
+            .firstOrNull()?.value
+        if (genre != null) {
+            if (query.isNotBlank()) {
+                throw IOException(
+                    "Kosongkan pencarian untuk memakai filter genre",
+                )
+            }
+            val doc = fetchDocument(
+                "$baseUrl/genre/$genre" +
+                    if (page > 1) "?page=$page" else "",
+            )
+            val mangas = doc.select("a[href^=/title-detail/]")
+                .mapNotNull { link ->
+                    val img = link.selectFirst("img")
+                    val title = img?.attr("alt")?.trim()
+                        ?.takeIf { it.isNotBlank() }
+                        ?: link.text().trim()
+                            .takeIf { it.isNotBlank() }
+                        ?: return@mapNotNull null
+                    SManga.create().also { manga ->
+                        manga.title = title
+                        manga.url = link.attr("href")
+                            .substringBefore("?")
+                        manga.thumbnail_url = img?.attr("abs:src")
+                            ?.takeIf { it.startsWith("http") }
+                    }
+                }.distinctBy { it.url }
+            if (mangas.isEmpty() && page == 1) {
+                throw IOException("Tidak ada judul — genre $genre")
+            }
+            val hasNext = doc.select(
+                "a[href*=page=${page + 1}]",
+            ).isNotEmpty()
+            return MangasPage(mangas, hasNext)
+        }
+        return searchTitles(page, "most-view", query.trim())
+    }
 
     private suspend fun searchTitles(
         page: Int,

@@ -191,7 +191,7 @@ abstract class AsuraScansSource : HttpSource() {
             .use { it.body.string() }
         // Normal pages carry the challenge-platform beacon; only a
         // real interstitial (no site content) is a challenge.
-        if (body.contains("Just a moment") &&
+        if (body.contains("<title>Just a moment", true) &&
             !body.contains("/comics/")
         ) {
             throw IOException(

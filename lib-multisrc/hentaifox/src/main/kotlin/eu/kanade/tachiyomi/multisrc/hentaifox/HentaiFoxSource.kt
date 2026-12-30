@@ -60,6 +60,18 @@ abstract class HentaiFoxSource(
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Referer", "$baseUrl/")
 
+    // Gelombang 3 genre/kategori asli situs (riset3).
+    private class CategoryFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+            "Category",
+            arrayOf("All", "doujinshi", "manga"),
+        ) {
+        val value: String?
+            get() = listOf<String?>(null, "doujinshi", "manga")
+                .getOrNull(state)
+    }
+    override fun getFilterList(): FilterList = FilterList(CategoryFilter())
+
     override suspend fun getPopularManga(page: Int): MangasPage {
         val path = when {
             page <= 1 -> "/"
@@ -81,6 +93,20 @@ abstract class HentaiFoxSource(
         query: String,
         filters: FilterList,
     ): MangasPage {
+        val category = filters.filterIsInstance<CategoryFilter>()
+            .firstOrNull()?.value
+        if (category != null) {
+            if (query.isNotBlank()) {
+                throw IOException(
+                    "Kosongkan pencarian untuk memakai filter kategori",
+                )
+            }
+            return listPage(
+                "/category/$category/" +
+                    if (page > 1) "pag/$page/" else "",
+                page,
+            )
+        }
         if (query.isBlank()) return getLatestUpdates(page)
         val url = "$baseUrl/search/?q=" +
             URLEncoder.encode(query.trim(), "UTF-8") +

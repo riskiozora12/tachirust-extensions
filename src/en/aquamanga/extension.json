@@ -3,7 +3,7 @@
   "slug": "aquamanga",
   "pkg": "eu.kanade.tachiyomi.extension.en.aquamangatr",
   "lang": "en",
-  "versionCode": 4,
+  "versionCode": 5,
   "libVersion": "1.6",
   "contentWarning": "SAFE",
   "sources": [

@@ -56,6 +56,11 @@ abstract class CinBlueSource(
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Referer", "$baseUrl/")
 
+    // Gelombang 3 genre: tag:<teks> API asli (riset3).
+    private class TagFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Text("Tag")
+    override fun getFilterList(): FilterList = FilterList(TagFilter())
+
     override suspend fun getPopularManga(page: Int): MangasPage =
         searchPage(page, "", "popular")
 
@@ -66,7 +71,15 @@ abstract class CinBlueSource(
         page: Int,
         query: String,
         filters: FilterList,
-    ): MangasPage = searchPage(page, query.trim(), "date")
+    ): MangasPage {
+        val tag = filters.filterIsInstance<TagFilter>()
+            .firstOrNull()?.state?.trim()?.takeIf { it.isNotBlank() }
+        val term = listOfNotNull(
+            tag?.let { "tag:$it" },
+            query.trim().takeIf { it.isNotBlank() },
+        ).joinToString(" ")
+        return searchPage(page, term, "date")
+    }
 
     private suspend fun searchPage(
         page: Int,

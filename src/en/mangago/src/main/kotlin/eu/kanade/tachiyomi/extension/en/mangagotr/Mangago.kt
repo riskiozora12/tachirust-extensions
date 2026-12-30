@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.extension.en.mangagotr
 
-import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
+import eu.kanade.tachiyomi.multisrc.mangago.MangagoSource
 
-/** Mangago: English source added 28 Dec 2026 from the Keiyoushi catalog
- * (user order: all English sources). Generic multi-theme engine; own icon. */
-class Mangago : GenericEnSource("Mangago", "https://www.mangago.me")
+/** Mangago: dedicated parser gelombang 3, adaptasi Keiyoushi Apache-2.0. */
+class Mangago : MangagoSource()

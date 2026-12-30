@@ -113,10 +113,17 @@ abstract class FropiSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val term = listOf(query.trim(), selectedGenre(filters).orEmpty())
-            .filter { it.isNotBlank() }.joinToString(" ")
-        val q = URLEncoder.encode(term, "UTF-8")
-        return listing(page, "q=$q", emptyIsError = false)
+        // Gelombang 3: genre=<Nilai> param API asli, bukan kata q.
+        val genre = selectedGenre(filters)
+        val params = buildString {
+            append("q=")
+            append(URLEncoder.encode(query.trim(), "UTF-8"))
+            if (genre != null) {
+                append("&genre=")
+                append(URLEncoder.encode(genre, "UTF-8"))
+            }
+        }
+        return listing(page, params, emptyIsError = false)
     }
 
     // The API paginates by cursor, the host by page number.

@@ -62,6 +62,18 @@ abstract class HentaiClapSource(
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Referer", "$baseUrl/")
 
+    // Gelombang 3 genre/kategori asli situs (riset3).
+    private class CategoryFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+            "Category",
+            arrayOf("All", "western", "doujinshi"),
+        ) {
+        val value: String?
+            get() = values.getOrNull(state)?.takeIf { it != "All" }
+    }
+
+    override fun getFilterList(): FilterList = FilterList(CategoryFilter())
+
     override suspend fun getPopularManga(page: Int): MangasPage {
         val language = languageName ?: return listPage(pagePath("/", page), page)
         return listPage(pagePath("/language/$language/popular/", page), page)
@@ -77,6 +89,17 @@ abstract class HentaiClapSource(
         query: String,
         filters: FilterList,
     ): MangasPage {
+        val category = filters.filterIsInstance<CategoryFilter>()
+            .firstOrNull()?.value
+        if (category != null) {
+            if (query.isNotBlank()) {
+                throw IOException(
+                    "Kosongkan pencarian untuk memakai filter " +
+                        "kategori / clear search to use category filter",
+                )
+            }
+            return listPage("/category/$category/" + if (page > 1) "?page=$page" else "", page)
+        }
         if (query.isBlank()) return getLatestUpdates(page)
         val url = "$baseUrl/search/?key=" + URLEncoder.encode(query.trim(), "UTF-8") +
             if (page > 1) "&page=$page" else ""

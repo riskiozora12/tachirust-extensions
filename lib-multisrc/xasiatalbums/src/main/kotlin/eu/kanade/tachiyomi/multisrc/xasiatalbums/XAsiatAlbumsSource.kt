@@ -243,7 +243,7 @@ abstract class XAsiatAlbumsSource : HttpSource() {
         val body = client.newCall(GET(url, headers.newBuilder()
                 .set("X-Requested-With", "XMLHttpRequest").build())).awaitSuccessRetry()
             .use { it.body.string() }
-        if (body.contains("Just a moment") &&
+        if (body.contains("<title>Just a moment", true) &&
             body.contains("challenge-platform")
         ) {
             throw IOException(

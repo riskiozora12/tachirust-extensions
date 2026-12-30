@@ -521,7 +521,9 @@ abstract class OniSagaSource(
                 POST("$baseUrl/api/rpc/$method", headers, body),
             ).awaitSuccessRetry().use { it.body.string() }
         } catch (e: IOException) {
-            if (e.message?.contains("HTTP 403") == true) {
+            if (e.message?.contains("HTTP 403") == true ||
+                e.message?.contains("HTTP 503") == true
+            ) {
                 throw cloudflareError(e)
             }
             throw e
@@ -532,7 +534,7 @@ abstract class OniSagaSource(
                 e,
             )
         }
-        if (text.contains("Just a moment")) {
+        if (text.contains("<title>Just a moment", true)) {
             throw cloudflareError(null)
         }
         val json = try {
@@ -571,10 +573,10 @@ abstract class OniSagaSource(
     }
 
     private fun cloudflareError(cause: Exception?) = IOException(
-        "Cloudflare menghalangi — buka $baseUrl di WebView, " +
-            "selesaikan verifikasi, lalu coba lagi / " +
-            "Cloudflare is blocking — open $baseUrl in " +
-            "WebView, solve the check, then retry",
+        "Request extension ditolak situs (403/503), belum tentu " +
+            "Cloudflare — coba muat ulang; bila WebView normal " +
+            "tanpa verifikasi, laporkan sebagai bug extension: " +
+            baseUrl,
         cause,
     )
 

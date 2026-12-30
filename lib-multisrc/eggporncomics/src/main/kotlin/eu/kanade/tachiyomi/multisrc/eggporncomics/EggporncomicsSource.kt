@@ -228,7 +228,7 @@ open class EggporncomicsSource : HttpSource() {
         }
         val html = client.newCall(request).awaitSuccessRetry()
             .use { it.body.string() }
-        if (html.contains("Just a moment")) {
+        if (html.contains("<title>Just a moment", true)) {
             throw IOException(
                 "Situs minta verifikasi / verification required — " +
                     "buka di WebView dulu: $url",

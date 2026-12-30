@@ -68,6 +68,18 @@ abstract class ImHentaiSource(
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Referer", "$baseUrl/")
 
+    // Gelombang 3 genre/kategori asli situs (riset3).
+    private class CategoryFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+            "Category",
+            arrayOf("All", "manga"),
+        ) {
+        val value: String?
+            get() = listOf<String?>(null, "manga")
+                .getOrNull(state)
+    }
+    override fun getFilterList(): FilterList = FilterList(CategoryFilter())
+
     override suspend fun getPopularManga(page: Int): MangasPage =
         listPage(if (page <= 1) "/popular" else "/popular?page=$page", page)
 
@@ -84,6 +96,20 @@ abstract class ImHentaiSource(
         query: String,
         filters: FilterList,
     ): MangasPage {
+        val category = filters.filterIsInstance<CategoryFilter>()
+            .firstOrNull()?.value
+        if (category != null) {
+            if (query.isNotBlank()) {
+                throw IOException(
+                    "Kosongkan pencarian untuk memakai filter kategori",
+                )
+            }
+            return listPage(
+                "/category/$category/" +
+                    if (page > 1) "?page=$page" else "",
+                page,
+            )
+        }
         if (query.isBlank()) return getLatestUpdates(page)
         val flags = LANGUAGE_FLAGS.values.joinToString("") { flag ->
             "&$flag=" + if (flag == languageFlag) "1" else "0"

@@ -3,7 +3,7 @@
   "slug": "hentaideck",
   "pkg": "eu.kanade.tachiyomi.extension.en.hentaidecktr",
   "lang": "en",
-  "versionCode": 4,
+  "versionCode": 5,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [

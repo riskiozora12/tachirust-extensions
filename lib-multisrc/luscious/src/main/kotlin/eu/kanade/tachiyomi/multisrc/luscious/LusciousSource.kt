@@ -59,15 +59,22 @@ abstract class LusciousSource(
     override val versionId = 2
 
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
-        .set(
-            "User-Agent",
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
-                "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-        )
+        // Tanpa UA override: UA app = WebView (gelombang 3).
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "en-US,en;q=0.9")
 
-    override fun getFilterList(): FilterList = FilterList()
+    // Gelombang 3 genre/kategori asli situs (riset3).
+    private class CategoryFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+            "Genre",
+            arrayOf("All", "3D Art", "AI Art", "Artist Collection", "BDSM", "Cosplay", "Cross-Dressing", "Fantasy/Monster Girls", "Fetish", "Furries", "Futanari", "Group Sex", "Harem", "Mature", "Lolicon", "Netorare/Cheating"),
+        ) {
+        val value: String?
+            get() = listOf<String?>(null, "25", "63", "19", "27", "22", "30", "10", "2", "8", "31", "36", "56", "13", "3", "40")
+                .getOrNull(state)
+    }
+    override fun getFilterList(): FilterList = FilterList(CategoryFilter())
+
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         listPage("/albums/list/display/date_trending/album_type/manga/", page)
@@ -84,6 +91,20 @@ abstract class LusciousSource(
         query: String,
         filters: FilterList,
     ): MangasPage {
+        val genre = filters.filterIsInstance<CategoryFilter>()
+            .firstOrNull()?.value
+        if (genre != null) {
+            if (query.isNotBlank()) {
+                throw IOException(
+                    "Kosongkan pencarian untuk memakai filter genre",
+                )
+            }
+            return listPage(
+                "/albums/list/display/date_trending/" +
+                    "album_type/manga/genres/+$genre/",
+                page,
+            )
+        }
         val path = if (page > 1) "/albums/list/page/$page/" else "/albums/list/"
         val doc = fetchDocument(
             baseUrl + path + "?search_query=" +
@@ -251,7 +272,7 @@ abstract class LusciousSource(
     private suspend fun fetchDocument(url: String): Document = try {
         val body = client.newCall(GET(url, headers)).awaitSuccessRetry()
             .use { it.body.string() }
-        if (body.contains("Just a moment")) {
+        if (body.contains("<title>Just a moment", true)) {
             throw IOException(
                 "Cloudflare challenge — buka situs di WebView dulu / " +
                     "open the site in WebView first: $url",

@@ -318,7 +318,7 @@ abstract class ProjectSukiSource : HttpSource() {
     private suspend fun fetchDocument(url: String): Document = try {
         val body = client.newCall(GET(url, headers)).awaitSuccessRetry()
             .use { it.body.string() }
-        if (body.contains("Just a moment")) {
+        if (body.contains("<title>Just a moment", true)) {
             throw IOException(
                 "Cloudflare menghalangi — buka $baseUrl di WebView, " +
                     "selesaikan verifikasi, lalu coba lagi / " +

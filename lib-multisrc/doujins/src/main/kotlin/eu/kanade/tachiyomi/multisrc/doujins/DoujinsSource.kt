@@ -107,6 +107,17 @@ open class DoujinsSource : HttpSource() {
         return MangasPage(mangas, mangas.isNotEmpty() && page < 60)
     }
 
+    // Gelombang 3 genre/kategori asli situs (riset3).
+    private class CategoryFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+            "Tag",
+            arrayOf("All", "Audio-45943", "Bakunyuu-14", "BBW-1320", "Bondage-153", "Brother-x-Sister-26618", "Cheating-12", "Dark-Skin-27962", "Father-x-Daughter-26762", "Femdom-196", "Footjob-2341", "Fucked-Silly-26728", "Futanari-715", "Gang-bang-10", "Gender-Bender-26727", "Innocent-135", "Lactation-429", "Loli18+-51558", "Masturbation-22", "MILF-9847", "Mind-Break-26624", "Mind-Control-28131", "Monster-Girl-28337", "Mother-x-Son-9389", "Netorare-9867", "Pantyhose-644", "Pegging-4349", "Pregnant-128", "Rape-30", "Schoolgirl-60", "Shotacon-44", "Sleeping-958", "Slut-8491", "Succubus-543", "Tentacles-419", "Trap-Yaoi-28015", "Yuri-34"),
+        ) {
+        val value: String?
+            get() = values.getOrNull(state)?.takeIf { it != "All" }
+    }
+    override fun getFilterList(): FilterList = FilterList(CategoryFilter())
+
     override suspend fun getPopularManga(page: Int): MangasPage =
         parseGalleryPage("$baseUrl/top/month?page=$page", page)
 
@@ -115,6 +126,19 @@ open class DoujinsSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
+        val tag = filters.filterIsInstance<CategoryFilter>()
+            .firstOrNull()?.value
+        if (tag != null) {
+            if (query.isNotBlank()) {
+                throw IOException(
+                    "Kosongkan pencarian untuk memakai filter tag",
+                )
+            }
+            return parseGalleryPage(
+                "$baseUrl/tags/$tag?x=18&page=$page",
+                page,
+            )
+        }
         val words = URLEncoder.encode(query.trim(), "UTF-8")
         return parseGalleryPage(
             "$baseUrl/searches?words=$words&page=$page",

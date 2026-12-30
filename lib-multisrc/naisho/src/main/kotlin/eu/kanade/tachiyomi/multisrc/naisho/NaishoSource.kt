@@ -90,13 +90,7 @@ open class NaishoSource : HttpSource() {
         var nextPage: Int,
     )
 
-    // Audit G-07: unbounded per-query state (snapshot strings) grew
-    // forever; keep the 8 most recent grids, evict eldest.
-    private val gridStates = object : LinkedHashMap<String, GridState>(16, 0.75f, true) {
-        override fun removeEldestEntry(
-            eldest: MutableMap.MutableEntry<String, GridState>?,
-        ): Boolean = size > 8
-    }
+    private val gridStates = mutableMapOf<String, GridState>()
 
     private class LivewirePage(
         val doc: Document,
@@ -470,17 +464,17 @@ open class NaishoSource : HttpSource() {
     )
 
     private fun isCloudflareChallenge(html: String): Boolean {
-        // Normal Naisho pages carry the CF JSD beacon
-        // (/cdn-cgi/challenge-platform/scripts/jsd/main.js); that
-        // alone is not a challenge. A real challenge page says
-        // "Just a moment" / carries cf-challenge markup.
+        if (html.length > 120_000) return false
         val head = html.take(30_000)
-        if (head.contains("Just a moment", ignoreCase = true)) return true
-        if (head.contains("cf-challenge", ignoreCase = true)) return true
-        val withoutJsd = head.replace(
-            "challenge-platform/scripts/jsd", "", ignoreCase = true,
-        )
-        return withoutJsd.contains("challenge-platform", ignoreCase = true)
+        if (!head.contains("<title>Just a moment", true) &&
+            !head.contains("<title>Attention Required", true)
+        ) {
+            return false
+        }
+        return head.contains("cf-chl", true) ||
+            head.contains("_cf_chl_opt", true) ||
+            head.contains("challenge-form", true) ||
+            head.contains("/cdn-cgi/challenge-platform/", true)
     }
 
     private suspend fun fetchHtml(url: String): String {

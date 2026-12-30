@@ -4,6 +4,11 @@ import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
 import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.network.POST
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONArray
+import org.json.JSONObject
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -78,6 +83,9 @@ abstract class EmaqiSource : HttpSource() {
     override suspend fun getLatestUpdates(page: Int): MangasPage =
         listing("$baseUrl/top/new", page)
 
+    // Gelombang 3: paginasi search via GraphQL asli situs
+    // (POST api.emaqi.com/graphql SearchResultComics, limit 40;
+    // terbukti page1/2 beda, hasNextPage dari respons).
     override suspend fun getSearchManga(
         page: Int,
         query: String,
@@ -85,13 +93,78 @@ abstract class EmaqiSource : HttpSource() {
     ): MangasPage {
         val genre = filters.filterIsInstance<GenreFilter>()
             .firstOrNull()?.value
-        val q = URLEncoder.encode(query.trim(), "UTF-8")
-        val url = buildString {
-            append("$baseUrl/search?")
-            if (genre != null) append("genre=$genre&")
-            append("q=$q")
+        val input = JSONObject()
+            .put("keyword", query.trim())
+            .put("page", page)
+            .put("limit", 40)
+        if (genre != null) {
+            input.put(
+                "tagSlugGroups",
+                JSONArray().put(
+                    JSONObject().put(
+                        "tagSlugs",
+                        JSONArray().put(genre),
+                    ),
+                ),
+            )
         }
-        return listing(url, page)
+        val payload = JSONObject()
+            .put(
+                "query",
+                "query SearchResultComics(\$input: SearchInput!) " +
+                    "{ searchComics(input: \$input) { comics { " +
+                    "slug title cover { url } } hasNextPage } }",
+            )
+            .put("variables", JSONObject().put("input", input))
+        val requestHeaders = headersBuilder()
+            .set("Content-Type", "application/json")
+            .set("x-platform", "web")
+            .build()
+        val body = try {
+            client.newCall(
+                POST(
+                    "https://api.emaqi.com/graphql",
+                    requestHeaders,
+                    payload.toString()
+                        .toRequestBody("application/json".toMediaType()),
+                ),
+            ).awaitSuccessRetry().use { it.body.string() }
+        } catch (e: IOException) {
+            throw e
+        } catch (e: Exception) {
+            throw IOException(
+                "HTTP gagal / request failed: ${e.message} — emaqi search",
+                e,
+            )
+        }
+        val result = JSONObject(body)
+            .optJSONObject("data")
+            ?.optJSONObject("searchComics")
+            ?: throw IOException(
+                "Respons search tidak dikenal / unexpected search " +
+                    "response — emaqi",
+            )
+        val comics = result.optJSONArray("comics") ?: JSONArray()
+        val mangas = (0 until comics.length()).mapNotNull { i ->
+            val comic = comics.optJSONObject(i)
+                ?: return@mapNotNull null
+            val slug = comic.optString("slug").trim()
+            val title = comic.optString("title").trim()
+            if (slug.isBlank() || title.isBlank()) {
+                return@mapNotNull null
+            }
+            SManga.create().also { manga ->
+                manga.title = title
+                manga.url = "/manga/$slug"
+                manga.thumbnail_url = comic.optJSONObject("cover")
+                    ?.optString("url")?.takeIf { it.startsWith("http") }
+            }
+        }.distinctBy { it.url }
+        // Kosong halaman 1 = hasil nol sah, bukan error.
+        return MangasPage(
+            mangas,
+            result.optBoolean("hasNextPage", false),
+        )
     }
 
     private suspend fun listing(url: String, page: Int): MangasPage {

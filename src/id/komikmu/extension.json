@@ -3,7 +3,7 @@
   "slug": "komikmu",
   "pkg": "eu.kanade.tachiyomi.extension.id.komikmutr",
   "lang": "id",
-  "versionCode": 8,
+  "versionCode": 9,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [

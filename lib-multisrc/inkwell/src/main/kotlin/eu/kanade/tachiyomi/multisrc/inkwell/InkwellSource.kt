@@ -395,7 +395,7 @@ open class InkwellSource(
     private suspend fun fetchHtml(url: String): String = try {
         val html = client.newCall(GET(url, headers)).awaitSuccessRetry()
             .use { it.body.string() }
-        if (html.contains("Just a moment") &&
+        if (html.contains("<title>Just a moment", true) &&
             !html.contains("comic-card") &&
             !html.contains("chapter-panel")
         ) {

@@ -71,6 +71,12 @@ abstract class NhentaiXxxSource(
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Referer", "$baseUrl/")
 
+    // Gelombang 3 genre/kategori asli situs (riset3).
+    private class CategoryFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Text("Tag (slug)")
+
+    override fun getFilterList(): FilterList = FilterList(CategoryFilter())
+
     override suspend fun getPopularManga(page: Int): MangasPage {
         val language = languageName
             ?: return homeBoxPage("Popular Now", page, paginated = false)
@@ -88,6 +94,18 @@ abstract class NhentaiXxxSource(
         query: String,
         filters: FilterList,
     ): MangasPage {
+        val category = filters.filterIsInstance<CategoryFilter>()
+            .firstOrNull()?.state?.trim()?.lowercase()
+            ?.replace(" ", "-")?.takeIf { it.isNotBlank() }
+        if (category != null) {
+            if (query.isNotBlank()) {
+                throw IOException(
+                    "Kosongkan pencarian untuk memakai filter " +
+                        "tag / clear search to use tag filter",
+                )
+            }
+            return listPage("/tag/$category/" + if (page > 1) "?page=$page" else "", page)
+        }
         val trimmed = query.trim()
         if (trimmed.isBlank()) return getLatestUpdates(page)
         val url = "$baseUrl/search/?key=" +

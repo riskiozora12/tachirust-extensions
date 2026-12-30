@@ -3,7 +3,7 @@
   "slug": "girlstop",
   "pkg": "eu.kanade.tachiyomi.extension.en.girlstoptr",
   "lang": "en",
-  "versionCode": 4,
+  "versionCode": 5,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [

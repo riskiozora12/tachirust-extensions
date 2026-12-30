@@ -63,6 +63,18 @@ abstract class HentaiRunSource(
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Referer", "$baseUrl/")
 
+    // Gelombang 3 genre/kategori asli situs (riset3).
+    private class CategoryFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+            "Tag",
+            arrayOf("All", "big-breasts", "sole-female", "sole-male", "nakadashi", "anal", "blowjob", "group", "stockings", "mosaic-censorship", "full-color", "schoolgirl-uniform", "bondage", "dark-skin", "glasses", "ahegao", "yaoi", "variant-set", "big-penis", "paizuri", "furry"),
+        ) {
+        val value: String?
+            get() = values.getOrNull(state)?.takeIf { it != "All" }
+    }
+
+    override fun getFilterList(): FilterList = FilterList(CategoryFilter())
+
     override suspend fun getPopularManga(page: Int): MangasPage =
         listPage(if (page <= 1) "/" else "/page/$page/", page)
 
@@ -78,6 +90,17 @@ abstract class HentaiRunSource(
         query: String,
         filters: FilterList,
     ): MangasPage {
+        val category = filters.filterIsInstance<CategoryFilter>()
+            .firstOrNull()?.value
+        if (category != null) {
+            if (query.isNotBlank()) {
+                throw IOException(
+                    "Kosongkan pencarian untuk memakai filter " +
+                        "kategori / clear search to use category filter",
+                )
+            }
+            return listPage("/tag/$category/" + if (page > 1) "?page=$page" else "", page)
+        }
         val trimmed = query.trim()
         if (trimmed.isBlank()) return getLatestUpdates(page)
         val url = "$baseUrl/search/?q=" +

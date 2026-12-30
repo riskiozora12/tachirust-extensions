@@ -85,9 +85,23 @@ open class CoffeeMangaUnoriginalSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val term = listOf(query.trim(), selectedGenre(filters).orEmpty())
-            .filter { it.isNotBlank() }.joinToString(" ")
-        val q = URLEncoder.encode(term, "UTF-8")
+        // Gelombang 3: arsip genre asli /manga-genre/<slug>/.
+        val genre = selectedGenre(filters)
+        if (genre != null && query.isBlank()) {
+            val url = if (page <= 1) {
+                "$baseUrl/manga-genre/$genre/"
+            } else {
+                "$baseUrl/manga-genre/$genre/page/$page/"
+            }
+            return parseListing(fetchProps(url), emptyIsError = false)
+        }
+        if (genre != null && query.isNotBlank()) {
+            throw IOException(
+                "Kosongkan pencarian untuk memakai filter genre / " +
+                    "clear search to use genre filter",
+            )
+        }
+        val q = URLEncoder.encode(query.trim(), "UTF-8")
         return parseListing(
             fetchProps("$baseUrl/search?q=$q&page=$page"),
             emptyIsError = false,

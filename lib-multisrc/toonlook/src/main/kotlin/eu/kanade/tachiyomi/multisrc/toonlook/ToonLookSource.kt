@@ -92,6 +92,17 @@ abstract class ToonLookSource(
         super.client.newBuilder().addInterceptor(::imageInterceptor).build()
     }
 
+    // Gelombang 3 genre/kategori asli situs (riset3).
+    private class CategoryFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+            "Genre",
+            arrayOf("All", "action", "adult", "adventure", "bdsm", "borderline-h", "comedy", "coworkers", "crime", "delinquents", "drama", "ecchi", "explicit-sex", "fantasy", "fetish", "full-color", "gender-bender", "harem", "hentai", "historical", "horror", "josei", "mahou-shoujo", "manhwa", "martial-arts", "mature", "mystery", "ntr", "nudity", "psychological", "romance", "salaryman", "school-life", "sci-fi", "seinen", "sexual-abuse", "sexual-content", "shounen", "slice-of-life", "smut", "sports", "supernatural", "thriller", "tragedy", "webtoons", "work-life", "yaoi", "yuri"),
+        ) {
+        val value: String?
+            get() = values.getOrNull(state)?.takeIf { it != "All" }
+    }
+    override fun getFilterList(): FilterList = FilterList(CategoryFilter())
+
     override suspend fun getPopularManga(page: Int): MangasPage {
         val chapterLang = if (lang == "all") "all" else contentLang
         val doc = fetchDocument(
@@ -113,6 +124,20 @@ abstract class ToonLookSource(
         query: String,
         filters: FilterList,
     ): MangasPage {
+        val genre = filters.filterIsInstance<CategoryFilter>()
+            .firstOrNull()?.value
+        if (genre != null) {
+            if (query.isNotBlank()) {
+                throw IOException(
+                    "Kosongkan pencarian untuk memakai filter genre",
+                )
+            }
+            val doc = fetchDocument(
+                "$baseUrl/genre/$genre/" +
+                    if (page > 1) "page/$page/" else "",
+            )
+            return listPage(doc, page)
+        }
         if (query.isBlank()) return getLatestUpdates(page)
         val doc = fetchDocument(
             "$baseUrl/?s=" + URLEncoder.encode(query.trim(), "UTF-8") +

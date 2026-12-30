@@ -391,7 +391,7 @@ abstract class WebnexSource : HttpSource() {
     private suspend fun fetchBody(url: String, requestHeaders: Headers): String = try {
         val body = client.newCall(GET(url, requestHeaders)).awaitSuccessRetry()
             .use { it.body.string() }
-        if (body.contains("Just a moment")) {
+        if (body.contains("<title>Just a moment", true)) {
             throw IOException(
                 "Cloudflare challenge — buka situs di WebView dulu / " +
                     "open the site in WebView first: $url",

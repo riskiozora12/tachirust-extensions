@@ -253,7 +253,9 @@ abstract class RokuHentaiSource : HttpSource() {
     private suspend fun fetchDocument(url: String): Document = try {
         val body = client.newCall(GET(url, headers)).awaitSuccessRetry()
             .use { it.body.string() }
-        if (isChallengePage(body)) {
+        if (body.contains("<title>Just a moment", true) ||
+            body.contains("challenge-platform")
+        ) {
             throw IOException(
                 "Cloudflare meminta verifikasi — buka situs di " +
                     "WebView, selesaikan, lalu coba lagi / " +
@@ -274,32 +276,6 @@ abstract class RokuHentaiSource : HttpSource() {
         throw e
     } catch (e: Exception) {
         throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
-    }
-
-    /**
-     * Real challenge page only. Normal rokuhentai pages carry
-     * Cloudflare's precursor/jsd beacon
-     * (/cdn-cgi/challenge-platform/scripts/precursor/main.js)
-     * even after clearance, so a bare "challenge-platform"
-     * substring match false-positived every listing while the
-     * site opened fine in WebView (user screenshot 28 Dec 2026
-     * 22:37 WITA; live home 200 with cards + precursor beacon).
-     * Content markers win; beacons are stripped before the
-     * remaining challenge markers are checked.
-     */
-    private fun isChallengePage(body: String): Boolean {
-        if (body.contains("site-manga-card") ||
-            body.contains("site-manga-info") ||
-            body.contains("site-reader__image")
-        ) {
-            return false
-        }
-        val withoutBeacons = body
-            .replace("challenge-platform/scripts/precursor", "", true)
-            .replace("challenge-platform/scripts/jsd", "", true)
-        return withoutBeacons.contains("Just a moment...", true) ||
-            withoutBeacons.contains("challenge-platform", true) ||
-            withoutBeacons.contains("cf-chl-", true)
     }
 
     companion object {

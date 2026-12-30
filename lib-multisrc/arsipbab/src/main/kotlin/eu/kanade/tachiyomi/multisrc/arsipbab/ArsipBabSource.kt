@@ -42,79 +42,22 @@ abstract class ArsipBabSource(
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
 
-
-    // P11-213: genre filter via the site's /genre/{slug} archive.
-    private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
-        "Genre",
-        arrayOf("Semua") + GENRE_LIST.map { it.first }.toTypedArray(),
-    )
-
-    private class SortFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
-        "Sort", arrayOf("Populer", "Terbaru"),
-    )
-
-    private class StatusFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
-        "Status", arrayOf("Semua", "Ongoing", "Completed"),
-    ) { val value: String get() = arrayOf("", "ongoing", "completed")[state] }
-
-    private class TypeFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
-        "Tipe", arrayOf("Semua", "Comic", "Manga", "Manhwa", "Manhua"),
-    ) { val value: String get() = arrayOf("", "comic", "manga", "manhwa", "manhua")[state] }
-
-    // Filter lengkap 29 Dec 2026: genre/status/tipe/sort.
-    override fun getFilterList(): FilterList =
-        FilterList(SortFilter(), StatusFilter(), TypeFilter(), GenreFilter())
-
-    private fun selectedGenre(filters: FilterList): Pair<String, String>? =
-        filters.filterIsInstance<GenreFilter>().firstOrNull()
-            ?.let { GENRE_LIST.getOrNull(it.state - 1) }
-
     override suspend fun getPopularManga(page: Int): MangasPage =
-        listing(if (page == 1) "$baseUrl/populer" else "$baseUrl/populer?page=$page", page)
+        listing(if (page == 1) "$baseUrl/populer" else "$baseUrl/populer?page=$page")
 
     override suspend fun getLatestUpdates(page: Int): MangasPage =
-        listing(if (page == 1) "$baseUrl/" else "$baseUrl/?page=$page", page)
+        listing(if (page == 1) "$baseUrl/" else "$baseUrl/?page=$page")
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        val genre = selectedGenre(filters)
-        if (genre != null) {
-            val url = if (page == 1) "$baseUrl/genre/${genre.second}"
-            else "$baseUrl/genre/${genre.second}/page/$page"
-            val result = listing(url, page, emptyIsError = false)
-            if (query.isBlank()) return result
-            val tokens = query.lowercase(Locale.ROOT).split(Regex("\\s+"))
-            return MangasPage(
-                result.mangas.filter { m ->
-                    tokens.all { it in m.title.lowercase(Locale.ROOT) }
-                },
-                result.hasNextPage,
-            )
-        }
-        if (query.isBlank()) {
-            val status = filters.filterIsInstance<StatusFilter>().firstOrNull()?.value.orEmpty()
-            val type = filters.filterIsInstance<TypeFilter>().firstOrNull()?.value.orEmpty()
-            val sort = filters.filterIsInstance<SortFilter>().firstOrNull()?.state ?: 0
-            return when {
-                status.isNotBlank() -> listing(
-                    if (page == 1) "$baseUrl/status/$status" else "$baseUrl/status/$status?page=$page",
-                    page, emptyIsError = false,
-                )
-                type.isNotBlank() -> listing(
-                    if (page == 1) "$baseUrl/type/$type" else "$baseUrl/type/$type?page=$page",
-                    page, emptyIsError = false,
-                )
-                sort == 1 -> getLatestUpdates(page)
-                else -> getPopularManga(page)
-            }
-        }
+        if (query.isBlank()) return getPopularManga(page)
         val url = "$baseUrl/search".toHttpUrl().newBuilder()
             .addQueryParameter("query", query.trim())
             .apply { if (page > 1) addQueryParameter("page", page.toString()) }
             .build().toString()
-        return listing(url, page, emptyIsError = false)
+        return listing(url, emptyIsError = false)
     }
 
-    private suspend fun listing(url: String, page: Int = 1, emptyIsError: Boolean = true): MangasPage {
+    private suspend fun listing(url: String, emptyIsError: Boolean = true): MangasPage {
         val doc = fetchDoc(url)
         val mangas = doc.select("a[href]").mapNotNull { a ->
             val href = a.absUrl("href").ifBlank { a.attr("href") }
@@ -138,10 +81,8 @@ abstract class ArsipBabSource(
             throw IOException("Daftar kosong / empty list — $url")
         }
         val hasNext = mangas.isNotEmpty() && doc.select("a[href]").any {
-            val linked = Regex("(?:[?&]page=|/page/)(\\d+)")
-                .find(it.attr("href"))?.groupValues?.get(1)?.toIntOrNull()
-            (linked != null && linked > page) ||
-                it.text().contains("berikutnya", true)
+            val href = it.attr("href")
+            href.contains("page=") || it.text().contains("berikutnya", true)
         }
         return MangasPage(mangas, hasNext)
     }
@@ -164,28 +105,14 @@ abstract class ArsipBabSource(
                     ?.ifBlank { null }
                 description = doc.selectFirst("meta[name=description]")?.attr("content")
                     ?.trim()?.ifBlank { null }
-                // P11-213: genre links outside nav/header/footer only,
-                // and never the menu labels themselves.
-                genre = doc.select("a[href*=/genre/]")
-                    .filter { it.closest("nav, header, footer") == null }
-                    .map { it.text().trim() }
-                    .filter {
-                        it.isNotBlank() && it.length < 40 &&
-                            it.lowercase(Locale.ROOT) !in
-                            setOf("genre", "semua genre", "semua", "all genres")
-                    }.distinct()
+                genre = doc.select("a[href*=/genre/]").map { it.text().trim() }
+                    .filter { it.isNotBlank() && it.length < 40 }.distinct()
                     .joinToString().ifBlank { null }
-                // Status only from a status-labelled fragment, never
-                // the whole body (recommendations mention tamat etc).
                 val body = doc.body()?.text()?.lowercase(Locale.ROOT).orEmpty()
-                val statusText = Regex(
-                    "status\\s*[:\\-]?\\s*(ongoing|completed|tamat|hiatus|berjalan|belum tamat)",
-                ).find(body)?.groupValues?.get(1).orEmpty()
                 status = when {
-                    "belum tamat" in statusText -> SManga.ONGOING
-                    "completed" in statusText || "tamat" in statusText -> SManga.COMPLETED
-                    "ongoing" in statusText || "berjalan" in statusText -> SManga.ONGOING
-                    "hiatus" in statusText -> SManga.ON_HIATUS
+                    "completed" in body || "tamat" in body -> SManga.COMPLETED
+                    "ongoing" in body || "berjalan" in body -> SManga.ONGOING
+                    "hiatus" in body -> SManga.ON_HIATUS
                     else -> SManga.UNKNOWN
                 }
                 initialized = true
@@ -194,6 +121,9 @@ abstract class ArsipBabSource(
             manga
         }
         val chapterList = if (fetchChapters) parseChapters(doc, manga) else chapters
+        if (fetchChapters && chapterList.isEmpty()) {
+            throw IOException("Tidak ada chapter / no chapters — ${manga.url}")
+        }
         return SMangaUpdate(details, chapterList)
     }
 
@@ -203,15 +133,10 @@ abstract class ArsipBabSource(
         val starts = doc.select("[data-start]").mapNotNull { el ->
             val start = el.attr("data-start").toIntOrNull() ?: return@mapNotNull null
             val label = el.text().trim()
-            // P11-208: labels without chapter/bab still carry a number.
             val number = NUMBER_REGEX.find(label)?.groupValues?.get(1)?.toFloatOrNull()
-                ?: Regex("(\\d+(?:\\.\\d+)?)").find(label)?.groupValues?.get(1)
-                    ?.toFloatOrNull()
                 ?: return@mapNotNull null
             Triple(start, number, label)
-        }.groupBy { it.first }.values
-            .map { group -> group.maxByOrNull { it.second }!! }
-            .sortedBy { it.first }
+        }.distinctBy { it.first }.sortedBy { it.first }
         if (starts.isEmpty()) return emptyList()
         val total = totalPages(doc)
         return starts.mapIndexed { index, (start, number, label) ->
@@ -223,20 +148,12 @@ abstract class ArsipBabSource(
                 name = Regex("""Chapter\s*[\d.]+""", RegexOption.IGNORE_CASE)
                     .find(label)?.value ?: "Chapter ${formatNumber(number)}"
                 chapter_number = number
-                date_upload = parseChapterDate(label)
             }
         }.sortedByDescending { it.chapter_number }
     }
 
-    private fun totalPages(doc: Document): Int {
-        TOTAL_REGEX.find(doc.html())?.groupValues?.get(1)?.toIntOrNull()
-            ?.takeIf { it > 0 }?.let { return it }
-        // P11-208 fallback: highest sequential page index in the HTML.
-        val indices = Regex("/img/img\\d+_(\\d+)\\.(?:webp|jpe?g|png)")
-            .findAll(doc.html()).mapNotNull { it.groupValues[1].toIntOrNull() }
-            .toList()
-        return if (indices.isEmpty()) 0 else indices.max() + 1
-    }
+    private fun totalPages(doc: Document): Int =
+        TOTAL_REGEX.find(doc.html())?.groupValues?.get(1)?.toIntOrNull() ?: 0
 
     override suspend fun getPageList(chapter: SChapter): List<Page> {
         val slug = chapter.url.substringBefore('#')
@@ -248,65 +165,14 @@ abstract class ArsipBabSource(
         val match = IMG_REGEX.find(cover)
             ?: throw IOException("Pola gambar tidak dikenal / unknown image pattern — $cover")
         val prefix = match.groupValues[1]
-        val ext = match.groupValues[2]
         val total = totalPages(doc)
         val start = range?.groupValues?.get(1)?.toIntOrNull() ?: 0
         var end = range?.groupValues?.get(2)?.toIntOrNull() ?: total
         if (end <= start) end = total
         if (end <= start) throw IOException("Tidak ada halaman / no pages — ${chapter.url}")
         return (start until end).mapIndexed { index, page ->
-            Page(index, getChapterUrl(chapter), "$prefix$page.$ext")
+            Page(index, getChapterUrl(chapter), "$prefix$page.webp")
         }
-    }
-
-
-    // P14-711: chapter date from the entry text when present
-    // ("12 Desember 2026" / "2026-12-12" / relative), else 0.
-    private fun parseChapterDate(text: String): Long {
-        val lower = text.lowercase(Locale.ROOT)
-        val now = System.currentTimeMillis()
-        Regex("(\\d+)\\s*(jam|hari|minggu|bulan|tahun|hours?|days?|weeks?|months?|years?)")
-            .find(lower)?.let { m ->
-                val amount = m.groupValues[1].toLongOrNull() ?: return@let
-                val unit = when (m.groupValues[2]) {
-                    "jam", "hour", "hours" -> 3_600_000L
-                    "hari", "day", "days" -> 86_400_000L
-                    "minggu", "week", "weeks" -> 7 * 86_400_000L
-                    "bulan", "month", "months" -> 30 * 86_400_000L
-                    else -> 365 * 86_400_000L
-                }
-                val t = now - amount * unit
-                return if (unit >= 86_400_000L) t - t % 86_400_000L else t - t % 3_600_000L
-            }
-        val months = mapOf(
-            "januari" to 0, "january" to 0, "februari" to 1, "february" to 1,
-            "maret" to 2, "march" to 2, "april" to 3, "mei" to 4, "may" to 4,
-            "juni" to 5, "june" to 5, "juli" to 6, "july" to 6,
-            "agustus" to 7, "august" to 7, "september" to 8, "oktober" to 9,
-            "october" to 9, "november" to 10, "desember" to 11, "december" to 11,
-        )
-        Regex("(\\d{1,2})\\s+([a-z]+)\\s+(\\d{4})").find(lower)?.let { m ->
-            val month = months[m.groupValues[2]] ?: return@let
-            return calendarTime(m.groupValues[3].toInt(), month, m.groupValues[1].toInt())
-        }
-        Regex("(\\d{4})-(\\d{1,2})-(\\d{1,2})").find(lower)?.let { m ->
-            return calendarTime(
-                m.groupValues[1].toInt(),
-                m.groupValues[2].toInt() - 1,
-                m.groupValues[3].toInt(),
-            )
-        }
-        return 0L
-    }
-
-    private fun calendarTime(year: Int, monthZeroBased: Int, day: Int): Long {
-        if (monthZeroBased !in 0..11 || day !in 1..31) return 0L
-        val cal = java.util.Calendar.getInstance().apply {
-            isLenient = false
-            clear()
-            set(year, monthZeroBased, day)
-        }
-        return runCatching { cal.timeInMillis }.getOrDefault(0L)
     }
 
     private fun formatNumber(number: Float): String =
@@ -319,7 +185,7 @@ abstract class ArsipBabSource(
             throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
         }
         if (body.isBlank()) throw IOException("Respons kosong / empty response — $url")
-        if (body.contains("Just a moment", true) || body.contains("cf-challenge", true)) {
+        if (body.contains("<title>Just a moment", true) || body.contains("cf-challenge", true)) {
             throw IOException(
                 "Cloudflare challenge — buka situs di WebView dulu / " +
                     "open the site in WebView first: $url",
@@ -344,12 +210,10 @@ abstract class ArsipBabSource(
     override fun getChapterUrl(chapter: SChapter): String = baseUrl + chapter.url
 
     private companion object {
-        val GENRE_LIST = listOf("Action" to "action", "Adult" to "adult", "Ahegao" to "ahegao", "Anal" to "anal", "Bathroom" to "bathroom", "Big" to "big", "Big Aas" to "big-aas", "Big Areolae" to "big-areolae", "Big Ass" to "big-ass", "Big Breast" to "big-breast", "Big Breasts" to "big-breasts", "Big Dick" to "big-dick", "Big Penis" to "big-penis", "Blackmail" to "blackmail", "Blindfold" to "blindfold", "Blow Job" to "blow-job", "Blowjob" to "blowjob", "Booty" to "booty", "Bukkake" to "bukkake", "Busty" to "busty", "Cheating" to "cheating", "Chubby" to "chubby", "Collar" to "collar", "Comedy" to "comedy", "Condom" to "condom", "Creampie" to "creampie", "Cunnilingus" to "cunnilingus", "Dilf" to "dilf", "Double Penetration" to "double-penetration", "Drama" to "drama", "Ecchi" to "ecchi", "Family" to "family", "Femdom" to "femdom", "Fingering" to "fingering", "Full Color" to "full-color", "Full Colour" to "full-colour", "Group" to "group", "Gyaru" to "gyaru", "Hamdjob" to "hamdjob", "Harem" to "harem", "House Wife" to "house-wife", "Housewife" to "housewife", "Huge Boobs" to "huge-boobs", "Impregnation" to "impregnation", "Incest" to "incest", "Inseki" to "inseki", "Lingerie" to "lingerie", "Loli" to "loli", "Madloki" to "madloki", "Manga" to "manga", "Manhwa" to "manhwa", "Mantap" to "mantap", "Manwha" to "manwha", "Mature" to "mature", "Milf" to "milf", "Milftoon" to "milftoon", "Mother" to "mother", "Multi Work Series" to "multi-work-series", "Nakadashi" to "nakadashi", "Netorare" to "netorare", "Netori" to "netori", "Paizuri" to "paizuri", "Pregnan" to "pregnan", "Pregnant" to "pregnant", "Rape" to "rape", "Romance" to "romance", "School Life" to "school-life", "School Uniform" to "school-uniform", "Seinen" to "seinen", "Shota" to "shota", "Shotacon" to "shotacon", "Smut" to "smut", "Sole Female" to "sole-female", "Sole Male" to "sole-male", "Sports" to "sports", "Stocking" to "stocking", "Uncensored" to "uncensored", "Vanilla" to "vanilla", "Virgin" to "virgin", "Webtoon" to "webtoon", "X Ray" to "x-ray")
-
         val DETAIL_REGEX = Regex("""/[a-z0-9][a-z0-9-]{2,}""")
         val NUMBER_REGEX = Regex("""(?:chapter|bab)\s*([\d]+(?:\.[\d]+)?)""", RegexOption.IGNORE_CASE)
         val TOTAL_REGEX = Regex(""""numberOfPages"\s*:\s*"?(\d+)""")
         val RANGE_REGEX = Regex("""#bab-(\d+)-(\d+)""")
-        val IMG_REGEX = Regex("""^(.*/img/img\d+_)\d+\.(webp|jpe?g|png)$""")
+        val IMG_REGEX = Regex("""^(.*/img/img\d+_)\d+\.webp$""")
     }
 }

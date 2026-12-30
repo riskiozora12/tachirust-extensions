@@ -3,7 +3,7 @@
   "slug": "xasiatalbums",
   "pkg": "eu.kanade.tachiyomi.extension.all.xasiatalbumstr",
   "lang": "all",
-  "versionCode": 3,
+  "versionCode": 4,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [
