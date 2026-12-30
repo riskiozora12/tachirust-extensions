@@ -75,14 +75,16 @@ abstract class NhentaiXxxSource(
     private class CategoryFilter :
         eu.kanade.tachiyomi.source.model.Filter.Text("Tag (slug)")
 
-    // Tag populer asli situs dari /tags/popular/, 30 Dec 2026
-    // (impit_tls), maks 100; rute /tag/<slug>/ terverifikasi
-    // beda dari home. Ribuan tag situs tidak didump semua.
-    private class TagFilter :
-        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+    // Checklist multi 31 Dec 2026: tag slug -> frasa search term
+    // AND (audit: dua tag menyusutkan hasil jauh). Daftar tag
+    // populer situs; tag lain lewat Tag (slug).
+    private class TagCheck(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private class TagGroup :
+        eu.kanade.tachiyomi.source.model.Filter.Group<TagCheck>(
             "Tag",
-            arrayOf(
-                "All",
+            listOf(
                 "big-breasts", "sole-female", "sole-male", "anal",
                 "group", "nakadashi", "stockings", "lolicon",
                 "blowjob", "schoolgirl-uniform", "glasses", "full-color",
@@ -108,14 +110,20 @@ abstract class NhentaiXxxSource(
                 "cunnilingus", "anthology", "footjob", "catgirl",
                 "gag", "drugs", "small-breasts", "piercing",
                 "prostitution", "garter-belt", "big-areolae", "stomach-deformation",
-            ),
+            ).map { TagCheck(it) },
         ) {
-        val value: String?
-            get() = values.getOrNull(state)?.takeIf { it != "All" }
+        val values: List<String>
+            get() = state.filter { it.state }.map { it.name }
     }
 
     override fun getFilterList(): FilterList =
-        FilterList(TagFilter(), CategoryFilter())
+        FilterList(
+        eu.kanade.tachiyomi.source.model.Filter.Header(
+            "Tag checklist = search term AND (bukan tag persis); " +
+                "daftar tag populer, tag lain lewat Tag (slug)",
+        ),
+        TagGroup(), CategoryFilter(),
+    )
 
     override suspend fun getPopularManga(page: Int): MangasPage {
         val language = languageName
@@ -134,30 +142,24 @@ abstract class NhentaiXxxSource(
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val category = filters.filterIsInstance<CategoryFilter>()
+        val extra = filters.filterIsInstance<CategoryFilter>()
             .firstOrNull()?.state?.trim()?.lowercase()
             ?.replace(" ", "-")?.takeIf { it.isNotBlank() }
-        val tag = filters.filterIsInstance<TagFilter>()
-            .firstOrNull()?.value ?: category
-        if (tag != null) {
-            if (query.isNotBlank()) {
-                throw IOException(
-                    "Kosongkan pencarian untuk memakai filter " +
-                        "tag / clear search to use tag filter",
-                )
-            }
-            return listPage("/tag/$tag/" + if (page > 1) "?page=$page" else "", page)
-        }
-        val trimmed = query.trim()
-        if (trimmed.isBlank()) return getLatestUpdates(page)
+        val tags = filters.filterIsInstance<TagGroup>()
+            .firstOrNull()?.values.orEmpty()
+        val terms = (tags.map { it.replace("-", " ") } +
+            listOfNotNull(extra?.replace("-", " ")) +
+            listOfNotNull(query.trim().takeIf { it.isNotBlank() }))
+            .joinToString(" ")
+        if (terms.isBlank()) return getLatestUpdates(page)
         val url = "$baseUrl/search/?key=" +
-            URLEncoder.encode(trimmed, "UTF-8") + "&page=$page"
+            URLEncoder.encode(terms, "UTF-8") + "&page=$page"
         val doc = fetchDocument(url)
         val mangas = parseList(doc, filterLanguage = true)
         if (mangas.isEmpty()) {
             if (page == 1) {
                 throw IOException(
-                    "Tidak ada hasil / no results — $name: $trimmed",
+                    "Tidak ada hasil / no results — $name: $terms",
                 )
             }
             return MangasPage(emptyList(), false)

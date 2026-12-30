@@ -61,24 +61,64 @@ abstract class HentaiEraSource(
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Referer", "$baseUrl/")
 
-    // Gelombang 3 genre/kategori asli situs (riset3).
-    private class CategoryFilter :
+    // Form search situs: order lt/pp/dl/tr, category
+    // mg/dj/ws/is/ac/gc, language en/jp/es/fr/kr/de/ru (1/0).
+    private class OrderFilter :
         eu.kanade.tachiyomi.source.model.Filter.Select<String>(
-            "Category",
-            arrayOf("All", "doujinshi", "western", "artist-cg", "image-set"),
+            "Sort",
+            arrayOf("Latest", "Popular", "Downloaded", "Top Rated"),
         ) {
-        val value: String?
-            get() = values.getOrNull(state)?.takeIf { it != "All" }
+        val value: String
+            get() = arrayOf("lt", "pp", "dl", "tr")[state]
     }
 
-    // Tag populer asli situs dari /tags/popular/, 30 Dec 2026
-    // (impit_tls), maks 100; rute /tag/<slug>/ terverifikasi
-    // beda dari home. Ribuan tag situs tidak didump semua.
-    private class TagFilter :
-        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+    private class Check(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Group<Check>(
+        label,
+        options.map { Check(it.first) },
+    ) {
+        private val pairs = options
+        val values: List<String>
+            get() = state.filter { it.state }
+                .map { check -> pairs.first { it.first == check.name }.second }
+        val allValues: List<String> get() = pairs.map { it.second }
+    }
+
+    private class CategoryGroup : CheckGroup(
+        "Category",
+        listOf(
+            "Manga" to "mg", "Doujinshi" to "dj", "Western" to "ws",
+            "Image Set" to "is", "Artist CG" to "ac", "Game CG" to "gc",
+        ),
+    )
+
+    private class LanguageGroup : CheckGroup(
+        "Language",
+        listOf(
+            "English" to "en", "Japanese" to "jp", "Spanish" to "es",
+            "French" to "fr", "Korean" to "kr", "German" to "de",
+            "Russian" to "ru",
+        ),
+    )
+
+    private class TagTextFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Text("Tag (slug)")
+
+    // Checklist multi 31 Dec 2026: tag slug -> frasa search term
+    // AND (audit: dua tag menyusutkan hasil jauh). Daftar tag
+    // populer situs; tag lain lewat Tag (slug).
+    private class TagCheck(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private class TagGroup :
+        eu.kanade.tachiyomi.source.model.Filter.Group<TagCheck>(
             "Tag",
-            arrayOf(
-                "All",
+            listOf(
                 "big-breasts", "sole-female", "sole-male", "nakadashi",
                 "anal", "lolicon", "blowjob", "group",
                 "stockings", "mosaic-censorship", "full-color", "schoolgirl-uniform",
@@ -86,14 +126,21 @@ abstract class HentaiEraSource(
                 "yaoi", "shotacon", "rape", "variant-set",
                 "big-penis", "paizuri", "furry", "x-ray",
                 "big-ass",
-            ),
+            ).map { TagCheck(it) },
         ) {
-        val value: String?
-            get() = values.getOrNull(state)?.takeIf { it != "All" }
+        val values: List<String>
+            get() = state.filter { it.state }.map { it.name }
     }
 
     override fun getFilterList(): FilterList =
-        FilterList(CategoryFilter(), TagFilter())
+        FilterList(
+        eu.kanade.tachiyomi.source.model.Filter.Header(
+            "Tag checklist = search term AND (bukan tag persis); " +
+                "daftar tag populer, tag lain lewat Tag (slug)",
+        ),
+        OrderFilter(), CategoryGroup(), LanguageGroup(),
+        TagGroup(), TagTextFilter(),
+    )
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         listPage("/search/?key=&pp=1" + pageParam(page), page)
@@ -115,36 +162,48 @@ abstract class HentaiEraSource(
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val category = filters.filterIsInstance<CategoryFilter>()
-            .firstOrNull()?.value
-        val tag = filters.filterIsInstance<TagFilter>()
-            .firstOrNull()?.value
-        if (tag != null) {
-            if (query.isNotBlank() || category != null) {
-                throw IOException(
-                    "Pilih salah satu: kosongkan pencarian dan " +
-                        "kategori untuk memakai filter tag / clear " +
-                        "search and category to use tag filter",
-                )
-            }
-            return listPage("/tag/$tag/" + if (page > 1) "?page=$page" else "", page)
+        val order = filters.filterIsInstance<OrderFilter>()
+            .firstOrNull()?.value ?: "lt"
+        val tags = filters.filterIsInstance<TagGroup>()
+            .firstOrNull()?.values.orEmpty()
+        val extra = filters.filterIsInstance<TagTextFilter>()
+            .firstOrNull()?.state?.trim()?.lowercase()
+            ?.replace(" ", "-")?.takeIf { it.isNotBlank() }
+        val terms = (tags.map { it.replace("-", " ") } +
+            listOfNotNull(extra?.replace("-", " ")) +
+            listOfNotNull(query.trim().takeIf { it.isNotBlank() }))
+            .joinToString(" ")
+        val params = mutableListOf(
+            "key=" + URLEncoder.encode(terms, "UTF-8"),
+        )
+        listOf("lt", "pp", "dl", "tr").forEach {
+            params += "$it=" + if (it == order) "1" else "0"
         }
-        if (category != null) {
-            if (query.isNotBlank()) {
-                throw IOException(
-                    "Kosongkan pencarian untuk memakai filter " +
-                        "kategori / clear search to use category filter",
-                )
-            }
-            return listPage("/category/$category/" + if (page > 1) "?page=$page" else "", page)
+        val categories = filters.filterIsInstance<CategoryGroup>()
+            .firstOrNull()
+        categories?.allValues?.forEach { value ->
+            val on = categories.values.isEmpty() ||
+                value in categories.values
+            params += "$value=" + if (on) "1" else "0"
         }
-        if (query.isBlank()) return getLatestUpdates(page)
-        val path = "/search/?key=" + URLEncoder.encode(query.trim(), "UTF-8") +
-            pageParam(page)
-        val doc = fetchDocument(baseUrl + path)
+        val languages = filters.filterIsInstance<LanguageGroup>()
+            .firstOrNull()
+        languages?.allValues?.forEach { value ->
+            val on = languages.values.isEmpty() ||
+                value in languages.values
+            params += "$value=" + if (on) "1" else "0"
+        }
+        if (page > 1) params += "page=$page"
+        val doc = fetchDocument(
+            "$baseUrl/search/?" + params.joinToString("&"),
+        )
         val mangas = parseList(doc)
         if (mangas.isEmpty()) {
-            if (page == 1) throw IOException("Tidak ada hasil / no results — $name: $query")
+            if (page == 1) {
+                throw IOException(
+                    "Tidak ada hasil / no results — $name: $terms",
+                )
+            }
             return MangasPage(emptyList(), false)
         }
         return MangasPage(mangas, hasNextPage(doc, page))

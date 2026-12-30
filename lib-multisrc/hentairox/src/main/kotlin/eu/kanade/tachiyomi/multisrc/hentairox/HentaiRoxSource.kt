@@ -76,27 +76,38 @@ abstract class HentaiRoxSource(
             get() = values.getOrNull(state)?.takeIf { it != "All" }
     }
 
-    // Tag populer asli situs dari /tags/popular/, 30 Dec 2026
-    // (impit_tls), maks 100; rute /tag/<slug>/ terverifikasi
-    // beda dari home. Ribuan tag situs tidak didump semua.
-    private class TagFilter :
-        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+    // Checklist multi 31 Dec 2026: tag slug -> frasa search term
+    // AND (audit: dua tag menyusutkan hasil jauh). Daftar tag
+    // populer situs; tag lain lewat Tag (slug).
+    private class TagCheck(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private class TagGroup :
+        eu.kanade.tachiyomi.source.model.Filter.Group<TagCheck>(
             "Tag",
-            arrayOf(
-                "All",
+            listOf(
                 "big-breasts", "sole-female", "sole-male", "anal",
                 "nakadashi", "group", "blowjob", "lolicon",
                 "full-color", "stockings", "yaoi", "schoolgirl-uniform",
                 "glasses", "furry", "shotacon", "rape",
                 "bondage", "males-only", "big-penis", "dark-skin",
-            ),
+            ).map { TagCheck(it) },
         ) {
-        val value: String?
-            get() = values.getOrNull(state)?.takeIf { it != "All" }
+        val values: List<String>
+            get() = state.filter { it.state }.map { it.name }
     }
 
+    private class TagTextFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Text("Tag (slug)")
+
     override fun getFilterList(): FilterList =
-        FilterList(CategoryFilter(), TagFilter())
+        FilterList(
+        eu.kanade.tachiyomi.source.model.Filter.Header(
+            "Tag checklist = search term AND (bukan tag persis); " +
+                "daftar tag populer, tag lain lewat Tag (slug)",
+        ),
+        CategoryFilter(), TagGroup(), TagTextFilter(),
+    )
 
     override suspend fun getPopularManga(page: Int): MangasPage {
         val language = languageName
@@ -121,32 +132,30 @@ abstract class HentaiRoxSource(
     ): MangasPage {
         val category = filters.filterIsInstance<CategoryFilter>()
             .firstOrNull()?.value
-        val tag = filters.filterIsInstance<TagFilter>()
-            .firstOrNull()?.value
-        if (tag != null) {
-            if (query.isNotBlank() || category != null) {
-                throw IOException(
-                    "Pilih salah satu: kosongkan pencarian dan " +
-                        "kategori untuk memakai filter tag / clear " +
-                        "search and category to use tag filter",
-                )
-            }
-            return listPage("/tag/$tag/" + if (page > 1) "?page=$page" else "", page)
+        val tags = filters.filterIsInstance<TagGroup>()
+            .firstOrNull()?.values.orEmpty()
+        val extra = filters.filterIsInstance<TagTextFilter>()
+            .firstOrNull()?.state?.trim()?.lowercase()
+            ?.replace(" ", "-")?.takeIf { it.isNotBlank() }
+        if (tags.isEmpty() && extra == null && query.isBlank() &&
+            category != null
+        ) {
+            return listPage(
+                "/category/$category/" +
+                    if (page > 1) "?page=$page" else "",
+                page,
+            )
         }
-        if (category != null) {
-            if (query.isNotBlank()) {
-                throw IOException(
-                    "Kosongkan pencarian untuk memakai filter " +
-                        "kategori / clear search to use category filter",
-                )
-            }
-            return listPage("/category/$category/" + if (page > 1) "?page=$page" else "", page)
+        val terms = (listOfNotNull(languageName) +
+            tags.map { it.replace("-", " ") } +
+            listOfNotNull(extra?.replace("-", " "), category) +
+            listOfNotNull(query.trim().takeIf { it.isNotBlank() }))
+            .joinToString(" ")
+        if (tags.isEmpty() && extra == null && category == null &&
+            query.isBlank()
+        ) {
+            return getLatestUpdates(page)
         }
-        val terms = listOfNotNull(
-            languageName,
-            query.trim().takeIf { it.isNotBlank() },
-        ).joinToString(", ")
-        if (terms.isBlank()) return getLatestUpdates(page)
         val url = "$baseUrl/search/?key=" +
             URLEncoder.encode(terms, "UTF-8") +
             if (page > 1) "&page=$page" else ""

@@ -66,10 +66,72 @@ abstract class NhentaiSource(
         .set("Referer", "$baseUrl/")
         .set("Accept", "application/json")
 
-    // Gelombang 3 genre: tag:"<teks>" API asli (riset3).
+    // Checklist multi 31 Dec 2026: API tag:"..." AND + exclude
+    // -tag:"..." (big breasts 248.335, sole female 216.228,
+    // keduanya 90.261, exclude menyusutkan). TriState: centang =
+    // include, centang lagi = exclude. Daftar 100 tag populer;
+    // tag lain lewat Tag (teks).
+    private class TagCheck(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.TriState(name)
+
+    private class TagGroup :
+        eu.kanade.tachiyomi.source.model.Filter.Group<TagCheck>(
+            "Tag",
+            listOf(
+                "big-breasts", "sole-female", "sole-male", "nakadashi",
+                "blowjob", "anal", "group", "stockings",
+                "lolicon", "full-color", "rape", "schoolgirl-uniform",
+                "ahegao", "glasses", "multi-work-series", "shotacon",
+                "incest", "x-ray", "milf", "yaoi",
+                "mosaic-censorship", "defloration", "bondage", "big-penis",
+                "males-only", "paizuri", "femdom", "dark-skin",
+                "netorare", "rough-translation", "uncensored", "impregnation",
+                "sex-toys", "double-penetration", "hairy", "big-ass",
+                "cheating", "ffm-threesome", "mind-break", "futanari",
+                "sweating", "twintails", "kissing", "collar",
+                "muscle", "ponytail", "dilf", "yuri",
+                "swimsuit", "sister", "bbm", "full-censorship",
+                "masturbation", "mind-control", "anal-intercourse", "kemonomimi",
+                "exhibitionism", "schoolboy-uniform", "bikini", "huge-breasts",
+                "tomgirl", "mother", "crossdressing", "story-arc",
+                "schoolgirl", "unusual-pupils", "teacher", "pantyhose",
+                "handjob", "mmf-threesome", "lactation", "fingering",
+                "tentacles", "cunnilingus", "females-only", "condom",
+                "urination", "harem", "pregnant", "drugs",
+                "beauty-mark", "virginity", "prostitution", "lingerie",
+                "small-breasts", "tankoubon", "gloves", "big-areolae",
+                "filming", "blackmail", "horns", "stomach-deformation",
+                "maid", "bbw", "demon-girl", "rimjob",
+                "squirting", "deepthroat", "footjob", "bukkake",
+            ).map { TagCheck(it) },
+        ) {
+        val included: List<String>
+            get() = state.filter { it.isIncluded() }.map { it.name }
+        val excluded: List<String>
+            get() = state.filter { it.isExcluded() }.map { it.name }
+    }
+
     private class TagFilter :
-        eu.kanade.tachiyomi.source.model.Filter.Text("Tag")
-    override fun getFilterList(): FilterList = FilterList(TagFilter())
+        eu.kanade.tachiyomi.source.model.Filter.Text("Tag (teks)")
+
+    private class SortFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+            "Sort",
+            arrayOf(
+                "Latest", "Popular today", "Popular week",
+                "Popular month", "Popular all time",
+            ),
+        ) {
+        val value: String?
+            get() = arrayOf(
+                null, "popular-today", "popular-week",
+                "popular-month", "popular",
+            ).getOrNull(state)
+    }
+
+    override fun getFilterList(): FilterList = FilterList(
+        SortFilter(), TagGroup(), TagFilter(),
+    )
 
     override suspend fun getPopularManga(page: Int): MangasPage {
         val query = languageName?.let { "language:$it" } ?: "*"
@@ -89,13 +151,20 @@ abstract class NhentaiSource(
     ): MangasPage {
         val tag = filters.filterIsInstance<TagFilter>()
             .firstOrNull()?.state?.trim()?.takeIf { it.isNotBlank() }
-        val terms = listOfNotNull(
+        val group = filters.filterIsInstance<TagGroup>().firstOrNull()
+        val terms = (listOfNotNull(
             languageName?.let { "language:$it" },
             tag?.let { "tag:\"$it\"" },
             query.trim().takeIf { it.isNotBlank() },
-        ).joinToString(" ")
-        if (terms.isBlank()) return getLatestUpdates(page)
-        return searchPage(terms, page)
+        ) + group?.included.orEmpty()
+            .map { "tag:\"${it.replace("-", " ")}\"" } +
+            group?.excluded.orEmpty()
+                .map { "-tag:\"${it.replace("-", " ")}\"" })
+            .joinToString(" ")
+        val sort = filters.filterIsInstance<SortFilter>()
+            .firstOrNull()?.value
+        if (terms.isBlank() && sort == null) return getLatestUpdates(page)
+        return searchPage(terms.ifBlank { "*" }, page, sort = sort)
     }
 
     private suspend fun searchPage(

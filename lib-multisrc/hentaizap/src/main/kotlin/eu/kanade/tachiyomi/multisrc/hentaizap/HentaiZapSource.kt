@@ -75,14 +75,16 @@ abstract class HentaiZapSource(
     private class CategoryFilter :
         eu.kanade.tachiyomi.source.model.Filter.Text("Tag (slug)")
 
-    // Tag populer asli situs dari /tags/popular/, 30 Dec 2026
-    // (impit_tls), maks 100; rute /tag/<slug>/ terverifikasi
-    // beda dari home. Ribuan tag situs tidak didump semua.
-    private class TagFilter :
-        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+    // Checklist multi 31 Dec 2026: tag slug -> frasa search term
+    // AND (audit: dua tag menyusutkan hasil jauh). Daftar tag
+    // populer situs; tag lain lewat Tag (slug).
+    private class TagCheck(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private class TagGroup :
+        eu.kanade.tachiyomi.source.model.Filter.Group<TagCheck>(
             "Tag",
-            arrayOf(
-                "All",
+            listOf(
                 "big-breasts", "sole-female", "sole-male", "nakadashi",
                 "anal", "lolicon", "blowjob", "group",
                 "stockings", "mosaic-censorship", "full-color", "schoolgirl-uniform",
@@ -96,14 +98,65 @@ abstract class HentaiZapSource(
                 "kemonomimi", "defloration", "huge-breasts", "hairy",
                 "ponytail", "femdom", "tentacles", "pregnant",
                 "uncensored", "ffm-threesome",
-            ),
+            ).map { TagCheck(it) },
         ) {
-        val value: String?
-            get() = values.getOrNull(state)?.takeIf { it != "All" }
+        val values: List<String>
+            get() = state.filter { it.state }.map { it.name }
     }
 
+    // Form search situs: order lt/pp/tr/dl, category
+    // m/d/w/i/a/g, language en/jp/es/fr/kr/de/ru checkbox.
+    private class OrderFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+            "Sort",
+            arrayOf("Latest", "Popular", "Top Rated", "Downloaded"),
+        ) {
+        val value: String
+            get() = arrayOf("lt", "pp", "tr", "dl")[state]
+    }
+
+    private class Check(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Group<Check>(
+        label,
+        options.map { Check(it.first) },
+    ) {
+        private val pairs = options
+        val values: List<String>
+            get() = state.filter { it.state }
+                .map { check -> pairs.first { it.first == check.name }.second }
+    }
+
+    private class CategoryGroup : CheckGroup(
+        "Category",
+        listOf(
+            "Manga" to "m", "Doujinshi" to "d", "Western" to "w",
+            "Image Set" to "i", "Artist CG" to "a", "Game CG" to "g",
+        ),
+    )
+
+    private class LanguageGroup : CheckGroup(
+        "Language",
+        listOf(
+            "English" to "en", "Japanese" to "jp", "Spanish" to "es",
+            "French" to "fr", "Korean" to "kr", "German" to "de",
+            "Russian" to "ru",
+        ),
+    )
+
     override fun getFilterList(): FilterList =
-        FilterList(TagFilter(), CategoryFilter())
+        FilterList(
+        eu.kanade.tachiyomi.source.model.Filter.Header(
+            "Tag checklist = search term AND (bukan tag persis); " +
+                "daftar tag populer, tag lain lewat Tag (slug)",
+        ),
+        OrderFilter(), CategoryGroup(), LanguageGroup(),
+        TagGroup(), CategoryFilter(),
+    )
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         listPage(searchUrl("pp", null, page), page)
@@ -116,27 +169,29 @@ abstract class HentaiZapSource(
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val category = filters.filterIsInstance<CategoryFilter>()
+        val extra = filters.filterIsInstance<CategoryFilter>()
             .firstOrNull()?.state?.trim()?.lowercase()
             ?.replace(" ", "-")?.takeIf { it.isNotBlank() }
-        val tag = filters.filterIsInstance<TagFilter>()
-            .firstOrNull()?.value ?: category
-        if (tag != null) {
-            if (query.isNotBlank()) {
-                throw IOException(
-                    "Kosongkan pencarian untuk memakai filter " +
-                        "tag / clear search to use tag filter",
-                )
-            }
-            return listPage("$baseUrl/tag/$tag/" + if (page > 1) "?page=$page" else "", page)
-        }
-        if (query.isBlank()) return getLatestUpdates(page)
-        val doc = fetchDocument(searchUrl("lt", query.trim(), page))
+        val tags = filters.filterIsInstance<TagGroup>()
+            .firstOrNull()?.values.orEmpty()
+        val terms = (tags.map { it.replace("-", " ") } +
+            listOfNotNull(extra?.replace("-", " ")) +
+            listOfNotNull(query.trim().takeIf { it.isNotBlank() }))
+            .joinToString(" ")
+        val order = filters.filterIsInstance<OrderFilter>()
+            .firstOrNull()?.value ?: "lt"
+        val categories = filters.filterIsInstance<CategoryGroup>()
+            .firstOrNull()?.values.orEmpty()
+        val languages = filters.filterIsInstance<LanguageGroup>()
+            .firstOrNull()?.values.orEmpty()
+        val doc = fetchDocument(
+            searchUrl(order, terms.ifBlank { null }, page, categories, languages),
+        )
         val mangas = parseList(doc)
         if (mangas.isEmpty()) {
             if (page == 1) {
                 throw IOException(
-                    "Tidak ada hasil / no results — $name: $query",
+                    "Tidak ada hasil / no results — $name: $terms",
                 )
             }
             return MangasPage(emptyList(), false)
@@ -144,12 +199,23 @@ abstract class HentaiZapSource(
         return MangasPage(mangas, hasNextPage(doc, page))
     }
 
-    private fun searchUrl(order: String, query: String?, page: Int): String {
+    private fun searchUrl(
+        order: String,
+        query: String?,
+        page: Int,
+        categories: List<String> = emptyList(),
+        languages: List<String> = emptyList(),
+    ): String {
         val params = mutableListOf("filter=yes", "$order=1")
         if (!query.isNullOrBlank()) {
             params += "key=" + URLEncoder.encode(query, "UTF-8")
         }
-        languageFlag?.let { params += "$it=1" }
+        categories.forEach { params += "$it=1" }
+        if (languages.isEmpty()) {
+            languageFlag?.let { params += "$it=1" }
+        } else {
+            languages.forEach { params += "$it=1" }
+        }
         if (page > 1) params += "page=$page"
         return "$baseUrl/search/?" + params.joinToString("&")
     }

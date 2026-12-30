@@ -56,10 +56,63 @@ abstract class CinBlueSource(
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Referer", "$baseUrl/")
 
-    // Gelombang 3 genre: tag:<teks> API asli (riset3).
+    // Checklist multi 31 Dec 2026: API tag:<slug> AND + exclude
+    // -tag:<slug> (big-breasts+sole-female menyusut, -glasses
+    // 2.749->2.296 halaman). TriState include/exclude.
+    private class TagCheck(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.TriState(name)
+
+    private class TagGroup :
+        eu.kanade.tachiyomi.source.model.Filter.Group<TagCheck>(
+            "Tag",
+            listOf(
+                "big-breasts", "sole-female", "sole-male", "nakadashi",
+                "blowjob", "anal", "group", "stockings",
+                "lolicon", "full-color", "rape", "schoolgirl-uniform",
+                "ahegao", "glasses", "multi-work-series", "shotacon",
+                "incest", "x-ray", "milf", "yaoi",
+                "mosaic-censorship", "defloration", "bondage", "big-penis",
+                "males-only", "paizuri", "femdom", "dark-skin",
+                "netorare", "rough-translation", "uncensored", "impregnation",
+                "sex-toys", "double-penetration", "hairy", "big-ass",
+                "cheating", "ffm-threesome", "mind-break", "futanari",
+                "sweating", "twintails", "kissing", "collar",
+                "muscle", "ponytail", "dilf", "yuri",
+                "swimsuit", "sister", "bbm", "full-censorship",
+                "masturbation", "mind-control", "anal-intercourse", "kemonomimi",
+                "exhibitionism", "schoolboy-uniform", "bikini", "huge-breasts",
+                "tomgirl", "mother", "crossdressing", "story-arc",
+                "schoolgirl", "unusual-pupils", "teacher", "pantyhose",
+                "handjob", "mmf-threesome", "lactation", "fingering",
+                "tentacles", "cunnilingus", "females-only", "condom",
+                "urination", "harem", "pregnant", "drugs",
+                "beauty-mark", "virginity", "prostitution", "lingerie",
+                "small-breasts", "tankoubon", "gloves", "big-areolae",
+                "filming", "blackmail", "horns", "stomach-deformation",
+                "maid", "bbw", "demon-girl", "rimjob",
+                "squirting", "deepthroat", "footjob", "bukkake",
+            ).map { TagCheck(it) },
+        ) {
+        val included: List<String>
+            get() = state.filter { it.isIncluded() }.map { it.name }
+        val excluded: List<String>
+            get() = state.filter { it.isExcluded() }.map { it.name }
+    }
+
     private class TagFilter :
-        eu.kanade.tachiyomi.source.model.Filter.Text("Tag")
-    override fun getFilterList(): FilterList = FilterList(TagFilter())
+        eu.kanade.tachiyomi.source.model.Filter.Text("Tag (slug)")
+
+    private class SortFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+            "Sort",
+            arrayOf("Latest", "Popular"),
+        ) {
+        val value: String get() = arrayOf("date", "popular")[state]
+    }
+
+    override fun getFilterList(): FilterList = FilterList(
+        SortFilter(), TagGroup(), TagFilter(),
+    )
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         searchPage(page, "", "popular")
@@ -73,12 +126,18 @@ abstract class CinBlueSource(
         filters: FilterList,
     ): MangasPage {
         val tag = filters.filterIsInstance<TagFilter>()
-            .firstOrNull()?.state?.trim()?.takeIf { it.isNotBlank() }
-        val term = listOfNotNull(
+            .firstOrNull()?.state?.trim()?.lowercase()
+            ?.replace(" ", "-")?.takeIf { it.isNotBlank() }
+        val group = filters.filterIsInstance<TagGroup>().firstOrNull()
+        val term = (listOfNotNull(
             tag?.let { "tag:$it" },
             query.trim().takeIf { it.isNotBlank() },
-        ).joinToString(" ")
-        return searchPage(page, term, "date")
+        ) + group?.included.orEmpty().map { "tag:$it" } +
+            group?.excluded.orEmpty().map { "-tag:$it" })
+            .joinToString(" ")
+        val sort = filters.filterIsInstance<SortFilter>()
+            .firstOrNull()?.value ?: "date"
+        return searchPage(page, term, sort)
     }
 
     private suspend fun searchPage(

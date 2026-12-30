@@ -62,33 +62,83 @@ abstract class ErofusSource : HttpSource() {
         .set("Accept-Language", "en-US,en;q=0.9")
 
     override fun getFilterList(): FilterList =
-        FilterList(GenreFilter(), SortFilter())
+        FilterList(GenreGroup(), SortFilter())
 
-    private class GenreFilter : Filter.Select<String>(
+    // Checklist multi 31 Dec 2026: search term gabungan AND
+    // lemah (animal+milf menyusut, audit) + query + sort.
+    private class GenreCheck(name: String) : Filter.CheckBox(name)
+
+    private class GenreGroup : Filter.Group<GenreCheck>(
         "Genre / Tag",
-        arrayOf(
-            "All", "3d comics", "Milffur", "Milftoon",
-            "Transformation", "animal", "animatedincest", "attracted",
-            "bestiality", "big boobs", "big dick", "cheating wife",
-            "dog", "doggystyle", "drawingincest", "family",
-            "friends mom", "gender-bender", "giantess", "illustratedinterracial",
-            "incest", "incestchronicles3d", "incestcomics", "interracial",
-            "milf", "mini giantess", "mom", "mom-son",
-            "seduced", "sissy", "young",
-        ),
+        listOf(
+            "3d comics",
+            "Milffur",
+            "Milftoon",
+            "Transformation",
+            "animal",
+            "animatedincest",
+            "attracted",
+            "bestiality",
+            "big boobs",
+            "big dick",
+            "cheating wife",
+            "dog",
+            "doggystyle",
+            "drawingincest",
+            "family",
+            "friends mom",
+            "gender-bender",
+            "giantess",
+            "illustratedinterracial",
+            "incest",
+            "incestchronicles3d",
+            "incestcomics",
+            "interracial",
+            "milf",
+            "mini giantess",
+            "mom",
+            "mom-son",
+            "seduced",
+            "sissy",
+            "young",
+        ).map { GenreCheck(it) },
     ) {
-        val value: String? get() = VALUES.getOrNull(state)
+        val values: List<String>
+            get() = state.filter { it.state }
+                .map { check -> PAIRS.first { it.first == check.name }.second }
 
         companion object {
-            private val VALUES = listOf<String?>(
-                null, "3d comics", "Milffur", "Milftoon",
-                "Transformation", "animal", "animatedincest", "attracted",
-                "bestiality", "big boobs", "big dick", "cheating wife",
-                "dog", "doggystyle", "drawingincest", "family",
-                "friends mom", "gender-bender", "giantess", "illustratedinterracial",
-                "incest", "incestchronicles3d", "incestcomics", "interracial",
-                "milf", "mini giantess", "mom", "mom-son",
-                "seduced", "sissy", "young",
+            private val PAIRS = listOf(
+                "3d comics" to "3d comics",
+                "Milffur" to "Milffur",
+                "Milftoon" to "Milftoon",
+                "Transformation" to "Transformation",
+                "animal" to "animal",
+                "animatedincest" to "animatedincest",
+                "attracted" to "attracted",
+                "bestiality" to "bestiality",
+                "big boobs" to "big boobs",
+                "big dick" to "big dick",
+                "cheating wife" to "cheating wife",
+                "dog" to "dog",
+                "doggystyle" to "doggystyle",
+                "drawingincest" to "drawingincest",
+                "family" to "family",
+                "friends mom" to "friends mom",
+                "gender-bender" to "gender-bender",
+                "giantess" to "giantess",
+                "illustratedinterracial" to "illustratedinterracial",
+                "incest" to "incest",
+                "incestchronicles3d" to "incestchronicles3d",
+                "incestcomics" to "incestcomics",
+                "interracial" to "interracial",
+                "milf" to "milf",
+                "mini giantess" to "mini giantess",
+                "mom" to "mom",
+                "mom-son" to "mom-son",
+                "seduced" to "seduced",
+                "sissy" to "sissy",
+                "young" to "young",
             )
         }
     }
@@ -118,33 +168,23 @@ abstract class ErofusSource : HttpSource() {
         val trimmed = query.trim()
         val sort = filters.filterIsInstance<SortFilter>()
             .firstOrNull()?.value ?: "recent"
-        if (trimmed.isEmpty()) {
-            // Genre/tag filter (30 tags harvested from the homepage
-            // tag links, audit 30 Dec 2026): the site has no genre
-            // route, a tag is a search term. Verified live 30 Dec
-            // 2026 via impit_tls: /?search=animal&sort=viewed =
-            // 82 cards, overlap 0/82 with /?sort=recent and 1/82
-            // with /?search=milf; sort=az reorders the same tag.
-            val tag = filters.filterIsInstance<GenreFilter>()
-                .firstOrNull()?.value
-            return if (tag == null) {
-                listing("$baseUrl/?sort=$sort&page=$page", page)
-            } else {
-                val q = URLEncoder.encode(tag, "UTF-8")
-                listing(
-                    "$baseUrl/?search=$q&sort=$sort&page=$page",
-                    page,
-                )
-            }
-        }
-        if (trimmed.length < 3) {
+        val tags = filters.filterIsInstance<GenreGroup>()
+            .firstOrNull()?.values.orEmpty()
+        if (trimmed.isNotEmpty() && trimmed.length < 3) {
             throw IOException(
                 "Pencarian minimal 3 karakter / search needs at " +
                     "least 3 characters — $name",
             )
         }
-        val q = URLEncoder.encode(trimmed, "UTF-8")
-        return listing("$baseUrl/?search=$q&sort=$sort&page=$page", page)
+        val terms = (tags +
+            listOfNotNull(trimmed.takeIf { it.isNotEmpty() }))
+            .joinToString(" ")
+        return if (terms.isBlank()) {
+            listing("$baseUrl/?sort=$sort&page=$page", page)
+        } else {
+            val q = URLEncoder.encode(terms, "UTF-8")
+            listing("$baseUrl/?search=$q&sort=$sort&page=$page", page)
+        }
     }
 
     private data class Card(val url: String, val title: String, val cover: String?)
