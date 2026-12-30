@@ -149,8 +149,8 @@ abstract class EmaqiSource : HttpSource() {
         val mangas = (0 until comics.length()).mapNotNull { i ->
             val comic = comics.optJSONObject(i)
                 ?: return@mapNotNull null
-            val slug = comic(.optText("slug") ?: "").trim()
-            val title = comic(.optText("title") ?: "").trim()
+            val slug = (comic.optText("slug") ?: "").trim()
+            val title = (comic.optText("title") ?: "").trim()
             if (slug.isBlank() || title.isBlank()) {
                 return@mapNotNull null
             }
