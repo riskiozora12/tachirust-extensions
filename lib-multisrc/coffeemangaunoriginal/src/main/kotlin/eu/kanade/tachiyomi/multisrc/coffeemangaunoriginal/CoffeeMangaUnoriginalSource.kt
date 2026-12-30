@@ -85,40 +85,130 @@ open class CoffeeMangaUnoriginalSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        // Gelombang 3: arsip genre asli /manga-genre/<slug>/.
-        val genre = selectedGenre(filters)
-        if (genre != null && query.isBlank()) {
-            val url = if (page <= 1) {
-                "$baseUrl/manga-genre/$genre/"
-            } else {
-                "$baseUrl/manga-genre/$genre/page/$page/"
+        // Checklist 31 Dec 2026: arsip /manga-genre/<slug>/
+        // satu saja (genre[] search 0), multi = gabungan/OR
+        // tiap genre label jujur. Sort orden gabung arsip.
+        // Query teks + genre error terlihat.
+        val genres = filters.filterIsInstance<GenreGroup>()
+            .firstOrNull()?.values.orEmpty()
+        val orden = filters.filterIsInstance<SelectFilter>()
+            .firstOrNull()?.value.orEmpty()
+        if (genres.isEmpty()) {
+            if (query.isBlank()) {
+                return browse(
+                    page,
+                    orden.ifBlank { "reciente" },
+                )
             }
-            return parseListing(fetchProps(url), emptyIsError = false)
+            val q = URLEncoder.encode(query.trim(), "UTF-8")
+            return parseListing(
+                fetchProps("$baseUrl/search?q=$q&page=$page"),
+                emptyIsError = false,
+            )
         }
-        if (genre != null && query.isNotBlank()) {
+        if (query.isNotBlank()) {
             throw IOException(
                 "Kosongkan pencarian untuk memakai filter genre / " +
                     "clear search to use genre filter",
             )
         }
-        val q = URLEncoder.encode(query.trim(), "UTF-8")
-        return parseListing(
-            fetchProps("$baseUrl/search?q=$q&page=$page"),
-            emptyIsError = false,
-        )
+        if (genres.size > 12) {
+            throw IOException(
+                "Maksimal 12 genre sekaligus / max 12 genres",
+            )
+        }
+        val mangas = mutableListOf<SManga>()
+        var hasNext = false
+        for (genre in genres) {
+            val url = if (page <= 1) {
+                "$baseUrl/manga-genre/$genre/"
+            } else {
+                "$baseUrl/manga-genre/$genre/page/$page/"
+            } + if (orden.isNotBlank()) "?orden=$orden" else ""
+            val result = parseListing(
+                fetchProps(url),
+                emptyIsError = false,
+            )
+            mangas += result.mangas
+            if (result.hasNextPage) hasNext = true
+        }
+        val deduped = mangas.distinctBy { it.url }
+        return MangasPage(deduped, deduped.isNotEmpty() && hasNext)
     }
 
-    private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
-        "Genre",
-        arrayOf("All", "romance", "drama", "josei", "smut", "supernatural", "fantasy", "shounen", "shoujo", "adventure", "full-color", "slice-of-life", "ecchi", "harem", "mystery", "psychological", "sci-fi", "tragedy", "horror", "martial-arts", "reincarnation", "sports", "yuri", "royal-family", "webtoon", "regression", "office-workers", "mecha", "manhwa-hot", "childhood-friends", "reverse-harem", "kids", "monsters", "thriller", "shotacon", "vampire", "game", "web-comic", "comedy", "action", "manhwa", "seinen", "school-life", "historical", "mature", "isekai", "adult", "adaptation", "webtoons", "manga", "manhua", "gender-bender", "magic", "shoujo-ai", "royalty", "transmigration", "revenge", "long-strip", "time-travel", "love-romance", "villainess", "comic", "demon", "murim", "cooking", "survival", "crime", "one-shot", "yuri-gl"),
+
+    private class Check(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Group<Check>(
+        label,
+        options.map { Check(it.first) },
     ) {
-        val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
+        private val pairs = options
+        val values: List<String>
+            get() = state.mapIndexedNotNull { index, check ->
+                if (check.state) pairs[index].second else null
+            }
     }
 
-    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+    private class SelectFilter(
+        name: String,
+        private val options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        name,
+        options.map { it.first }.toTypedArray(),
+    ) {
+        val value: String get() = options[state].second
+    }
 
-    private fun selectedGenre(filters: FilterList): String? =
-        filters.filterIsInstance<GenreFilter>().firstOrNull()?.value
+
+    private class GenreGroup : CheckGroup(
+        "Genre (gabungan)",
+        listOf(
+            "romance" to "romance", "drama" to "drama", "josei" to "josei",
+            "smut" to "smut", "supernatural" to "supernatural", "fantasy" to "fantasy",
+            "shounen" to "shounen", "shoujo" to "shoujo", "adventure" to "adventure",
+            "full-color" to "full-color", "slice-of-life" to "slice-of-life", "ecchi" to "ecchi",
+            "harem" to "harem", "mystery" to "mystery", "psychological" to "psychological",
+            "sci-fi" to "sci-fi", "tragedy" to "tragedy", "horror" to "horror",
+            "martial-arts" to "martial-arts", "reincarnation" to "reincarnation", "sports" to "sports",
+            "yuri" to "yuri", "royal-family" to "royal-family", "webtoon" to "webtoon",
+            "regression" to "regression", "office-workers" to "office-workers", "mecha" to "mecha",
+            "manhwa-hot" to "manhwa-hot", "childhood-friends" to "childhood-friends", "reverse-harem" to "reverse-harem",
+            "kids" to "kids", "monsters" to "monsters", "thriller" to "thriller",
+            "shotacon" to "shotacon", "vampire" to "vampire", "game" to "game",
+            "web-comic" to "web-comic", "comedy" to "comedy", "action" to "action",
+            "manhwa" to "manhwa", "seinen" to "seinen", "school-life" to "school-life",
+            "historical" to "historical", "mature" to "mature", "isekai" to "isekai",
+            "adult" to "adult", "adaptation" to "adaptation", "webtoons" to "webtoons",
+            "manga" to "manga", "manhua" to "manhua", "gender-bender" to "gender-bender",
+            "magic" to "magic", "shoujo-ai" to "shoujo-ai", "royalty" to "royalty",
+            "transmigration" to "transmigration", "revenge" to "revenge", "long-strip" to "long-strip",
+            "time-travel" to "time-travel", "love-romance" to "love-romance", "villainess" to "villainess",
+            "comic" to "comic", "demon" to "demon", "murim" to "murim",
+            "cooking" to "cooking", "survival" to "survival", "crime" to "crime",
+            "one-shot" to "one-shot", "yuri-gl" to "yuri-gl",
+        ),
+    )
+
+    override fun getFilterList(): FilterList = FilterList(
+        eu.kanade.tachiyomi.source.model.Filter.Header(
+            "Genre tercentang digabung (OR); situs hanya " +
+                "mendukung satu genre per permintaan",
+        ),
+        GenreGroup(),
+        SelectFilter(
+            "Sort",
+            listOf(
+                "Default" to "",
+                "Most viewed" to "vistas",
+                "Recent" to "reciente",
+            ),
+        ),
+    )
 
     private fun resolveUrl(raw: String?): String? {
         val url = raw?.trim()?.ifEmpty { null } ?: return null

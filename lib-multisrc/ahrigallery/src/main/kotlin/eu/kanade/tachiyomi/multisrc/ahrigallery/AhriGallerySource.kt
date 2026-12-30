@@ -67,15 +67,59 @@ abstract class AhriGallerySource(
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "en-US,en;q=0.9")
 
-    private class CategoryFilter : Filter.Select<String>(
-        "Category",
-        CATEGORIES.map { it.first }.toTypedArray(),
-        0,
+
+    private class Check(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Group<Check>(
+        label,
+        options.map { Check(it.first) },
     ) {
-        val categoryId: Int get() = CATEGORIES[state].second
+        private val pairs = options
+        val values: List<String>
+            get() = state.mapIndexedNotNull { index, check ->
+                if (check.state) pairs[index].second else null
+            }
     }
 
-    override fun getFilterList(): FilterList = FilterList(CategoryFilter())
+    private class SelectFilter(
+        name: String,
+        private val options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        name,
+        options.map { it.first }.toTypedArray(),
+    ) {
+        val value: String get() = options[state].second
+    }
+
+
+    private class CategoryGroup : CheckGroup(
+        "Category (gabungan)",
+        listOf(
+            "Doujinshi" to "4", "Manga" to "6", "Artist CG" to "3",
+            "Game CG" to "8", "Western" to "2", "Non-H" to "5",
+            "Image Set" to "1", "Misc" to "7",
+        ),
+    )
+
+    override fun getFilterList(): FilterList = FilterList(
+        eu.kanade.tachiyomi.source.model.Filter.Header(
+            "Kategori tercentang digabung (OR)",
+        ),
+        CategoryGroup(),
+        SelectFilter(
+            "Sort",
+            listOf(
+                "Default" to "",
+                "Favorites" to "sort=fav&order=DESC",
+                "Latest" to "sort=default&order=DESC",
+            ),
+        ),
+    )
+
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         listPage(page, "sort=fav&order=DESC")
@@ -88,15 +132,42 @@ abstract class AhriGallerySource(
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val params = mutableListOf<String>()
-        if (query.isNotBlank()) {
-            params += "search_key=" +
-                URLEncoder.encode(query.trim(), "UTF-8")
+        // Checklist 31 Dec 2026: category_id server satu saja
+        // (koma = daftar generik), kategori galeri saling
+        // lepas, jadi multi = gabungan/OR tiap kategori,
+        // label jujur. search_key + sort gabung tiap fetch.
+        val categories = filters.filterIsInstance<CategoryGroup>()
+            .firstOrNull()?.values.orEmpty()
+        val sort = filters.filterIsInstance<SelectFilter>()
+            .firstOrNull()?.value.orEmpty()
+        if (categories.size > 12) {
+            throw IOException(
+                "Maksimal 12 kategori sekaligus / max 12 categories",
+            )
         }
-        val categoryId = filters.filterIsInstance<CategoryFilter>()
-            .firstOrNull()?.categoryId ?: 0
-        if (categoryId > 0) params += "category_id=$categoryId"
-        return listPage(page, params.joinToString("&"))
+        val targets = if (categories.isEmpty()) {
+            listOf("")
+        } else {
+            categories
+        }
+        val mangas = mutableListOf<SManga>()
+        var hasNext = false
+        for (categoryId in targets) {
+            val params = mutableListOf<String>()
+            if (query.isNotBlank()) {
+                params += "search_key=" +
+                    URLEncoder.encode(query.trim(), "UTF-8")
+            }
+            if (categoryId.isNotBlank()) {
+                params += "category_id=$categoryId"
+            }
+            if (sort.isNotBlank()) params += sort
+            val result = listPage(page, params.joinToString("&"))
+            mangas += result.mangas
+            if (result.hasNextPage) hasNext = true
+        }
+        val deduped = mangas.distinctBy { it.url }
+        return MangasPage(deduped, deduped.isNotEmpty() && hasNext)
     }
 
     private suspend fun listPage(page: Int, params: String): MangasPage {

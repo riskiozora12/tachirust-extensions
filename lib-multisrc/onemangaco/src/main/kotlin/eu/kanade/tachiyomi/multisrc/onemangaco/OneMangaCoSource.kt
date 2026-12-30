@@ -77,21 +77,68 @@ abstract class OneMangaCoSource : HttpSource() {
             )[state]
     }
 
-    // Full genre list harvested live 30 Dec 2026 from /search
-    // (every /genre/<slug> link on the site).
-    private class GenreFilter : Filter.Select<String>(
-        "Genre",
-        arrayOf("Any", *GENRES.map { it.first }.toTypedArray()),
+
+    private class Check(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Group<Check>(
+        label,
+        options.map { Check(it.first) },
     ) {
-        val slug: String?
-            get() = if (state == 0) null else GENRES[state - 1].second
+        private val pairs = options
+        val values: List<String>
+            get() = state.mapIndexedNotNull { index, check ->
+                if (check.state) pairs[index].second else null
+            }
     }
 
-    override fun getFilterList(): FilterList = FilterList(
-        Filter.Header("Sort/Genre ignored if using text search"),
-        SortFilter(),
-        GenreFilter(),
+    private class SelectFilter(
+        name: String,
+        private val options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        name,
+        options.map { it.first }.toTypedArray(),
+    ) {
+        val value: String get() = options[state].second
+    }
+
+
+    private class GenreGroup : CheckGroup(
+        "Genre (gabungan)",
+        listOf(
+            "Action" to "action", "Adaptation" to "adaptation", "Adventure" to "adventure",
+            "Animals" to "animals", "Award winning" to "award-winning", "Comedy" to "comedy",
+            "Crime" to "crime", "Delinquents" to "delinquents", "Demons" to "demons",
+            "Drama" to "drama", "Erotica" to "erotica", "Fantasy" to "fantasy",
+            "Full color" to "full-color", "Ghosts" to "ghosts", "Gore" to "gore",
+            "Harem" to "harem", "Historical" to "historical", "Horror" to "horror",
+            "Isekai" to "isekai", "Long strip" to "long-strip", "Magic" to "magic",
+            "Manhua" to "manhua", "Manhwa" to "manhwa", "Martial arts" to "martial-arts",
+            "Mature" to "mature", "Military" to "military", "Monsters" to "monsters",
+            "Mystery" to "mystery", "Philosophical" to "philosophical", "Pornographic" to "pornographic",
+            "Post-apocalyptic" to "post-apocalyptic", "Psychological" to "psychological", "Reincarnation" to "reincarnation",
+            "Romance" to "romance", "Safe" to "safe", "School life" to "school-life",
+            "Sci-fi" to "sci-fi", "Seinen" to "seinen", "Sexual violence" to "sexual-violence",
+            "Shounen" to "shounen", "Slice of life" to "slice-of-life", "Sports" to "sports",
+            "Suggestive" to "suggestive", "Superhero" to "superhero", "Superhuman" to "supernatural",
+            "Survival" to "survival", "Thriller" to "thriller", "Time travel" to "time-travel",
+            "Tragedy" to "tragedy", "Web comic" to "web-comic", "Webtoons" to "webtoons",
+            "Wuxia" to "wuxia",
+        ),
     )
+
+    override fun getFilterList(): FilterList = FilterList(
+        eu.kanade.tachiyomi.source.model.Filter.Header(
+            "Genre tercentang digabung (OR); situs hanya " +
+                "mendukung satu genre per permintaan",
+        ),
+        SortFilter(),
+        GenreGroup(),
+    )
+
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         listingPage("/popular", page)
@@ -104,20 +151,60 @@ abstract class OneMangaCoSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
+        // Checklist 31 Dec 2026: arsip /genre/<slug> satu
+        // saja (koma kosong, search genre[] 500), multi =
+        // gabungan/OR tiap genre label jujur. Query teks +
+        // genre/sort error terlihat, tidak dibuang senyap.
+        val genres = filters.filterIsInstance<GenreGroup>()
+            .firstOrNull()?.values.orEmpty()
         if (query.isNotBlank()) {
+            if (genres.isNotEmpty()) {
+                throw IOException(
+                    "Kosongkan pencarian untuk memakai filter " +
+                        "genre / clear search to use genre filter",
+                )
+            }
             if (page > 1) return MangasPage(emptyList(), false)
             val url = "$baseUrl/search?q=" +
                 URLEncoder.encode(query.trim(), "UTF-8")
             return MangasPage(parseCards(fetchDocument(url)), false)
         }
-        val genre = filters.filterIsInstance<GenreFilter>()
-            .firstOrNull()?.slug
-        if (genre != null) {
-            return listingPage("/genre/$genre", page)
+        if (genres.isEmpty()) {
+            val sort = filters.filterIsInstance<SortFilter>()
+                .firstOrNull()?.path ?: "/popular"
+            return listingPage(sort, page)
         }
-        val sort = filters.filterIsInstance<SortFilter>()
-            .firstOrNull()?.path ?: "/popular"
-        return listingPage(sort, page)
+        if (genres.size > 12) {
+            throw IOException(
+                "Maksimal 12 genre sekaligus / max 12 genres",
+            )
+        }
+        val mangas = mutableListOf<SManga>()
+        var hasNext = false
+        for (genre in genres) {
+            val path = "/genre/$genre"
+            val url = if (page > 1) {
+                "$baseUrl$path/page/$page"
+            } else {
+                "$baseUrl$path"
+            }
+            val doc = fetchDocument(url)
+            mangas += parseCards(doc)
+            if (doc.select("a[href]").any {
+                    it.absUrl("href")
+                        .contains("$path/page/${page + 1}")
+                }
+            ) {
+                hasNext = true
+            }
+        }
+        val deduped = mangas.distinctBy { it.url }
+        if (deduped.isEmpty() && page == 1) {
+            throw IOException(
+                "Daftar kosong / empty list — genre terpilih",
+            )
+        }
+        return MangasPage(deduped, deduped.isNotEmpty() && hasNext)
     }
 
     private suspend fun listingPage(path: String, page: Int): MangasPage {

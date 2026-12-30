@@ -64,22 +64,46 @@ abstract class AlphaMangaSource : HttpSource() {
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Referer", "$baseUrl/")
 
-    private class GenreFilter : Filter.Select<String>(
-        "Genre",
-        arrayOf("All genres", *GENRES.map { it.first }.toTypedArray()),
+
+    private class Check(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Group<Check>(
+        label,
+        options.map { Check(it.first) },
     ) {
-        val value: String?
-            get() = if (state == 0) null else GENRES[state - 1].second
+        private val pairs = options
+        val values: List<String>
+            get() = state.mapIndexedNotNull { index, check ->
+                if (check.state) pairs[index].second else null
+            }
     }
 
-    // Genre ids harvested live 30 Dec 2026 from the homepage
-    // /search?genre=<id> links (waveA audit); consumed via the
-    // same search.json API as text search (genre=1003: total
-    // 105 -> 35, first titles differ, page 2 has_more=false).
-    override fun getFilterList(): FilterList = FilterList(
-        Filter.Header("Genre ignored if using text search"),
-        GenreFilter(),
+    private class SelectFilter(
+        name: String,
+        private val options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        name,
+        options.map { it.first }.toTypedArray(),
+    ) {
+        val value: String get() = options[state].second
+    }
+
+
+    private class GenreGroup : CheckGroup(
+        "Genre",
+        listOf(
+            "Action" to "1003", "Anime" to "1041", "Reincarnation" to "1005",
+            "Romance" to "1033", "Shojo" to "1002", "Shonen" to "1001",
+            "Slice of Life" to "1057", "Villainess" to "1037",
+        ),
     )
+
+    override fun getFilterList(): FilterList = FilterList(GenreGroup())
+
 
     override suspend fun getPopularManga(page: Int): MangasPage {
         if (page > 1) return MangasPage(emptyList(), false)
@@ -119,12 +143,88 @@ abstract class AlphaMangaSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
+        // Checklist AND 31 Dec 2026: search.json genre=id
+        // satu saja (koma redirect home, repeat=terakhir),
+        // total katalog kecil (105, genre 17-35), jadi iris
+        // daftar lengkap tiap genre client-side, cache
+        // 10 menit. Query+genre gabung server terbukti
+        // (q=a 105 -> q=a+genre1003 35, q ngawur+genre 0).
         val trimmed = query.trim()
-        if (trimmed.isNotBlank()) return searchPage(page, trimmed)
-        val genre = filters.filterIsInstance<GenreFilter>()
-            .firstOrNull()?.value
-        return searchPage(page, "", genre)
+        val genres = filters.filterIsInstance<GenreGroup>()
+            .firstOrNull()?.values.orEmpty()
+        if (genres.size <= 1) {
+            return searchPage(page, trimmed, genres.firstOrNull())
+        }
+        val key = (genres + trimmed).joinToString("|")
+        val now = System.currentTimeMillis()
+        val cached = intersectCache
+        val all = if (cached != null && cached.first == key &&
+            now - cached.third < 600_000L
+        ) {
+            cached.second
+        } else {
+            var result: List<SManga>? = null
+            for (genre in genres) {
+                val items = mutableListOf<SManga>()
+                var p = 1
+                while (p <= 10) {
+                    val url = buildString {
+                        append("$baseUrl/manga/search.json?page=$p")
+                        append("&genre=$genre")
+                        if (trimmed.isNotBlank()) {
+                            append("&query=")
+                            append(URLEncoder.encode(trimmed, "UTF-8"))
+                        }
+                    }
+                    val json = fetchJson(url)
+                    val data = json.optJSONArray("data")
+                    if (data != null) {
+                        items += (0 until data.length())
+                            .mapNotNull { index ->
+                                val item = data.optJSONObject(index)
+                                    ?: return@mapNotNull null
+                                val title = item.optText("title")
+                                    ?: return@mapNotNull null
+                                val detailUrl =
+                                    item.optText("detail_url")
+                                        ?.removePrefix(baseUrl)
+                                        ?.takeIf {
+                                            it.startsWith("/manga/")
+                                        }
+                                        ?: return@mapNotNull null
+                                SManga.create().also { manga ->
+                                    manga.title = title
+                                    manga.url = detailUrl
+                                    manga.thumbnail_url =
+                                        item.optText("banner_image_url")
+                                    manga.author =
+                                        item.optText("author_names")
+                                }
+                            }
+                    }
+                    if (!json.optBoolean("has_more", false)) break
+                    p++
+                }
+                val deduped = items.distinctBy { it.url }
+                result = if (result == null) {
+                    deduped
+                } else {
+                    val urls = deduped.map { it.url }.toSet()
+                    result.filter { it.url in urls }
+                }
+                if (result.isEmpty()) break
+            }
+            val final = result.orEmpty()
+            intersectCache = Triple(key, final, now)
+            final
+        }
+        val from = (page - 1) * 20
+        if (from >= all.size) return MangasPage(emptyList(), false)
+        val slice = all.subList(from, minOf(from + 20, all.size))
+        return MangasPage(slice, from + 20 < all.size)
     }
+
+    private var intersectCache: Triple<String, List<SManga>, Long>? = null
 
     private suspend fun searchPage(
         page: Int,

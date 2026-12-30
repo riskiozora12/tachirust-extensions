@@ -3,7 +3,7 @@
   "slug": "ahrigallery",
   "pkg": "eu.kanade.tachiyomi.extension.en.ahrigallerytr",
   "lang": "en",
-  "versionCode": 3,
+  "versionCode": 4,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [
