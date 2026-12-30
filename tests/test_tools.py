@@ -64,7 +64,9 @@ class ToolsTest(unittest.TestCase):
         self.assertEqual(DISABLED_MODULES,
                          {("en", "toonhub"), ("en", "tinyview"), ("en", "theinterpretationofshadows"), ("en", "theorderofthestickoots"), ("en", "thepropertyofhate"), ("en", "thewanderinginn"), ("en", "thunderscans"), ("en", "tidalscans"), ("en", "thefarside"), ("en", "thegirlfromrandomchattingmangaonline"), ("en", "thedrawplay"), ("en", "theduckwebcomics"), ("en", "teamshadowi"), ("en", "templescan"), ("en", "theblank"), ("en", "tappytoon"), ("en", "tcbscans"), ("en", "tailspace"), ("en", "supermega"), ("en", "swordmangas"), ("en", "swordscomic"), ("en", "schlockmercenary"), ("en", "seinagi"), ("en", "seraphicdeviltry"), ("en", "setsuscans"), ("en", "sandraandwoo"), ("en", "saturdaymorningbreakfastcomics"), ("en", "s2manga"), ("en", "sabrinaonline"), ("en", "ruridragonmangaonline"), ("en", "rosesquadscans"), ("en", "reallifecomics"), ("en", "renascans"), ("en", "manhwazone"), ("en", "mayotune"), ("en", "mangaomega"), ("en", "mangatrend"), ("en", "mangacloud"), ("en", "mangade"), ("en", "mangamtl"), ("en", "lhtranslation"), ("en", "lilymanga"), ("en", "komix"), ("en", "kotokotek"), ("en", "kingcomix"), ("en", "kissmangain"), ("en", "kodansha"), ("en", "kmanga"), ("en", "kaizenscan"), ("en", "hivescans"), ("en", "honeytoon"), ("en", "infinitescan"), ("en", "inkora"), ("en", "inkr"), ("en", "hentaixyuri"), ("en", "dreammanga"), ("en", "harimangacouk"), ("en", "harimangauscom"), ("en", "hdporncomics"), ("en", "elftoon"), ("en", "toptoon"), ("en", "uncensoredmanga"), ("en", "violetscans"), ("en", "yakshacomics"), ("en", "yurivan"),
                           ("en", "zazamanga"),
-                          ("en", "zipcomic")})
+                          ("en", "zipcomic"),
+                          ("en", "paradisescans"),
+                          ("en", "xyzcomics")})
         self.assertFalse({(m["lang"], m["slug"]) for m in catalog}
                          & DISABLED_MODULES)
 
