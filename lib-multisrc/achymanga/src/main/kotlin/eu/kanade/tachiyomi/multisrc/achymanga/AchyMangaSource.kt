@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
 import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -72,6 +73,29 @@ abstract class AchyMangaSource : HttpSource() {
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", if (lang == "es") "es-ES,es;q=0.9" else "en-US,en;q=0.9")
 
+
+    private class SelectFilter(
+        name: String,
+        private val options: List<Pair<String, String>>,
+    ) : Filter.Select<String>(
+        name,
+        arrayOf("Any", *options.map { it.first }.toTypedArray()),
+    ) {
+        val value: String?
+            get() = if (state == 0) null else options[state - 1].second
+    }
+
+    // Filter options harvested live 30 Dec 2026 from the
+    // /catalogo form (genero/autor/demografia/estado/tipo/orden).
+    override fun getFilterList(): FilterList = FilterList(
+        SelectFilter("Genre", GENRES),
+        SelectFilter("Author", AUTHORS),
+        SelectFilter("Demography", DEMOGRAPHIES),
+        SelectFilter("Status", STATUSES),
+        SelectFilter("Type", TYPES),
+        SelectFilter("Sort", SORTS),
+    )
+
     // The site only ranks its Spanish series; English
     // popular falls back to the English catalogue.
     override suspend fun getPopularManga(page: Int): MangasPage {
@@ -118,13 +142,31 @@ abstract class AchyMangaSource : HttpSource() {
         filters: FilterList,
     ): MangasPage {
         if (page > 1) return MangasPage(emptyList(), false)
-        val url = catalogueUrl() + if (query.isNotBlank()) {
-            "&q=" + URLEncoder.encode(query.trim(), "UTF-8")
-                .replace("+", "%20")
-        } else {
-            ""
+        val params = StringBuilder(catalogueUrl())
+        if (query.isNotBlank()) {
+            params.append("&q=")
+                .append(
+                    URLEncoder.encode(query.trim(), "UTF-8")
+                        .replace("+", "%20"),
+                )
         }
-        return parseSeriesList(fetchDocument(url), emptyIsError = false)
+        val names = listOf(
+            "genero", "autor", "demografia",
+            "estado", "tipo", "orden",
+        )
+        filters.filterIsInstance<SelectFilter>()
+            .forEachIndexed { index, filter ->
+                val value = filter.value ?: return@forEachIndexed
+                params.append("&").append(names[index]).append("=")
+                    .append(
+                        URLEncoder.encode(value, "UTF-8")
+                            .replace("+", "%20"),
+                    )
+            }
+        return parseSeriesList(
+            fetchDocument(params.toString()),
+            emptyIsError = false,
+        )
     }
 
     private fun catalogueUrl() =
@@ -257,7 +299,12 @@ abstract class AchyMangaSource : HttpSource() {
             val scrambled = "?s=1" in pageUrl ||
                 pageUrl.substringBefore('?').endsWith("_s.webp")
             val imageUrl = if (scrambled && permutation != null) {
-                "$pageUrl#$permutation"
+                // Query param, not only fragment: image loaders
+                // may strip the fragment, which left pages
+                // scrambled on the phone (30 Dec 2026).
+                val separator = if ("?" in pageUrl) "&" else "?"
+                "$pageUrl${separator}achyper=$permutation" +
+                    "#$permutation"
             } else {
                 pageUrl
             }
@@ -290,11 +337,21 @@ abstract class AchyMangaSource : HttpSource() {
     // image URL fragment set by getPageList.
     private fun descrambleImage(chain: Interceptor.Chain): Response {
         val request = chain.request()
-        val permutation = request.url.fragment
-            ?.split(',')?.mapNotNull { it.toIntOrNull() }
+        val permutation = (
+            request.url.queryParameter("achyper")
+                ?: request.url.fragment
+            )?.split(',')?.mapNotNull { it.toIntOrNull() }
             ?.takeIf { it.size == GRID * GRID }
             ?: return chain.proceed(request)
-        val response = chain.proceed(request)
+        val cleanRequest = request.newBuilder()
+            .url(
+                request.url.newBuilder()
+                    .removeAllQueryParameters("achyper")
+                    .fragment(null)
+                    .build(),
+            )
+            .build()
+        val response = chain.proceed(cleanRequest)
         if (!response.isSuccessful) return response
         val image = response.use {
             BitmapFactory.decodeStream(it.body.byteStream())
@@ -397,6 +454,203 @@ abstract class AchyMangaSource : HttpSource() {
         private val STATUS_WORDS = setOf(
             "en curso", "ongoing", "finalizada", "finalizado",
             "completed", "en pausa", "hiatus", "cancelado", "cancelled",
+        )
+        private val GENRES: List<Pair<String, String>> = listOf(
+            "Absurdist Comedy" to "comedia-absurda",
+            "Action" to "accion",
+            "Adulto" to "adulto",
+            "Adventure" to "aventura",
+            "Animals" to "animales",
+            "Armaduras" to "armaduras",
+            "Aventura de fantasía" to "aventura-de-fantasia",
+            "Business" to "negocios",
+            "Chicas monstruo" to "chicas-monstruo",
+            "Comedia de acción absurda" to "comedia-de-accion-absurda",
+            "Comedia negra" to "comedia-negra",
+            "Comedy" to "comedia",
+            "Comedy" to "comedy",
+            "Crimen" to "crimen",
+            "Dark Comedy" to "comedia-oscura",
+            "Dark Fantasy" to "dark-fantasy",
+            "Dark Fantasy" to "fantasia-oscura",
+            "Delincuentes" to "delincuentes",
+            "Dinámicas de gremios" to "dinamicas-de-gremios",
+            "Doujinshi" to "doujinshi",
+            "Drama" to "drama",
+            "Dramatic Fantasy" to "fantasia-dramatica",
+            "Ecchi" to "ecchi",
+            "Espada y brujería" to "espada-y-brujeria",
+            "Espionage" to "espionaje",
+            "Everyday Life" to "vida-cotidiana",
+            "Exorcism" to "exorcismo",
+            "F" to "f",
+            "Fantasy" to "fantasia",
+            "Fantasy" to "fantasy",
+            "Fantasy / Sci-Fi" to "fantasia-ciencia-ficcion",
+            "Femenino" to "femenino",
+            "Gyaru" to "gyaru",
+            "Harem" to "harem",
+            "Harem" to "haren",
+            "Hentai" to "hentai",
+            "Historical Drama" to "drama-historico",
+            "Histórico" to "historico",
+            "Horror" to "horror",
+            "Horror cósmico" to "horror-cosmico",
+            "Horror gótico" to "horror-gotico",
+            "Ice Hockey" to "hockey-sobre-hielo",
+            "Isekai" to "isekai",
+            "Japanese Folklore" to "folklore-japones",
+            "Josei" to "josei",
+            "Linguistics" to "linguistica",
+            "M" to "m",
+            "Magic" to "magia",
+            "Male" to "male",
+            "Martial Arts & Military Tactics" to "artes-marciales-y-tactica-militar",
+            "Masculino" to "masculino",
+            "Monsters" to "monstruos",
+            "Monstruo cambiaformas" to "monstruo-cambiaformas",
+            "Música" to "musica",
+            "Mystery" to "misterio",
+            "Oficinistas" to "oficinistas",
+            "One shot" to "one-shot",
+            "Oscuro" to "oscuro",
+            "Otaku" to "otaku",
+            "Parodia" to "parodia",
+            "Prison Comedy" to "comedia-carcelaria",
+            "Protagonista absurdamente roto y despreocupado" to "protagonista-absurdamente-roto-y-despreocupado",
+            "Psicológico" to "psicologico",
+            "Psychological Drama" to "drama-psicologico",
+            "Psychological Suspense" to "suspenso-psicologico",
+            "Reincarnation" to "reencarnacion",
+            "Revenge" to "venganza",
+            "Romance" to "romance",
+            "Romance disfuncional" to "romance-disfuncional",
+            "Romantic Comedy" to "comedia-romantica",
+            "Royalty" to "realeza",
+            "School" to "school",
+            "School Life" to "escolar",
+            "School Life" to "school-life",
+            "School Life" to "vida-escolar",
+            "Sci-Fi" to "ciencia-ficcion",
+            "Seinen" to "seinen",
+            "Shojo" to "shojo",
+            "Shonen" to "shonen",
+            "Shonen / Seinen" to "shonen-seinen",
+            "Short Story" to "historia-corta",
+            "Showbiz / Entertainment" to "showbiz-entretenimiento",
+            "Slice of Life" to "recuentos-de-la-vida",
+            "Sports" to "deportes",
+            "Sports" to "spokon",
+            "Submarine Horror" to "horror-submarino",
+            "Suggestive" to "sugestivo",
+            "Superhéroes" to "superheroes",
+            "Supernatural" to "sobrenatural",
+            "Survival" to "supervivencia",
+            "Suspense" to "suspenso",
+            "Swords" to "espadas",
+            "Time Loops" to "bucles-temporales",
+            "Tragedia" to "tragedia",
+            "Video Games" to "videojuegos",
+            "Yandere" to "yandere",
+            "Yokai" to "yokai",
+            "Yuri" to "yuri",
+        )
+        private val AUTHORS: List<Pair<String, String>> = listOf(
+            "Adachitoka" to "Adachitoka",
+            "Ai Hamachino" to "Ai Hamachino",
+            "Amane Kashiko" to "Amane Kashiko",
+            "Amara / Sasaki Izumi" to "Amara / Sasaki Izumi",
+            "Aromemi" to "Aromemi",
+            "Autor oficial" to "Autor oficial",
+            "Barako" to "Barako",
+            "Bobu" to "Bobu",
+            "Chanta" to "Chanta",
+            "Dadada" to "Dadada",
+            "Daisuke Fuwa, Ryuuga Kawasaki" to "Daisuke Fuwa, Ryuuga Kawasaki",
+            "Desconocido" to "Desconocido",
+            "Gosei Furukawa" to "Gosei Furukawa",
+            "Guion: Kei Sazane · Dibujo: Soyouu" to "Guion: Kei Sazane · Dibujo: Soyouu",
+            "Guion: Shun Numa · Dibujo: Yuushin Kuroki" to "Guion: Shun Numa · Dibujo: Yuushin Kuroki",
+            "Heaven99" to "Heaven99",
+            "Hinahime" to "Hinahime",
+            "Hiroya Oku" to "Hiroya Oku",
+            "Historia original: Heaven99 · Manga: Ginkan" to "Historia original: Heaven99 · Manga: Ginkan",
+            "Historia original: Jounouchi / Dibujo: Kimatsuri" to "Historia original: Jounouchi / Dibujo: Kimatsuri",
+            "Hitsuji Gondaira" to "Hitsuji Gondaira",
+            "Kanya Aki / Tsubasa" to "Kanya Aki / Tsubasa",
+            "Kazuyuki Sasaki" to "Kazuyuki Sasaki",
+            "Keisuke Yamato" to "Keisuke Yamato",
+            "Kengo Matsumoto" to "Kengo Matsumoto",
+            "Kentaro Mikashima" to "Kentaro Mikashima",
+            "Kizashi Nanamine / Benbe Giya" to "Kizashi Nanamine / Benbe Giya",
+            "Kono Shota" to "Kono Shota",
+            "Kou Tosaya" to "Kou Tosaya",
+            "Macchari Samurai" to "Macchari Samurai",
+            "Mameda" to "Mameda",
+            "Marusen" to "Marusen",
+            "Masakichi" to "Masakichi",
+            "Mei Hachimoku / Kanehito Yamada / Tsukasa Abe" to "Mei Hachimoku / Kanehito Yamada / Tsukasa Abe",
+            "Mikanuji" to "Mikanuji",
+            "Mofumofu" to "Mofumofu",
+            "Mukade Makino" to "Mukade Makino",
+            "Myon / Tomoyuki Hino" to "Myon / Tomoyuki Hino",
+            "Natsu Hyuuga" to "Natsu Hyuuga",
+            "Natsuki Hokami" to "Natsuki Hokami",
+            "Natsuna Tsunatsu / Toshihiro Chigusa" to "Natsuna Tsunatsu / Toshihiro Chigusa",
+            "Nazuna Miki / Tsukasa Araki" to "Nazuna Miki / Tsukasa Araki",
+            "Nekokuro" to "Nekokuro",
+            "Nene Yukimori" to "Nene Yukimori",
+            "Nishida Kensuke" to "Nishida Kensuke",
+            "Nishiki Kyousuke" to "Nishiki Kyousuke",
+            "Norihiro Yagi" to "Norihiro Yagi",
+            "Novela original: Haruyume · Manga: Takoyakiyoshi · Diseño de personajes: Ekakibito" to "Novela original: Haruyume · Manga: Takoyakiyoshi · Diseño de personajes: Ekakibito",
+            "Novela original: Satori Mizushima | Manga: megumi | Diseño de personajes: Niwada" to "Novela original: Satori Mizushima | Manga: megumi | Diseño de personajes: Niwada",
+            "Peperon" to "Peperon",
+            "Ririka Ubana" to "Ririka Ubana",
+            "Rokujou Rokume · Arte: Obata Takashi · Diseño de personajes original: Kisetsu" to "Rokujou Rokume · Arte: Obata Takashi · Diseño de personajes original: Kisetsu",
+            "Ryoma Kitada" to "Ryoma Kitada",
+            "Ryuusei Yamada" to "Ryuusei Yamada",
+            "Satori Mizushima" to "Satori Mizushima",
+            "Shinobu Kasaya" to "Shinobu Kasaya",
+            "Shiori Ota / Mine Fuzuki" to "Shiori Ota / Mine Fuzuki",
+            "Shirona" to "Shirona",
+            "Shiroya Maken" to "Shiroya Maken",
+            "sono.N" to "sono.N",
+            "Tama Mitsuboshi" to "Tama Mitsuboshi",
+            "Tatsu Murakoshi" to "Tatsu Murakoshi",
+            "TERU · Marvel" to "TERU · Marvel",
+            "tokitokoro" to "tokitokoro",
+            "Tomo Nakama" to "Tomo Nakama",
+            "Tono Kokoro, Fukuda Shuto, Tapioka" to "Tono Kokoro, Fukuda Shuto, Tapioka",
+            "Toshinari Masuda / Jama Riki / Koushi Hiraoka" to "Toshinari Masuda / Jama Riki / Koushi Hiraoka",
+            "Tsukikage" to "Tsukikage",
+            "Warabimochi" to "Warabimochi",
+            "Wataru Karasuma" to "Wataru Karasuma",
+            "Yasashii Naizou" to "Yasashii Naizou",
+            "Yu Ando" to "Yu Ando",
+            "Yuhachi" to "Yuhachi",
+            "Yukihito / Sharmon" to "Yukihito / Sharmon",
+        )
+        private val DEMOGRAPHIES = listOf(
+            "Shonen" to "shonen", "Shojo" to "shojo",
+            "Seinen" to "seinen", "Josei" to "josei",
+            "Kodomo" to "kodomo",
+        )
+        private val STATUSES = listOf(
+            "Ongoing" to "ongoing", "Completed" to "completed",
+            "Hiatus" to "hiatus", "Cancelled" to "cancelled",
+        )
+        private val TYPES = listOf(
+            "Manga" to "manga", "Manhwa" to "manhwa",
+            "Manhua" to "manhua", "Webtoon" to "webtoon",
+            "Novel" to "novela", "Comic" to "comic",
+            "One shot" to "one_shot", "Doujinshi" to "doujinshi",
+            "OEL" to "oel",
+        )
+        private val SORTS = listOf(
+            "Title (A-Z)" to "titulo",
+            "Most recent" to "recientes",
+            "Recently updated" to "actualizadas",
         )
         private val JPEG = "image/jpeg".toMediaType()
         private const val GRID = 4

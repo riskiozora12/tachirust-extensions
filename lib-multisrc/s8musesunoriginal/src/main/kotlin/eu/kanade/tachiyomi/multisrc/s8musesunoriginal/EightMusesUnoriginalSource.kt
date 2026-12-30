@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.multisrc.s8musesunoriginal
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
 import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -58,7 +59,30 @@ abstract class EightMusesUnoriginalSource : HttpSource() {
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "en-US,en;q=0.9")
 
-    override fun getFilterList(): FilterList = FilterList()
+
+    // Category/tag lists harvested live 30 Dec 2026 from
+    // /comics (every /category/<slug> and /tag/<slug> link).
+    private class CategoryFilter : Filter.Select<String>(
+        "Category",
+        arrayOf("Any", *CATEGORIES.map { it.first }.toTypedArray()),
+    ) {
+        val slug: String?
+            get() = if (state == 0) null else CATEGORIES[state - 1].second
+    }
+
+    private class TagFilter : Filter.Select<String>(
+        "Tag",
+        arrayOf("Any", *TAGS.map { it.first }.toTypedArray()),
+    ) {
+        val slug: String?
+            get() = if (state == 0) null else TAGS[state - 1].second
+    }
+
+    override fun getFilterList(): FilterList = FilterList(
+        Filter.Header("Category/Tag ignored if using text search"),
+        CategoryFilter(),
+        TagFilter(),
+    )
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         listPage(page)
@@ -71,10 +95,21 @@ abstract class EightMusesUnoriginalSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        if (page > 1) return MangasPage(emptyList(), false)
-        val url = "$baseUrl/?s=" + URLEncoder.encode(query.trim(), "UTF-8")
-        val doc = fetchDocument(url)
-        return MangasPage(parseCards(doc), false)
+        if (query.isNotBlank()) {
+            if (page > 1) return MangasPage(emptyList(), false)
+            val url = "$baseUrl/?s=" +
+                URLEncoder.encode(query.trim(), "UTF-8")
+            return MangasPage(parseCards(fetchDocument(url)), false)
+        }
+        val category = filters.filterIsInstance<CategoryFilter>()
+            .firstOrNull()?.slug
+        val tag = filters.filterIsInstance<TagFilter>()
+            .firstOrNull()?.slug
+        return when {
+            category != null -> taxonomyPage("category", category, page)
+            tag != null -> taxonomyPage("tag", tag, page)
+            else -> listPage(page)
+        }
     }
 
     private suspend fun listPage(page: Int): MangasPage {
@@ -90,6 +125,29 @@ abstract class EightMusesUnoriginalSource : HttpSource() {
         }
         val hasNext = doc.select("a[href]")
             .any { it.attr("href") == "/comics/page/${page + 1}" }
+        return MangasPage(mangas, hasNext)
+    }
+
+    private suspend fun taxonomyPage(
+        kind: String,
+        slug: String,
+        page: Int,
+    ): MangasPage {
+        val url = if (page <= 1) {
+            "$baseUrl/$kind/$slug"
+        } else {
+            "$baseUrl/$kind/$slug/page/$page"
+        }
+        val doc = fetchDocument(url)
+        val mangas = parseCards(doc)
+        if (mangas.isEmpty() && page == 1) {
+            throw IOException(
+                "Kategori/tag kosong / empty $kind — $slug",
+            )
+        }
+        val hasNext = doc.select("a[href]").any {
+            it.attr("href") == "/$kind/$slug/page/${page + 1}"
+        }
         return MangasPage(mangas, hasNext)
     }
 
@@ -259,6 +317,12 @@ abstract class EightMusesUnoriginalSource : HttpSource() {
     }
 
     companion object {
+        private val CATEGORIES: List<Pair<String, String>> = listOf(
+            "3d porn comics" to "3d-porn-comics", "3dmonsterstories" to "3dmonsterstories", "8muses" to "8muses", "aarokira" to "aarokira", "abimboleb" to "abimboleb", "accel-art" to "accel-art", "adult porn comics" to "adult-porn-comics", "adultcomicsclub" to "adultcomicsclub", "allporncomics" to "allporncomics", "cartoon porn" to "cartoon-porn", "dbsm comics" to "dbsm-comics", "expansion fan comics" to "expansion-fan-comics", "free porn comics" to "free-porn-comics", "incase comics" to "incase-comics", "jay marvel comics" to "jay-marvel-comics", "john persons comics" to "john-persons-comics", "naruto porn comics" to "naruto-porn", "norasuko" to "norasuko", "poonnet" to "poonnet", "porn comics" to "porn-comics", "seiren comics" to "seiren-comics", "sex comics" to "sex-comics", "superheroinecomixxx" to "superheroinecomixxx", "tease comix" to "tease-comix", "theme collections" to "theme-collections",
+        )
+        private val TAGS: List<Pair<String, String>> = listOf(
+            "3d" to "3d", "3d-anime-porn" to "3d-anime-porn", "3d-porn" to "3d-porn", "3d-porn-comics" to "3d-porn-comics", "3d-sex-comic" to "3d-sex-comic", "8muses" to "8muses", "8muses-comics" to "8muses-comics", "8muses-porn-comics" to "8muses-porn-comics",
+        )
         private val SLUG_REGEX = Regex("""^/comics/([^/]+)/?$""")
         private val SLUG_NUMBER_REGEX = Regex("""-(\d+)$""")
         private val ISSUE_REGEX = Regex("""/issue-(\d+)/read$""")

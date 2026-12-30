@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
 import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -65,7 +66,32 @@ abstract class OneMangaCoSource : HttpSource() {
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "en-US,en;q=0.9")
 
-    override fun getFilterList(): FilterList = FilterList()
+
+    private class SortFilter : Filter.Select<String>(
+        "Sort",
+        arrayOf("Popular", "Latest", "New", "Completed"),
+    ) {
+        val path: String
+            get() = arrayOf(
+                "/popular", "/updates", "/new", "/completed",
+            )[state]
+    }
+
+    // Full genre list harvested live 30 Dec 2026 from /search
+    // (every /genre/<slug> link on the site).
+    private class GenreFilter : Filter.Select<String>(
+        "Genre",
+        arrayOf("Any", *GENRES.map { it.first }.toTypedArray()),
+    ) {
+        val slug: String?
+            get() = if (state == 0) null else GENRES[state - 1].second
+    }
+
+    override fun getFilterList(): FilterList = FilterList(
+        Filter.Header("Sort/Genre ignored if using text search"),
+        SortFilter(),
+        GenreFilter(),
+    )
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         listingPage("/popular", page)
@@ -78,14 +104,20 @@ abstract class OneMangaCoSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        if (page > 1) return MangasPage(emptyList(), false)
-        val url = if (query.isBlank()) {
-            "$baseUrl/popular"
-        } else {
-            "$baseUrl/search?q=" + URLEncoder.encode(query.trim(), "UTF-8")
+        if (query.isNotBlank()) {
+            if (page > 1) return MangasPage(emptyList(), false)
+            val url = "$baseUrl/search?q=" +
+                URLEncoder.encode(query.trim(), "UTF-8")
+            return MangasPage(parseCards(fetchDocument(url)), false)
         }
-        val mangas = parseCards(fetchDocument(url))
-        return MangasPage(mangas, false)
+        val genre = filters.filterIsInstance<GenreFilter>()
+            .firstOrNull()?.slug
+        if (genre != null) {
+            return listingPage("/genre/$genre", page)
+        }
+        val sort = filters.filterIsInstance<SortFilter>()
+            .firstOrNull()?.path ?: "/popular"
+        return listingPage(sort, page)
     }
 
     private suspend fun listingPage(path: String, page: Int): MangasPage {
@@ -244,8 +276,27 @@ abstract class OneMangaCoSource : HttpSource() {
     }
 
     private suspend fun fetchDocument(url: String): Document = try {
-        val body = client.newCall(GET(url, headers)).awaitSuccessRetry()
-            .use { it.body.string() }
+        val body = try {
+            client.newCall(GET(url, headers)).awaitSuccessRetry()
+                .use { it.body.string() }
+        } catch (e: IOException) {
+            // The site is normal in WebView; a lone 403 here is
+            // bot-filtering of this request, not proof of rate
+            // limiting. Retry once slowly with browser-like
+            // Accept headers before giving up.
+            if (e.message?.contains("HTTP 403") != true) throw e
+            kotlinx.coroutines.delay(2_000)
+            val retryHeaders = headersBuilder()
+                .set(
+                    "Accept",
+                    "text/html,application/xhtml+xml," +
+                        "application/xml;q=0.9,*/*;q=0.8",
+                )
+                .set("Upgrade-Insecure-Requests", "1")
+                .build()
+            client.newCall(GET(url, retryHeaders)).awaitSuccessRetry()
+                .use { it.body.string() }
+        }
         val head = body.take(20_000)
         if (head.contains("Just a moment", ignoreCase = true) ||
             head.contains("Attention Required", ignoreCase = true)
@@ -262,10 +313,11 @@ abstract class OneMangaCoSource : HttpSource() {
             e.message?.contains("HTTP 429") == true
         ) {
             throw IOException(
-                "Situs membatasi permintaan — tunggu sebentar " +
-                    "lalu coba lagi, atau buka situs di WebView " +
-                    "dulu / site is rate-limiting, wait and retry " +
-                    "or open it in WebView first: $url",
+                "Situs menolak permintaan extension (HTTP " +
+                    "403/429) padahal web normal — buka judul " +
+                    "ini di WebView sekali lalu coba lagi / " +
+                    "site rejected the extension request, open " +
+                    "it in WebView once then retry: $url",
                 e,
             )
         }
@@ -275,6 +327,9 @@ abstract class OneMangaCoSource : HttpSource() {
     }
 
     companion object {
+        private val GENRES: List<Pair<String, String>> = listOf(
+            "Action" to "action", "Adaptation" to "adaptation", "Adventure" to "adventure", "Animals" to "animals", "Award winning" to "award-winning", "Comedy" to "comedy", "Crime" to "crime", "Delinquents" to "delinquents", "Demons" to "demons", "Drama" to "drama", "Erotica" to "erotica", "Fantasy" to "fantasy", "Full color" to "full-color", "Ghosts" to "ghosts", "Gore" to "gore", "Harem" to "harem", "Historical" to "historical", "Horror" to "horror", "Isekai" to "isekai", "Long strip" to "long-strip", "Magic" to "magic", "Manhua" to "manhua", "Manhwa" to "manhwa", "Martial arts" to "martial-arts", "Mature" to "mature", "Military" to "military", "Monsters" to "monsters", "Mystery" to "mystery", "Philosophical" to "philosophical", "Pornographic" to "pornographic", "Post-apocalyptic" to "post-apocalyptic", "Psychological" to "psychological", "Reincarnation" to "reincarnation", "Romance" to "romance", "Safe" to "safe", "School life" to "school-life", "Sci-fi" to "sci-fi", "Seinen" to "seinen", "Sexual violence" to "sexual-violence", "Shounen" to "shounen", "Slice of life" to "slice-of-life", "Sports" to "sports", "Suggestive" to "suggestive", "Superhero" to "superhero", "Superhuman" to "supernatural", "Survival" to "survival", "Thriller" to "thriller", "Time travel" to "time-travel", "Tragedy" to "tragedy", "Web comic" to "web-comic", "Webtoons" to "webtoons", "Wuxia" to "wuxia",
+        )
         private val CHAPTER_NUMBER_REGEX =
             Regex("""(\d+(?:\.\d+)?)""")
         private val PAGE_NUMBER_REGEX = Regex("""/(\d+)\.webp""")
