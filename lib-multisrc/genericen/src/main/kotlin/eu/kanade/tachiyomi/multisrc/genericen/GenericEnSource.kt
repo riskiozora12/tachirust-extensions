@@ -796,6 +796,32 @@ abstract class GenericEnSource(
                         else -> genreValues[value] ?: value
                     }
                 }
+                // WP taxonomy plus route first when every value is
+                // an archive path under one prefix (AllPornComic
+                // proof 31 Dec 2026: /porncomic-category/milfg+3dd/
+                // = 517 vs 2276/2088 single = AND; its Madara
+                // advanced genre[] search returns no-results).
+                // Empty result falls through to advanced search.
+                if (query.isBlank() && genres.all { it.startsWith("/") }) {
+                    val prefixes = genres.map {
+                        it.substringBefore('?').trim('/')
+                            .substringBeforeLast('/', "")
+                    }.distinct()
+                    if (prefixes.size == 1 && prefixes[0].isNotEmpty()) {
+                        val joined = slugs.joinToString("+")
+                        val orderParam = when (sort) {
+                            "latest" -> "latest"
+                            "az" -> "alphabet"
+                            else -> "views"
+                        }
+                        val base = "$baseUrl/${prefixes[0]}/$joined/"
+                        urls += if (page <= 1) {
+                            "$base?m_orderby=$orderParam"
+                        } else {
+                            "${base}page/$page/?m_orderby=$orderParam"
+                        }
+                    }
+                }
                 val params = mutableListOf(
                     "s" to query, "post_type" to "wp-manga",
                 )

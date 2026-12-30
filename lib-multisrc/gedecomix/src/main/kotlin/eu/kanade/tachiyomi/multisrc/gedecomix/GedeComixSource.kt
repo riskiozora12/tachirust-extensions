@@ -62,7 +62,9 @@ open class GedeComixSource : HttpSource() {
     override suspend fun getLatestUpdates(page: Int): MangasPage =
         parseListing(fetchDocument(listingUrl(page, "latest")), page)
 
-    override fun getFilterList(): FilterList = FilterList(GenreFilter(GENRES))
+    override fun getFilterList(): FilterList = FilterList(
+        SortFilter(), Filter.Separator(), GenreFilter(), TypeFilter(), StatusFilter(),
+    )
 
     override suspend fun getSearchManga(
         page: Int,
@@ -75,29 +77,69 @@ open class GedeComixSource : HttpSource() {
         // via impit_tls + phone proxy (genre 3d vs anime differ,
         // query+genre and /page/2/ genre paging both work).
         // Consumed with a blank query AND with a text query.
-        val genre = filters.filterIsInstance<GenreFilter>()
+        // Checklist multi (31 Dec 2026, Steel live proof): the site
+        // form sends genre[]/type[]/status[] repeated; genre is OR
+        // (anime=2, manga=11, both=13 union). Sort m_orderby proven
+        // on the same route (views reorders the same set).
+        val genres = filters.filterIsInstance<GenreFilter>()
+            .firstOrNull()?.values.orEmpty()
+        val types = filters.filterIsInstance<TypeFilter>()
+            .firstOrNull()?.values.orEmpty()
+        val statuses = filters.filterIsInstance<StatusFilter>()
+            .firstOrNull()?.values.orEmpty()
+        val sort = filters.filterIsInstance<SortFilter>()
             .firstOrNull()?.value
-        if (query.isBlank() && genre == null) return getLatestUpdates(page)
+        if (query.isBlank() && genres.isEmpty() && types.isEmpty() &&
+            statuses.isEmpty() && sort == null
+        ) {
+            return getLatestUpdates(page)
+        }
         val encoded = URLEncoder.encode(query.trim(), "UTF-8")
-        val genreParam = genre?.let {
-            "&genre%5B%5D=" + URLEncoder.encode(it, "UTF-8")
-        }.orEmpty()
+        fun params(name: String, values: List<String>): String =
+            values.joinToString("") {
+                "&$name%5B%5D=" + URLEncoder.encode(it, "UTF-8")
+            }
+        val extra = params("genre", genres) + params("type", types) +
+            params("status", statuses) +
+            (sort?.let { "&m_orderby=$it" } ?: "")
         val url = if (page <= 1) {
-            "$baseUrl/?s=$encoded&post_type=wp-manga$genreParam"
+            "$baseUrl/?s=$encoded&post_type=wp-manga$extra"
         } else {
-            "$baseUrl/page/$page/?s=$encoded&post_type=wp-manga$genreParam"
+            "$baseUrl/page/$page/?s=$encoded&post_type=wp-manga$extra"
         }
         return parseListing(fetchDocument(url), page)
     }
 
-    private class GenreFilter(
-        private val genres: List<Pair<String, String>>,
-    ) : Filter.Select<String>(
-        "Genre",
-        (listOf("Any") + genres.map { it.first }).toTypedArray(),
+private class Check(name: String) : Filter.CheckBox(name)
+
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : Filter.Group<Check>(label, options.map { Check(it.first) }) {
+        private val pairs = options
+        val values: List<String>
+            get() = state.mapIndexedNotNull { index, check ->
+                if (check.state) pairs[index].second else null
+            }
+    }
+
+    private class GenreFilter : CheckGroup("Genre (OR)", GENRES)
+    private class TypeFilter : CheckGroup(
+        "Type",
+        listOf("Manga" to "manga", "Novel" to "text", "Video" to "video"),
+    )
+    private class StatusFilter : CheckGroup(
+        "Status",
+        listOf("Ongoing" to "on-going", "Completed" to "end"),
+    )
+    private class SortFilter : Filter.Select<String>(
+        "Sort",
+        arrayOf("Default", "Newest", "Latest", "Trending", "Views", "Rating", "A-Z"),
         0,
     ) {
-        val value: String? get() = genres.getOrNull(state - 1)?.second
+        val value: String? get() = arrayOf(
+            null, "new-manga", "latest", "trending", "views", "rating", "alphabet",
+        )[state]
     }
 
     private fun listingUrl(page: Int, orderBy: String): String =

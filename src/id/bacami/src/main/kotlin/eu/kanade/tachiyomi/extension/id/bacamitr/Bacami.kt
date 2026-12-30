@@ -63,11 +63,18 @@ class Bacami : HttpSource() {
 
     private class SortFilter : Filter.Select<String>(
         "Urutkan",
-        arrayOf("Populer", "Terbaru", "Paling Dilihat", "Judul A-Z"),
+        arrayOf("Populer", "Terbaru", "Paling Dilihat", "Skor", "Judul A-Z"),
     ) {
         val value: String get() = arrayOf(
-            "popular", "latest", "views", "title",
+            "popular", "latest", "views", "score", "name",
         )[state]
+    }
+
+    private class StatusFilter : Filter.Select<String>(
+        "Status",
+        arrayOf("Semua", "Hot", "Project", "Tamat"),
+    ) {
+        val value: String get() = arrayOf("", "hot", "project", "tamat")[state]
     }
 
     private class TypeFilter : Filter.Select<String>(
@@ -87,7 +94,12 @@ class Bacami : HttpSource() {
     override fun getFilterList(): FilterList = FilterList(
         SortFilter(),
         Filter.Separator(),
+        StatusFilter(),
         TypeFilter(),
+        Filter.Header(
+            "Genre situs ini hanya bisa satu (multi terbukti " +
+                "ditolak server 31 Des 2026)",
+        ),
         GenreFilter(),
     )
 
@@ -105,22 +117,24 @@ class Bacami : HttpSource() {
         var order = "latest"
         var type = ""
         var genre = ""
+        var status = ""
         filters.forEach { filter ->
             when (filter) {
                 is SortFilter -> order = filter.value
                 is TypeFilter -> type = filter.value
                 is GenreFilter -> genre = filter.value
+                is StatusFilter -> status = filter.value
                 else -> Unit
             }
         }
         // EXT17-01: query + filter combine instead of query killing filters
-        if (query.isNotBlank() && genre.isBlank() && type.isBlank()) {
+        if (query.isNotBlank() && genre.isBlank() && type.isBlank() && status.isBlank()) {
             val encoded = URLEncoder.encode(query.trim(), "UTF-8")
             val url = "$baseUrl/search/$encoded/" +
                 if (page > 1) "page/$page/" else ""
             return listPage(url, page, emptyIsError = false)
         }
-        val result = listPage(customSearchUrl(page, order, type, genre), page, emptyIsError = query.isBlank())
+        val result = listPage(customSearchUrl(page, order, type, genre, status), page, emptyIsError = query.isBlank())
         if (query.isBlank()) return result
         return MangasPage(
             result.mangas.filter { it.title.contains(query.trim(), true) },
@@ -128,17 +142,23 @@ class Bacami : HttpSource() {
         )
     }
 
-    // The site accepts only one filter segment: genre wins over type.
+    // Facets combine in one path (Steel proof 31 Dec 2026:
+    // genre/adventure/status/tamat/type/manhwa/orderby/score/ =
+    // 15 cards, 17 pages vs 183 genre-only). Multi-genre is
+    // impossible server-side (comma/plus slug mangled to 0 cards,
+    // repeated segment 404, genre[] query WP error), so Genre
+    // stays an honest single Select, labelled in the filter list.
     private fun customSearchUrl(
         page: Int,
         order: String,
         type: String = "",
         genre: String = "",
+        status: String = "",
     ): String {
-        val segment = when {
-            genre.isNotBlank() -> "genre/$genre/"
-            type.isNotBlank() -> "type/$type/"
-            else -> ""
+        val segment = buildString {
+            if (genre.isNotBlank()) append("genre/$genre/")
+            if (status.isNotBlank()) append("status/$status/")
+            if (type.isNotBlank()) append("type/$type/")
         }
         return "$baseUrl/custom-search/${segment}orderby/$order/" +
             if (page > 1) "page/$page/" else ""
@@ -315,26 +335,39 @@ class Bacami : HttpSource() {
         // Genre slugs on the site (detail .manga-genres links and
         // card genre text, spot-verified live 27 Dec 2026).
         private val GENRES = listOf(
-            "Action" to "action", "Adult" to "adult",
-            "Adventure" to "adventure", "Comedy" to "comedy",
-            "Drama" to "drama", "Ecchi" to "ecchi",
-            "Fantasy" to "fantasy", "Gender Bender" to "gender-bender",
-            "Harem" to "harem", "Historical" to "historical",
-            "Horror" to "horror", "Isekai" to "isekai",
-            "Josei" to "josei", "Magic" to "magic",
-            "Martial Arts" to "martial-arts", "Mature" to "mature",
-            "Mecha" to "mecha", "Military" to "military",
-            "Music" to "music", "Mystery" to "mystery",
-            "Psychological" to "psychological",
-            "Reincarnation" to "reincarnation", "Romance" to "romance",
-            "School Life" to "school-life", "Sci-Fi" to "sci-fi",
-            "Seinen" to "seinen", "Shoujo" to "shoujo",
-            "Shounen" to "shounen", "Slice of Life" to "slice-of-life",
-            "Smut" to "smut", "Sports" to "sports",
-            "Supernatural" to "supernatural", "Thriller" to "thriller",
-            "Tragedy" to "tragedy", "Vampire" to "vampire",
-            "Webtoon" to "webtoon", "Wuxia" to "wuxia",
-            "Yaoi" to "yaoi", "Yuri" to "yuri",
+            "4-Koma" to "4-koma", "Action" to "action-2", "Adaptation" to "adaptation",
+            "Adult" to "adult", "Adventure" to "adventure", "Apocalypse" to "apocalypse",
+            "Comedy" to "comedy", "Comedy Mystery Romance Slice Of Life Supernatural" to "comedy-mystery-romance-slice-of-life-supernatural", "Comedy Romance Slice Of Life" to "comedy-romance-slice-of-life",
+            "Cooking" to "cooking", "Crime" to "crime", "Cultivation" to "cultivation",
+            "Demon" to "demon", "Demons" to "demons", "Doujinshi" to "doujinshi",
+            "Drama" to "drama", "Ecchi" to "ecchi", "Fantasy" to "fantasy",
+            "Furry" to "furry", "Game" to "game", "Gender Bender" to "gender-bender",
+            "Genius" to "genius", "Gore" to "gore", "Harem" to "harem",
+            "Hentai" to "hentai", "Historical" to "historical", "Horror" to "horror",
+            "Isekai" to "isekai", "Josei" to "josei", "Lolicon" to "lolicon",
+            "Long Strip" to "long-strip", "Love Polygon" to "love-polygon", "Magic" to "magic",
+            "Magical Girl" to "magical-girl", "Manhua" to "manhua", "Manhwa" to "manhwa",
+            "Martial Art" to "martial-art", "Martial Arts" to "martial-arts", "Mature" to "mature",
+            "Mecha" to "mecha", "Medical" to "medical", "Military" to "military",
+            "Monster" to "monster", "Monster Girls" to "monster-girls", "Monsters" to "monsters",
+            "Murim" to "murim", "Music" to "music", "Mystery" to "mystery",
+            "Mystery Shounen" to "mystery-shounen", "Mythology" to "mythology", "One Shot" to "one-shot",
+            "Oneshot" to "oneshot", "Parody" to "parody", "Philosophical" to "philosophical",
+            "Police" to "police", "Post-Apocalyptic" to "post-apocalyptic", "Psychological" to "psychological",
+            "Rebirth" to "rebirth", "Reincarnation" to "reincarnation", "Romance" to "romance",
+            "Romantic Subtext" to "romantic-subtext", "Samurai" to "samurai", "School" to "school",
+            "School Life" to "school-life", "Sci-fi" to "sci-fi", "Seinen" to "seinen",
+            "Shotacon" to "shotacon", "Shoujo" to "shoujo", "Shoujo Ai" to "shoujo-ai",
+            "Shounen" to "shounen", "Shounen Ai" to "shounen-ai", "Slice of Life" to "slice-of-life",
+            "Smut" to "smut", "Space" to "space", "Sports" to "sports",
+            "Superhero" to "superhero", "Supernatural" to "supernatural", "Super Power" to "super-power",
+            "Survival" to "survival", "Suspense" to "suspense", "System" to "system",
+            "Team Sports" to "team-sports", "Thriller" to "thriller", "Time Travel" to "time-travel",
+            "Tragedy" to "tragedy", "Urban" to "urban", "Urban Fantasy" to "urban-fantasy",
+            "Vampire" to "vampire", "Video Game" to "video-game", "Villainess" to "villainess",
+            "Visual Arts" to "visual-arts", "Webtoon" to "webtoon", "Webtoons" to "webtoons",
+            "Wuxia" to "wuxia", "Yaoi" to "yaoi", "Yuri" to "yuri",
+            "Zombies" to "zombies",
         )
     }
 }
