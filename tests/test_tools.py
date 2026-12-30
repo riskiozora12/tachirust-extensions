@@ -1,7 +1,7 @@
 import json, os, sys, tempfile, unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from tools.common import apk_name, find_extensions, source_id
-from tools.generate_index import CATALOG_LANGS, build
+from tools.generate_index import CATALOG_LANGS, DISABLED_MODULES, build
 from tools.validate import validate
 
 class ToolsTest(unittest.TestCase):
@@ -56,10 +56,16 @@ class ToolsTest(unittest.TestCase):
         self.assertGreater(len(langs), 70)
         self.assertEqual(CATALOG_LANGS, {"all", "en", "id"})
         catalog = [m for m in find_extensions()
-                   if m["lang"] in CATALOG_LANGS]
+                   if m["lang"] in CATALOG_LANGS
+                   and (m["lang"], m["slug"]) not in DISABLED_MODULES]
         self.assertEqual({m["lang"] for m in catalog}, CATALOG_LANGS)
         self.assertGreater(len(catalog), 500)
         self.assertLess(len(catalog), len(find_extensions()))
+        self.assertEqual(DISABLED_MODULES,
+                         {("en", "yurivan"), ("en", "zazamanga"),
+                          ("en", "zipcomic")})
+        self.assertFalse({(m["lang"], m["slug"]) for m in catalog}
+                         & DISABLED_MODULES)
 
     def test_generate_index(self):
         with tempfile.TemporaryDirectory() as td:
@@ -71,7 +77,8 @@ class ToolsTest(unittest.TestCase):
                     z.writestr("AndroidManifest.xml", b"\x03\x00")
                     z.writestr("classes.dex", b"dex")
             catalog = [m for m in find_extensions()
-                       if m["lang"] in CATALOG_LANGS]
+                       if m["lang"] in CATALOG_LANGS
+                       and (m["lang"], m["slug"]) not in DISABLED_MODULES]
             self.assertEqual(build(apk_dir, out, "ab" * 32), len(catalog))
             store = json.load(open(os.path.join(out, "index.json")))
             self.assertEqual(len(store["extensionList"]["extensions"]), len(catalog))

@@ -15,7 +15,7 @@ FAIL.
 import concurrent.futures, sys, urllib.parse, urllib.request, urllib.error
 sys.path.insert(0, __file__.rsplit("/tools/", 1)[0])
 from tools.common import find_extensions
-from tools.generate_index import CATALOG_LANGS
+from tools.generate_index import CATALOG_LANGS, DISABLED_MODULES
 
 CHALLENGE_MARKERS = (
     "just a moment", "cf-challenge", "attention required",
@@ -78,6 +78,8 @@ def main():
     for m in find_extensions():
         if m["lang"] not in CATALOG_LANGS:
             continue  # disabled from catalog (29 Dec 2026)
+        if (m["lang"], m["slug"]) in DISABLED_MODULES:
+            continue  # disabled module (30 Dec 2026)
         for src in m["sources"]:
             if src["baseUrl"] in seen:
                 continue

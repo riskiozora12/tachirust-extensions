@@ -18,6 +18,12 @@ BASE = "https://raw.githubusercontent.com/riskiozora12/tachirust-extensions/repo
 # in src/ and still validated; it is simply not published.
 CATALOG_LANGS = {"all", "en", "id"}
 
+# Disabled modules (30 Dec 2026 owner order): code kept in repo,
+# removed from published catalog. Installed copies need manual
+# uninstall on the phone.
+DISABLED_MODULES = {("en", "yurivan"), ("en", "zazamanga"),
+                    ("en", "zipcomic")}
+
 def _verify_apk(path):
     """Fail closed on a corrupt/reused APK (audit A6-03): a real APK is a
     zip carrying a binary manifest and at least one dex. Package/version/
@@ -35,7 +41,8 @@ def build(apk_dir, out_dir, fingerprint, root=None):
     if not re.fullmatch(r"[0-9a-fA-F]{64}", fingerprint or ""):
         raise SystemExit("fingerprint must be 64 hex chars (SHA-256)")
     exts = [m for m in find_extensions(root or ROOT)
-            if m["lang"] in CATALOG_LANGS]
+            if m["lang"] in CATALOG_LANGS
+            and (m["lang"], m["slug"]) not in DISABLED_MODULES]
     os.makedirs(os.path.join(out_dir, "apk"), exist_ok=True)
     os.makedirs(os.path.join(out_dir, "icon"), exist_ok=True)
     modern, legacy = [], []

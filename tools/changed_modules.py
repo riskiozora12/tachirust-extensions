@@ -27,7 +27,7 @@ Prints JSON: {"full": bool, "reason": str, "modules": [":src:en:x", ...],
 import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from tools.common import ROOT, find_extensions
-from tools.generate_index import CATALOG_LANGS
+from tools.generate_index import CATALOG_LANGS, DISABLED_MODULES
 
 FULL_PATHS = {"build.gradle.kts", "gradle.properties",
               "tools/common.py", "tools/build_chunks.sh"}
@@ -65,6 +65,8 @@ def module_deps(root=ROOT):
     for m in find_extensions(root):
         if m["lang"] not in CATALOG_LANGS:
             continue
+        if (m["lang"], m["slug"]) in DISABLED_MODULES:
+            continue  # disabled module: code kept, never published
         project = f":src:{m['lang']}:{m['slug']}"
         modules[(m["lang"], m["slug"])] = project
         gradle = os.path.join(m["_dir"], "build.gradle.kts")
@@ -133,6 +135,9 @@ def plan(changed_files, root=ROOT):
             if parts[1] not in CATALOG_LANGS:
                 continue  # disabled language: code kept, never published
             key = (parts[1], parts[2])
+            if key in DISABLED_MODULES:
+                removed.add(f"src/{parts[1]}/{parts[2]}")
+                continue
             if key in modules:
                 build.add(modules[key])
             else:
