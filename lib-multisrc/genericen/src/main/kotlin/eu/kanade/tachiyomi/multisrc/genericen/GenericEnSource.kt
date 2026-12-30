@@ -182,6 +182,7 @@ abstract class GenericEnSource(
     // di script; itu BUKAN challenge. Hanya vonis challenge bila
     // judul halaman persis halaman challenge Cloudflare DAN ada
     // markup challenge asli, dan halaman kecil tanpa konten.
+    // Beacon JSD normal (challenge-platform/scripts/jsd) bukan challenge.
     private fun isCloudflareChallenge(html: String): Boolean {
         if (html.length > 120_000) return false
         val head = html.take(30_000)

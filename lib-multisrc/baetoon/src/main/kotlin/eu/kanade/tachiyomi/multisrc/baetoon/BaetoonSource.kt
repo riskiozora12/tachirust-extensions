@@ -13,6 +13,7 @@ import eu.kanade.tachiyomi.source.model.SMangaUpdate
 import eu.kanade.tachiyomi.source.online.HttpSource
 import okhttp3.Headers
 import org.json.JSONArray
+import org.jsoup.Jsoup
 import org.json.JSONObject
 import java.io.IOException
 import java.net.URLEncoder
@@ -85,9 +86,12 @@ open class BaetoonSource : HttpSource() {
                     "Kosongkan pencarian untuk memakai filter genre",
                 )
             }
-            val doc = fetchDocument(
-                "$baseUrl/genre/$genre" +
-                    if (page > 1) "?page=$page" else "",
+            val genreUrl = "$baseUrl/genre/$genre" +
+                if (page > 1) "?page=$page" else ""
+            val doc = Jsoup.parse(
+                client.newCall(GET(genreUrl, headers))
+                    .awaitSuccessRetry().use { it.body.string() },
+                genreUrl,
             )
             val mangas = doc.select("a[href^=/title-detail/]")
                 .mapNotNull { link ->
