@@ -69,13 +69,34 @@ open class ArtLapsaSource : HttpSource() {
         filters: FilterList,
     ): MangasPage {
         val genre = selectedGenre(filters)
-        if (query.isBlank() && genre == null) {
+        val status = filters.filterIsInstance<StatusFilter>()
+            .firstOrNull()?.value
+        val sort = filters.filterIsInstance<SortFilter>()
+            .firstOrNull()?.value
+        val type = filters.filterIsInstance<TypeFilter>()
+            .firstOrNull()?.value
+        val mainGenre = filters.filterIsInstance<MainGenreFilter>()
+            .firstOrNull()?.value
+        if (query.isBlank() && genre == null && status == null &&
+            sort == null && type == null && mainGenre == null
+        ) {
             return getPopularManga(page)
         }
-        val title = URLEncoder.encode(query.trim().take(100), "UTF-8")
-        val genreParam = genre?.let { "&genre=$it" }.orEmpty()
+        val params = mutableListOf<Pair<String, String>>()
+        if (query.isNotBlank()) {
+            params += "title" to query.trim().take(100)
+        }
+        genre?.let { params += "genre" to it }
+        status?.let { params += "status" to it }
+        sort?.let { params += "sort" to it }
+        type?.let { params += "type" to it }
+        mainGenre?.let { params += "main_genres" to it }
+        params += "page" to page.toString()
+        val qs = params.joinToString("&") {
+            it.first + "=" + URLEncoder.encode(it.second, "UTF-8")
+        }
         return parseListing(
-            "$baseUrl/search?title=$title$genreParam&page=$page",
+            "$baseUrl/search?$qs",
             page,
             emptyIsError = false,
         )
@@ -90,7 +111,53 @@ open class ArtLapsaSource : HttpSource() {
             get() = listOf<String?>(null, "98", "584", "146", "167", "401", "28", "335", "164", "517", "533", "16", "293", "68", "93", "18", "370", "109", "440", "427", "463", "88", "216", "535", "425", "502", "424", "30", "342", "530", "344", "119", "457", "60", "474", "99", "459", "526", "532", "391", "318", "478", "97", "501", "203", "272", "494", "524", "105", "490", "153", "491", "374", "562", "265", "409", "267", "470", "154", "347", "210", "211", "241", "392", "303", "466", "548", "413", "513", "469", "437", "247", "248", "50", "269", "276", "534", "544", "550", "310", "289", "460", "377", "225", "422", "434", "224", "282", "313", "393", "102", "364", "13", "343", "378", "435", "462", "473", "204", "327", "124", "320", "37", "183", "77", "404", "106", "372", "202", "468", "178", "221", "453", "362", "296", "174", "567", "168", "396", "143", "226", "219", "576", "152", "91", "103", "125", "496", "423", "117", "262", "181", "128", "542", "358", "61", "115", "326", "15", "421", "206", "110", "25", "410", "394", "454", "57", "537", "89", "481", "51", "40", "255", "149", "259", "278", "408", "159", "441", "349", "568", "497", "308", "196", "65", "271", "508", "547", "588", "127", "436", "257", "131", "180", "447", "565", "163", "70", "73", "217", "45", "451", "516", "54", "86", "161", "213", "6", "240", "418", "165", "475", "234", "341", "311", "411", "200", "438", "552", "428", "492", "500", "298", "509", "529", "220", "121", "104", "134", "464", "72", "514", "574", "585", "92", "184", "480", "26", "275", "581", "577", "390", "46", "253", "157", "337", "569", "485", "563", "551", "120", "42", "21", "306", "169", "246", "356", "274", "75", "141", "304", "268", "515", "369", "166", "426", "7", "252", "575", "78", "295", "258", "79", "467", "80", "223", "243", "549", "242", "543", "58", "386", "231", "305", "519", "244", "564", "338", "528", "541", "557", "52", "399", "8", "279", "266", "137", "570", "324", "48", "558", "71", "587", "489", "34", "49", "20", "31", "321", "339", "227", "55", "185", "554", "360", "129", "139", "172", "76", "170", "579", "251", "273", "483", "561", "9", "96", "495", "59", "205", "173", "486", "156", "301", "407", "520", "351", "333", "84", "389", "555", "297", "476", "499", "456", "299", "546", "503", "446", "100", "350", "199", "85", "24", "175", "189", "449", "482", "292", "448", "498", "309", "277", "116", "171", "317", "332", "346", "35", "222", "354", "229", "66", "560", "136", "566", "81", "140", "126", "212", "493", "82", "95", "405", "113", "138", "559", "101", "432", "416", "44", "477", "64", "352", "419", "573", "133", "415", "479", "506", "400", "444", "345", "523", "365", "357", "107", "56", "330", "192", "510", "145", "218", "359", "397", "214", "122", "249", "177", "232", "130", "237", "319", "381", "445", "47", "522", "193", "36", "288", "281", "238", "290", "384", "582", "363", "38", "239", "536", "148", "433", "87", "33", "511", "236", "302", "455", "194", "201", "230", "235", "284", "328", "10", "62", "195", "487", "264", "580", "114", "316", "521", "270", "63", "197", "228", "69", "484", "323", "29", "375", "14", "368", "280", "176", "43", "74", "325", "260", "27", "123", "488", "387", "383", "525", "545", "450", "132", "198", "430", "395", "429", "112", "182", "361", "11", "505", "287", "315", "22", "186", "414", "147", "442", "571", "155", "162", "19", "312", "118", "398", "108", "135", "17", "263", "388", "412", "402", "452", "215", "512", "531", "348", "431", "504", "90", "329", "578", "188", "385", "23", "254", "380", "245", "538", "111", "150", "336", "208", "586", "439", "144", "465", "507", "367", "233", "286", "158", "539", "589", "261", "540", "331", "191", "53", "340", "572", "458", "518", "420", "443", "283", "142", "461", "471", "322", "187", "472", "209", "355", "67", "417", "39", "256", "307", "41", "379", "285", "371", "190", "382", "366", "160", "179", "294", "314", "406", "83", "291", "334", "94", "151", "300", "353", "527", "373", "403", "207", "553", "556", "250", "376", "32", "583").getOrNull(state)
     }
 
-    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+    // Web form itself is single-genre (multi proven 404/ignored
+    // 31 Dec 2026); complete fields added, genre stays Select
+    // rather than a fake checklist.
+    private class StatusFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+            "Status",
+            arrayOf("All", "Ongoing", "Completed", "Dropped", "On Hold", "Soon"),
+        ) {
+        val value: String? get() = arrayOf(
+            null, "ongoing", "completed", "droped", "onhold", "soon",
+        )[state]
+    }
+
+    private class SortFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+            "Sort",
+            arrayOf("Default", "Latest", "Oldest", "Popular", "Most Viewed", "Most Rated"),
+        ) {
+        val value: String? get() = arrayOf(
+            null, "latest", "oldest", "popular", "most_viewed",
+            "most_rated",
+        )[state]
+    }
+
+    private class TypeFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+            "Type",
+            arrayOf("All", "Manhwa", "Manhua", "Manga", "Comic", "Anthology"),
+        ) {
+        val value: String? get() = arrayOf(
+            null, "manhwa", "manhua", "manga", "comic", "anthology",
+        )[state]
+    }
+
+    private class MainGenreFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+            "Main Genre",
+            arrayOf("All", "Romance", "Action", "Manga"),
+        ) {
+        val value: String? get() =
+            arrayOf(null, "romance", "action", "manga")[state]
+    }
+
+    override fun getFilterList(): FilterList = FilterList(
+        GenreFilter(), StatusFilter(), SortFilter(), TypeFilter(),
+        MainGenreFilter(),
+    )
 
     private fun selectedGenre(filters: FilterList): String? =
         filters.filterIsInstance<GenreFilter>().firstOrNull()?.value

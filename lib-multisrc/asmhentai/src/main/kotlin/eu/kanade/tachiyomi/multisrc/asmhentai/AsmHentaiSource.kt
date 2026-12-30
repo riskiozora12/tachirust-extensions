@@ -73,14 +73,16 @@ abstract class AsmHentaiSource(
             get() = values.getOrNull(state)?.takeIf { it != "All" }
     }
 
-    // Tag populer asli situs dari /tags/popular/, 30 Dec 2026
-    // (impit_tls), maks 100; rute /tag/<slug>/ terverifikasi
-    // beda dari home. Ribuan tag situs tidak didump semua.
-    private class TagFilter :
-        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+    // Tag checklist multi (31 Dec 2026): search term koma AND
+    // terbukti (glasses+full color 6.402 vs 78.862/84.211).
+    // Term bentuk spasi, bukan slug tanda hubung.
+    private class TagCheck(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private class TagGroup :
+        eu.kanade.tachiyomi.source.model.Filter.Group<TagCheck>(
             "Tag",
-            arrayOf(
-                "All",
+            listOf(
                 "big-breasts", "sole-female", "sole-male", "group",
                 "anal", "nakadashi", "lolicon", "stockings",
                 "blowjob", "schoolgirl-uniform", "full-color", "glasses",
@@ -106,14 +108,11 @@ abstract class AsmHentaiSource(
                 "very-long-hair", "catgirl", "demon-girl", "small-breasts",
                 "big-areolae", "piercing", "elf", "bunny-girl",
                 "gag", "gyaru", "garter-belt", "prostitution",
-            ),
-        ) {
-        val value: String?
-            get() = values.getOrNull(state)?.takeIf { it != "All" }
-    }
+            ).map { TagCheck(it) },
+        )
 
     override fun getFilterList(): FilterList =
-        FilterList(CategoryFilter(), TagFilter())
+        FilterList(CategoryFilter(), TagGroup())
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         listPage(if (page <= 1) "/" else "/?page=$page", page)
@@ -132,17 +131,14 @@ abstract class AsmHentaiSource(
     ): MangasPage {
         val category = filters.filterIsInstance<CategoryFilter>()
             .firstOrNull()?.value
-        val tag = filters.filterIsInstance<TagFilter>()
-            .firstOrNull()?.value
-        if (tag != null) {
-            if (query.isNotBlank() || category != null) {
-                throw IOException(
-                    "Pilih salah satu: kosongkan pencarian dan " +
-                        "kategori untuk memakai filter tag / clear " +
-                        "search and category to use tag filter",
-                )
-            }
-            return listPage("/tag/$tag/" + if (page > 1) "?page=$page" else "", page)
+        val tags = filters.filterIsInstance<TagGroup>()
+            .firstOrNull()?.state?.filter { it.state }
+            ?.map { it.name.replace('-', ' ') }.orEmpty()
+        if (tags.isNotEmpty() && category != null) {
+            throw IOException(
+                "Kosongkan kategori untuk memakai filter tag / " +
+                    "clear category to use tag filter",
+            )
         }
         if (category != null) {
             if (query.isNotBlank()) {
@@ -153,10 +149,10 @@ abstract class AsmHentaiSource(
             }
             return listPage("/category/$category/" + if (page > 1) "?page=$page" else "", page)
         }
-        val terms = listOfNotNull(
+        val terms = (listOfNotNull(
             languageName,
             query.trim().takeIf { it.isNotBlank() },
-        ).joinToString(", ")
+        ) + tags).joinToString(", ")
         if (terms.isBlank()) return getLatestUpdates(page)
         val url = "$baseUrl/search/?q=" + URLEncoder.encode(terms, "UTF-8") +
             if (page > 1) "&page=$page" else ""

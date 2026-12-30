@@ -51,25 +51,10 @@ abstract class AsmodeusScansSource : HttpSource() {
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Referer", "$baseUrl/")
 
-    override suspend fun getPopularManga(page: Int): MangasPage {
-        if (page > 1) return MangasPage(emptyList(), false)
-        val doc = fetchDoc("$baseUrl/")
-        val mangas = doc.select(".rc-card").mapNotNull { card ->
-            val link = card.selectFirst("a.rc-title-link") ?: return@mapNotNull null
-            val url = link.attr("href").takeIf { it.startsWith("/") }
-                ?: return@mapNotNull null
-            SManga.create().also { manga ->
-                manga.title = link.text().trim()
-                manga.url = url
-                manga.thumbnail_url = card.selectFirst("a.rc-cover img")
-                    ?.attr("data-src")?.takeIf { it.isNotBlank() }
-            }
-        }.filter { it.title.isNotBlank() }.distinctBy { it.url }
-        if (mangas.isEmpty()) {
-            throw IOException("Tidak ada judul ditemukan / no titles parsed — $name Populer")
-        }
-        return MangasPage(mangas, false)
-    }
+    // Populer = browse sort=popular (31 Dec 2026): homepage
+    // .rc-card ternyata section Recently Updated, sama Terbaru.
+    override suspend fun getPopularManga(page: Int): MangasPage =
+        browseManga(page, "", emptyList(), sort = "popular")
 
     override suspend fun getLatestUpdates(page: Int): MangasPage {
         val doc = fetchDoc("$baseUrl/recently-updated?page=$page")
@@ -94,7 +79,9 @@ abstract class AsmodeusScansSource : HttpSource() {
         return MangasPage(mangas, hasNext)
     }
 
-    override fun getFilterList(): FilterList = FilterList(GenreFilter(GENRES))
+    override fun getFilterList(): FilterList = FilterList(
+        GenreGroup(GENRES), TypeFilter(), StatusFilter(), SortFilter(),
+    )
 
     override suspend fun getSearchManga(
         page: Int,
@@ -108,10 +95,21 @@ abstract class AsmodeusScansSource : HttpSource() {
         // q=hero+action 35 cards vs q=hero 40). Consumed with a
         // blank query AND with a text query; a text query with
         // genre=Any keeps the old suggest endpoint below.
-        val genre = filters.filterIsInstance<GenreFilter>()
+        val genres = filters.filterIsInstance<GenreGroup>()
+            .firstOrNull()?.state?.filter { it.state }
+            ?.map { it.value }.orEmpty()
+        val type = filters.filterIsInstance<TypeFilter>()
             .firstOrNull()?.value
-        if (genre != null || query.isBlank()) {
-            return browseManga(page, query.trim(), genre)
+        val status = filters.filterIsInstance<StatusFilter>()
+            .firstOrNull()?.value
+        val sort = filters.filterIsInstance<SortFilter>()
+            .firstOrNull()?.value
+        if (genres.isNotEmpty() || type != null || status != null ||
+            sort != null || query.isBlank()
+        ) {
+            return browseManga(
+                page, query.trim(), genres, type, status, sort,
+            )
         }
         if (page > 1) return MangasPage(emptyList(), false)
         val url = "$baseUrl/?_ajax=suggest&q=" + URLEncoder.encode(query.trim(), "UTF-8")
@@ -149,7 +147,10 @@ abstract class AsmodeusScansSource : HttpSource() {
     private suspend fun browseManga(
         page: Int,
         query: String,
-        genre: String?,
+        genres: List<String>,
+        type: String? = null,
+        status: String? = null,
+        sort: String? = null,
     ): MangasPage {
         val qParam = if (query.isBlank()) {
             ""
@@ -157,18 +158,32 @@ abstract class AsmodeusScansSource : HttpSource() {
             "&q=" + encodeParam(query)
         }
         if (page <= 1) {
-            val tagParam = genre?.let { "&tag%5B%5D=" + encodeParam(it) }
-                .orEmpty()
-            val doc = fetchDoc("$baseUrl/?browse=1$qParam$tagParam")
+            val tagParam = genres.joinToString("") {
+                "&tag%5B%5D=" + encodeParam(it)
+            }
+            val extra = listOfNotNull(
+                type?.let { "&type=" + encodeParam(it) },
+                status?.let { "&status=" + encodeParam(it) },
+                sort?.let { "&sort=" + encodeParam(it) },
+            ).joinToString("")
+            val doc = fetchDoc(
+                "$baseUrl/?browse=1$qParam$tagParam$extra",
+            )
             val mangas = parseBrowseCards(doc)
             val hasNext = doc.selectFirst("#load-more-sentinel") != null
             return MangasPage(mangas, hasNext)
         }
         val offset = 40 + (page - 2) * 20
-        val tagParam = genre?.let { "&tag%5B0%5D=" + encodeParam(it) }
-            .orEmpty()
+        val tagParam = genres.mapIndexed { i, g ->
+            "&tag%5B$i%5D=" + encodeParam(g)
+        }.joinToString("")
+        val extra = listOfNotNull(
+            type?.let { "&type=" + encodeParam(it) },
+            status?.let { "&status=" + encodeParam(it) },
+            sort?.let { "&sort=" + encodeParam(it) },
+        ).joinToString("")
         val json = fetchJson(
-            "$baseUrl/?_ajax=search$qParam$tagParam&offset=$offset",
+            "$baseUrl/?_ajax=search$qParam$tagParam$extra&offset=$offset",
         )
         val html = json.optText("html") ?: return MangasPage(emptyList(), false)
         val mangas = parseBrowseCards(Jsoup.parseBodyFragment(html, baseUrl))
@@ -196,14 +211,44 @@ abstract class AsmodeusScansSource : HttpSource() {
     private fun encodeParam(value: String): String =
         URLEncoder.encode(value, "UTF-8").replace("+", "%20")
 
-    private class GenreFilter(
-        private val genres: List<Pair<String, String>>,
-    ) : Filter.Select<String>(
-        "Genre",
-        (listOf("Any") + genres.map { it.first }).toTypedArray(),
-        0,
+    // Genre checklist multi tag[] AND terbukti (action+fantasy
+    // 150 vs 176/247), 31 Dec 2026.
+    private class GenreCheck(name: String, val value: String) :
+        Filter.CheckBox(name)
+
+    private class GenreGroup(genres: List<Pair<String, String>>) :
+        Filter.Group<GenreCheck>(
+            "Genre",
+            genres.map { GenreCheck(it.first, it.second) },
+        )
+
+    private class TypeFilter : Filter.Select<String>(
+        "Type",
+        arrayOf("All", "Manhwa", "Manhua", "Mangatoon", "Manga", "Novel"),
     ) {
-        val value: String? get() = genres.getOrNull(state - 1)?.second
+        val value: String? get() = arrayOf(
+            null, "manhwa", "manhua", "mangatoon", "manga", "novel",
+        )[state]
+    }
+
+    private class StatusFilter : Filter.Select<String>(
+        "Status",
+        arrayOf("All", "Ongoing", "Completed"),
+    ) {
+        val value: String? get() =
+            arrayOf(null, "ongoing", "completed")[state]
+    }
+
+    private class SortFilter : Filter.Select<String>(
+        "Sort",
+        arrayOf(
+            "Latest", "Trending", "Popular", "Views", "Rating",
+            "A-Z", "Z-A",
+        ),
+    ) {
+        val value: String? get() = arrayOf(
+            null, "trending", "popular", "views", "rating", "az", "za",
+        )[state]
     }
 
     override suspend fun getMangaUpdate(
