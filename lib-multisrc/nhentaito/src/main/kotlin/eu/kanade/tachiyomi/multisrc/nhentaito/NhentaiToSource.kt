@@ -73,47 +73,17 @@ abstract class NhentaiToSource(
     private class CategoryFilter :
         eu.kanade.tachiyomi.source.model.Filter.Text("Tag (slug)")
 
-    // Tag populer asli situs dari halaman pertama /tags/ (situs tidak punya /tags/popular/, 404; urutan alfabet), 30 Dec 2026
-    // (impit_tls), maks 100; rute /tag/<slug>/ terverifikasi
-    // beda dari home. Ribuan tag situs tidak didump semua.
-    private class TagFilter :
-        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
-            "Tag",
-            arrayOf(
-                "All",
-                "0-shift", "0-72mm-gatling-hou", "04matsuko", "08th-mobile-suit-team",
-                "0ero", "10-19", "10-chan", "101-goushitsu",
-                "10mo-and-okagarisho", "1call4am", "1ch", "1up",
-                "2024-beastages", "21-seiki-sekai-seifuku-club", "35-machi", "36p",
-                "3d", "3dlive", "3on3-freestyle", "3p-threepii",
-                "4uu", "5505-project", "65ml", "7-no-oden-wa-70-yen",
-                "774cake", "7andc", "86-saver", "89-hachikyu",
-                "95-tan", "a-kyokufuri", "a-little-wisper", "a-love-ru",
-                "a-to-z", "a-ga", "a-h-e-sesaku-iinkai", "a-kaguya",
-                "a-track", "a-sou", "a-m-p", "a-s-y",
-                "a-w-u", "aa-aikawadojo", "aako", "abby-lord",
-                "abe-ryu", "abekawa-mochiko", "abenattsu", "abeno-junichi",
-                "abenobashi-mahou-shotengai", "abimeo", "abishinia", "abnormal",
-                "abortion", "absorption", "abu-noumaru", "aburakatabura",
-                "aburamashimashi", "aburi-salmon-maru", "aburitoro-salmon-o-kawari", "abuto-usui",
-                "abyss-ring", "abyssinia", "ac2", "achernar-alchemy",
-                "achilles-shunsoku-girls", "acid-sea", "actraiser", "adachi-kuraudo",
-                "adachiken", "adashino-suisan", "addis-ababa", "additional-eyes",
-                "adette", "adette-kilstler", "adiene", "adieu",
-                "adorablew", "adventitious-mouth", "adventitious-penis", "adventitious-vagina",
-                "aerlie", "aevum", "afks", "afro",
-                "after-school-paradise", "age-progression", "age-regression", "agent-k",
-                "agero", "aggressors-of-dark-kombat", "ah-megami-sama", "ah-my-buddha",
-                "ah-my-goddes", "ahegao", "ahiru-okano", "ahoderasouryo",
-                "ahru", "ai-ebihara", "ai-generated", "ai-kora",
-            ),
-        ) {
-        val value: String?
-            get() = values.getOrNull(state)?.takeIf { it != "All" }
-    }
-
-    override fun getFilterList(): FilterList =
-        FilterList(TagFilter(), CategoryFilter())
+    // Tag daftar alfabet /tags/ maks 100 (kode lama);
+    // tag di luar daftar lewat Text slug.
+    override fun getFilterList(): FilterList = FilterList(
+        eu.kanade.tachiyomi.source.model.Filter.Header(
+            "Tag tercentang dicari sebagai term AND " +
+                "(menyempit: big breasts 24 kartu, +sole " +
+                "female 2 kartu, 31 Dec 2026); satu tag " +
+                "tanpa pencarian memakai arsip /tag/ persis",
+        ),
+        TagGroup(), CategoryFilter(),
+    )
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         listPage("/popular?page=$page", page)
@@ -133,31 +103,38 @@ abstract class NhentaiToSource(
         query: String,
         filters: FilterList,
     ): MangasPage {
+        // Checklist 31 Dec 2026: search term AND terbukti
+        // menyempit live (big breasts 24 kartu halaman 1,
+        // big breasts sole female 2 kartu).
+        val tags = filters.filterIsInstance<TagGroup>()
+            .firstOrNull()?.values.orEmpty().toMutableList()
         val category = filters.filterIsInstance<CategoryFilter>()
             .firstOrNull()?.state?.trim()?.lowercase()
             ?.replace(" ", "-")?.takeIf { it.isNotBlank() }
-        val tag = filters.filterIsInstance<TagFilter>()
-            .firstOrNull()?.value ?: category
-        if (tag != null) {
-            if (query.isNotBlank()) {
-                throw IOException(
-                    "Kosongkan pencarian untuk memakai filter " +
-                        "tag / clear search to use tag filter",
-                )
-            }
-            return listPage("/tag/$tag/" + if (page > 1) "?page=$page" else "", page)
+        if (category != null && category !in tags) tags += category
+        if (tags.size == 1 && query.isBlank()) {
+            return listPage(
+                "/tag/${tags[0]}/" +
+                    if (page > 1) "?page=$page" else "",
+                page,
+            )
         }
         val terms = listOfNotNull(
             languageName,
             query.trim().takeIf { it.isNotBlank() },
-        ).joinToString(" ")
-        if (terms.isBlank()) return getLatestUpdates(page)
-        val url = "$baseUrl/search/?q=" + URLEncoder.encode(terms, "UTF-8") +
-            "&page=$page"
+        ) + tags.map { it.replace("-", " ") }
+        if (terms.isEmpty()) return getLatestUpdates(page)
+        val joined = terms.joinToString(" ")
+        val url = "$baseUrl/search/?q=" +
+            URLEncoder.encode(joined, "UTF-8") + "&page=$page"
         val doc = fetchDocument(url)
         val mangas = parseList(doc)
         if (mangas.isEmpty()) {
-            if (page == 1) throw IOException("Tidak ada hasil / no results — $name: $terms")
+            if (page == 1) {
+                throw IOException(
+                    "Tidak ada hasil / no results — $name: $joined",
+                )
+            }
             return MangasPage(emptyList(), false)
         }
         return MangasPage(mangas, hasNextPage(doc, page))

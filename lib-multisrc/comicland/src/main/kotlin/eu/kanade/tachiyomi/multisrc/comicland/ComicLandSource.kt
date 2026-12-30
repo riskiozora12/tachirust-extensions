@@ -54,6 +54,22 @@ abstract class ComicLandSource : HttpSource() {
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Referer", "$baseUrl/")
 
+
+    private class GenreTextFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Text(
+            "Genre (slug, mis. action)",
+        )
+
+    override fun getFilterList(): FilterList = FilterList(
+        eu.kanade.tachiyomi.source.model.Filter.Header(
+            "Situs tidak menerbitkan daftar genre; isi slug " +
+                "genre dari halaman detail (rute web " +
+                "/genre/<slug>). Kosongkan pencarian untuk " +
+                "memakai filter genre",
+        ),
+        GenreTextFilter(),
+    )
+
     override suspend fun getPopularManga(page: Int): MangasPage {
         if (page > 1) return MangasPage(emptyList(), false)
         val data = fetchData("$API/comics/popular")
@@ -82,9 +98,37 @@ abstract class ComicLandSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
+        // Filter genre 31 Dec 2026: bundle situs sendiri
+        // memanggil /comics_by_genre?name=<slug genre>
+        // &offset=&limit=20 (halaman web /genre/<slug>);
+        // API 403 dari VM, daftar genre tidak diterbitkan
+        // situs, jadi Text slug jujur, bukan checklist karangan.
+        val genre = filters.filterIsInstance<GenreTextFilter>()
+            .firstOrNull()?.state?.trim()?.lowercase()
+            ?.replace(" ", "-")?.takeIf { it.isNotBlank() }
         val q = query.trim()
-        if (q.isBlank()) return getLatestUpdates(page)
+        if (genre != null && q.isNotBlank()) {
+            throw IOException(
+                "Kosongkan pencarian untuk memakai filter genre",
+            )
+        }
         val offset = (page - 1) * PAGE_SIZE
+        if (genre != null) {
+            val url = "$API/comics_by_genre".toHttpUrl().newBuilder()
+                .addQueryParameter("name", genre)
+                .addQueryParameter("offset", offset.toString())
+                .addQueryParameter("limit", PAGE_SIZE.toString())
+                .build().toString()
+            val data = fetchData(url)
+            val mangas = parseList(data.optJSONArray("list"))
+            if (mangas.isEmpty() && page == 1) {
+                throw IOException(
+                    "Tidak ada hasil / no results — genre: $genre",
+                )
+            }
+            return MangasPage(mangas, mangas.size >= PAGE_SIZE)
+        }
+        if (q.isBlank()) return getLatestUpdates(page)
         val url = "$API/comic/search".toHttpUrl().newBuilder()
             .addQueryParameter("q", q)
             .addQueryParameter("offset", offset.toString())

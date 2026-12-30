@@ -62,7 +62,49 @@ abstract class ComicAsuraSource : HttpSource() {
         val value: String get() = options[state].second
     }
 
-    private class GenreFilter : SelectFilter("Genre", GENRES)
+
+    private class Check(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Group<Check>(
+        label,
+        options.map { Check(it.first) },
+    ) {
+        private val pairs = options
+        val values: List<String>
+            get() = state.mapIndexedNotNull { index, check ->
+                if (check.state) pairs[index].second else null
+            }
+    }
+
+
+    private class GenreGroup : CheckGroup(
+        "Genre (gabungan)",
+        listOf(
+            "Action" to "action", "Adaptation" to "adaptation", "Adult" to "adult",
+            "Adventure" to "adventure", "Boys Love" to "boys-love", "childhood_friends" to "childhood-friends",
+            "Comedy" to "comedy", "Demons" to "demons", "Doujinshi" to "doujinshi",
+            "Drama" to "drama", "Ecchi" to "ecchi", "Erotica" to "erotica",
+            "Fantasy" to "fantasy", "Full Color" to "full-color", "Gender bender" to "gender-bender",
+            "Harem" to "harem", "Heartwarming" to "heartwarming", "hentai" to "hentai",
+            "Historical" to "historical", "Isekai" to "isekai", "Josei" to "josei",
+            "Long Strip" to "long-strip", "Magic" to "magic", "Manga" to "manga",
+            "Manhua" to "manhua", "Manhwa" to "manhwa", "Martial arts" to "martial-arts",
+            "Mature" to "mature", "Mecha" to "mecha", "Monsters" to "monsters",
+            "Mystery" to "mystery", "netorare" to "netorare", "Office Workers" to "office-workers",
+            "One shot" to "one-shot", "Pornographic" to "pornographic", "Psychological" to "psychological",
+            "Reincarnation" to "reincarnation", "Revenge" to "revenge", "Romance" to "romance",
+            "School life" to "school-life", "Shoujo" to "shoujo", "Shounen" to "shounen",
+            "Slice of life" to "slice-of-life", "sm_bdsm" to "sm-bdsm", "Smut" to "smut",
+            "Super Power" to "super-power", "Supernatural" to "supernatural", "Survival" to "survival",
+            "Time Travel" to "time-travel", "Tragedy" to "tragedy", "Transmigration" to "transmigration",
+            "Vampires" to "vampires", "Villainess" to "villainess", "Webtoons" to "webtoons",
+            "Yaoi" to "yaoi", "Yuri" to "yuri",
+        ),
+    )
     private class SortFilter : SelectFilter("Sort", SORTS)
     private class StatusFilter : SelectFilter("Status", STATUSES)
     private class TypeFilter : SelectFilter("Type", TYPES)
@@ -77,10 +119,12 @@ abstract class ComicAsuraSource : HttpSource() {
     // the result set.
     override fun getFilterList(): FilterList = FilterList(
         Filter.Header(
-            "Filters ignored if using text search; " +
-                "Sort/Status/Type ignored when a genre is selected",
+            "Genre tercentang digabung (OR); form situs " +
+                "genres[] error 500, jadi Sort/Status/Type " +
+                "hanya tanpa genre. Kosongkan pencarian " +
+                "untuk memakai filter",
         ),
-        GenreFilter(),
+        GenreGroup(),
         SortFilter(),
         StatusFilter(),
         TypeFilter(),
@@ -97,18 +141,47 @@ abstract class ComicAsuraSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
+        // Checklist 31 Dec 2026: /advanced-search genres[]
+        // tetap HTTP 500 (1 dan 2 genre), arsip
+        // /manga-list/<slug> hidup, jadi multi = gabungan/OR
+        // arsip tiap genre (maks 12), label jujur.
+        val genres = filters.filterIsInstance<GenreGroup>()
+            .firstOrNull()?.values.orEmpty()
         val trimmed = query.trim()
         if (trimmed.isNotBlank()) {
+            if (genres.isNotEmpty()) {
+                throw IOException(
+                    "Kosongkan pencarian untuk memakai filter genre",
+                )
+            }
             val q = URLEncoder.encode(trimmed, "UTF-8")
             return listing(
                 "$baseUrl/advanced-search?name=$q&page=$page",
                 page,
             )
         }
-        val genre = filters.filterIsInstance<GenreFilter>()
-            .firstOrNull()?.value?.takeIf { it.isNotBlank() }
-        if (genre != null) {
-            return listing("$baseUrl/manga-list/$genre?page=$page", page)
+        if (genres.isNotEmpty()) {
+            if (genres.size > 12) {
+                throw IOException(
+                    "Maksimal 12 genre sekaligus / max 12 genres",
+                )
+            }
+            val mangas = mutableListOf<SManga>()
+            var hasNext = false
+            for (genre in genres) {
+                val result = listing(
+                    "$baseUrl/manga-list/$genre?page=$page",
+                    page,
+                    emptyIsError = false,
+                )
+                mangas += result.mangas
+                if (result.hasNextPage) hasNext = true
+            }
+            val deduped = mangas.distinctBy { it.url }
+            if (deduped.isEmpty() && page == 1) {
+                throw IOException("Tidak ada hasil / no results — $name")
+            }
+            return MangasPage(deduped, deduped.isNotEmpty() && hasNext)
         }
         val sort = filters.filterIsInstance<SortFilter>()
             .firstOrNull()?.value ?: "latest"
@@ -123,7 +196,11 @@ abstract class ComicAsuraSource : HttpSource() {
         )
     }
 
-    private suspend fun listing(url: String, page: Int): MangasPage {
+    private suspend fun listing(
+        url: String,
+        page: Int,
+        emptyIsError: Boolean = true,
+    ): MangasPage {
         val doc = fetchDocument(url)
         val mangas = doc.select("div.grid > a[href*=/manga/]")
             .mapNotNull { link ->
@@ -142,7 +219,7 @@ abstract class ComicAsuraSource : HttpSource() {
                         .takeIf { it.startsWith("http") }
                 }
             }.distinctBy { it.url }
-        if (mangas.isEmpty() && page == 1) {
+        if (mangas.isEmpty() && page == 1 && emptyIsError) {
             throw IOException("Tidak ada hasil / no results — $name")
         }
         val hasNext = doc.html().contains("page=${page + 1}")
@@ -265,65 +342,6 @@ abstract class ComicAsuraSource : HttpSource() {
     }
 
     companion object {
-        private val GENRES = listOf(
-            "All genres" to "",
-            "Action" to "action",
-            "Adaptation" to "adaptation",
-            "Adult" to "adult",
-            "Adventure" to "adventure",
-            "Boys Love" to "boys-love",
-            "childhood_friends" to "childhood-friends",
-            "Comedy" to "comedy",
-            "Demons" to "demons",
-            "Doujinshi" to "doujinshi",
-            "Drama" to "drama",
-            "Ecchi" to "ecchi",
-            "Erotica" to "erotica",
-            "Fantasy" to "fantasy",
-            "Full Color" to "full-color",
-            "Gender bender" to "gender-bender",
-            "Harem" to "harem",
-            "Heartwarming" to "heartwarming",
-            "hentai" to "hentai",
-            "Historical" to "historical",
-            "Isekai" to "isekai",
-            "Josei" to "josei",
-            "Long Strip" to "long-strip",
-            "Magic" to "magic",
-            "Manga" to "manga",
-            "Manhua" to "manhua",
-            "Manhwa" to "manhwa",
-            "Martial arts" to "martial-arts",
-            "Mature" to "mature",
-            "Mecha" to "mecha",
-            "Monsters" to "monsters",
-            "Mystery" to "mystery",
-            "netorare" to "netorare",
-            "Office Workers" to "office-workers",
-            "One shot" to "one-shot",
-            "Pornographic" to "pornographic",
-            "Psychological" to "psychological",
-            "Reincarnation" to "reincarnation",
-            "Revenge" to "revenge",
-            "Romance" to "romance",
-            "School life" to "school-life",
-            "Shoujo" to "shoujo",
-            "Shounen" to "shounen",
-            "Slice of life" to "slice-of-life",
-            "sm_bdsm" to "sm-bdsm",
-            "Smut" to "smut",
-            "Super Power" to "super-power",
-            "Supernatural" to "supernatural",
-            "Survival" to "survival",
-            "Time Travel" to "time-travel",
-            "Tragedy" to "tragedy",
-            "Transmigration" to "transmigration",
-            "Vampires" to "vampires",
-            "Villainess" to "villainess",
-            "Webtoons" to "webtoons",
-            "Yaoi" to "yaoi",
-            "Yuri" to "yuri",
-        )
         private val SORTS = listOf(
             "Latest" to "latest",
             "Rating" to "rating",

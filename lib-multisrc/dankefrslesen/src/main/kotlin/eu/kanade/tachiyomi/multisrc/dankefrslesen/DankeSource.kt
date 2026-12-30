@@ -51,6 +51,30 @@ open class DankeSource : HttpSource() {
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Referer", "$baseUrl/")
 
+
+    private class SortFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+            "Sort",
+            arrayOf("Latest update", "Title A-Z"),
+        ) {
+        val value: String get() = arrayOf("latest", "title")[state]
+    }
+
+    private class AuthorFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Text("Author")
+
+    private class ArtistFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Text("Artist")
+
+    override fun getFilterList(): FilterList = FilterList(
+        eu.kanade.tachiyomi.source.model.Filter.Header(
+            "Situs/API tidak punya data genre, status, " +
+                "atau type (656 seri dicek 31 Dec 2026); " +
+                "filter dari field API yang ada",
+        ),
+        SortFilter(), AuthorFilter(), ArtistFilter(),
+    )
+
     override suspend fun getPopularManga(page: Int): MangasPage =
         listing(page) { series ->
             series.sortedBy { sortKey(it.title) }
@@ -65,11 +89,33 @@ open class DankeSource : HttpSource() {
         page: Int,
         query: String,
         filters: FilterList,
-    ): MangasPage = listing(page) { series ->
-        val needle = query.trim().lowercase()
-        series.filter {
-            needle.isEmpty() || it.title.lowercase().contains(needle)
-        }.sortedBy { sortKey(it.title) }
+    ): MangasPage {
+        val sort = filters.filterIsInstance<SortFilter>()
+            .firstOrNull()?.value ?: "latest"
+        val author = filters.filterIsInstance<AuthorFilter>()
+            .firstOrNull()?.state?.trim()?.lowercase()
+            .orEmpty()
+        val artist = filters.filterIsInstance<ArtistFilter>()
+            .firstOrNull()?.state?.trim()?.lowercase()
+            .orEmpty()
+        return listing(page) { series ->
+            val needle = query.trim().lowercase()
+            val filtered = series.filter {
+                (needle.isEmpty() ||
+                    it.title.lowercase().contains(needle)) &&
+                    (author.isEmpty() ||
+                        it.author?.lowercase()
+                            ?.contains(author) == true) &&
+                    (artist.isEmpty() ||
+                        it.artist?.lowercase()
+                            ?.contains(artist) == true)
+            }
+            if (sort == "title") {
+                filtered.sortedBy { sortKey(it.title) }
+            } else {
+                filtered.sortedByDescending { it.lastUpdated }
+            }
+        }
     }
 
     private fun sortKey(title: String): String =
@@ -80,6 +126,8 @@ open class DankeSource : HttpSource() {
         val slug: String,
         val cover: String?,
         val lastUpdated: Long,
+        val author: String?,
+        val artist: String?,
     )
 
     private suspend fun listing(
@@ -98,6 +146,8 @@ open class DankeSource : HttpSource() {
                 slug = slug,
                 cover = entry.optText("cover")?.let { absolute(it) },
                 lastUpdated = entry.optLong("last_updated", 0L),
+                author = entry.optText("author"),
+                artist = entry.optText("artist"),
             )
         }
         val sorted = sort(entries)

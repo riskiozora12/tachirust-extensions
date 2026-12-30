@@ -63,17 +63,46 @@ abstract class HentaiRunSource(
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Referer", "$baseUrl/")
 
-    // Gelombang 3 genre/kategori asli situs (riset3).
-    private class CategoryFilter :
-        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
-            "Tag",
-            arrayOf("All", "big-breasts", "sole-female", "sole-male", "nakadashi", "anal", "blowjob", "group", "stockings", "mosaic-censorship", "full-color", "schoolgirl-uniform", "bondage", "dark-skin", "glasses", "ahegao", "yaoi", "variant-set", "big-penis", "paizuri", "furry"),
-        ) {
-        val value: String?
-            get() = values.getOrNull(state)?.takeIf { it != "All" }
+private class Check(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Group<Check>(
+        label,
+        options.map { Check(it.first) },
+    ) {
+        private val pairs = options
+        val values: List<String>
+            get() = state.mapIndexedNotNull { index, check ->
+                if (check.state) pairs[index].second else null
+            }
     }
 
-    override fun getFilterList(): FilterList = FilterList(CategoryFilter())
+
+    private class TagGroup : CheckGroup(
+        "Tag",
+        listOf(
+            "big-breasts" to "big-breasts", "sole-female" to "sole-female", "sole-male" to "sole-male",
+            "nakadashi" to "nakadashi", "anal" to "anal", "blowjob" to "blowjob",
+            "group" to "group", "stockings" to "stockings", "mosaic-censorship" to "mosaic-censorship",
+            "full-color" to "full-color", "schoolgirl-uniform" to "schoolgirl-uniform", "bondage" to "bondage",
+            "dark-skin" to "dark-skin", "glasses" to "glasses", "ahegao" to "ahegao",
+            "yaoi" to "yaoi", "variant-set" to "variant-set", "big-penis" to "big-penis",
+            "paizuri" to "paizuri", "furry" to "furry",
+        ),
+    )
+
+    override fun getFilterList(): FilterList = FilterList(
+        eu.kanade.tachiyomi.source.model.Filter.Header(
+            "Tag tercentang dicari sebagai term AND " +
+                "(big breasts vs +sole female: 28 kartu, " +
+                "overlap 17, urutan berubah, 31 Dec 2026); " +
+                "satu tag tanpa pencarian memakai /tag/ persis",
+        ),
+        TagGroup(),
+    )
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         listPage(if (page <= 1) "/" else "/page/$page/", page)
@@ -90,34 +119,33 @@ abstract class HentaiRunSource(
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val category = filters.filterIsInstance<CategoryFilter>()
-            .firstOrNull()?.value
-        if (category != null) {
-            if (query.isNotBlank()) {
-                throw IOException(
-                    "Kosongkan pencarian untuk memakai filter " +
-                        "kategori / clear search to use category filter",
-                )
-            }
-            return listPage("/tag/$category/" + if (page > 1) "?page=$page" else "", page)
+        val tags = filters.filterIsInstance<TagGroup>()
+            .firstOrNull()?.values.orEmpty()
+        if (tags.size == 1 && query.isBlank()) {
+            return listPage(
+                "/tag/${tags[0]}/" +
+                    if (page > 1) "?page=$page" else "",
+                page,
+            )
         }
-        val trimmed = query.trim()
-        if (trimmed.isBlank()) return getLatestUpdates(page)
+        val terms = listOfNotNull(
+            query.trim().takeIf { it.isNotBlank() },
+        ) + tags.map { it.replace("-", " ") }
+        if (terms.isEmpty()) return getLatestUpdates(page)
+        val joined = terms.joinToString(" ")
         val url = "$baseUrl/search/?q=" +
-            URLEncoder.encode(trimmed, "UTF-8") +
+            URLEncoder.encode(joined, "UTF-8") +
             if (page > 1) "&page=$page" else ""
         val doc = fetchDocument(url)
         val mangas = parseList(doc)
         if (mangas.isEmpty()) {
             if (page == 1) {
                 throw IOException(
-                    "Tidak ada hasil / no results — $name: $trimmed",
+                    "Tidak ada hasil / no results — $name: $joined",
                 )
             }
             return MangasPage(emptyList(), false)
         }
-        // Search pagination is JS buttons; the largest numeric
-        // button is the last page.
         val lastPage = doc.select("button")
             .mapNotNull { it.text().trim().toIntOrNull() }
             .maxOrNull() ?: page

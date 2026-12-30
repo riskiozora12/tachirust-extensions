@@ -67,8 +67,13 @@ abstract class WebcomicsSource(
         .set("Accept-Language", "$lang,en;q=0.8")
 
     override fun getFilterList(): FilterList = FilterList(
+        eu.kanade.tachiyomi.source.model.Filter.Header(
+            "Genre tercentang digabung (OR); situs hanya " +
+                "satu genre per halaman. Kosongkan " +
+                "pencarian untuk memakai filter genre",
+        ),
         SortFilter(),
-        GenreFilter(),
+        GenreGroup(),
     )
 
     private class SortFilter : Filter.Select<String>(
@@ -79,13 +84,34 @@ abstract class WebcomicsSource(
         val value: String get() = arrayOf("hottest", "newest")[state]
     }
 
-    private class GenreFilter : Filter.Select<String>(
-        "Genre",
-        GENRES.map { it.first }.toTypedArray(),
-        0,
+private class Check(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Group<Check>(
+        label,
+        options.map { Check(it.first) },
     ) {
-        val value: String get() = GENRES[state].second
+        private val pairs = options
+        val values: List<String>
+            get() = state.mapIndexedNotNull { index, check ->
+                if (check.state) pairs[index].second else null
+            }
     }
+
+
+    private class GenreGroup : CheckGroup(
+        "Genre (gabungan)",
+        listOf(
+            "Romance" to "romance", "Action" to "action", "Fantasy" to "fantasy",
+            "BL" to "bl", "Eastern Fantasy" to "eastern-fantasy", "Eastern Romance" to "eastern-romance",
+            "Drama" to "drama", "GL" to "gl", "LGBTQ+" to "lgbtq+",
+            "Slice of Life" to "slice-of-life", "Comedy" to "comedy", "Horror" to "horror",
+            "Mystery" to "mystery", "Sci-Fi" to "sci-fi",
+        ),
+    )
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         genrePage("all", "hottest", page)
@@ -98,30 +124,59 @@ abstract class WebcomicsSource(
         query: String,
         filters: FilterList,
     ): MangasPage {
-        if (query.isBlank()) {
-            val sort = filters.filterIsInstance<SortFilter>()
-                .firstOrNull()?.value ?: "hottest"
-            val genre = filters.filterIsInstance<GenreFilter>()
-                .firstOrNull()?.value ?: "all"
-            return genrePage(genre, sort, page)
+        // Checklist 31 Dec 2026: arsip genre satu saja
+        // (plus/koma fallback all), jadi multi = gabungan/OR
+        // arsip tiap genre (maks 12), label jujur.
+        val genres = filters.filterIsInstance<GenreGroup>()
+            .firstOrNull()?.values.orEmpty()
+        if (query.isNotBlank()) {
+            if (genres.isNotEmpty()) {
+                throw IOException(
+                    "Kosongkan pencarian untuk memakai filter genre",
+                )
+            }
+            val url = "$baseUrl/$lang/search?q=" +
+                URLEncoder.encode(query.trim(), "UTF-8") +
+                "&page=$page"
+            val mangas = parseCards(fetchBody(url))
+            if (mangas.isEmpty() && page == 1) {
+                throw IOException(
+                    "Tidak ada hasil / no results — $name: $query",
+                )
+            }
+            return MangasPage(mangas, mangas.size >= PAGE_SIZE)
         }
-        val url = "$baseUrl/$lang/search?q=" +
-            URLEncoder.encode(query.trim(), "UTF-8") + "&page=$page"
-        val mangas = parseCards(fetchBody(url))
-        if (mangas.isEmpty() && page == 1) {
-            throw IOException("Tidak ada hasil / no results — $name: $query")
+        val sort = filters.filterIsInstance<SortFilter>()
+            .firstOrNull()?.value ?: "hottest"
+        if (genres.isEmpty()) return genrePage("all", sort, page)
+        if (genres.size > 12) {
+            throw IOException(
+                "Maksimal 12 genre sekaligus / max 12 genres",
+            )
         }
-        return MangasPage(mangas, mangas.size >= PAGE_SIZE)
+        val mangas = mutableListOf<SManga>()
+        var hasNext = false
+        for (genre in genres) {
+            val result = genrePage(genre, sort, page, false)
+            mangas += result.mangas
+            if (result.hasNextPage) hasNext = true
+        }
+        val deduped = mangas.distinctBy { it.url }
+        if (deduped.isEmpty() && page == 1) {
+            throw IOException("Daftar kosong / empty list — $name")
+        }
+        return MangasPage(deduped, deduped.isNotEmpty() && hasNext)
     }
 
     private suspend fun genrePage(
         genre: String,
         sort: String,
         page: Int,
+        emptyIsError: Boolean = true,
     ): MangasPage {
         val url = "$baseUrl/$lang/genres/$genre/all/$sort/$page"
         val mangas = parseCards(fetchBody(url))
-        if (mangas.isEmpty() && page == 1) {
+        if (mangas.isEmpty() && page == 1 && emptyIsError) {
             throw IOException("Daftar kosong / empty list — $name: $url")
         }
         return MangasPage(mangas, mangas.size >= PAGE_SIZE)
@@ -318,23 +373,6 @@ abstract class WebcomicsSource(
             "girls love" to "GL", "girls-love" to "GL",
             "horor" to "Horror", "misteri" to "Mystery",
             "penggalan kehidupan" to "Slice of Life",
-        )
-        private val GENRES = listOf(
-            "All" to "all",
-            "Romance" to "romance",
-            "Action" to "action",
-            "Fantasy" to "fantasy",
-            "BL" to "bl",
-            "Eastern Fantasy" to "eastern-fantasy",
-            "Eastern Romance" to "eastern-romance",
-            "Drama" to "drama",
-            "GL" to "gl",
-            "LGBTQ+" to "lgbtq+",
-            "Slice of Life" to "slice-of-life",
-            "Comedy" to "comedy",
-            "Horror" to "horror",
-            "Mystery" to "mystery",
-            "Sci-Fi" to "sci-fi",
         )
     }
 }

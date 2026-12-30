@@ -68,7 +68,11 @@ open class ArtLapsaSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val genre = selectedGenre(filters)
+        // Checklist 31 Dec 2026: server genre satu saja,
+        // jadi multi = gabungan/OR fetch /search per genre
+        // (maks 12), filter lain ikut tiap fetch.
+        val genres = filters.filterIsInstance<GenreGroup>()
+            .firstOrNull()?.values.orEmpty()
         val status = filters.filterIsInstance<StatusFilter>()
             .firstOrNull()?.value
         val sort = filters.filterIsInstance<SortFilter>()
@@ -77,39 +81,268 @@ open class ArtLapsaSource : HttpSource() {
             .firstOrNull()?.value
         val mainGenre = filters.filterIsInstance<MainGenreFilter>()
             .firstOrNull()?.value
-        if (query.isBlank() && genre == null && status == null &&
-            sort == null && type == null && mainGenre == null
+        if (query.isBlank() && genres.isEmpty() &&
+            status == null && sort == null && type == null &&
+            mainGenre == null
         ) {
             return getPopularManga(page)
         }
-        val params = mutableListOf<Pair<String, String>>()
-        if (query.isNotBlank()) {
-            params += "title" to query.trim().take(100)
+        if (genres.size > 12) {
+            throw IOException(
+                "Maksimal 12 genre sekaligus / max 12 genres",
+            )
         }
-        genre?.let { params += "genre" to it }
-        status?.let { params += "status" to it }
-        sort?.let { params += "sort" to it }
-        type?.let { params += "type" to it }
-        mainGenre?.let { params += "main_genres" to it }
-        params += "page" to page.toString()
-        val qs = params.joinToString("&") {
-            it.first + "=" + URLEncoder.encode(it.second, "UTF-8")
+        val targets: List<String?> =
+            if (genres.isEmpty()) listOf(null) else genres
+        val mangas = mutableListOf<SManga>()
+        var hasNext = false
+        for (genre in targets) {
+            val params = mutableListOf<Pair<String, String>>()
+            if (query.isNotBlank()) {
+                params += "title" to query.trim().take(100)
+            }
+            genre?.let { params += "genre" to it }
+            status?.let { params += "status" to it }
+            sort?.let { params += "sort" to it }
+            type?.let { params += "type" to it }
+            mainGenre?.let { params += "main_genres" to it }
+            params += "page" to page.toString()
+            val qs = params.joinToString("&") {
+                it.first + "=" +
+                    URLEncoder.encode(it.second, "UTF-8")
+            }
+            val result = parseListing(
+                "$baseUrl/search?$qs",
+                page,
+                emptyIsError = false,
+            )
+            mangas += result.mangas
+            if (result.hasNextPage) hasNext = true
         }
-        return parseListing(
-            "$baseUrl/search?$qs",
-            page,
-            emptyIsError = false,
-        )
+        val deduped = mangas.distinctBy { it.url }
+        return MangasPage(deduped, deduped.isNotEmpty() && hasNext)
     }
 
-    // Gelombang 3: genre numerik asli form /search (583 option).
-    private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
-        "Genre",
-        arrayOf("All", "(Dynamics - Dom/Sub", "4-Koma", "Abuse", "Abused", "Academy", "Action", "Action Adventure", "Adaptation", "Adoption", "Adoptive Father", "Adult", "Adult Fantasy Romance", "Adult Life", "Adult Romance", "Adventure", "Adventure Fantasy", "Age Gap", "Aging", "Agriculture", "Alchemy", "Amnesia", "Animal Characteristics", "Animal Companion", "Animal Costume", "Animal Fantasy", "Animal Transformation (Cat)", "Anthology", "Anthology-Style Drama", "Antiheroine", "Apothecary", "Aristocracy", "Aristocratic Setting", "Arranged Marriage", "Artist", "Art School", "Assassin", "Ayakashi", "Baby", "Banished Heroine", "Banishment Fantasy", "Battle", "BDSM", "Beastfolk", "Beastman", "Beastman Romance", "Beastmen", "Beast Taming", "Betrayal", "BL (Boys&#039; Love)", "Body Double", "Boss/Secretary", "Broken Engagement", "Buddy", "Bullying", "Business", "Café / Restaurant Setting", "Camping", "Captivity", "Career Development", "Cat Boy", "Cats", "Celebrity", "Celebrity Romance", "CEO", "Character Growth", "Cheat", "Cheat Skills", "Cheerleading", "Chess", "Child Abuse", "Childcare", "Childhood", "Childhood Friends", "Childhood Friends Romance", "Childhood Promise", "Child Protagonist", "Chinese-Style", "Chinese Fantasy", "Cinderella-Style Fantasy", "Cinderella-style Romance", "Cinderella Fantasy", "Cinderella Story", "Clairvoyance", "Class Difference", "Classic Fantasy", "Co-habitation", "Cohabitation", "Cohabitation Romance", "Colleagues", "College Life", "Comedic", "Comedy", "Comeuppance", "Comeuppance Elements", "Coming-of-Age", "Commander", "Commerce", "Complete", "Confident Heroine", "Contemporary", "Contemporary Romance", "Contract marriage", "Contract Relationship", "Cooking", "Court Drama", "Court Intrigue", "Court Politics", "Coworkers", "Cozy Fantasy", "Crafting", "Craftsmanship", "Crime", "Cross-dressing", "Cross-Dressing Heroine", "Cross-Species Marriage", "Crossdressing", "Curse", "Cursed", "Cursed Knights", "Cursed Male Lead", "Cursed Nobleman", "Dark Fantasy", "Dark romance", "Dating Sim", "Death and Rebirth", "Debt", "Demons", "Detective", "Devoted love", "Devoted MLs", "Disguise", "Divorce", "Doting", "Doting Husband Romance", "Doting Love", "Dragon", "Dragons", "Drama", "Dressmaker", "Duke", "Dungeon", "Ecchi", "Economics", "Educational", "Elderly Protagonist", "Elf", "Elves", "Emotional", "Emotional Abuse", "Emotional Conflict", "Emotional Drama", "Emotional Fantasy Romance", "Emotional Healing", "Emotional Manipulation", "Emotional Revenge", "Emotional Trauma", "Emperor", "End-of-Life Care", "Engagement-Breakup Story", "Engagement Annulment", "Engagement Breakup", "Engagement Cancellation", "Eroge", "Erotica", "Erotic Fantasy", "Escape", "Escape and Adventure", "Essay", "Exile", "Exorcism", "Explicit", "Explicit Content", "Fairies", "Fairy Magic", "Fake Bride", "Fake Engagement", "Fake Identity", "Fake Marriage", "Fake Relationship", "Fallen Nobility", "False Accusation", "False Saint", "Family", "Family Conflict", "Family Drama", "Family Politics", "Fantasy", "Fantasy Romance", "Farming, Food", "Fated Mates", "Female-oriented", "Female-oriented fantasy", "Female Empowerment", "Female Lead Fantasy", "Female Protagonist", "First Love", "Fluff", "Fluffy", "Food/Cooking", "Forbidden Love", "Forced Engagement", "Forced Proximity", "Forced Servitude", "Former Villain", "Found Family", "Friends-to-Lovers", "Friendship", "Frontier Development", "Frontier Life", "Full-Color", "Gag Humor", "Game", "Game Adaptation", "Game World", "Gaming", "Gaslighting", "Gender Bender", "Ghosts", "Gods", "Good-natured Protagonist", "Gothic Fantasy", "Gothic Feel", "Gothic Shoujo", "Gourmet", "Growth Fantasy", "Guild", "Guild Building", "Handsome Guy", "Handsome Men", "Happy Endings", "Happy Feelings", "Harem", "Harem Elements", "Healing", "Healing Fantasy", "Healing Romance", "Healing Story", "Heartbreak", "Heartwarming", "Heir Romance", "Hentai", "Hero", "Hero&#039;s Downfall", "Hidden Power", "High School", "Historical", "Historical Fantasy", "Holy Woman", "Horror", "Host Club Romance", "Hotel Setting", "Human Drama", "Identity Theft", "Illness", "Indie-style romance", "Infidelity", "Inner Palace", "Insensitive/Anhedonia", "Intrigue", "Isekai", "Isekai (Summoning)", "Isekai-style fantasy", "Isekai Fantasy", "istreatment", "Japanese-style fantasy", "Japanese-style Romance Fantasy", "Japanese Fantasy", "Japanese Folklore", "Japanese Setting", "Japanese Style", "Jealousy", "Jewelry", "Josei", "Josei Fantasy", "Josei Romance", "Kingdom Building", "Knight", "Knights", "Kunoichi / Female Ninja", "Kyoto", "Lab Life", "Light Novel", "Light Romance", "Love Comedy", "Love Triangle", "Magi", "Magic", "Magic Academy", "Magic Fantasy", "Magician", "Maid", "Making Friends", "Manga Adaptation", "Manipulation", "Marital Conflict", "Marriage", "Marriage Hunting", "Marriage Life", "Marriage of Convenience", "Married Couple", "Married Life Drama", "Married Life Romance", "Martial Arts", "Master-Servant", "Mature", "Mature (18+)", "Medical", "Medicine Seller", "Melodrama", "Memory Loss", "Mentor", "Military", "Military Fantasy", "Mind Reading", "Mistreatment", "Misunderstanding Comedy", "Misunderstanding Romance", "Misunderstandings", "Misunderstood Heroine", "Modern", "Modern Drama", "Modern Dungeon", "Modern Knowledge", "Modern Setting", "Monster Girl", "Monster Hunting", "Monster Taming", "Museums", "Music", "Mutual Crush", "Mutual Love", "Mutual Pining", "Mystery", "Neglect", "Neglected Protagonist", "Neglected Wife", "Newlywed", "Newlywed Romance", "Night-time", "Nobility", "Noble / Royal Drama", "Noble Drama", "Noble family", "Noble Lady", "Noble Lady Fantasy", "Noble Lady Romance", "Noble Romance", "Noble Society", "Noble society drama", "Noble Society Fantasy", "Noble society romance", "Noblewoman", "Non-Human", "Non-Human Races", "Nostalgia", "Obsession", "Obsessive Love", "Office", "Office Lady", "Office Love Story", "Office Romance", "Office Workers", "Office Workplace", "Omegaverse", "One-Shot", "Onmyouji", "Opposites Attract", "Organized Crime", "Otaku Culture", "Otaku Marriage", "Otherworld Fantasy", "Otome Game", "Otome Game Isekai", "Overlooked Protagonist", "Overpowered", "Overpowered Protagonist", "Overprotective Brother", "Overprotective Parent", "Parallel World", "Parenting", "Parody", "Pharmacist", "Pharmacology", "Political Drama", "Political Fantasy", "Political Intrigue", "Political Marriage", "Politics", "Positivity", "Possessive", "Possessive Love", "Poverty", "Power Awakening", "Powerful Protagonist", "Pregnancy", "Prince", "Promise", "Protagonists", "Psychic Powers", "Psychological", "Psychological Drama", "Psychological Romance", "Psychological Thriller", "Queer Character", "Real-Life", "Rebellion", "Redemption", "Redemption &amp; Comebacks", "Redemption Story", "Redemption Themes", "Regression", "Regret Romance", "Regret Story", "Reijou", "Reincarnated Protagonist", "Reincarnation", "Reincarnation elements", "Remarriage", "Rescue", "Rescue Romance", "Reunion", "Revenge", "Revenge and Comeuppance", "Revenge Drama", "Revenge Romance", "Revenge Thriller", "Reversal Love Comedy", "Rivals Romance", "Rivals to Lovers", "Rivals‑To‑Lovers", "Role Reversal", "Rom-Com", "Romance", "Romance Comedy", "Romantic Comedy", "Romantic Drama", "Romantic Fantasy", "Romcom", "Royal Court", "Royal Court Romance", "Royal Decree", "Royal Romance", "Royalty", "Sadistic", "Saint", "Saintess", "School", "School Fantasy", "School Life", "School Romance", "Sci-fi", "Science Fiction", "Second-Life", "Second Chance", "Second Chances", "Secret Identity", "Secret Power", "Secret Relationship", "Seinen", "Seinen action", "Seinen Manga", "Self-Discovery", "Self-Growth", "Self-Respect", "Serious", "Servant Life", "Sexless marriage", "Sexual Training", "Sheltered Heroine", "Shinobumaru", "Shojo", "Shonen", "Short Story", "Shota", "Shoujo", "Shoujo/Josei", "Shoujo Fantasy", "Shoujo Romance", "Shounen", "Sibling Bond", "Sibling Bonding", "Sibling Rivalry", "Single Life", "Sisters", "Slapstick", "Slavery", "Slice of Life", "Slice of Life Romance", "Slow-Burn", "Slow-Burn Love", "Slow Burn Romance", "Slow Life", "Smut", "Smut Anthology", "Social Class Difference", "Social Climbing", "Spicy", "Spin-off", "Spinoff", "Sports", "Spy", "Spy Romance", "Strategy", "Streaming", "Strong Female Lead", "Student-Teacher Dynamic", "Substitute", "Substitute Bride", "Summoning", "Supernatural", "Supernatural Drama", "Supernatural Fantasy", "Supernatural romance", "Super Strength", "Survival", "Suspense", "Sword &amp; Magic", "Taisho Era", "Taming", "Teacher-Student Dynamic", "Teen’s Love", "Territory Development", "Time Leap", "Time Loop", "Time Regression", "Time Reversal Drama", "Time Travel", "Time Travel (Death Regression)", "TL", "TL (Teens’ Love)", "TL Manga", "Tragedy", "Tragic Heroine", "Training/Practice", "Transformation Story", "Transported to Another World", "Trauma", "Tsuchi no Eichi", "Tsundere", "Tsundere Heroine", "Tsundere Male Lead", "Twins", "Tycoon", "Underdog", "Underdog Story", "Underdog to Overpowered", "Understated Protagonist", "Underworld", "Unique Skill Fantasy", "Unrequited Love", "Village Life", "Villainess", "Villainess-adjacent Fantasy", "Villainess-Style Romance", "Villainess Attempt", "Villainess Fantasy", "Villainess Reincarnation", "Villainess Romance", "Villainess Sister", "Violence", "Virgin Heroine", "Virgin Male Lead", "Wholesome", "Women&#039;s Manga", "Working Adults Romance", "Working Life", "Workplace", "Workplace Drama", "Workplace Fantasy", "Workplace Romance", "Yandere", "Yandere Love", "Yandere Romance", "Yokai", "Younger Lover", "Younger Male Lead", "Younger Top", "Young Lady", "Youth", "Youth Drama", "Youth Romance", "Yugyōji Tama", "Yuri"),
+    // Genre numerik asli form /search (583 option).
+
+    private class Check(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Group<Check>(
+        label,
+        options.map { Check(it.first) },
     ) {
-        val value: String?
-            get() = listOf<String?>(null, "98", "584", "146", "167", "401", "28", "335", "164", "517", "533", "16", "293", "68", "93", "18", "370", "109", "440", "427", "463", "88", "216", "535", "425", "502", "424", "30", "342", "530", "344", "119", "457", "60", "474", "99", "459", "526", "532", "391", "318", "478", "97", "501", "203", "272", "494", "524", "105", "490", "153", "491", "374", "562", "265", "409", "267", "470", "154", "347", "210", "211", "241", "392", "303", "466", "548", "413", "513", "469", "437", "247", "248", "50", "269", "276", "534", "544", "550", "310", "289", "460", "377", "225", "422", "434", "224", "282", "313", "393", "102", "364", "13", "343", "378", "435", "462", "473", "204", "327", "124", "320", "37", "183", "77", "404", "106", "372", "202", "468", "178", "221", "453", "362", "296", "174", "567", "168", "396", "143", "226", "219", "576", "152", "91", "103", "125", "496", "423", "117", "262", "181", "128", "542", "358", "61", "115", "326", "15", "421", "206", "110", "25", "410", "394", "454", "57", "537", "89", "481", "51", "40", "255", "149", "259", "278", "408", "159", "441", "349", "568", "497", "308", "196", "65", "271", "508", "547", "588", "127", "436", "257", "131", "180", "447", "565", "163", "70", "73", "217", "45", "451", "516", "54", "86", "161", "213", "6", "240", "418", "165", "475", "234", "341", "311", "411", "200", "438", "552", "428", "492", "500", "298", "509", "529", "220", "121", "104", "134", "464", "72", "514", "574", "585", "92", "184", "480", "26", "275", "581", "577", "390", "46", "253", "157", "337", "569", "485", "563", "551", "120", "42", "21", "306", "169", "246", "356", "274", "75", "141", "304", "268", "515", "369", "166", "426", "7", "252", "575", "78", "295", "258", "79", "467", "80", "223", "243", "549", "242", "543", "58", "386", "231", "305", "519", "244", "564", "338", "528", "541", "557", "52", "399", "8", "279", "266", "137", "570", "324", "48", "558", "71", "587", "489", "34", "49", "20", "31", "321", "339", "227", "55", "185", "554", "360", "129", "139", "172", "76", "170", "579", "251", "273", "483", "561", "9", "96", "495", "59", "205", "173", "486", "156", "301", "407", "520", "351", "333", "84", "389", "555", "297", "476", "499", "456", "299", "546", "503", "446", "100", "350", "199", "85", "24", "175", "189", "449", "482", "292", "448", "498", "309", "277", "116", "171", "317", "332", "346", "35", "222", "354", "229", "66", "560", "136", "566", "81", "140", "126", "212", "493", "82", "95", "405", "113", "138", "559", "101", "432", "416", "44", "477", "64", "352", "419", "573", "133", "415", "479", "506", "400", "444", "345", "523", "365", "357", "107", "56", "330", "192", "510", "145", "218", "359", "397", "214", "122", "249", "177", "232", "130", "237", "319", "381", "445", "47", "522", "193", "36", "288", "281", "238", "290", "384", "582", "363", "38", "239", "536", "148", "433", "87", "33", "511", "236", "302", "455", "194", "201", "230", "235", "284", "328", "10", "62", "195", "487", "264", "580", "114", "316", "521", "270", "63", "197", "228", "69", "484", "323", "29", "375", "14", "368", "280", "176", "43", "74", "325", "260", "27", "123", "488", "387", "383", "525", "545", "450", "132", "198", "430", "395", "429", "112", "182", "361", "11", "505", "287", "315", "22", "186", "414", "147", "442", "571", "155", "162", "19", "312", "118", "398", "108", "135", "17", "263", "388", "412", "402", "452", "215", "512", "531", "348", "431", "504", "90", "329", "578", "188", "385", "23", "254", "380", "245", "538", "111", "150", "336", "208", "586", "439", "144", "465", "507", "367", "233", "286", "158", "539", "589", "261", "540", "331", "191", "53", "340", "572", "458", "518", "420", "443", "283", "142", "461", "471", "322", "187", "472", "209", "355", "67", "417", "39", "256", "307", "41", "379", "285", "371", "190", "382", "366", "160", "179", "294", "314", "406", "83", "291", "334", "94", "151", "300", "353", "527", "373", "403", "207", "553", "556", "250", "376", "32", "583").getOrNull(state)
+        private val pairs = options
+        val values: List<String>
+            get() = state.mapIndexedNotNull { index, check ->
+                if (check.state) pairs[index].second else null
+            }
     }
+
+
+    private class GenreGroup : CheckGroup(
+        "Genre (gabungan)",
+        listOf(
+            "(Dynamics - Dom/Sub" to "98", "4-Koma" to "584", "Abuse" to "146",
+            "Abused" to "167", "Academy" to "401", "Action" to "28",
+            "Action Adventure" to "335", "Adaptation" to "164", "Adoption" to "517",
+            "Adoptive Father" to "533", "Adult" to "16", "Adult Fantasy Romance" to "293",
+            "Adult Life" to "68", "Adult Romance" to "93", "Adventure" to "18",
+            "Adventure Fantasy" to "370", "Age Gap" to "109", "Aging" to "440",
+            "Agriculture" to "427", "Alchemy" to "463", "Amnesia" to "88",
+            "Animal Characteristics" to "216", "Animal Companion" to "535", "Animal Costume" to "425",
+            "Animal Fantasy" to "502", "Animal Transformation (Cat)" to "424", "Anthology" to "30",
+            "Anthology-Style Drama" to "342", "Antiheroine" to "530", "Apothecary" to "344",
+            "Aristocracy" to "119", "Aristocratic Setting" to "457", "Arranged Marriage" to "60",
+            "Artist" to "474", "Art School" to "99", "Assassin" to "459",
+            "Ayakashi" to "526", "Baby" to "532", "Banished Heroine" to "391",
+            "Banishment Fantasy" to "318", "Battle" to "478", "BDSM" to "97",
+            "Beastfolk" to "501", "Beastman" to "203", "Beastman Romance" to "272",
+            "Beastmen" to "494", "Beast Taming" to "524", "Betrayal" to "105",
+            "BL (Boys&#039; Love)" to "490", "Body Double" to "153", "Boss/Secretary" to "491",
+            "Broken Engagement" to "374", "Buddy" to "562", "Bullying" to "265",
+            "Business" to "409", "Café / Restaurant Setting" to "267", "Camping" to "470",
+            "Captivity" to "154", "Career Development" to "347", "Cat Boy" to "210",
+            "Cats" to "211", "Celebrity" to "241", "Celebrity Romance" to "392",
+            "CEO" to "303", "Character Growth" to "466", "Cheat" to "548",
+            "Cheat Skills" to "413", "Cheerleading" to "513", "Chess" to "469",
+            "Child Abuse" to "437", "Childcare" to "247", "Childhood" to "248",
+            "Childhood Friends" to "50", "Childhood Friends Romance" to "269", "Childhood Promise" to "276",
+            "Child Protagonist" to "534", "Chinese-Style" to "544", "Chinese Fantasy" to "550",
+            "Cinderella-Style Fantasy" to "310", "Cinderella-style Romance" to "289", "Cinderella Fantasy" to "460",
+            "Cinderella Story" to "377", "Clairvoyance" to "225", "Class Difference" to "422",
+            "Classic Fantasy" to "434", "Co-habitation" to "224", "Cohabitation" to "282",
+            "Cohabitation Romance" to "313", "Colleagues" to "393", "College Life" to "102",
+            "Comedic" to "364", "Comedy" to "13", "Comeuppance" to "343",
+            "Comeuppance Elements" to "378", "Coming-of-Age" to "435", "Commander" to "462",
+            "Commerce" to "473", "Complete" to "204", "Confident Heroine" to "327",
+            "Contemporary" to "124", "Contemporary Romance" to "320", "Contract marriage" to "37",
+            "Contract Relationship" to "183", "Cooking" to "77", "Court Drama" to "404",
+            "Court Intrigue" to "106", "Court Politics" to "372", "Coworkers" to "202",
+            "Cozy Fantasy" to "468", "Crafting" to "178", "Craftsmanship" to "221",
+            "Crime" to "453", "Cross-dressing" to "362", "Cross-Dressing Heroine" to "296",
+            "Cross-Species Marriage" to "174", "Crossdressing" to "567", "Curse" to "168",
+            "Cursed" to "396", "Cursed Knights" to "143", "Cursed Male Lead" to "226",
+            "Cursed Nobleman" to "219", "Dark Fantasy" to "576", "Dark romance" to "152",
+            "Dating Sim" to "91", "Death and Rebirth" to "103", "Debt" to "125",
+            "Demons" to "496", "Detective" to "423", "Devoted love" to "117",
+            "Devoted MLs" to "262", "Disguise" to "181", "Divorce" to "128",
+            "Doting" to "542", "Doting Husband Romance" to "358", "Doting Love" to "61",
+            "Dragon" to "115", "Dragons" to "326", "Drama" to "15",
+            "Dressmaker" to "421", "Duke" to "206", "Dungeon" to "110",
+            "Ecchi" to "25", "Economics" to "410", "Educational" to "394",
+            "Elderly Protagonist" to "454", "Elf" to "57", "Elves" to "537",
+            "Emotional" to "89", "Emotional Abuse" to "481", "Emotional Conflict" to "51",
+            "Emotional Drama" to "40", "Emotional Fantasy Romance" to "255", "Emotional Healing" to "149",
+            "Emotional Manipulation" to "259", "Emotional Revenge" to "278", "Emotional Trauma" to "408",
+            "Emperor" to "159", "End-of-Life Care" to "441", "Engagement-Breakup Story" to "349",
+            "Engagement Annulment" to "568", "Engagement Breakup" to "497", "Engagement Cancellation" to "308",
+            "Eroge" to "196", "Erotica" to "65", "Erotic Fantasy" to "271",
+            "Escape" to "508", "Escape and Adventure" to "547", "Essay" to "588",
+            "Exile" to "127", "Exorcism" to "436", "Explicit" to "257",
+            "Explicit Content" to "131", "Fairies" to "180", "Fairy Magic" to "447",
+            "Fake Bride" to "565", "Fake Engagement" to "163", "Fake Identity" to "70",
+            "Fake Marriage" to "73", "Fake Relationship" to "217", "Fallen Nobility" to "45",
+            "False Accusation" to "451", "False Saint" to "516", "Family" to "54",
+            "Family Conflict" to "86", "Family Drama" to "161", "Family Politics" to "213",
+            "Fantasy" to "6", "Fantasy Romance" to "240", "Farming, Food" to "418",
+            "Fated Mates" to "165", "Female-oriented" to "475", "Female-oriented fantasy" to "234",
+            "Female Empowerment" to "341", "Female Lead Fantasy" to "311", "Female Protagonist" to "411",
+            "First Love" to "200", "Fluff" to "438", "Fluffy" to "552",
+            "Food/Cooking" to "428", "Forbidden Love" to "492", "Forced Engagement" to "500",
+            "Forced Proximity" to "298", "Forced Servitude" to "509", "Former Villain" to "529",
+            "Found Family" to "220", "Friends-to-Lovers" to "121", "Friendship" to "104",
+            "Frontier Development" to "134", "Frontier Life" to "464", "Full-Color" to "72",
+            "Gag Humor" to "514", "Game" to "574", "Game Adaptation" to "585",
+            "Game World" to "92", "Gaming" to "184", "Gaslighting" to "480",
+            "Gender Bender" to "26", "Ghosts" to "275", "Gods" to "581",
+            "Good-natured Protagonist" to "577", "Gothic Fantasy" to "390", "Gothic Feel" to "46",
+            "Gothic Shoujo" to "253", "Gourmet" to "157", "Growth Fantasy" to "337",
+            "Guild" to "569", "Guild Building" to "485", "Handsome Guy" to "563",
+            "Handsome Men" to "551", "Happy Endings" to "120", "Happy Feelings" to "42",
+            "Harem" to "21", "Harem Elements" to "306", "Healing" to "169",
+            "Healing Fantasy" to "246", "Healing Romance" to "356", "Healing Story" to "274",
+            "Heartbreak" to "75", "Heartwarming" to "141", "Heir Romance" to "304",
+            "Hentai" to "268", "Hero" to "515", "Hero&#039;s Downfall" to "369",
+            "Hidden Power" to "166", "High School" to "426", "Historical" to "7",
+            "Historical Fantasy" to "252", "Holy Woman" to "575", "Horror" to "78",
+            "Host Club Romance" to "295", "Hotel Setting" to "258", "Human Drama" to "79",
+            "Identity Theft" to "467", "Illness" to "80", "Indie-style romance" to "223",
+            "Infidelity" to "243", "Inner Palace" to "549", "Insensitive/Anhedonia" to "242",
+            "Intrigue" to "543", "Isekai" to "58", "Isekai (Summoning)" to "386",
+            "Isekai-style fantasy" to "231", "Isekai Fantasy" to "305", "istreatment" to "519",
+            "Japanese-style fantasy" to "244", "Japanese-style Romance Fantasy" to "564", "Japanese Fantasy" to "338",
+            "Japanese Folklore" to "528", "Japanese Setting" to "541", "Japanese Style" to "557",
+            "Jealousy" to "52", "Jewelry" to "399", "Josei" to "8",
+            "Josei Fantasy" to "279", "Josei Romance" to "266", "Kingdom Building" to "137",
+            "Knight" to "570", "Knights" to "324", "Kunoichi / Female Ninja" to "48",
+            "Kyoto" to "558", "Lab Life" to "71", "Light Novel" to "587",
+            "Light Romance" to "489", "Love Comedy" to "34", "Love Triangle" to "49",
+            "Magi" to "20", "Magic" to "31", "Magic Academy" to "321",
+            "Magic Fantasy" to "339", "Magician" to "227", "Maid" to "55",
+            "Making Friends" to "185", "Manga Adaptation" to "554", "Manipulation" to "360",
+            "Marital Conflict" to "129", "Marriage" to "139", "Marriage Hunting" to "172",
+            "Marriage Life" to "76", "Marriage of Convenience" to "170", "Married Couple" to "579",
+            "Married Life Drama" to "251", "Married Life Romance" to "273", "Martial Arts" to "483",
+            "Master-Servant" to "561", "Mature" to "9", "Mature (18+)" to "96",
+            "Medical" to "495", "Medicine Seller" to "59", "Melodrama" to "205",
+            "Memory Loss" to "173", "Mentor" to "486", "Military" to "156",
+            "Military Fantasy" to "301", "Mind Reading" to "407", "Mistreatment" to "520",
+            "Misunderstanding Comedy" to "351", "Misunderstanding Romance" to "333", "Misunderstandings" to "84",
+            "Misunderstood Heroine" to "389", "Modern" to "555", "Modern Drama" to "297",
+            "Modern Dungeon" to "476", "Modern Knowledge" to "499", "Modern Setting" to "456",
+            "Monster Girl" to "299", "Monster Hunting" to "546", "Monster Taming" to "503",
+            "Museums" to "446", "Music" to "100", "Mutual Crush" to "350",
+            "Mutual Love" to "199", "Mutual Pining" to "85", "Mystery" to "24",
+            "Neglect" to "175", "Neglected Protagonist" to "189", "Neglected Wife" to "449",
+            "Newlywed" to "482", "Newlywed Romance" to "292", "Night-time" to "448",
+            "Nobility" to "498", "Noble / Royal Drama" to "309", "Noble Drama" to "277",
+            "Noble family" to "116", "Noble Lady" to "171", "Noble Lady Fantasy" to "317",
+            "Noble Lady Romance" to "332", "Noble Romance" to "346", "Noble Society" to "35",
+            "Noble society drama" to "222", "Noble Society Fantasy" to "354", "Noble society romance" to "229",
+            "Noblewoman" to "66", "Non-Human" to "560", "Non-Human Races" to "136",
+            "Nostalgia" to "566", "Obsession" to "81", "Obsessive Love" to "140",
+            "Office" to "126", "Office Lady" to "212", "Office Love Story" to "493",
+            "Office Romance" to "82", "Office Workers" to "95", "Office Workplace" to "405",
+            "Omegaverse" to "113", "One-Shot" to "138", "Onmyouji" to "559",
+            "Opposites Attract" to "101", "Organized Crime" to "432", "Otaku Culture" to "416",
+            "Otaku Marriage" to "44", "Otherworld Fantasy" to "477", "Otome Game" to "64",
+            "Otome Game Isekai" to "352", "Overlooked Protagonist" to "419", "Overpowered" to "573",
+            "Overpowered Protagonist" to "133", "Overprotective Brother" to "415", "Overprotective Parent" to "479",
+            "Parallel World" to "506", "Parenting" to "400", "Parody" to "444",
+            "Pharmacist" to "345", "Pharmacology" to "523", "Political Drama" to "365",
+            "Political Fantasy" to "357", "Political Intrigue" to "107", "Political Marriage" to "56",
+            "Politics" to "330", "Positivity" to "192", "Possessive" to "510",
+            "Possessive Love" to "145", "Poverty" to "218", "Power Awakening" to "359",
+            "Powerful Protagonist" to "397", "Pregnancy" to "214", "Prince" to "122",
+            "Promise" to "249", "Protagonists" to "177", "Psychic Powers" to "232",
+            "Psychological" to "130", "Psychological Drama" to "237", "Psychological Romance" to "319",
+            "Psychological Thriller" to "381", "Queer Character" to "445", "Real-Life" to "47",
+            "Rebellion" to "522", "Redemption" to "193", "Redemption &amp; Comebacks" to "36",
+            "Redemption Story" to "288", "Redemption Themes" to "281", "Regression" to "238",
+            "Regret Romance" to "290", "Regret Story" to "384", "Reijou" to "582",
+            "Reincarnated Protagonist" to "363", "Reincarnation" to "38", "Reincarnation elements" to "239",
+            "Remarriage" to "536", "Rescue" to "148", "Rescue Romance" to "433",
+            "Reunion" to "87", "Revenge" to "33", "Revenge and Comeuppance" to "511",
+            "Revenge Drama" to "236", "Revenge Romance" to "302", "Revenge Thriller" to "455",
+            "Reversal Love Comedy" to "194", "Rivals Romance" to "201", "Rivals to Lovers" to "230",
+            "Rivals‑To‑Lovers" to "235", "Role Reversal" to "284", "Rom-Com" to "328",
+            "Romance" to "10", "Romance Comedy" to "62", "Romantic Comedy" to "195",
+            "Romantic Drama" to "487", "Romantic Fantasy" to "264", "Romcom" to "580",
+            "Royal Court" to "114", "Royal Court Romance" to "316", "Royal Decree" to "521",
+            "Royal Romance" to "270", "Royalty" to "63", "Sadistic" to "197",
+            "Saint" to "228", "Saintess" to "69", "School" to "484",
+            "School Fantasy" to "323", "School Life" to "29", "School Romance" to "375",
+            "Sci-fi" to "14", "Science Fiction" to "368", "Second-Life" to "280",
+            "Second Chance" to "176", "Second Chances" to "43", "Secret Identity" to "74",
+            "Secret Power" to "325", "Secret Relationship" to "260", "Seinen" to "27",
+            "Seinen action" to "123", "Seinen Manga" to "488", "Self-Discovery" to "387",
+            "Self-Growth" to "383", "Self-Respect" to "525", "Serious" to "545",
+            "Servant Life" to "450", "Sexless marriage" to "132", "Sexual Training" to "198",
+            "Sheltered Heroine" to "430", "Shinobumaru" to "395", "Shojo" to "429",
+            "Shonen" to "112", "Short Story" to "182", "Shota" to "361",
+            "Shoujo" to "11", "Shoujo/Josei" to "505", "Shoujo Fantasy" to "287",
+            "Shoujo Romance" to "315", "Shounen" to "22", "Sibling Bond" to "186",
+            "Sibling Bonding" to "414", "Sibling Rivalry" to "147", "Single Life" to "442",
+            "Sisters" to "571", "Slapstick" to "155", "Slavery" to "162",
+            "Slice of Life" to "19", "Slice of Life Romance" to "312", "Slow-Burn" to "118",
+            "Slow-Burn Love" to "398", "Slow Burn Romance" to "108", "Slow Life" to "135",
+            "Smut" to "17", "Smut Anthology" to "263", "Social Class Difference" to "388",
+            "Social Climbing" to "412", "Spicy" to "402", "Spin-off" to "452",
+            "Spinoff" to "215", "Sports" to "512", "Spy" to "531",
+            "Spy Romance" to "348", "Strategy" to "431", "Streaming" to "504",
+            "Strong Female Lead" to "90", "Student-Teacher Dynamic" to "329", "Substitute" to "578",
+            "Substitute Bride" to "188", "Summoning" to "385", "Supernatural" to "23",
+            "Supernatural Drama" to "254", "Supernatural Fantasy" to "380", "Supernatural romance" to "245",
+            "Super Strength" to "538", "Survival" to "111", "Suspense" to "150",
+            "Sword &amp; Magic" to "336", "Taisho Era" to "208", "Taming" to "586",
+            "Teacher-Student Dynamic" to "439", "Teen’s Love" to "144", "Territory Development" to "465",
+            "Time Leap" to "507", "Time Loop" to "367", "Time Regression" to "233",
+            "Time Reversal Drama" to "286", "Time Travel" to "158", "Time Travel (Death Regression)" to "539",
+            "TL" to "589", "TL (Teens’ Love)" to "261", "TL Manga" to "540",
+            "Tragedy" to "331", "Tragic Heroine" to "191", "Training/Practice" to "53",
+            "Transformation Story" to "340", "Transported to Another World" to "572", "Trauma" to "458",
+            "Tsuchi no Eichi" to "518", "Tsundere" to "420", "Tsundere Heroine" to "443",
+            "Tsundere Male Lead" to "283", "Twins" to "142", "Tycoon" to "461",
+            "Underdog" to "471", "Underdog Story" to "322", "Underdog to Overpowered" to "187",
+            "Understated Protagonist" to "472", "Underworld" to "209", "Unique Skill Fantasy" to "355",
+            "Unrequited Love" to "67", "Village Life" to "417", "Villainess" to "39",
+            "Villainess-adjacent Fantasy" to "256", "Villainess-Style Romance" to "307", "Villainess Attempt" to "41",
+            "Villainess Fantasy" to "379", "Villainess Reincarnation" to "285", "Villainess Romance" to "371",
+            "Villainess Sister" to "190", "Violence" to "382", "Virgin Heroine" to "366",
+            "Virgin Male Lead" to "160", "Wholesome" to "179", "Women&#039;s Manga" to "294",
+            "Working Adults Romance" to "314", "Working Life" to "406", "Workplace" to "83",
+            "Workplace Drama" to "291", "Workplace Fantasy" to "334", "Workplace Romance" to "94",
+            "Yandere" to "151", "Yandere Love" to "300", "Yandere Romance" to "353",
+            "Yokai" to "527", "Younger Lover" to "373", "Younger Male Lead" to "403",
+            "Younger Top" to "207", "Young Lady" to "553", "Youth" to "556",
+            "Youth Drama" to "250", "Youth Romance" to "376", "Yugyōji Tama" to "32",
+            "Yuri" to "583",
+        ),
+    )
 
     // Web form itself is single-genre (multi proven 404/ignored
     // 31 Dec 2026); complete fields added, genre stays Select
@@ -155,12 +388,15 @@ open class ArtLapsaSource : HttpSource() {
     }
 
     override fun getFilterList(): FilterList = FilterList(
-        GenreFilter(), StatusFilter(), SortFilter(), TypeFilter(),
+        eu.kanade.tachiyomi.source.model.Filter.Header(
+            "Genre tercentang digabung (OR); form situs " +
+                "satu genre saja (multi server 404/diabaikan, " +
+                "terbukti 31 Dec 2026)",
+        ),
+        GenreGroup(), StatusFilter(), SortFilter(), TypeFilter(),
         MainGenreFilter(),
     )
 
-    private fun selectedGenre(filters: FilterList): String? =
-        filters.filterIsInstance<GenreFilter>().firstOrNull()?.value
 
     private suspend fun parseListing(
         url: String,
