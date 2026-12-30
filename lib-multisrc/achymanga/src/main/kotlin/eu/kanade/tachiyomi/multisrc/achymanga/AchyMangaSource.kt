@@ -85,10 +85,68 @@ abstract class AchyMangaSource : HttpSource() {
             get() = if (state == 0) null else options[state - 1].second
     }
 
+
+    private class Check(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Group<Check>(
+        label,
+        options.map { Check(it.first) },
+    ) {
+        private val pairs = options
+        val values: List<String>
+            get() = state.mapIndexedNotNull { index, check ->
+                if (check.state) pairs[index].second else null
+            }
+    }
+
+
+    private class GenreGroup : CheckGroup(
+        "Genre",
+        listOf(
+            "Absurdist Comedy" to "comedia-absurda", "Action" to "accion", "Adulto" to "adulto",
+            "Adventure" to "aventura", "Animals" to "animales", "Armaduras" to "armaduras",
+            "Aventura de fantasía" to "aventura-de-fantasia", "Business" to "negocios", "Chicas monstruo" to "chicas-monstruo",
+            "Comedia de acción absurda" to "comedia-de-accion-absurda", "Comedia negra" to "comedia-negra", "Comedy" to "comedia",
+            "Comedy" to "comedy", "Crimen" to "crimen", "Dark Comedy" to "comedia-oscura",
+            "Dark Fantasy" to "dark-fantasy", "Dark Fantasy" to "fantasia-oscura", "Delincuentes" to "delincuentes",
+            "Dinámicas de gremios" to "dinamicas-de-gremios", "Doujinshi" to "doujinshi", "Drama" to "drama",
+            "Dramatic Fantasy" to "fantasia-dramatica", "Ecchi" to "ecchi", "Espada y brujería" to "espada-y-brujeria",
+            "Espionage" to "espionaje", "Everyday Life" to "vida-cotidiana", "Exorcism" to "exorcismo",
+            "F" to "f", "Fantasy" to "fantasia", "Fantasy" to "fantasy",
+            "Fantasy / Sci-Fi" to "fantasia-ciencia-ficcion", "Femenino" to "femenino", "Gyaru" to "gyaru",
+            "Harem" to "harem", "Harem" to "haren", "Hentai" to "hentai",
+            "Historical Drama" to "drama-historico", "Histórico" to "historico", "Horror" to "horror",
+            "Horror cósmico" to "horror-cosmico", "Horror gótico" to "horror-gotico", "Ice Hockey" to "hockey-sobre-hielo",
+            "Isekai" to "isekai", "Japanese Folklore" to "folklore-japones", "Josei" to "josei",
+            "Linguistics" to "linguistica", "M" to "m", "Magic" to "magia",
+            "Male" to "male", "Martial Arts & Military Tactics" to "artes-marciales-y-tactica-militar", "Masculino" to "masculino",
+            "Monsters" to "monstruos", "Monstruo cambiaformas" to "monstruo-cambiaformas", "Música" to "musica",
+            "Mystery" to "misterio", "Oficinistas" to "oficinistas", "One shot" to "one-shot",
+            "Oscuro" to "oscuro", "Otaku" to "otaku", "Parodia" to "parodia",
+            "Prison Comedy" to "comedia-carcelaria", "Protagonista absurdamente roto y despreocupado" to "protagonista-absurdamente-roto-y-despreocupado", "Psicológico" to "psicologico",
+            "Psychological Drama" to "drama-psicologico", "Psychological Suspense" to "suspenso-psicologico", "Reincarnation" to "reencarnacion",
+            "Revenge" to "venganza", "Romance" to "romance", "Romance disfuncional" to "romance-disfuncional",
+            "Romantic Comedy" to "comedia-romantica", "Royalty" to "realeza", "School" to "school",
+            "School Life" to "escolar", "School Life" to "school-life", "School Life" to "vida-escolar",
+            "Sci-Fi" to "ciencia-ficcion", "Seinen" to "seinen", "Shojo" to "shojo",
+            "Shonen" to "shonen", "Shonen / Seinen" to "shonen-seinen", "Short Story" to "historia-corta",
+            "Showbiz / Entertainment" to "showbiz-entretenimiento", "Slice of Life" to "recuentos-de-la-vida", "Sports" to "deportes",
+            "Sports" to "spokon", "Submarine Horror" to "horror-submarino", "Suggestive" to "sugestivo",
+            "Superhéroes" to "superheroes", "Supernatural" to "sobrenatural", "Survival" to "supervivencia",
+            "Suspense" to "suspenso", "Swords" to "espadas", "Time Loops" to "bucles-temporales",
+            "Tragedia" to "tragedia", "Video Games" to "videojuegos", "Yandere" to "yandere",
+            "Yokai" to "yokai", "Yuri" to "yuri",
+        ),
+    )
+
     // Filter options harvested live 30 Dec 2026 from the
     // /catalogo form (genero/autor/demografia/estado/tipo/orden).
     override fun getFilterList(): FilterList = FilterList(
-        SelectFilter("Genre", GENRES),
+        GenreGroup(),
         SelectFilter("Author", AUTHORS),
         SelectFilter("Demography", DEMOGRAPHIES),
         SelectFilter("Status", STATUSES),
@@ -142,31 +200,64 @@ abstract class AchyMangaSource : HttpSource() {
         filters: FilterList,
     ): MangasPage {
         if (page > 1) return MangasPage(emptyList(), false)
-        val params = StringBuilder(catalogueUrl())
-        if (query.isNotBlank()) {
-            params.append("&q=")
-                .append(
-                    URLEncoder.encode(query.trim(), "UTF-8")
-                        .replace("+", "%20"),
-                )
-        }
+        // Checklist AND 31 Dec 2026: genero server satu saja
+        // (repeat=pertama, koma 0), katalog satu halaman
+        // penuh, jadi iris hasil fetch tiap genre client-side.
+        // Filter lain (autor/demografia/estado/tipo/orden)
+        // + q diterapkan di fetch genre pertama.
+        val genres = filters.filterIsInstance<GenreGroup>()
+            .firstOrNull()?.values.orEmpty()
         val names = listOf(
-            "genero", "autor", "demografia",
-            "estado", "tipo", "orden",
+            "autor", "demografia", "estado", "tipo", "orden",
         )
+        val otherParams = StringBuilder()
         filters.filterIsInstance<SelectFilter>()
             .forEachIndexed { index, filter ->
                 val value = filter.value ?: return@forEachIndexed
-                params.append("&").append(names[index]).append("=")
-                    .append(
+                otherParams.append("&").append(names[index])
+                    .append("=").append(
                         URLEncoder.encode(value, "UTF-8")
                             .replace("+", "%20"),
                     )
             }
-        return parseSeriesList(
-            fetchDocument(params.toString()),
-            emptyIsError = false,
-        )
+        val qParam = if (query.isNotBlank()) {
+            "&q=" + URLEncoder.encode(query.trim(), "UTF-8")
+                .replace("+", "%20")
+        } else {
+            ""
+        }
+        if (genres.size <= 1) {
+            val params = StringBuilder(catalogueUrl())
+            params.append(qParam)
+            genres.firstOrNull()?.let {
+                params.append("&genero=").append(
+                    URLEncoder.encode(it, "UTF-8").replace("+", "%20"),
+                )
+            }
+            params.append(otherParams)
+            return parseSeriesList(
+                fetchDocument(params.toString()),
+                emptyIsError = false,
+            )
+        }
+        var result: List<SManga>? = null
+        for ((index, genre) in genres.withIndex()) {
+            val url = catalogueUrl() + "&genero=" +
+                URLEncoder.encode(genre, "UTF-8").replace("+", "%20") +
+                if (index == 0) qParam + otherParams.toString() else ""
+            val items = parseSeriesList(
+                fetchDocument(url),
+                emptyIsError = false,
+            ).mangas
+            result = if (result == null) {
+                items
+            } else {
+                val urls = items.map { it.url }.toSet()
+                result.filter { it.url in urls }
+            }
+            if (result.isEmpty()) break
+        }
+        return MangasPage(result.orEmpty(), false)
     }
 
     private fun catalogueUrl() =

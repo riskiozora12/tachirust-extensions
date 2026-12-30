@@ -92,16 +92,65 @@ abstract class ToonLookSource(
         super.client.newBuilder().addInterceptor(::imageInterceptor).build()
     }
 
-    // Gelombang 3 genre/kategori asli situs (riset3).
-    private class CategoryFilter :
-        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
-            "Genre",
-            arrayOf("All", "action", "adult", "adventure", "bdsm", "borderline-h", "comedy", "coworkers", "crime", "delinquents", "drama", "ecchi", "explicit-sex", "fantasy", "fetish", "full-color", "gender-bender", "harem", "hentai", "historical", "horror", "josei", "mahou-shoujo", "manhwa", "martial-arts", "mature", "mystery", "ntr", "nudity", "psychological", "romance", "salaryman", "school-life", "sci-fi", "seinen", "sexual-abuse", "sexual-content", "shounen", "slice-of-life", "smut", "sports", "supernatural", "thriller", "tragedy", "webtoons", "work-life", "yaoi", "yuri"),
-        ) {
-        val value: String?
-            get() = values.getOrNull(state)?.takeIf { it != "All" }
+
+    private class Check(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Group<Check>(
+        label,
+        options.map { Check(it.first) },
+    ) {
+        private val pairs = options
+        val values: List<String>
+            get() = state.mapIndexedNotNull { index, check ->
+                if (check.state) pairs[index].second else null
+            }
     }
-    override fun getFilterList(): FilterList = FilterList(CategoryFilter())
+
+    private class SelectFilter(
+        name: String,
+        private val options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        name,
+        options.map { it.first }.toTypedArray(),
+    ) {
+        val value: String get() = options[state].second
+    }
+
+
+    private class GenreGroup : CheckGroup(
+        "Genre",
+        listOf(
+            "Action" to "action", "Adult" to "adult", "Adventure" to "adventure",
+            "Bdsm" to "bdsm", "Borderline H" to "borderline-h", "Comedy" to "comedy",
+            "Coworkers" to "coworkers", "Crime" to "crime", "Delinquents" to "delinquents",
+            "Drama" to "drama", "Ecchi" to "ecchi", "Explicit Sex" to "explicit-sex",
+            "Fantasy" to "fantasy", "Fetish" to "fetish", "Full Color" to "full-color",
+            "Gender Bender" to "gender-bender", "Harem" to "harem", "Hentai" to "hentai",
+            "Historical" to "historical", "Horror" to "horror", "Josei" to "josei",
+            "Mahou Shoujo" to "mahou-shoujo", "Manhwa" to "manhwa", "Martial Arts" to "martial-arts",
+            "Mature" to "mature", "Mystery" to "mystery", "Ntr" to "ntr",
+            "Nudity" to "nudity", "Psychological" to "psychological", "Romance" to "romance",
+            "Salaryman" to "salaryman", "School Life" to "school-life", "Sci Fi" to "sci-fi",
+            "Seinen" to "seinen", "Sexual Abuse" to "sexual-abuse", "Sexual Content" to "sexual-content",
+            "Shounen" to "shounen", "Slice Of Life" to "slice-of-life", "Smut" to "smut",
+            "Sports" to "sports", "Supernatural" to "supernatural", "Thriller" to "thriller",
+            "Tragedy" to "tragedy", "Webtoons" to "webtoons", "Work Life" to "work-life",
+            "Yaoi" to "yaoi", "Yuri" to "yuri",
+        ),
+    )
+
+    override fun getFilterList(): FilterList = FilterList(
+        eu.kanade.tachiyomi.source.model.Filter.Header(
+            "Multi genre: pindai maks 12 halaman arsip " +
+                "genre pertama, kartu harus memuat semua genre",
+        ),
+        GenreGroup(),
+    )
+
 
     override suspend fun getPopularManga(page: Int): MangasPage {
         val chapterLang = if (lang == "all") "all" else contentLang
@@ -124,28 +173,77 @@ abstract class ToonLookSource(
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val genre = filters.filterIsInstance<CategoryFilter>()
-            .firstOrNull()?.value
-        if (genre != null) {
-            if (query.isNotBlank()) {
-                throw IOException(
-                    "Kosongkan pencarian untuk memakai filter genre",
-                )
-            }
+        // Checklist AND 31 Dec 2026: arsip /genre/<slug> satu
+        // saja, tapi kartu memuat .manga-item__genres span,
+        // jadi pindai arsip genre pertama (maks 12 halaman,
+        // cache 10 menit) dan saring kartu yang memuat semua
+        // genre tercentang. Query teks + genre error terlihat.
+        val genres = filters.filterIsInstance<GenreGroup>()
+            .firstOrNull()?.values.orEmpty()
+        if (genres.isEmpty()) {
+            if (query.isBlank()) return getLatestUpdates(page)
             val doc = fetchDocument(
-                "$baseUrl/genre/$genre/" +
+                "$baseUrl/?s=" +
+                    URLEncoder.encode(query.trim(), "UTF-8") +
+                    "&paged=$page",
+            )
+            val mangas = parseCards(doc)
+            return MangasPage(mangas, hasNextPage(doc, page))
+        }
+        if (query.isNotBlank()) {
+            throw IOException(
+                "Kosongkan pencarian untuk memakai filter genre",
+            )
+        }
+        if (genres.size == 1) {
+            val doc = fetchDocument(
+                "$baseUrl/genre/${genres[0]}/" +
                     if (page > 1) "page/$page/" else "",
             )
             return listPage(doc, page)
         }
-        if (query.isBlank()) return getLatestUpdates(page)
-        val doc = fetchDocument(
-            "$baseUrl/?s=" + URLEncoder.encode(query.trim(), "UTF-8") +
-                "&paged=$page",
-        )
-        val mangas = parseCards(doc)
-        return MangasPage(mangas, hasNextPage(doc, page))
+        val key = genres.joinToString("|")
+        val now = System.currentTimeMillis()
+        val cached = intersectCache
+        val all = if (cached != null && cached.first == key &&
+            now - cached.third < 600_000L
+        ) {
+            cached.second
+        } else {
+            val wanted = genres.map { slug ->
+                slug.split("-").joinToString(" ") {
+                    it.replaceFirstChar { c -> c.uppercase() }
+                }.lowercase()
+            }.toSet()
+            val collected = mutableListOf<SManga>()
+            var p = 1
+            while (p <= 12) {
+                val doc = fetchDocument(
+                    "$baseUrl/genre/${genres[0]}/" +
+                        if (p > 1) "page/$p/" else "",
+                )
+                val cards = parseCards(doc)
+                if (cards.isEmpty()) break
+                collected += cards.filter { manga ->
+                    val cardGenres = manga.genre.orEmpty()
+                        .split(",").map { it.trim().lowercase() }
+                        .toSet()
+                    wanted.all { it in cardGenres }
+                }
+                if (!hasNextPage(doc, p)) break
+                p++
+            }
+            val deduped = collected.distinctBy { it.url }
+            intersectCache = Triple(key, deduped, now)
+            deduped
+        }
+        val from = (page - 1) * 24
+        if (from >= all.size) return MangasPage(emptyList(), false)
+        val slice = all.subList(from, minOf(from + 24, all.size))
+        return MangasPage(slice, from + 24 < all.size)
     }
+
+    private var intersectCache: Triple<String, List<SManga>, Long>? = null
 
     private fun listPage(doc: Document, page: Int): MangasPage {
         val mangas = parseCards(doc)

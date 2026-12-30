@@ -61,42 +61,78 @@ abstract class EzmangaSource : HttpSource() {
         .set("Referer", "$baseUrl/")
         .set("Accept", "application/json, text/plain, */*")
 
-    override fun getFilterList(): FilterList = FilterList(GenreFilter())
 
-    private class GenreFilter : Filter.Select<String>(
-        "Genre",
-        arrayOf(
-            "All", "Action", "Adventure", "All Ages",
-            "another world", "Comedy", "crossdressing", "dr",
-            "Drama", "elf", "emale cartoon", "Fantasy",
-            "full color", "Game World", "Gender Bender", "GORE",
-            "Historical", "Horror", "Isekai", "Josei",
-            "love affair", "Magic", "manhwa", "Martial Arts",
-            "Modern", "Mystery", "Psychological", "pure",
-            "Regression", "revenge", "Romance", "Royalty",
-            "School Life", "Science Fiction", "shoujo", "Slice of Life",
-            "Sports", "Supernatural", "Thriller", "Webtoon",
-            "white cat",
-        ),
+    private class Check(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Group<Check>(
+        label,
+        options.map { Check(it.first) },
     ) {
-        val value: String? get() = VALUES.getOrNull(state)
-
-        companion object {
-            private val VALUES = listOf<String?>(
-                null, "action", "adventure", "all-ages",
-                "another-world", "comedy", "crossdressing", "dr",
-                "drama", "elf", "emale-cartoon", "fantasy",
-                "full-color", "game-world", "gender-bender", "gore",
-                "historical", "horror", "isekai", "josei",
-                "love-affair", "magic", "manhwa", "martial-arts",
-                "modern", "mystery", "psychological", "pure",
-                "regression", "revenge", "romance", "royalty",
-                "school-life", "science-fiction", "shoujo", "slice-of-life",
-                "sports", "supernatural", "thriller", "webtoon",
-                "white-cat",
-            )
-        }
+        private val pairs = options
+        val values: List<String>
+            get() = state.mapIndexedNotNull { index, check ->
+                if (check.state) pairs[index].second else null
+            }
     }
+
+    private class SelectFilter(
+        name: String,
+        private val options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        name,
+        options.map { it.first }.toTypedArray(),
+    ) {
+        val value: String get() = options[state].second
+    }
+
+
+    private class GenreGroup : CheckGroup(
+        "Genre",
+        listOf(
+            "Action" to "action", "Adventure" to "adventure", "All Ages" to "all-ages",
+            "another world" to "another-world", "Comedy" to "comedy", "crossdressing" to "crossdressing",
+            "dr" to "dr", "Drama" to "drama", "elf" to "elf",
+            "emale cartoon" to "emale-cartoon", "Fantasy" to "fantasy", "full color" to "full-color",
+            "Game World" to "game-world", "Gender Bender" to "gender-bender", "GORE" to "gore",
+            "Historical" to "historical", "Horror" to "horror", "Isekai" to "isekai",
+            "Josei" to "josei", "love affair" to "love-affair", "Magic" to "magic",
+            "manhwa" to "manhwa", "Martial Arts" to "martial-arts", "Modern" to "modern",
+            "Mystery" to "mystery", "Psychological" to "psychological", "pure" to "pure",
+            "Regression" to "regression", "revenge" to "revenge", "Romance" to "romance",
+            "Royalty" to "royalty", "School Life" to "school-life", "Science Fiction" to "science-fiction",
+            "shoujo" to "shoujo", "Slice of Life" to "slice-of-life", "Sports" to "sports",
+            "Supernatural" to "supernatural", "Thriller" to "thriller", "Webtoon" to "webtoon",
+            "white cat" to "white-cat",
+        ),
+    )
+
+    override fun getFilterList(): FilterList = FilterList(
+        GenreGroup(),
+        SelectFilter(
+            "Status",
+            listOf(
+                "All" to "", "Ongoing" to "ONGOING",
+                "Completed" to "COMPLETED",
+            ),
+        ),
+        SelectFilter(
+            "Type",
+            listOf(
+                "All" to "", "Manhwa" to "MANHWA",
+                "Manhua" to "MANHUA",
+            ),
+        ),
+        SelectFilter(
+            "Sort",
+            listOf(
+                "Latest" to "latest", "Popular" to "popular",
+            ),
+        ),
+    )
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         seriesList("$API/series?page=$page&perPage=$PAGE_SIZE&sort=popular", "Populer")
@@ -109,33 +145,105 @@ abstract class EzmangaSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
+        // Checklist AND 31 Dec 2026: server genre= satu saja
+        // (koma 0, repeat 400), jadi iris daftar tiap genre
+        // client-side. perPage=100 terbukti (romance 695 =
+        // 7 halaman); cap 10 halaman/genre, cache 10 menit.
+        // Status/type/sort gabung server terbukti:
+        // romance+ONGOING 695->493, +MANHWA 692, sort popular.
+        // Query teks + genre: endpoint search menolak genre
+        // (400) dan series menolak q, jadi error terlihat
+        // bila keduanya dipakai, tidak dibuang senyap.
+        val genres = filters.filterIsInstance<GenreGroup>()
+            .firstOrNull()?.values.orEmpty()
+        val selects = filters.filterIsInstance<SelectFilter>()
+        val status = selects.getOrNull(0)?.value.orEmpty()
+        val type = selects.getOrNull(1)?.value.orEmpty()
+        val sort = selects.getOrNull(2)?.value
+            ?.takeIf { it.isNotBlank() } ?: "latest"
         val q = query.trim()
-        if (q.isBlank()) {
-            // Genre filter: 40 genres from the site /genres index
-            // (audit 30 Dec 2026, junk slugs kept as-is). The web
-            // /genres/<slug> page is Cloudflare-WAF 403 from VM
-            // egress, but the API the lib already uses accepts
-            // genre=<slug>: verified live 30 Dec 2026 via
-            // impit_tls, genre=action totalItems=6 (matches the
-            // site count), genre=romance totalItems=695, both
-            // disjoint from the unfiltered latest list.
-            val genre = filters.filterIsInstance<GenreFilter>()
-                .firstOrNull()?.value ?: return getLatestUpdates(page)
-            val url = "$API/series".toHttpUrl().newBuilder()
+        if (q.isNotBlank()) {
+            if (genres.isNotEmpty() || status.isNotBlank() ||
+                type.isNotBlank()
+            ) {
+                throw IOException(
+                    "Kosongkan pencarian untuk memakai filter " +
+                        "genre/status/type / clear search to use filters",
+                )
+            }
+            val url = "$API/series/search".toHttpUrl().newBuilder()
                 .addQueryParameter("page", page.toString())
                 .addQueryParameter("perPage", PAGE_SIZE.toString())
-                .addQueryParameter("sort", "latest")
-                .addQueryParameter("genre", genre)
+                .addQueryParameter("q", q)
                 .build().toString()
-            return seriesList(url, "genre: $genre")
+            return seriesList(url, "cari: $q")
         }
-        val url = "$API/series/search".toHttpUrl().newBuilder()
-            .addQueryParameter("page", page.toString())
-            .addQueryParameter("perPage", PAGE_SIZE.toString())
-            .addQueryParameter("q", q)
-            .build().toString()
-        return seriesList(url, "cari: $q")
+        if (genres.size <= 1) {
+            val builder = "$API/series".toHttpUrl().newBuilder()
+                .addQueryParameter("page", page.toString())
+                .addQueryParameter("perPage", PAGE_SIZE.toString())
+                .addQueryParameter("sort", sort)
+            genres.firstOrNull()?.let {
+                builder.addQueryParameter("genre", it)
+            }
+            if (status.isNotBlank()) {
+                builder.addQueryParameter("status", status)
+            }
+            if (type.isNotBlank()) {
+                builder.addQueryParameter("type", type)
+            }
+            return seriesList(builder.build().toString(), "filter")
+        }
+        val key = (genres + status + type + sort).joinToString("|")
+        val now = System.currentTimeMillis()
+        val cached = intersectCache
+        val all = if (cached != null && cached.first == key &&
+            now - cached.third < 600_000L
+        ) {
+            cached.second
+        } else {
+            var result: List<SManga>? = null
+            for (genre in genres) {
+                val items = mutableListOf<SManga>()
+                var p = 1
+                var totalPages = 1
+                while (p <= totalPages && p <= 10) {
+                    val builder = "$API/series".toHttpUrl().newBuilder()
+                        .addQueryParameter("page", p.toString())
+                        .addQueryParameter("perPage", "100")
+                        .addQueryParameter("sort", sort)
+                        .addQueryParameter("genre", genre)
+                    if (status.isNotBlank()) {
+                        builder.addQueryParameter("status", status)
+                    }
+                    if (type.isNotBlank()) {
+                        builder.addQueryParameter("type", type)
+                    }
+                    val json = fetchJson(builder.build().toString())
+                    items += parseSeries(json.optJSONArray("data"))
+                    totalPages = json.optInt("totalPages", p)
+                    p++
+                }
+                val deduped = items.distinctBy { it.url }
+                result = if (result == null) {
+                    deduped
+                } else {
+                    val urls = deduped.map { it.url }.toSet()
+                    result.filter { it.url in urls }
+                }
+                if (result.isEmpty()) break
+            }
+            val final = result.orEmpty()
+            intersectCache = Triple(key, final, now)
+            final
+        }
+        val from = (page - 1) * PAGE_SIZE
+        if (from >= all.size) return MangasPage(emptyList(), false)
+        val slice = all.subList(from, minOf(from + PAGE_SIZE, all.size))
+        return MangasPage(slice, from + PAGE_SIZE < all.size)
     }
+
+    private var intersectCache: Triple<String, List<SManga>, Long>? = null
 
     private suspend fun seriesList(url: String, what: String): MangasPage {
         val json = fetchJson(url)

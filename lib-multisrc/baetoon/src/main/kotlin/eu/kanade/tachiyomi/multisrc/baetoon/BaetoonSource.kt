@@ -56,42 +56,78 @@ open class BaetoonSource : HttpSource() {
         .set("Referer", "$baseUrl/advanced-search")
         .set("Accept", "application/json")
 
-    // Genre asli situs: 85 slug dari /genres (waveH audit 30 Dec 2026,
-    // sebelumnya cuma 14; /genre/4-koma dan /genre/aliens terbukti
-    // mengubah hasil, jaccard tautan 0.029).
-    private class CategoryFilter :
-        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
-            "Genre",
-            arrayOf(
-                "All",
-                "4-koma", "action", "adaptation", "adventure",
-                "aliens", "animals", "anthology", "award-winning",
-                "boys-love", "comedy", "comic", "cooking",
-                "crime", "crossdressing", "delinquents", "demons",
-                "doujinshi", "drama", "ecchi", "fan-colored",
-                "fantasy", "full-color", "genderswap", "ghosts",
-                "girls-love", "gore", "gyaru", "harem",
-                "historical", "horror", "isekai", "josei-w",
-                "loli", "long-strip", "mafia", "magic",
-                "magical-girls", "manga", "manhua", "manhwa",
-                "martial-arts", "mature", "mecha", "medical",
-                "military", "monster-girls", "monsters", "music",
-                "mystery", "ninja", "office-workers", "official-colored",
-                "oneshot", "philosophical", "police", "post-apocalyptic",
-                "psychological", "reincarnation", "reverse-harem", "romance",
-                "samurai", "school-life", "sci-fi", "seinen",
-                "self-published", "sexual-violence", "shoujo-g", "shounen-ai",
-                "slice-of-life", "sports", "superhero", "supernatural",
-                "survival", "thriller", "time-travel", "traditional-games",
-                "tragedy", "vampires", "video-games", "villainess",
-                "virtual-reality", "web-comic", "wuxia", "yaoi",
-                "zombies",
-            ),
-        ) {
-        val value: String?
-            get() = values.getOrNull(state)?.takeIf { it != "All" }
+
+    private class Check(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Group<Check>(
+        label,
+        options.map { Check(it.first) },
+    ) {
+        private val pairs = options
+        val values: List<String>
+            get() = state.mapIndexedNotNull { index, check ->
+                if (check.state) pairs[index].second else null
+            }
     }
-    override fun getFilterList(): FilterList = FilterList(CategoryFilter())
+
+    private class SelectFilter(
+        name: String,
+        private val options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        name,
+        options.map { it.first }.toTypedArray(),
+    ) {
+        val value: String get() = options[state].second
+    }
+
+
+    private class GenreGroup : CheckGroup(
+        "Genre (gabungan)",
+        listOf(
+            "4-koma" to "4-koma", "action" to "action", "adaptation" to "adaptation",
+            "adventure" to "adventure", "aliens" to "aliens", "animals" to "animals",
+            "anthology" to "anthology", "award-winning" to "award-winning", "boys-love" to "boys-love",
+            "comedy" to "comedy", "comic" to "comic", "cooking" to "cooking",
+            "crime" to "crime", "crossdressing" to "crossdressing", "delinquents" to "delinquents",
+            "demons" to "demons", "doujinshi" to "doujinshi", "drama" to "drama",
+            "ecchi" to "ecchi", "fan-colored" to "fan-colored", "fantasy" to "fantasy",
+            "full-color" to "full-color", "genderswap" to "genderswap", "ghosts" to "ghosts",
+            "girls-love" to "girls-love", "gore" to "gore", "gyaru" to "gyaru",
+            "harem" to "harem", "historical" to "historical", "horror" to "horror",
+            "isekai" to "isekai", "josei-w" to "josei-w", "loli" to "loli",
+            "long-strip" to "long-strip", "mafia" to "mafia", "magic" to "magic",
+            "magical-girls" to "magical-girls", "manga" to "manga", "manhua" to "manhua",
+            "manhwa" to "manhwa", "martial-arts" to "martial-arts", "mature" to "mature",
+            "mecha" to "mecha", "medical" to "medical", "military" to "military",
+            "monster-girls" to "monster-girls", "monsters" to "monsters", "music" to "music",
+            "mystery" to "mystery", "ninja" to "ninja", "office-workers" to "office-workers",
+            "official-colored" to "official-colored", "oneshot" to "oneshot", "philosophical" to "philosophical",
+            "police" to "police", "post-apocalyptic" to "post-apocalyptic", "psychological" to "psychological",
+            "reincarnation" to "reincarnation", "reverse-harem" to "reverse-harem", "romance" to "romance",
+            "samurai" to "samurai", "school-life" to "school-life", "sci-fi" to "sci-fi",
+            "seinen" to "seinen", "self-published" to "self-published", "sexual-violence" to "sexual-violence",
+            "shoujo-g" to "shoujo-g", "shounen-ai" to "shounen-ai", "slice-of-life" to "slice-of-life",
+            "sports" to "sports", "superhero" to "superhero", "supernatural" to "supernatural",
+            "survival" to "survival", "thriller" to "thriller", "time-travel" to "time-travel",
+            "traditional-games" to "traditional-games", "tragedy" to "tragedy", "vampires" to "vampires",
+            "video-games" to "video-games", "villainess" to "villainess", "virtual-reality" to "virtual-reality",
+            "web-comic" to "web-comic", "wuxia" to "wuxia", "yaoi" to "yaoi",
+            "zombies" to "zombies",
+        ),
+    )
+
+    override fun getFilterList(): FilterList = FilterList(
+        eu.kanade.tachiyomi.source.model.Filter.Header(
+            "Genre tercentang digabung (OR); API situs " +
+                "mengabaikan filter genre",
+        ),
+        GenreGroup(),
+    )
+
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         searchTitles(page, "most-view", "")
@@ -104,14 +140,29 @@ open class BaetoonSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val genre = filters.filterIsInstance<CategoryFilter>()
-            .firstOrNull()?.value
-        if (genre != null) {
-            if (query.isNotBlank()) {
-                throw IOException(
-                    "Kosongkan pencarian untuk memakai filter genre",
-                )
-            }
+        // Checklist 31 Dec 2026: API titles/search mengabaikan
+        // genre/tags (total tetap), arsip /genre/<slug> satu
+        // genre saja, jadi multi = gabungan/OR arsip tiap
+        // genre, label jujur. Query teks + genre error
+        // terlihat (rute search API tidak memfilter genre).
+        val genres = filters.filterIsInstance<GenreGroup>()
+            .firstOrNull()?.values.orEmpty()
+        if (genres.isEmpty()) {
+            return searchTitles(page, "most-view", query.trim())
+        }
+        if (query.isNotBlank()) {
+            throw IOException(
+                "Kosongkan pencarian untuk memakai filter genre",
+            )
+        }
+        if (genres.size > 12) {
+            throw IOException(
+                "Maksimal 12 genre sekaligus / max 12 genres",
+            )
+        }
+        val mangas = mutableListOf<SManga>()
+        var hasNext = false
+        for (genre in genres) {
             val genreUrl = "$baseUrl/genre/$genre" +
                 if (page > 1) "?page=$page" else ""
             val doc = Jsoup.parse(
@@ -119,7 +170,7 @@ open class BaetoonSource : HttpSource() {
                     .awaitSuccessRetry().use { it.body.string() },
                 genreUrl,
             )
-            val mangas = doc.select("a[href^=/title-detail/]")
+            mangas += doc.select("a[href^=/title-detail/]")
                 .mapNotNull { link ->
                     val img = link.selectFirst("img")
                     val title = img?.attr("alt")?.trim()
@@ -134,16 +185,16 @@ open class BaetoonSource : HttpSource() {
                         manga.thumbnail_url = img?.attr("abs:src")
                             ?.takeIf { it.startsWith("http") }
                     }
-                }.distinctBy { it.url }
-            if (mangas.isEmpty() && page == 1) {
-                throw IOException("Tidak ada judul — genre $genre")
+                }
+            if (doc.select("a[href*=page=${page + 1}]").isNotEmpty()) {
+                hasNext = true
             }
-            val hasNext = doc.select(
-                "a[href*=page=${page + 1}]",
-            ).isNotEmpty()
-            return MangasPage(mangas, hasNext)
         }
-        return searchTitles(page, "most-view", query.trim())
+        val deduped = mangas.distinctBy { it.url }
+        if (deduped.isEmpty() && page == 1) {
+            throw IOException("Tidak ada judul — genre terpilih")
+        }
+        return MangasPage(deduped, deduped.isNotEmpty() && hasNext)
     }
 
     private suspend fun searchTitles(

@@ -3,7 +3,7 @@
   "slug": "ezmanga",
   "pkg": "eu.kanade.tachiyomi.extension.en.ezmangatr",
   "lang": "en",
-  "versionCode": 9,
+  "versionCode": 10,
   "libVersion": "1.6",
   "contentWarning": "SAFE",
   "sources": [
