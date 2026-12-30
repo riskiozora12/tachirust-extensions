@@ -161,8 +161,6 @@ open class GalaxyDegenScansSource : HttpSource() {
         val value: String get() = options[state].second
     }
 
-    private class TextFilter(name: String) :
-        eu.kanade.tachiyomi.source.model.Filter.Text(name)
 
     private class GenreGroup : CheckGroup(
         "Genre",
@@ -199,9 +197,12 @@ open class GalaxyDegenScansSource : HttpSource() {
         ),
     )
 
-    private class AuthorFilter : TextFilter("Author")
-    private class ArtistFilter : TextFilter("Artist")
-    private class ReleaseFilter : TextFilter("Release year")
+    private class AuthorFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Text("Author")
+    private class ArtistFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Text("Artist")
+    private class ReleaseFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Text("Release year")
 
     override fun getFilterList(): FilterList = FilterList(
         GenreGroup(),
