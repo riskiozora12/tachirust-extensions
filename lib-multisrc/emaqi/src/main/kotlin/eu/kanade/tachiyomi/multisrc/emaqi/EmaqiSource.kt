@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.multisrc.emaqi
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
 import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.POST
@@ -148,8 +149,8 @@ abstract class EmaqiSource : HttpSource() {
         val mangas = (0 until comics.length()).mapNotNull { i ->
             val comic = comics.optJSONObject(i)
                 ?: return@mapNotNull null
-            val slug = comic.optString("slug").trim()
-            val title = comic.optString("title").trim()
+            val slug = comic(.optText("slug") ?: "").trim()
+            val title = comic(.optText("title") ?: "").trim()
             if (slug.isBlank() || title.isBlank()) {
                 return@mapNotNull null
             }
@@ -157,7 +158,7 @@ abstract class EmaqiSource : HttpSource() {
                 manga.title = title
                 manga.url = "/manga/$slug"
                 manga.thumbnail_url = comic.optJSONObject("cover")
-                    ?.optString("url")?.takeIf { it.startsWith("http") }
+                    ?.optText("url")?.takeIf { it.startsWith("http") }
             }
         }.distinctBy { it.url }
         // Kosong halaman 1 = hasil nol sah, bukan error.

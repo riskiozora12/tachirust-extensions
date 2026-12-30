@@ -106,7 +106,7 @@ abstract class ManhwahSource : HttpSource() {
                 val id = g.optText("id") ?: "".ifBlank {
                     g.optLong("id").takeIf { it != 0L }?.toString()
                 } ?: return@mapNotNull null
-                val name = g(.optText("name") ?: "").trim()
+                val name = (g.optText("name") ?: "").trim()
                 if (name.isBlank()) null else id to name
             }
         }
@@ -133,8 +133,8 @@ abstract class ManhwahSource : HttpSource() {
         val data = root.optJSONArray("data") ?: JSONArray()
         val mangas = (0 until data.length()).mapNotNull { i ->
             val item = data.optJSONObject(i) ?: return@mapNotNull null
-            val id = item(.optText("id") ?: "").trim()
-            val title = item(.optText("title") ?: "").trim()
+            val id = (item.optText("id") ?: "").trim()
+            val title = (item.optText("title") ?: "").trim()
             if (id.isBlank() || title.isBlank()) {
                 return@mapNotNull null
             }
@@ -185,9 +185,9 @@ abstract class ManhwahSource : HttpSource() {
                 created.artist = data.optText("artist") ?: ""
                     .takeIf { it.isNotBlank() }
                 created.description = buildString {
-                    val synopsis = data(.optText("synopsis") ?: "").trim()
+                    val synopsis = (data.optText("synopsis") ?: "").trim()
                     if (synopsis.isNotBlank()) append(synopsis)
-                    val alt = data(.optText("alternative_titles") ?: "").trim()
+                    val alt = (data.optText("alternative_titles") ?: "").trim()
                     if (alt.isNotBlank()) {
                         if (isNotEmpty()) append("\n\n")
                         append("Alternative: $alt")
@@ -195,7 +195,7 @@ abstract class ManhwahSource : HttpSource() {
                 }.takeIf { it.isNotBlank() }
                 created.genre = namesOf(data.optJSONArray("genres"))
                 created.status = when (
-                    data(.optText("status") ?: "").lowercase()
+                    (data.optText("status") ?: "").lowercase()
                 ) {
                     "ongoing" -> SManga.ONGOING
                     "completed" -> SManga.COMPLETED
@@ -244,7 +244,7 @@ abstract class ManhwahSource : HttpSource() {
         if (array == null) return emptyList()
         return (0 until array.length()).mapNotNull { i ->
             val item = array.optJSONObject(i) ?: return@mapNotNull null
-            val id = item(.optText("id") ?: "").trim()
+            val id = (item.optText("id") ?: "").trim()
             if (id.isBlank()) return@mapNotNull null
             val number = item.optDouble("chapter_number", -1.0)
                 .toFloat()
@@ -282,7 +282,7 @@ abstract class ManhwahSource : HttpSource() {
         val pages = data.optJSONArray("pages") ?: JSONArray()
         val list = (0 until pages.length()).mapNotNull { i ->
             val item = pages.optJSONObject(i) ?: return@mapNotNull null
-            val image = item(.optText("image_url") ?: "").trim()
+            val image = (item.optText("image_url") ?: "").trim()
             if (!image.startsWith("http")) return@mapNotNull null
             val order = item.optInt("page_order", i + 1)
             order to image
