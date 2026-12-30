@@ -4661,7 +4661,7 @@ class MegaUpdate20261228Test(unittest.TestCase):
             "lib-multisrc/erisscans/src/main/kotlin/eu/kanade/"
             "tachiyomi/multisrc/erisscans/ErisScansSource.kt")
         for needle in ("HostLock.verify()", '"Trending"',
-                       '"Latest Updates"', "/library",
+                       '"Latest Updates"', "/series/",
                        "button[id][title]", "background-image",
                        "a[href^=/chapter/][title]",
                        "img.myImage[uid]",
