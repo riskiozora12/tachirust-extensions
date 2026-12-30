@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.multisrc.asurascans
 
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
 import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
+import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.source.model.Filter
@@ -112,28 +113,28 @@ abstract class AsuraScansSource : HttpSource() {
         if (data != null) {
             for (i in 0 until data.length()) {
                 val item = data.optJSONObject(i) ?: continue
-                val title = item.optString("title").trim()
-                val publicUrl = item.optString("public_url").trim()
+                val title = item.optText("title").orEmpty().trim()
+                val publicUrl = item.optText("public_url").orEmpty().trim()
                 if (title.isBlank() || !publicUrl.startsWith("/comics/")) {
                     continue
                 }
                 mangas += SManga.create().also { manga ->
                     manga.title = title
                     manga.url = publicUrl.removeSuffix("/")
-                    manga.thumbnail_url = item.optString("cover")
+                    manga.thumbnail_url = item.optText("cover").orEmpty()
                         .takeIf { it.startsWith("http") }
                     val genres = item.optJSONArray("genres")
                     if (genres != null) {
                         manga.genre = (0 until genres.length())
                             .mapNotNull {
                                 genres.optJSONObject(it)
-                                    ?.optString("name")?.trim()
+                                    ?.optText("name").orEmpty()?.trim()
                             }
                             .filter { it.isNotBlank() }
                             .joinToString()
                             .takeIf { it.isNotBlank() }
                     }
-                    manga.status = when (item.optString("status")) {
+                    manga.status = when (item.optText("status").orEmpty()) {
                         "ongoing" -> SManga.ONGOING
                         "completed" -> SManga.COMPLETED
                         "hiatus" -> SManga.ON_HIATUS
