@@ -53,10 +53,64 @@ abstract class IndokomikSource(
         .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
 
 
-    // P11-213: genre filter via the site's /genre/{slug} archive.
-    private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
-        "Genre",
-        arrayOf("Semua") + GENRE_LIST.map { it.first }.toTypedArray(),
+    // Genre arsip /genre/{slug}; daftar gabungan kode
+    // lama 81 + indeks web 82 = 98 slug (31 Dec 2026).
+
+    private class Check(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Group<Check>(
+        label,
+        options.map { Check(it.first) },
+    ) {
+        private val pairs = options
+        val values: List<String>
+            get() = state.mapIndexedNotNull { index, check ->
+                if (check.state) pairs[index].second else null
+            }
+    }
+
+
+    private class GenreGroup : CheckGroup(
+        "Genre (gabungan)",
+        listOf(
+            "Action" to "action", "Adult" to "adult", "Ahegao" to "ahegao",
+            "Anal" to "anal", "Apron" to "apron", "Bathroom" to "bathroom",
+            "Big" to "big", "Big Aas" to "big-aas", "Big Areolae" to "big-areolae",
+            "Big Ass" to "big-ass", "Big Breast" to "big-breast", "Big Breasts" to "big-breasts",
+            "Big Dick" to "big-dick", "Big Penis" to "big-penis", "Blackmail" to "blackmail",
+            "Blindfold" to "blindfold", "Blow Job" to "blow-job", "Blowjob" to "blowjob",
+            "Booty" to "booty", "Bukkake" to "bukkake", "Busty" to "busty",
+            "Cheating" to "cheating", "Chubby" to "chubby", "Collar" to "collar",
+            "Comedy" to "comedy", "Condom" to "condom", "Creampie" to "creampie",
+            "Cunnilingus" to "cunnilingus", "Dilf" to "dilf", "Double Penetration" to "double-penetration",
+            "Drama" to "drama", "Ecchi" to "ecchi", "Family" to "family",
+            "Femdom" to "femdom", "Fingering" to "fingering", "Full Color" to "full-color",
+            "Full Colour" to "full-colour", "Group" to "group", "Gyaru" to "gyaru",
+            "Hairy" to "hairy", "Hamdjob" to "hamdjob", "Handjob" to "handjob",
+            "Harem" to "harem", "Hentai" to "hentai", "House Wife" to "house-wife",
+            "Housewife" to "housewife", "Huge Boobs" to "huge-boobs", "Huge Breasts" to "huge-breasts",
+            "Impregnation" to "impregnation", "Incest" to "incest", "Inseki" to "inseki",
+            "L Oli" to "l-oli", "Lingerie" to "lingerie", "Loli" to "loli",
+            "Lolicon" to "lolicon", "Madloki" to "madloki", "Manga" to "manga",
+            "Manhwa" to "manhwa", "Mantap" to "mantap", "Manwha" to "manwha",
+            "Mature" to "mature", "Milf" to "milf", "Milftoon" to "milftoon",
+            "Mind Control" to "mind-control", "Mother" to "mother", "Multi Work Series" to "multi-work-series",
+            "Nakadashi" to "nakadashi", "Netorare" to "netorare", "Netori" to "netori",
+            "Paizuri" to "paizuri", "Parody" to "parody", "Pregnan" to "pregnan",
+            "Pregnant" to "pregnant", "Rape" to "rape", "Romance" to "romance",
+            "School Girl" to "school-girl", "School Life" to "school-life", "School Uniform" to "school-uniform",
+            "Seinen" to "seinen", "Shota" to "shota", "Shotacon" to "shotacon",
+            "Sister" to "sister", "Sleeping" to "sleeping", "Small Breasts" to "small-breasts",
+            "Smallbreast" to "smallbreast", "Smut" to "smut", "Sole Female" to "sole-female",
+            "Sole Male" to "sole-male", "Sports" to "sports", "Stocking" to "stocking",
+            "Story Arc" to "story-arc", "Threesome" to "threesome", "Ugly Bastard" to "ugly-bastard",
+            "Uncensored" to "uncensored", "Vanilla" to "vanilla", "Virgin" to "virgin",
+            "Webtoon" to "webtoon", "X Ray" to "x-ray",
+        ),
     )
 
     private class SortFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
@@ -72,12 +126,14 @@ abstract class IndokomikSource(
     ) { val value: String get() = arrayOf("", "comic", "manga", "manhwa", "manhua")[state] }
 
     // Filter lengkap + genre situs asli 29 Dec 2026.
-    override fun getFilterList(): FilterList =
-        FilterList(SortFilter(), StatusFilter(), TypeFilter(), GenreFilter())
+    override fun getFilterList(): FilterList = FilterList(
+        eu.kanade.tachiyomi.source.model.Filter.Header(
+            "Genre tercentang digabung (OR); Sort/Status/" +
+                "Tipe hanya tanpa genre",
+        ),
+        SortFilter(), StatusFilter(), TypeFilter(), GenreGroup(),
+    )
 
-    private fun selectedGenre(filters: FilterList): Pair<String, String>? =
-        filters.filterIsInstance<GenreFilter>().firstOrNull()
-            ?.let { GENRE_LIST.getOrNull(it.state - 1) }
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         // /populer is a single 30-card page; ?page=2 repeats it.
@@ -87,19 +143,32 @@ abstract class IndokomikSource(
         listing(if (page == 1) "$baseUrl/" else "$baseUrl/?page=$page", page = page, latest = true)
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        val genre = selectedGenre(filters)
-        if (genre != null) {
-            val url = if (page == 1) "$baseUrl/genre/${genre.second}"
-            else "$baseUrl/genre/${genre.second}/page/$page"
-            val result = listing(url, page = page, emptyIsError = false)
-            if (query.isBlank()) return result
-            val tokens = query.lowercase(Locale.ROOT).split(Regex("\\s+"))
-            return MangasPage(
-                result.mangas.filter { m ->
+        // Checklist 31 Dec 2026: arsip genre satu saja,
+        // multi = gabungan/OR arsip tiap genre (maks 12).
+        val genres = filters.filterIsInstance<GenreGroup>()
+            .firstOrNull()?.values.orEmpty()
+        if (genres.isNotEmpty()) {
+            if (genres.size > 12) {
+                throw IOException("Maksimal 12 genre sekaligus")
+            }
+            val mangas = mutableListOf<SManga>()
+            var hasNext = false
+            for (genre in genres) {
+                val url = if (page == 1) "$baseUrl/genre/$genre"
+                else "$baseUrl/genre/$genre/page/$page"
+                val result = listing(url, page = page, emptyIsError = false)
+                mangas += result.mangas
+                if (result.hasNextPage) hasNext = true
+            }
+            var deduped = mangas.distinctBy { it.url }
+            if (query.isNotBlank()) {
+                val tokens = query.lowercase(Locale.ROOT)
+                    .split(Regex("\\s+"))
+                deduped = deduped.filter { m ->
                     tokens.all { it in m.title.lowercase(Locale.ROOT) }
-                },
-                result.hasNextPage,
-            )
+                }
+            }
+            return MangasPage(deduped, deduped.isNotEmpty() && hasNext)
         }
         if (query.isBlank()) {
             val status = filters.filterIsInstance<StatusFilter>().firstOrNull()?.value.orEmpty()
@@ -437,12 +506,6 @@ abstract class IndokomikSource(
 
     private companion object {
         const val LATEST_PAGE_SIZE = 12
-        val GENRE_LIST = listOf("Action" to "action", "Adult" to "adult", "Ahegao" to "ahegao", "Anal" to "anal", "Bathroom" to "bathroom", "Big" to "big", "Big Aas" to "big-aas", "Big Areolae" to "big-areolae", "Big Ass" to "big-ass", "Big Breast" to "big-breast", "Big Breasts" to "big-breasts", "Big Dick" to "big-dick", "Big Penis" to "big-penis", "Blackmail" to "blackmail", "Blindfold" to "blindfold", "Blow Job" to "blow-job", "Blowjob" to "blowjob", "Booty" to "booty", "Bukkake" to "bukkake", "Busty" to "busty", "Cheating" to "cheating", "Chubby" to "chubby", "Collar" to "collar", "Comedy" to "comedy", "Condom" to "condom", "Creampie" to "creampie", "Cunnilingus" to "cunnilingus", "Dilf" to "dilf", "Double Penetration" to "double-penetration", "Drama" to "drama", "Ecchi" to "ecchi", "Family" to "family", "Femdom" to "femdom", "Fingering" to "fingering", "Full Color" to "full-color", "Full Colour" to "full-colour", "Group" to "group", "Gyaru" to "gyaru", "Hamdjob" to "hamdjob", "Harem" to "harem", "House Wife" to "house-wife", "Housewife" to "housewife", "Huge Boobs" to "huge-boobs", "Impregnation" to "impregnation", "Incest" to "incest", "Inseki" to "inseki", "Lingerie" to "lingerie", "Loli" to "loli", "Madloki" to "madloki", "Manga" to "manga", "Manhwa" to "manhwa", "Mantap" to "mantap", "Manwha" to "manwha", "Mature" to "mature", "Milf" to "milf", "Milftoon" to "milftoon", "Mother" to "mother", "Multi Work Series" to "multi-work-series", "Nakadashi" to "nakadashi", "Netorare" to "netorare", "Netori" to "netori", "Paizuri" to "paizuri", "Pregnan" to "pregnan", "Pregnant" to "pregnant", "Rape" to "rape", "Romance" to "romance", "School Life" to "school-life", "School Uniform" to "school-uniform", "Seinen" to "seinen", "Shota" to "shota", "Shotacon" to "shotacon", "Smut" to "smut", "Sole Female" to "sole-female", "Sole Male" to "sole-male", "Sports" to "sports", "Stocking" to "stocking", "Uncensored" to "uncensored", "Vanilla" to "vanilla", "Virgin" to "virgin", "Webtoon" to "webtoon", "X Ray" to "x-ray")
-
-        val RESERVED = setOf(
-            "populer", "genre", "type", "status", "author", "search",
-            "terms", "privacy", "dmca", "contact",
-        )
         val DETAIL_REGEX = Regex("""/[a-z0-9][a-z0-9-]{2,}""")
         val NUMBER_REGEX = Regex("""(?:chapter|bab)\s*([\d]+(?:\.[\d]+)?)""", RegexOption.IGNORE_CASE)
         val TOTAL_REGEX = Regex(""""numberOfPages"\s*:\s*"?(\d+)""")

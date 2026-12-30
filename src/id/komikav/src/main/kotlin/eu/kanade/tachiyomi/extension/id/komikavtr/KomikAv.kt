@@ -92,28 +92,41 @@ class KomikAv : HttpSource() {
     override suspend fun getLatestUpdates(page: Int): MangasPage = listing(page, LATEST_URL, "", "")
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        var genre = ""
+        // Checklist 31 Dec 2026: arsip /tax/genre/<slug>
+        // satu saja, multi = gabungan/OR (maks 12).
+        var genres = emptyList<String>()
         var sort = ""
         var type = ""
         filters.forEach { filter ->
             when (filter) {
-                is GenreGroup -> filter.state
-                    .firstOrNull { it.state == Filter.TriState.STATE_INCLUDE }
-                    ?.let { genre = it.slug }
+                is GenreGroup -> genres = filter.values
                 is SortFilter -> sort = filter.value
                 is TypeFilter -> type = filter.value
                 else -> Unit
             }
         }
+        if (genres.isNotEmpty()) {
+            if (genres.size > 12) {
+                throw IOException("Maksimal 12 genre sekaligus")
+            }
+            val mangas = mutableListOf<SManga>()
+            var hasNext = false
+            for (genre in genres) {
+                val result = listing(page, GENRE_URL, query.trim(), genre)
+                mangas += result.mangas
+                if (result.hasNextPage) hasNext = true
+            }
+            val deduped = mangas.distinctBy { it.url }
+            return MangasPage(deduped, deduped.isNotEmpty() && hasNext)
+        }
         val template = when {
-            genre.isNotBlank() && GENRE_URL.isNotBlank() -> GENRE_URL
             query.isNotBlank() -> SEARCH_URL
             type.isNotBlank() -> "$baseUrl/type/$type/?page={page}"
             sort == "latest" -> LATEST_URL
             sort == "az" -> "$baseUrl/comic-list/?page={page}"
             else -> POPULAR_URL
         }
-        return listing(page, template, query.trim(), genre)
+        return listing(page, template, query.trim(), "")
     }
 
     private suspend fun listing(page: Int, template: String, query: String, genre: String): MangasPage {
@@ -131,7 +144,7 @@ class KomikAv : HttpSource() {
         if (query.isNotBlank() && template == GENRE_URL) {
             items = items.filter { it.title.contains(query, ignoreCase = true) }
         }
-        if (items.isEmpty() && page == 1 && query.isBlank()) {
+        if (items.isEmpty() && page == 1 && query.isBlank() && genre.isBlank()) {
             throw IOException("Tidak ada judul ditemukan / no titles parsed — $url")
         }
         // Cumulative SSR: ?page=N contains pages 1..N (18 cards each).
@@ -460,7 +473,13 @@ class KomikAv : HttpSource() {
 
     // ------------------------------------------------------------- filters
 
-    override fun getFilterList(): FilterList = FilterList(SortFilter(), TypeFilter(), GenreGroup(GENRES))
+    override fun getFilterList(): FilterList = FilterList(
+        Filter.Header(
+            "Genre tercentang digabung (OR); arsip situs " +
+                "satu genre saja. Urutan/Tipe hanya tanpa genre",
+        ),
+        SortFilter(), TypeFilter(), GenreGroup(),
+    )
 
 
     private class SortFilter : Filter.Select<String>("Urutan", SORT_NAMES) {
@@ -469,10 +488,35 @@ class KomikAv : HttpSource() {
     private class TypeFilter : Filter.Select<String>("Tipe", TYPE_NAMES) {
         val value: String get() = TYPE_VALUES[state]
     }
-    private class GenreFilter(name: String, val slug: String) : Filter.TriState(name)
+private class Check(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
 
-    private class GenreGroup(genres: List<Pair<String, String>>) :
-        Filter.Group<GenreFilter>("Genre", genres.map { (name, slug) -> GenreFilter(name, slug) })
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Group<Check>(
+        label,
+        options.map { Check(it.first) },
+    ) {
+        private val pairs = options
+        val values: List<String>
+            get() = state.mapIndexedNotNull { index, check ->
+                if (check.state) pairs[index].second else null
+            }
+    }
+
+
+    private class GenreGroup : CheckGroup(
+        "Genre (gabungan)",
+        listOf(
+            "Action" to "action", "Adventure" to "adventure", "Comedy" to "comedy",
+            "Drama" to "drama", "Fantasy" to "fantasy", "Historical" to "historical",
+            "Horror" to "horror", "Isekai" to "isekai", "Martial Arts" to "martial-arts",
+            "Romance" to "romance", "School Life" to "school-life", "Seinen" to "seinen",
+            "Shoujo" to "shoujo", "Shounen" to "shounen", "Slice Of Life" to "slice-of-life",
+            "Supernatural" to "supernatural", "Webtoons" to "webtoons",
+        ),
+    )
 
     private companion object {
         const val DAY_MS = 86_400_000L
@@ -498,24 +542,5 @@ class KomikAv : HttpSource() {
         private val SORT_VALUES = arrayOf("popular", "latest", "az")
         private val TYPE_NAMES = arrayOf("Semua", "Manga", "Manhwa", "Manhua")
         private val TYPE_VALUES = arrayOf("", "manga", "manhwa", "manhua")
-        val GENRES: List<Pair<String, String>> = listOf(
-            "Action" to "action",
-            "Adventure" to "adventure",
-            "Comedy" to "comedy",
-            "Drama" to "drama",
-            "Fantasy" to "fantasy",
-            "Historical" to "historical",
-            "Horror" to "horror",
-            "Isekai" to "isekai",
-            "Martial Arts" to "martial-arts",
-            "Romance" to "romance",
-            "School Life" to "school-life",
-            "Seinen" to "seinen",
-            "Shoujo" to "shoujo",
-            "Shounen" to "shounen",
-            "Slice Of Life" to "slice-of-life",
-            "Supernatural" to "supernatural",
-            "Webtoons" to "webtoons",
-        )
     }
 }

@@ -74,34 +74,88 @@ class Webtoons : HttpSource() {
         fetchCards("$baseUrl/id/originals?sortOrder=UPDATE", page, true)
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        if (query.isNotBlank()) {
-            val url = "$baseUrl/id/search".toHttpUrl().newBuilder()
-                .addQueryParameter("keyword", query.trim()).build().toString()
-            return fetchCards(url, page, false)
-        }
+        // Checklist 31 Dec 2026: genre situs satu per
+        // judul, multi = gabungan/OR daftar tiap genre.
         var type = "original"
-        var genre = ""
+        var genres = emptyList<String>()
         var sort = "MANA"
         filters.forEach { filter ->
             when (filter) {
                 is TypeFilter -> type = filter.value
                 is SortFilter -> sort = filter.value
-                is GenreGroup -> filter.state.forEach {
-                    if (it.state == Filter.TriState.STATE_INCLUDE && genre.isEmpty()) genre = it.slug
-                }
+                is GenreGroup -> genres = filter.values
                 else -> Unit
             }
         }
-        val url = when {
-            type == "canvas" -> "$baseUrl/id/canvas/list".toHttpUrl().newBuilder()
-                .addQueryParameter("genreTab", genre.ifEmpty { "ALL" }.uppercase(Locale.ROOT))
-                .addQueryParameter("sortOrder", sort)
-                .addQueryParameter("page", page.toString())
-                .build().toString()
-            genre.isNotEmpty() -> "$baseUrl/id/genres/$genre?sortOrder=$sort"
-            else -> "$baseUrl/id/originals/complete?sortOrder=$sort"
+        if (query.isNotBlank()) {
+            if (genres.isNotEmpty()) {
+                throw IOException(
+                    "Kosongkan pencarian untuk memakai filter genre",
+                )
+            }
+            val url = "$baseUrl/id/search".toHttpUrl().newBuilder()
+                .addQueryParameter("keyword", query.trim()).build().toString()
+            return fetchCards(url, page, false)
         }
-        return fetchCards(url, page, false, serverPaged = type == "canvas")
+        if (genres.size > 12) {
+            throw IOException("Maksimal 12 genre sekaligus")
+        }
+        if (type == "canvas") {
+            val targets = genres.ifEmpty { listOf("") }
+            val mangas = mutableListOf<SManga>()
+            var hasNext = false
+            for (genre in targets) {
+                val url = "$baseUrl/id/canvas/list".toHttpUrl().newBuilder()
+                    .addQueryParameter(
+                        "genreTab",
+                        genre.ifEmpty { "ALL" }.uppercase(Locale.ROOT),
+                    )
+                    .addQueryParameter("sortOrder", sort)
+                    .addQueryParameter("page", page.toString())
+                    .build().toString()
+                val result = fetchCards(url, page, false, serverPaged = true)
+                mangas += result.mangas
+                if (result.hasNextPage) hasNext = true
+            }
+            val deduped = mangas.distinctBy { it.url }
+            return MangasPage(deduped, deduped.isNotEmpty() && hasNext)
+        }
+        if (genres.isEmpty()) {
+            return fetchCards(
+                "$baseUrl/id/originals/complete?sortOrder=$sort",
+                page,
+                false,
+            )
+        }
+        // Original: daftar genre satu halaman penuh; gabung
+        // semua, dedup, lalu slice lokal.
+        val all = mutableListOf<SManga>()
+        for (genre in genres) {
+            all += fetchAllCards("$baseUrl/id/genres/$genre?sortOrder=$sort")
+        }
+        val deduped = all.distinctBy { it.url }
+        val slice = deduped.drop((page - 1) * PAGE_SIZE).take(PAGE_SIZE)
+        return MangasPage(slice, page * PAGE_SIZE < deduped.size)
+    }
+
+    private suspend fun fetchAllCards(url: String): List<SManga> {
+        val doc = fetchDocument(url)
+        return doc.select("a[data-title-no], a.challenge_item").mapNotNull { card ->
+            val href = card.absUrl("href").ifBlank { card.attr("href") }
+            if (!href.contains("title_no=")) return@mapNotNull null
+            val title = card.selectFirst(".info_text .title, .title, p.subj")?.text()?.trim()
+                ?.takeIf { it.isNotBlank() }
+                ?: card.selectFirst("img")?.attr("alt")?.trim()
+            if (title.isNullOrBlank()) return@mapNotNull null
+            SManga.create().apply {
+                this.url = pathOf(href)
+                this.title = title
+                thumbnail_url = card.selectFirst("img")?.attr("abs:src")
+                    ?.takeIf { it.startsWith("http") }
+                genre = card.selectFirst(".info_text .genre, .genre, p.genre")?.text()?.trim()
+                initialized = false
+            }
+        }.distinctBy { it.url }
     }
 
     private suspend fun fetchCards(
@@ -234,15 +288,44 @@ class Webtoons : HttpSource() {
         if (chapter.url.startsWith("http")) chapter.url else baseUrl + chapter.url
 
     override fun getFilterList(): FilterList = FilterList(
+        Filter.Header(
+            "Genre tercentang digabung (OR); satu judul " +
+                "satu genre di katalog situs. Kosongkan " +
+                "pencarian untuk memakai filter genre",
+        ),
         TypeFilter(),
         SortFilter(),
         Filter.Separator(),
-        GenreGroup(GENRES),
+        GenreGroup(),
     )
 
-    private class GenreFilter(name: String, val slug: String) : Filter.TriState(name)
-    private class GenreGroup(genres: List<Pair<String, String>>) :
-        Filter.Group<GenreFilter>("Genre (satu)", genres.map { GenreFilter(it.first, it.second) })
+private class Check(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Group<Check>(
+        label,
+        options.map { Check(it.first) },
+    ) {
+        private val pairs = options
+        val values: List<String>
+            get() = state.mapIndexedNotNull { index, check ->
+                if (check.state) pairs[index].second else null
+            }
+    }
+
+
+    private class GenreGroup : CheckGroup(
+        "Genre (gabungan)",
+        listOf(
+            "Drama" to "drama", "Fantasi" to "fantasy", "Romantis Fantasi" to "romantic_fantasy",
+            "Komedi" to "comedy", "Aksi" to "action", "Slice of Life" to "slice_of_life",
+            "Romansa" to "romance", "Thriller" to "thriller", "Horor" to "horror",
+            "Lokal" to "local", "Web Novel" to "web_novel",
+        ),
+    )
 
     private class TypeFilter : Filter.Select<String>(
         "Tipe",
@@ -261,13 +344,5 @@ class Webtoons : HttpSource() {
     private companion object {
         const val PAGE_SIZE = 30
         val TITLE_NO_REGEX = Regex("""title_no=(\d+)""")
-        // Original genre slugs; Canvas uses uppercase codes of same names.
-        val GENRES = listOf(
-            "Drama" to "drama", "Fantasi" to "fantasy",
-            "Romantis Fantasi" to "romantic_fantasy", "Komedi" to "comedy",
-            "Aksi" to "action", "Slice of Life" to "slice_of_life",
-            "Romansa" to "romance", "Thriller" to "thriller", "Horor" to "horror",
-            "Lokal" to "local", "Web Novel" to "web_novel",
-        )
     }
 }

@@ -45,15 +45,301 @@ class BacaKomikPics : HttpSource() {
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "id-ID,id;q=0.9,en;q=0.8")
 
-    private class GenreFilter : Filter.Select<String>("Genre", GENRE_NAMES) {
-        val value: String get() = GENRE_VALUES[state]
+private class Check(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Group<Check>(
+        label,
+        options.map { Check(it.first) },
+    ) {
+        private val pairs = options
+        val values: List<String>
+            get() = state.mapIndexedNotNull { index, check ->
+                if (check.state) pairs[index].second else null
+            }
     }
+
+
+    private class GenreGroup : CheckGroup(
+        "Genre",
+        listOf(
+            "192.2k nakadashi" to "793", "3D" to "28", "Absurd" to "377",
+            "Acting" to "688", "Action" to "45", "Adik Kakak" to "247",
+            "Adult" to "3", "Adventure" to "49", "Age Gap" to "296",
+            "Age Progression" to "409", "Age Regression" to "553", "Ahegao" to "50",
+            "AI Art" to "477", "AI Generated" to "122", "Alcohol" to "503",
+            "Aliens" to "665", "America" to "526", "Amnesia" to "676",
+            "Anal" to "82", "Anal Impregnation" to "788", "Anal Intercourse" to "402",
+            "Anecdote" to "666", "Animal Characteristics" to "546", "Animal Hybrid" to "694",
+            "Animal Transformation" to "597", "Animal Urges" to "598", "Animated" to "569",
+            "Anime" to "465", "Anorexia" to "263", "Anthologies" to "667",
+            "anthology" to "797", "Apartment Life" to "523", "Apparel Bukkake" to "736",
+            "Apron" to "183", "Aristocracy" to "627", "Armpit" to "730",
+            "Armpit Fetish" to "748", "Armpit Fuck" to "418", "Armpit Licking" to "555",
+            "Armpit Licking Sumata" to "759", "Arranged Marriage" to "648", "Art School" to "681",
+            "artbook" to "780", "artistcg" to "776", "Asphyxiation / Smothering" to "550",
+            "Assjob" to "269", "Aunt" to "114", "Autofellatio" to "572",
+            "Average Guy" to "324", "Axed" to "646", "Bad Boy" to "567",
+            "Bad Man" to "504", "Bald" to "194", "Ball Sucking" to "557",
+            "Bandages" to "411", "Bar" to "524", "Based On A Novel" to "622",
+            "Based on a Web Novel" to "628", "Based on Another Work" to "629", "Bathhouse" to "683",
+            "bathing room" to "796", "BBM" to "276", "BBM / Fat Guy" to "378",
+            "BBW" to "163", "BBW / Chubby / Fat Woman" to "471", "BDSM" to "145",
+            "Beach" to "499", "Beauty Mark" to "273", "Beautymark" to "214",
+            "Bender" to "186", "Bestiality" to "256", "Betrayal" to "579",
+            "Big Areolae" to "206", "Big Ass" to "85", "big balls" to "770",
+            "Big Breas" to "232", "Big Breast" to "74", "Big Breasts" to "229",
+            "Big Cock" to "224", "Big Lips" to "588", "Big Nipples" to "577",
+            "Big Penis" to "89", "Big Tits" to "669", "Bigbreast" to "215",
+            "Bike Shorts" to "155", "Bikini" to "95", "Billiards" to "601",
+            "Birth" to "326", "Bisexua" to "803", "Bisexual" to "57",
+            "BL" to "93", "Blackmail" to "34", "Blindfold" to "174",
+            "Blonde Gal" to "297", "Bloomers" to "218", "Blowjob" to "75",
+            "Blowjob Face" to "419", "Blowjob MILF" to "607", "Body Modification" to "330",
+            "Body Swap" to "171", "Body Swapping" to "638", "Body Writing" to "731",
+            "Bodystocking" to "635", "Bodysuit" to "261", "bon" to "664",
+            "Bondage" to "51", "Booty" to "187", "Borderline H" to "649",
+            "Boss-Employee Relationship" to "521", "Bowjob" to "264", "Breast Expansion" to "254",
+            "Breast Feeding" to "172", "Bride" to "581", "Brothel" to "715",
+            "Brutal Sex" to "225", "Bukkake" to "426", "Bully" to "384",
+            "Bullying" to "451", "Bunny Girl" to "428", "Burping" to "754",
+            "Business Suit" to "132", "Busty" to "188", "Cafe" to "599",
+            "Camping" to "485", "Cartoon" to "467", "Catgirl" to "541",
+            "Celeb" to "689", "Centaurs" to "695", "CEOs" to "603",
+            "Cervix Penetration" to "468", "Chastity Belt" to "644", "Cheaters" to "480",
+            "Cheating" to "35", "Chikan" to "403", "Childhood Friend" to "288",
+            "Childhood Friend/Female Friend" to "291", "Childhood Friends" to "306", "Childhood Promise" to "663",
+            "Chinese Dress" to "583", "chloroform" to "805", "Christmas" to "332",
+            "Christmas / Xmas" to "457", "Chubby" to "455", "Classic Manga" to "631",
+            "classroom" to "784", "Clit Stimulation" to "391", "Closed Eye" to "616",
+            "closed eyes" to "772", "Clothed Female Nude Male" to "743", "clothed male nude female" to "768",
+            "Clothed Paizuri" to "278", "Cohabitation" to "307", "Collar" to "90",
+            "Collar / Choker" to "536", "Collection of Stories" to "354", "College" to "486",
+            "Comedy" to "7", "Comic" to "558", "Comics" to "684",
+            "Coming of Age" to "706", "Compilation" to "421", "Condom" to "105",
+            "Contemporary Fantasy" to "670", "Contract Lovers" to "623", "Convenience Store" to "385",
+            "Cooking" to "542", "Corruption" to "732", "Cosplay" to "252",
+            "Cosplaying" to "420", "Costume" to "443", "Cougar" to "345",
+            "Countryside" to "346", "Cousin" to "180", "Cowgirl" to "371",
+            "Cowman" to "589", "Coworkers" to "343", "Cows" to "609",
+            "Crazy Women" to "478", "Creampie" to "268", "Crime" to "654",
+            "Criminals" to "699", "Crossdressing" to "52", "Crotch Tattoo" to "392",
+            "Crush" to "325", "Crying" to "370", "Cum Swap" to "262",
+            "Cumflation" to "606", "Cunnilingus" to "43", "Dancing" to "525",
+            "Dark Comedy" to "700", "Dark Nipples" to "321", "Dark Skin" to "118",
+            "Daughter" to "83", "Daughter Father" to "801", "Deal with the Devil" to "636",
+            "Death of a Loved One" to "336", "Debt" to "690", "Decensored" to "275",
+            "Deepthroat" to "189", "Defloration" to "54", "Delicious Milfs" to "604",
+            "Delinquents" to "656", "Delivery" to "605", "Demon Fingering" to "238",
+            "Demon Girl" to "193", "Demon Girl / Succubus" to "511", "Demon King" to "630",
+            "Demons" to "474", "Desert" to "491", "Detectives" to "655",
+            "Dickgirl on Female" to "366", "Dickgirl On Male" to "494", "Dildo" to "197",
+            "DILF" to "154", "Domination" to "495", "Double Penetration" to "119",
+            "Double Vaginal" to "739", "Doujin" to "33", "Doujinsh" to "810",
+            "Doujinshi" to "15", "Drama" to "19", "Drama / Fantasy / Romance" to "458",
+            "Drama Mature" to "446", "Drugs" to "131", "Drunk" to "107",
+            "Dysfunctional Families" to "543", "Ecchi" to "20", "Elf" to "165",
+            "Elves" to "720", "Emotional Abuse" to "460", "Emotionless" to "290",
+            "Emotionless Sex" to "195", "Emotionless Sexx" to "236", "Enema" to "658",
+            "Europe" to "508", "Exhibitionism" to "53", "Explicit Sex" to "308",
+            "Exposed Clothing" to "259", "extraneous ads" to "799", "Eye-covering Bang" to "612",
+            "Eyemask" to "437", "Facesitting" to "257", "Facial Hair" to "415",
+            "Family" to "333", "Family Trip" to "492", "Fantasi" to "246",
+            "Fantasy" to "56", "Fantasy World" to "671", "Far East" to "650",
+            "Farting" to "552", "Fat Guy" to "611", "Fat Woman" to "456",
+            "Fated Lovers" to "672", "Father" to "329", "Father-Daughter Relationship" to "802",
+            "Females Only" to "181", "Femdom" to "40", "Feminization" to "544",
+            "Fetish" to "314", "FFF Threesome" to "520", "FFM Threesome" to "379",
+            "FFT Threesome" to "507", "Filming" to "87", "Fingering" to "65",
+            "First Love" to "339", "First Person Perspective" to "578", "First Time" to "496",
+            "Fishing" to "487", "Fishnets" to "545", "Fisting" to "643",
+            "Focus Anal" to "659", "focus blowjob" to "792", "Foot Licking" to "574",
+            "Football" to "376", "Footjob" to "86", "Forbidden Love" to "363",
+            "Forced" to "452", "Forest" to "488", "Fox Girl" to "397",
+            "Freckles" to "459", "Friends" to "309", "Friends To Lover" to "322",
+            "Friendzone" to "517", "Frustrated" to "661", "full censorship" to "769",
+            "Full Color" to "69", "Fundoshi" to "617", "Furry" to "199",
+            "Futanari" to "156", "Futanarization" to "367", "Fxckbuddy" to "340",
+            "Gag" to "357", "Gal" to "266", "Gambling" to "602",
+            "Game" to "32", "Game World" to "315", "Gamer" to "316",
+            "Gangbang" to "227", "Gaping" to "424", "Garter Belt" to "76",
+            "Gende Bender" to "234", "Gender Bender" to "64", "Gender Change" to "169",
+            "Genital Piercing" to "435", "Genre(s) Ahegao" to "614", "Ghost" to "235",
+            "Ghosts" to "349", "giantess" to "767", "GL" to "445",
+            "Glasses" to "77", "Global Release" to "351", "Glory Hole" to "466",
+            "Gloves" to "358", "Goblin" to "408", "Gokkun" to "745",
+            "Gore" to "10", "Grand Daughter" to "331", "Grandmother" to "436",
+            "Granny" to "303", "Group" to "78", "Group Play" to "347",
+            "Group Sex" to "348", "Guns" to "701", "Guro" to "327",
+            "Gyaru" to "157", "Gyaru-OH" to "473", "Gym" to "337",
+            "gymshorts" to "778", "Hair Buns" to "647", "Hairy" to "177",
+            "Hairy Armpit" to "740", "hairy armpits" to "795", "halo" to "774",
+            "Hand to Hand Combat" to "702", "Handjob" to "73", "Handjob/Paizuri" to "298",
+            "Hardcore" to "386", "Hardsex" to "249", "Harem" to "18",
+            "Harness" to "433", "Heart Pupils" to "747", "Heartwarming" to "713",
+            "Heavy Erotica" to "502", "hegao" to "794", "Hentai" to "216",
+            "Hidden Sex" to "393", "High Heels" to "632", "High Stakes Games" to "568",
+            "Hijab" to "4", "Historical" to "135", "Hometown Adventures" to "481",
+            "hood" to "783", "Horns" to "166", "Horror" to "72",
+            "Horse Girl" to "532", "Hot Girls" to "489", "Hot Pants" to "738",
+            "Hotels and Inns" to "527", "HouseWife" to "305", "Huge Ass" to "744",
+            "Huge Breast" to "158", "Huge Breasts" to "258", "Huge Penis" to "422",
+            "Human Cattle" to "580", "Human Pets" to "600", "Humiliating" to "497",
+            "Humiliation" to "141", "i" to "741", "i Big Breasts" to "811",
+            "i Filming" to "752", "Idol" to "746", "ig Breasts" to "284",
+            "Image CG" to "88", "Image Set" to "432", "Impregnation" to "123",
+            "Incest" to "506", "Independence Day" to "518", "Infidelity" to "334",
+            "infirmary" to "818", "Inflation" to "639", "Inseki" to "42",
+            "Intercourse" to "427", "Interracial" to "287", "Interspecies Relationship" to "696",
+            "Inverted Nipples" to "112", "Invisible" to "201", "Isekai" to "191",
+            "Isolated Society" to "697", "Japanese" to "500", "Japanese Webtoon" to "444",
+            "Japanese Webtoons" to "534", "Josei" to "67", "k multiple orgasms" to "808",
+            "Kemomimi" to "59", "Kemonomimi" to "394", "Kemonomimi / Animal Ears" to "576",
+            "Kidnapping" to "677", "Kimono" to "162", "Kissing" to "274",
+            "kodomo doushi" to "761", "kodomo only" to "762", "Komik Indo" to "31",
+            "Kunoichi" to "613", "l Oyakodon" to "804", "lact" to "756",
+            "Lactation" to "159", "large insertions" to "800", "latex" to "816",
+            "Leash" to "441", "Leg Lock" to "283", "legjob" to "809",
+            "Leotard" to "60", "Lesbi" to "25", "Lewd" to "498",
+            "Lifestyle Change" to "509", "Lingerie" to "79", "Living Together" to "310",
+            "Locked Up" to "678", "Loli" to "657", "Lolicon" to "318",
+            "Lolipai" to "210", "Loneliness" to "512", "long tongue" to "771",
+            "Love Confession" to "522", "Love Hate" to "364", "Love Triangle" to "311",
+            "Low Lolicon" to "540", "Low Shotacon" to "556", "low smegma" to "790",
+            "Mafia" to "725", "Magic" to "479", "magical girl" to "785",
+            "Mahiro Oyama" to "368", "Maid" to "130", "Maids" to "707",
+            "Makeup" to "554", "Males Only" to "244", "Manga" to "226",
+            "Manhwa" to "209", "Manipulative" to "365", "Marriage" to "490",
+            "Married" to "510", "Married Life" to "461", "Married Woman" to "285",
+            "Martial Art" to "175", "Martial Arts" to "208", "Masked Face" to "407",
+            "Massage" to "513", "Master-Servant Relationship" to "624", "Masturbation" to "61",
+            "Mature" to "21", "Mature Romance" to "724", "Medical" to "584",
+            "Mercenaries" to "721", "Mesuiki" to "170", "Mihari Oyama" to "369",
+            "Miko" to "300", "MILF" to "27", "MILF Muscle" to "281",
+            "Military" to "729", "Milking" to "640", "Mind Break" to "134",
+            "Mind Control" to "117", "Mind Games" to "562", "miniguy" to "764",
+            "Minotaur" to "590", "Mistery" to "29", "MMF" to "505",
+            "MMF Threesome" to "373", "Mom And Son" to "239", "Monster" to "167",
+            "Monster Girl" to "204", "Monster Girls" to "475", "Monsters" to "722",
+            "Moral Degeneration" to "401", "Mosaic Censorship" to "271", "Mother" to "113",
+            "Mother Role" to "304", "Mother-Daughter" to "621", "Mother-Son" to "549",
+            "Motion" to "570", "Mouth Mask" to "812", "Mouthmask" to "438",
+            "Multi-Girls" to "757", "Multi-work Serie" to "219", "Multi-work Series" to "213",
+            "MultiMouth Blowjob" to "359", "Multiple Orgasms" to "390", "multiple pairings" to "814",
+            "Multiple Paizuri" to "440", "Multiple Rounds" to "292", "Muscle" to "120",
+            "Music" to "680", "Mystery" to "192", "Nakadash" to "751",
+            "Nakadashi" to "36", "Navel Fuck" to "758", "Necro" to "152",
+            "Neighbors" to "615", "Nephew" to "382", "Netorare" to "217",
+            "Netorase" to "372", "Netori" to "211", "Niece" to "115",
+            "Nipple Birth" to "642", "Nipple Fuck" to "160", "Nipple Piercing" to "429",
+            "Nipple Stimulation" to "374", "No Penetration" to "735", "No Text" to "111",
+            "Nobility" to "563", "Nonhuman" to "651", "Novel" to "531",
+            "NTR" to "12", "Nudity" to "312", "Nun" to "593",
+            "Nurse" to "196", "Obsessive Love" to "652", "OEL" to "482",
+            "Office" to "352", "oil" to "806", "Old Lady" to "472",
+            "Old Man" to "147", "Older Woman" to "302", "On Campus" to "323",
+            "One Shot" to "528", "One-Night Stand" to "708", "Onsen" to "389",
+            "oppai loli" to "779", "Opposites Attract" to "353", "Orc" to "685",
+            "orgasm denial" to "791", "Orgy" to "470", "Orphans" to "637",
+            "Otaku Culture" to "668", "Outcast" to "653", "Outdoors" to "515",
+            "Oyakodon" to "84", "Painted Nails" to "575", "Paizuri" to "44",
+            "Panty Shots" to "714", "Pantyhose" to "106", "Parody" to "14",
+            "Part Timer" to "387", "Party" to "519", "Past Memories" to "673",
+            "pasties" to "817", "Person in a Strange World" to "533", "Pet Play" to "716",
+            "Petite" to "361", "Phone Sex" to "737", "Physical Abuse" to "516",
+            "Physical Fitness" to "514", "Piercing" to "430", "Pig Man" to "582",
+            "Piss Drinking" to "753", "Pixie Cut" to "380", "Play or Die" to "679",
+            "Playboys" to "709", "Police" to "476", "Ponytail" to "207",
+            "Possession" to "223", "Possessive Lovers" to "691", "Pregnan" to "250",
+            "Pregnancy" to "733", "Pregnant" to "68", "Pretty Boy" to "710",
+            "Prison" to "703", "Prolapse" to "641", "Prostitute" to "619",
+            "Prostitution" to "55", "Psychological" to "46", "Psychopaths" to "626",
+            "Pubic Hair" to "529", "Public" to "91", "Public Sex" to "355",
+            "public use" to "813", "R*pe" to "462", "randoseru" to "775",
+            "rape" to "781", "Raw Sex" to "293", "Red Light" to "717",
+            "Reincarnation" to "571", "Remake" to "483", "Restaurants" to "682",
+            "Revenge" to "260", "Reverse" to "819", "Reverse Harem" to "341",
+            "Reverse Prostitution" to "299", "Rimjob" to "142", "Rivalries" to "317",
+            "Robot" to "469", "Romance" to "22", "Romantic" to "230",
+            "Roommates" to "692", "Rough" to "453", "rough translation" to "760",
+            "Royalty" to "564", "Ryona" to "551", "Sadistic" to "328",
+            "sagging breasts" to "773", "Salaryman" to "362", "scanmark" to "763",
+            "Scar" to "594", "Scat" to "245", "School" to "242",
+            "School Girl" to "749", "school gym uniform" to "777", "School Life" to "26",
+            "School Uniform" to "121", "Schoolboy Uniform" to "270", "Schoolgirl" to "267",
+            "Schoolgirl Uniform" to "279", "Sci-fi" to "203", "Secret Affair" to "286",
+            "Secret Identity" to "711", "Secret Relationship" to "538", "Seduction" to "294",
+            "Seinen" to "17", "Sex Adventure" to "127", "Sex Toy" to "704",
+            "Sex Toys" to "62", "Sexual Abuse" to "350", "Sexual Content" to "313",
+            "Sexually" to "660", "Sexually Frustrated" to "454", "Shaved Head" to "442",
+            "Shemale" to "241", "Shibari" to "645", "Shimaidon" to "416",
+            "Short Hair" to "319", "Short Story" to "610", "Shota" to "608",
+            "Shotacon" to "221", "Shounen" to "220", "Showbiz" to "693",
+            "Siblings" to "686", "Single Parent" to "539", "Sister" to "110",
+            "Sisters" to "335", "Situationship" to "342", "Skin Suit" to "591",
+            "Slave" to "449", "Slavery-ish" to "634", "Sleep" to "383",
+            "Sleeping" to "137", "Slice of Life" to "24", "Small Breast" to "94",
+            "Small Breasts" to "535", "Small Penis" to "128", "Smalldom" to "439",
+            "Smegma" to "463", "Smell" to "464", "Smut" to "16",
+            "Snuff" to "153", "Social Gap" to "712", "Sol Male" to "243",
+            "Sole Dickgirl" to "412", "Sole Female" to "139", "Sole Male" to "126",
+            "Solo Action" to "559", "Son" to "560", "Soushuuhen" to "404",
+            "Spanking" to "742", "Speculum" to "734", "Split Personality" to "674",
+            "Sport" to "448", "Sports" to "173", "Squirting" to "320",
+            "ssbbw" to "798", "Stalkers" to "718", "Star-Crossed Lovers" to "675",
+            "Steamy" to "620", "Step Family" to "405", "Stepbrother" to "662",
+            "Stepmom" to "493", "Stepmother" to "338", "Stepsister" to "585",
+            "stirrup legwear" to "782", "Stocking" to "80", "Stockings" to "253",
+            "Stomach Deformation" to "425", "Story Arc" to "41", "Strap-On" to "566",
+            "Strip X" to "63", "Student" to "399", "Student-Teacher Relationship" to "719",
+            "Suicide" to "726", "Sumata" to "164", "Superhero" to "13",
+            "Superheroine" to "537", "Supernatural" to "30", "Superpowers" to "447",
+            "Survival" to "388", "suspended" to "787", "Sweat" to "295",
+            "Sweating" to "148", "Sweet Romance" to "501", "Swimsuit" to "108",
+            "Swinger" to "116", "Swinging" to "280", "Swordplay" to "723",
+            "t Sole Female" to "251", "Tail" to "360", "Tall Girl" to "289",
+            "Tall Man" to "595", "Tankoubon" to "395", "Tanlines" to "184",
+            "Tanpa Text" to "8", "Teacher" to "81", "Teacher-Student" to "400",
+            "Teachers" to "789", "Teaching" to "727", "Teen" to "233",
+            "Tennis" to "413", "Tentacles" to "248", "Textless" to "547",
+            "Threesome" to "231", "Thriller" to "705", "Tickling" to "750",
+            "Time Stop" to "356", "Time Travel" to "565", "Titfuck" to "561",
+            "Tomboy" to "182", "Tomgirl" to "212", "Torture" to "272",
+            "Touhou Parody" to "255", "Tournaments" to "698", "Toys" to "618",
+            "Tracksuit" to "398", "Tragedy" to "11", "Transfer Students" to "807",
+            "transformation" to "786", "Transported to Another World" to "687", "Trauma" to "592",
+            "Travel" to "406", "Tribadism" to "596", "Tsundere" to "548",
+            "Tutor" to "423", "Tutors" to "728", "Twins" to "124",
+            "Twintails" to "161", "unbirth" to "765", "Uncensored" to "6",
+            "Uncle" to "381", "Unexpected Heat" to "586", "Uniform" to "228",
+            "Unrequited Love" to "573", "Unusual Pupils" to "138", "Urethra Insertion" to "434",
+            "Urination" to "530", "Vaginal Birth" to "755", "Valentine's Day" to "587",
+            "Vanilla" to "190", "Variant Set" to "431", "Very Long Hair" to "396",
+            "Violence" to "625", "Virgin" to "301", "Virgin Loss" to "265",
+            "Virginity" to "66", "Virginity Loss" to "282", "vore" to "766",
+            "Voyeurism" to "414", "Waitress" to "633", "Webtoon" to "70",
+            "Webtoons" to "484", "Weight Gain" to "410", "Western" to "450",
+            "Wholesome" to "375", "Widow" to "109", "Widower" to "417",
+            "Work Life" to "344", "X-Ray" to "151", "Yandere" to "143",
+            "Yaoi" to "92", "Yuri" to "58", "zenra" to "815",
+        ),
+    )
 
     private class SortFilter : Filter.Select<String>("Urutan", SORT_NAMES) {
         val value: String get() = SORT_VALUES[state]
     }
 
-    override fun getFilterList(): FilterList = FilterList(SortFilter(), GenreFilter())
+    override fun getFilterList(): FilterList = FilterList(
+        Filter.Header(
+            "Multi genre disaring AND dari field genre REST " +
+                "(genre=id1,id2 server OR, item memuat semua " +
+                "id genre; terbukti 31 Dec 2026)",
+        ),
+        SortFilter(), GenreGroup(),
+    )
 
     override suspend fun getPopularManga(page: Int): MangasPage {
         if (page > 1) return MangasPage(emptyList(), false)
@@ -75,12 +361,71 @@ class BacaKomikPics : HttpSource() {
     override suspend fun getLatestUpdates(page: Int): MangasPage = restList(page, "")
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        val genre = filters.filterIsInstance<GenreFilter>()
-            .firstOrNull()?.value.orEmpty()
+        val genres = filters.filterIsInstance<GenreGroup>()
+            .firstOrNull()?.values.orEmpty()
         val sort = filters.filterIsInstance<SortFilter>()
             .firstOrNull()?.value.orEmpty()
-        return restList(page, query.trim(), genre, sort)
+        if (genres.size <= 1) {
+            return restList(page, query.trim(), genres.firstOrNull().orEmpty(), sort)
+        }
+        if (genres.size > 12) {
+            throw IOException("Maksimal 12 genre sekaligus")
+        }
+        val wanted = genres.mapNotNull { it.toIntOrNull() }.toSet()
+        val key = genres.joinToString(",") + "|" + query.trim() + "|" + sort
+        val now = System.currentTimeMillis()
+        val cached = intersectCache
+        val all = if (cached != null && cached.first == key &&
+            now - cached.third < 600_000L
+        ) {
+            cached.second
+        } else {
+            val collected = mutableListOf<SManga>()
+            var p = 1
+            while (p <= 12) {
+                val url = "$baseUrl/wp-json/wp/v2/komik_series".toHttpUrl().newBuilder()
+                    .addQueryParameter("per_page", "100")
+                    .addQueryParameter("page", p.toString())
+                    .addQueryParameter("orderby", sort.substringBefore(":").ifBlank { "modified" })
+                    .addQueryParameter("order", sort.substringAfter(":", "desc"))
+                    .addQueryParameter("_embed", "wp:featuredmedia")
+                    .apply {
+                        if (query.isNotBlank()) addQueryParameter("search", query.trim())
+                        addQueryParameter("genre", genres.joinToString(","))
+                    }
+                    .build().toString()
+                val array = JSONArray(fetchText(url))
+                if (array.length() == 0) break
+                for (i in 0 until array.length()) {
+                    val item = array.optJSONObject(i) ?: continue
+                    val ids = item.optJSONArray("genre")?.let { arr ->
+                        (0 until arr.length()).map { arr.optInt(it) }.toSet()
+                    }.orEmpty()
+                    if (!ids.containsAll(wanted)) continue
+                    val slug = item.optText("slug").orEmpty()
+                    if (slug.isBlank()) continue
+                    collected += SManga.create().apply {
+                        this.url = "/series/$slug/"
+                        title = Jsoup.parse(
+                            item.optJSONObject("title")?.optText("rendered").orEmpty() ?: slug,
+                        ).text().trim()
+                        thumbnail_url = featuredImage(item)
+                    }
+                }
+                if (array.length() < 100) break
+                p++
+            }
+            val deduped = collected.distinctBy { it.url }
+            intersectCache = Triple(key, deduped, now)
+            deduped
+        }
+        val from = (page - 1) * 30
+        if (from >= all.size) return MangasPage(emptyList(), false)
+        val slice = all.subList(from, minOf(from + 30, all.size))
+        return MangasPage(slice, from + 30 < all.size)
     }
+
+    private var intersectCache: Triple<String, List<SManga>, Long>? = null
 
     private suspend fun restList(page: Int, query: String, genre: String = "", sort: String = ""): MangasPage {
         val url = "$baseUrl/wp-json/wp/v2/komik_series".toHttpUrl().newBuilder()
@@ -231,7 +576,5 @@ class BacaKomikPics : HttpSource() {
         private val SORT_NAMES = arrayOf("Terbaru", "Seri Baru", "A-Z")
         private val SORT_VALUES = arrayOf("", "date:desc", "title:asc")
         // Full genre taxonomy from WP REST /genre, live 29 Dec 2026.
-        private val GENRE_NAMES = arrayOf("Semua", "192.2k nakadashi", "3D", "Absurd", "Acting", "Action", "Adik Kakak", "Adult", "Adventure", "Age Gap", "Age Progression", "Age Regression", "Ahegao", "AI Art", "AI Generated", "Alcohol", "Aliens", "America", "Amnesia", "Anal", "Anal Impregnation", "Anal Intercourse", "Anecdote", "Animal Characteristics", "Animal Hybrid", "Animal Transformation", "Animal Urges", "Animated", "Anime", "Anorexia", "Anthologies", "anthology", "Apartment Life", "Apparel Bukkake", "Apron", "Aristocracy", "Armpit", "Armpit Fetish", "Armpit Fuck", "Armpit Licking", "Armpit Licking Sumata", "Arranged Marriage", "Art School", "artbook", "artistcg", "Asphyxiation / Smothering", "Assjob", "Aunt", "Autofellatio", "Average Guy", "Axed", "Bad Boy", "Bad Man", "Bald", "Ball Sucking", "Bandages", "Bar", "Based On A Novel", "Based on a Web Novel", "Based on Another Work", "Bathhouse", "bathing room", "BBM", "BBM / Fat Guy", "BBW", "BBW / Chubby / Fat Woman", "BDSM", "Beach", "Beauty Mark", "Beautymark", "Bender", "Bestiality", "Betrayal", "Big Areolae", "Big Ass", "big balls", "Big Breas", "Big Breast", "Big Breasts", "Big Cock", "Big Lips", "Big Nipples", "Big Penis", "Big Tits", "Bigbreast", "Bike Shorts", "Bikini", "Billiards", "Birth", "Bisexua", "Bisexual", "BL", "Blackmail", "Blindfold", "Blonde Gal", "Bloomers", "Blowjob", "Blowjob Face", "Blowjob MILF", "Body Modification", "Body Swap", "Body Swapping", "Body Writing", "Bodystocking", "Bodysuit", "bon", "Bondage", "Booty", "Borderline H", "Boss-Employee Relationship", "Bowjob", "Breast Expansion", "Breast Feeding", "Bride", "Brothel", "Brutal Sex", "Bukkake", "Bully", "Bullying", "Bunny Girl", "Burping", "Business Suit", "Busty", "Cafe", "Camping", "Cartoon", "Catgirl", "Celeb", "Centaurs", "CEOs", "Cervix Penetration", "Chastity Belt", "Cheaters", "Cheating", "Chikan", "Childhood Friend", "Childhood Friend/Female Friend", "Childhood Friends", "Childhood Promise", "Chinese Dress", "chloroform", "Christmas", "Christmas / Xmas", "Chubby", "Classic Manga", "classroom", "Clit Stimulation", "Closed Eye", "closed eyes", "Clothed Female Nude Male", "clothed male nude female", "Clothed Paizuri", "Cohabitation", "Collar", "Collar / Choker", "Collection of Stories", "College", "Comedy", "Comic", "Comics", "Coming of Age", "Compilation", "Condom", "Contemporary Fantasy", "Contract Lovers", "Convenience Store", "Cooking", "Corruption", "Cosplay", "Cosplaying", "Costume", "Cougar", "Countryside", "Cousin", "Cowgirl", "Cowman", "Coworkers", "Cows", "Crazy Women", "Creampie", "Crime", "Criminals", "Crossdressing", "Crotch Tattoo", "Crush", "Crying", "Cum Swap", "Cumflation", "Cunnilingus", "Dancing", "Dark Comedy", "Dark Nipples", "Dark Skin", "Daughter", "Daughter Father", "Deal with the Devil", "Death of a Loved One", "Debt", "Decensored", "Deepthroat", "Defloration", "Delicious Milfs", "Delinquents", "Delivery", "Demon Fingering", "Demon Girl", "Demon Girl / Succubus", "Demon King", "Demons", "Desert", "Detectives", "Dickgirl on Female", "Dickgirl On Male", "Dildo", "DILF", "Domination", "Double Penetration", "Double Vaginal", "Doujin", "Doujinsh", "Doujinshi", "Drama", "Drama / Fantasy / Romance", "Drama Mature", "Drugs", "Drunk", "Dysfunctional Families", "Ecchi", "Elf", "Elves", "Emotional Abuse", "Emotionless", "Emotionless Sex", "Emotionless Sexx", "Enema", "Europe", "Exhibitionism", "Explicit Sex", "Exposed Clothing", "extraneous ads", "Eye-covering Bang", "Eyemask", "Facesitting", "Facial Hair", "Family", "Family Trip", "Fantasi", "Fantasy", "Fantasy World", "Far East", "Farting", "Fat Guy", "Fat Woman", "Fated Lovers", "Father", "Father-Daughter Relationship", "Females Only", "Femdom", "Feminization", "Fetish", "FFF Threesome", "FFM Threesome", "FFT Threesome", "Filming", "Fingering", "First Love", "First Person Perspective", "First Time", "Fishing", "Fishnets", "Fisting", "Focus Anal", "focus blowjob", "Foot Licking", "Football", "Footjob", "Forbidden Love", "Forced", "Forest", "Fox Girl", "Freckles", "Friends", "Friends To Lover", "Friendzone", "Frustrated", "full censorship", "Full Color", "Fundoshi", "Furry", "Futanari", "Futanarization", "Fxckbuddy", "Gag", "Gal", "Gambling", "Game", "Game World", "Gamer", "Gangbang", "Gaping", "Garter Belt", "Gende Bender", "Gender Bender", "Gender Change", "Genital Piercing", "Genre(s) Ahegao", "Ghost", "Ghosts", "giantess", "GL", "Glasses", "Global Release", "Glory Hole", "Gloves", "Goblin", "Gokkun", "Gore", "Grand Daughter", "Grandmother", "Granny", "Group", "Group Play", "Group Sex", "Guns", "Guro", "Gyaru", "Gyaru-OH", "Gym", "gymshorts", "Hair Buns", "Hairy", "Hairy Armpit", "hairy armpits", "halo", "Hand to Hand Combat", "Handjob", "Handjob/Paizuri", "Hardcore", "Hardsex", "Harem", "Harness", "Heart Pupils", "Heartwarming", "Heavy Erotica", "hegao", "Hentai", "Hidden Sex", "High Heels", "High Stakes Games", "Hijab", "Historical", "Hometown Adventures", "hood", "Horns", "Horror", "Horse Girl", "Hot Girls", "Hot Pants", "Hotels and Inns", "HouseWife", "Huge Ass", "Huge Breast", "Huge Breasts", "Huge Penis", "Human Cattle", "Human Pets", "Humiliating", "Humiliation", "i", "i Big Breasts", "i Filming", "Idol", "ig Breasts", "Image CG", "Image Set", "Impregnation", "Incest", "Independence Day", "Infidelity", "infirmary", "Inflation", "Inseki", "Intercourse", "Interracial", "Interspecies Relationship", "Inverted Nipples", "Invisible", "Isekai", "Isolated Society", "Japanese", "Japanese Webtoon", "Japanese Webtoons", "Josei", "k multiple orgasms", "Kemomimi", "Kemonomimi", "Kemonomimi / Animal Ears", "Kidnapping", "Kimono", "Kissing", "kodomo doushi", "kodomo only", "Komik Indo", "Kunoichi", "l Oyakodon", "lact", "Lactation", "large insertions", "latex", "Leash", "Leg Lock", "legjob", "Leotard", "Lesbi", "Lewd", "Lifestyle Change", "Lingerie", "Living Together", "Locked Up", "Loli", "Lolicon", "Lolipai", "Loneliness", "long tongue", "Love Confession", "Love Hate", "Love Triangle", "Low Lolicon", "Low Shotacon", "low smegma", "Mafia", "Magic", "magical girl", "Mahiro Oyama", "Maid", "Maids", "Makeup", "Males Only", "Manga", "Manhwa", "Manipulative", "Marriage", "Married", "Married Life", "Married Woman", "Martial Art", "Martial Arts", "Masked Face", "Massage", "Master-Servant Relationship", "Masturbation", "Mature", "Mature Romance", "Medical", "Mercenaries", "Mesuiki", "Mihari Oyama", "Miko", "MILF", "MILF Muscle", "Military", "Milking", "Mind Break", "Mind Control", "Mind Games", "miniguy", "Minotaur", "Mistery", "MMF", "MMF Threesome", "Mom And Son", "Monster", "Monster Girl", "Monster Girls", "Monsters", "Moral Degeneration", "Mosaic Censorship", "Mother", "Mother Role", "Mother-Daughter", "Mother-Son", "Motion", "Mouth Mask", "Mouthmask", "Multi-Girls", "Multi-work Serie", "Multi-work Series", "MultiMouth Blowjob", "Multiple Orgasms", "multiple pairings", "Multiple Paizuri", "Multiple Rounds", "Muscle", "Music", "Mystery", "Nakadash", "Nakadashi", "Navel Fuck", "Necro", "Neighbors", "Nephew", "Netorare", "Netorase", "Netori", "Niece", "Nipple Birth", "Nipple Fuck", "Nipple Piercing", "Nipple Stimulation", "No Penetration", "No Text", "Nobility", "Nonhuman", "Novel", "NTR", "Nudity", "Nun", "Nurse", "Obsessive Love", "OEL", "Office", "oil", "Old Lady", "Old Man", "Older Woman", "On Campus", "One Shot", "One-Night Stand", "Onsen", "oppai loli", "Opposites Attract", "Orc", "orgasm denial", "Orgy", "Orphans", "Otaku Culture", "Outcast", "Outdoors", "Oyakodon", "Painted Nails", "Paizuri", "Panty Shots", "Pantyhose", "Parody", "Part Timer", "Party", "Past Memories", "pasties", "Person in a Strange World", "Pet Play", "Petite", "Phone Sex", "Physical Abuse", "Physical Fitness", "Piercing", "Pig Man", "Piss Drinking", "Pixie Cut", "Play or Die", "Playboys", "Police", "Ponytail", "Possession", "Possessive Lovers", "Pregnan", "Pregnancy", "Pregnant", "Pretty Boy", "Prison", "Prolapse", "Prostitute", "Prostitution", "Psychological", "Psychopaths", "Pubic Hair", "Public", "Public Sex", "public use", "R*pe", "randoseru", "rape", "Raw Sex", "Red Light", "Reincarnation", "Remake", "Restaurants", "Revenge", "Reverse", "Reverse Harem", "Reverse Prostitution", "Rimjob", "Rivalries", "Robot", "Romance", "Romantic", "Roommates", "Rough", "rough translation", "Royalty", "Ryona", "Sadistic", "sagging breasts", "Salaryman", "scanmark", "Scar", "Scat", "School", "School Girl", "school gym uniform", "School Life", "School Uniform", "Schoolboy Uniform", "Schoolgirl", "Schoolgirl Uniform", "Sci-fi", "Secret Affair", "Secret Identity", "Secret Relationship", "Seduction", "Seinen", "Sex Adventure", "Sex Toy", "Sex Toys", "Sexual Abuse", "Sexual Content", "Sexually", "Sexually Frustrated", "Shaved Head", "Shemale", "Shibari", "Shimaidon", "Short Hair", "Short Story", "Shota", "Shotacon", "Shounen", "Showbiz", "Siblings", "Single Parent", "Sister", "Sisters", "Situationship", "Skin Suit", "Slave", "Slavery-ish", "Sleep", "Sleeping", "Slice of Life", "Small Breast", "Small Breasts", "Small Penis", "Smalldom", "Smegma", "Smell", "Smut", "Snuff", "Social Gap", "Sol Male", "Sole Dickgirl", "Sole Female", "Sole Male", "Solo Action", "Son", "Soushuuhen", "Spanking", "Speculum", "Split Personality", "Sport", "Sports", "Squirting", "ssbbw", "Stalkers", "Star-Crossed Lovers", "Steamy", "Step Family", "Stepbrother", "Stepmom", "Stepmother", "Stepsister", "stirrup legwear", "Stocking", "Stockings", "Stomach Deformation", "Story Arc", "Strap-On", "Strip X", "Student", "Student-Teacher Relationship", "Suicide", "Sumata", "Superhero", "Superheroine", "Supernatural", "Superpowers", "Survival", "suspended", "Sweat", "Sweating", "Sweet Romance", "Swimsuit", "Swinger", "Swinging", "Swordplay", "t Sole Female", "Tail", "Tall Girl", "Tall Man", "Tankoubon", "Tanlines", "Tanpa Text", "Teacher", "Teacher-Student", "Teachers", "Teaching", "Teen", "Tennis", "Tentacles", "Textless", "Threesome", "Thriller", "Tickling", "Time Stop", "Time Travel", "Titfuck", "Tomboy", "Tomgirl", "Torture", "Touhou Parody", "Tournaments", "Toys", "Tracksuit", "Tragedy", "Transfer Students", "transformation", "Transported to Another World", "Trauma", "Travel", "Tribadism", "Tsundere", "Tutor", "Tutors", "Twins", "Twintails", "unbirth", "Uncensored", "Uncle", "Unexpected Heat", "Uniform", "Unrequited Love", "Unusual Pupils", "Urethra Insertion", "Urination", "Vaginal Birth", "Valentine's Day", "Vanilla", "Variant Set", "Very Long Hair", "Violence", "Virgin", "Virgin Loss", "Virginity", "Virginity Loss", "vore", "Voyeurism", "Waitress", "Webtoon", "Webtoons", "Weight Gain", "Western", "Wholesome", "Widow", "Widower", "Work Life", "X-Ray", "Yandere", "Yaoi", "Yuri", "zenra")
-        private val GENRE_VALUES = arrayOf("", "793", "28", "377", "688", "45", "247", "3", "49", "296", "409", "553", "50", "477", "122", "503", "665", "526", "676", "82", "788", "402", "666", "546", "694", "597", "598", "569", "465", "263", "667", "797", "523", "736", "183", "627", "730", "748", "418", "555", "759", "648", "681", "780", "776", "550", "269", "114", "572", "324", "646", "567", "504", "194", "557", "411", "524", "622", "628", "629", "683", "796", "276", "378", "163", "471", "145", "499", "273", "214", "186", "256", "579", "206", "85", "770", "232", "74", "229", "224", "588", "577", "89", "669", "215", "155", "95", "601", "326", "803", "57", "93", "34", "174", "297", "218", "75", "419", "607", "330", "171", "638", "731", "635", "261", "664", "51", "187", "649", "521", "264", "254", "172", "581", "715", "225", "426", "384", "451", "428", "754", "132", "188", "599", "485", "467", "541", "689", "695", "603", "468", "644", "480", "35", "403", "288", "291", "306", "663", "583", "805", "332", "457", "455", "631", "784", "391", "616", "772", "743", "768", "278", "307", "90", "536", "354", "486", "7", "558", "684", "706", "421", "105", "670", "623", "385", "542", "732", "252", "420", "443", "345", "346", "180", "371", "589", "343", "609", "478", "268", "654", "699", "52", "392", "325", "370", "262", "606", "43", "525", "700", "321", "118", "83", "801", "636", "336", "690", "275", "189", "54", "604", "656", "605", "238", "193", "511", "630", "474", "491", "655", "366", "494", "197", "154", "495", "119", "739", "33", "810", "15", "19", "458", "446", "131", "107", "543", "20", "165", "720", "460", "290", "195", "236", "658", "508", "53", "308", "259", "799", "612", "437", "257", "415", "333", "492", "246", "56", "671", "650", "552", "611", "456", "672", "329", "802", "181", "40", "544", "314", "520", "379", "507", "87", "65", "339", "578", "496", "487", "545", "643", "659", "792", "574", "376", "86", "363", "452", "488", "397", "459", "309", "322", "517", "661", "769", "69", "617", "199", "156", "367", "340", "357", "266", "602", "32", "315", "316", "227", "424", "76", "234", "64", "169", "435", "614", "235", "349", "767", "445", "77", "351", "466", "358", "408", "745", "10", "331", "436", "303", "78", "347", "348", "701", "327", "157", "473", "337", "778", "647", "177", "740", "795", "774", "702", "73", "298", "386", "249", "18", "433", "747", "713", "502", "794", "216", "393", "632", "568", "4", "135", "481", "783", "166", "72", "532", "489", "738", "527", "305", "744", "158", "258", "422", "580", "600", "497", "141", "741", "811", "752", "746", "284", "88", "432", "123", "506", "518", "334", "818", "639", "42", "427", "287", "696", "112", "201", "191", "697", "500", "444", "534", "67", "808", "59", "394", "576", "677", "162", "274", "761", "762", "31", "613", "804", "756", "159", "800", "816", "441", "283", "809", "60", "25", "498", "509", "79", "310", "678", "657", "318", "210", "512", "771", "522", "364", "311", "540", "556", "790", "725", "479", "785", "368", "130", "707", "554", "244", "226", "209", "365", "490", "510", "461", "285", "175", "208", "407", "513", "624", "61", "21", "724", "584", "721", "170", "369", "300", "27", "281", "729", "640", "134", "117", "562", "764", "590", "29", "505", "373", "239", "167", "204", "475", "722", "401", "271", "113", "304", "621", "549", "570", "812", "438", "757", "219", "213", "359", "390", "814", "440", "292", "120", "680", "192", "751", "36", "758", "152", "615", "382", "217", "372", "211", "115", "642", "160", "429", "374", "735", "111", "563", "651", "531", "12", "312", "593", "196", "652", "482", "352", "806", "472", "147", "302", "323", "528", "708", "389", "779", "353", "685", "791", "470", "637", "668", "653", "515", "84", "575", "44", "714", "106", "14", "387", "519", "673", "817", "533", "716", "361", "737", "516", "514", "430", "582", "753", "380", "679", "709", "476", "207", "223", "691", "250", "733", "68", "710", "703", "641", "619", "55", "46", "626", "529", "91", "355", "813", "462", "775", "781", "293", "717", "571", "483", "682", "260", "819", "341", "299", "142", "317", "469", "22", "230", "692", "453", "760", "564", "551", "328", "773", "362", "763", "594", "245", "242", "749", "777", "26", "121", "270", "267", "279", "203", "286", "711", "538", "294", "17", "127", "704", "62", "350", "313", "660", "454", "442", "241", "645", "416", "319", "610", "608", "221", "220", "693", "686", "539", "110", "335", "342", "591", "449", "634", "383", "137", "24", "94", "535", "128", "439", "463", "464", "16", "153", "712", "243", "412", "139", "126", "559", "560", "404", "742", "734", "674", "448", "173", "320", "798", "718", "675", "620", "405", "662", "493", "338", "585", "782", "80", "253", "425", "41", "566", "63", "399", "719", "726", "164", "13", "537", "30", "447", "388", "787", "295", "148", "501", "108", "116", "280", "723", "251", "360", "289", "595", "395", "184", "8", "81", "400", "789", "727", "233", "413", "248", "547", "231", "705", "750", "356", "565", "561", "182", "212", "272", "255", "698", "618", "398", "11", "807", "786", "687", "592", "406", "596", "548", "423", "728", "124", "161", "765", "6", "381", "586", "228", "573", "138", "434", "530", "755", "587", "190", "431", "396", "625", "301", "265", "66", "282", "766", "414", "633", "70", "484", "410", "450", "375", "109", "417", "344", "151", "143", "92", "58", "815")
     }
 }

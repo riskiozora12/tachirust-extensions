@@ -51,7 +51,9 @@ class IndonesiaTest(unittest.TestCase):
         self.assertIn("orderby=comment_count", read("hentaicrot"))
 
     def test_filters_and_dates(self):  # EXT-9.5/9.6
-        self.assertIn("GenreFilter", read("bacakomikpics"))
+        # BacaKomikPics checklist multi 31 Dec 2026: GenreGroup
+        # CheckBox AND client menggantikan GenreFilter satu.
+        self.assertIn("GenreGroup", read("bacakomikpics"))
         self.assertIn("GenreFilter", read("komikzoid"))
         self.assertIn("parseChapterDate", read("komikzoid"))
         self.assertIn("parseChapterDate", read("komikindoid"))

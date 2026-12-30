@@ -52,9 +52,41 @@ class AinzScans : HttpSource() {
         val value: String get() = arrayOf("latest", "views")[state]
     }
 
-    private class GenreFilter : Filter.Select<String>("Genre", GENRES) {
-        val value: String get() = if (state == 0) "" else GENRES[state].lowercase(Locale.ROOT).replace(' ', '-')
+private class Check(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Group<Check>(
+        label,
+        options.map { Check(it.first) },
+    ) {
+        private val pairs = options
+        val values: List<String>
+            get() = state.mapIndexedNotNull { index, check ->
+                if (check.state) pairs[index].second else null
+            }
     }
+
+
+    private class GenreGroup : CheckGroup(
+        "Genre (gabungan)",
+        listOf(
+            "Action" to "action", "Adult" to "adult", "Adventure" to "adventure",
+            "Comedy" to "comedy", "Drama" to "drama", "Ecchi" to "ecchi",
+            "Fantasy" to "fantasy", "Harem" to "harem", "Historical" to "historical",
+            "Horror" to "horror", "Isekai" to "isekai", "Josei" to "josei",
+            "Magic" to "magic", "Martial Arts" to "martial-arts", "Mature" to "mature",
+            "Mecha" to "mecha", "Murim" to "murim", "Mystery" to "mystery",
+            "Psychological" to "psychological", "Regression" to "regression", "Reincarnation" to "reincarnation",
+            "Romance" to "romance", "School Life" to "school-life", "Sci-Fi" to "sci-fi",
+            "Seinen" to "seinen", "Shoujo" to "shoujo", "Shounen" to "shounen",
+            "Slice Of Life" to "slice-of-life", "Smut" to "smut", "Sports" to "sports",
+            "Supernatural" to "supernatural", "Thriller" to "thriller", "Tragedy" to "tragedy",
+            "Wuxia" to "wuxia", "Yuri" to "yuri",
+        ),
+    )
 
     private class StatusFilter : Filter.Select<String>(
         "Status", arrayOf("Semua", "Ongoing", "Completed", "Hiatus"),
@@ -68,8 +100,13 @@ class AinzScans : HttpSource() {
         val value: String get() = arrayOf("", "MANGA", "MANHWA", "MANHUA")[state]
     }
 
-    override fun getFilterList(): FilterList =
-        FilterList(SortFilter(), GenreFilter(), StatusFilter(), TypeFilter())
+    override fun getFilterList(): FilterList = FilterList(
+        Filter.Header(
+            "Genre tercentang digabung (OR); API genre= " +
+                "satu saja (koma 0, repeat error 500)",
+        ),
+        SortFilter(), GenreGroup(), StatusFilter(), TypeFilter(),
+    )
 
     override suspend fun getPopularManga(page: Int): MangasPage = browse(page, "views", "", FilterList())
     override suspend fun getLatestUpdates(page: Int): MangasPage = browse(page, "latest", "", FilterList())
@@ -83,6 +120,32 @@ class AinzScans : HttpSource() {
         )
 
     private suspend fun browse(page: Int, sort: String, query: String, filters: FilterList): MangasPage {
+        val genres = filters.filterIsInstance<GenreGroup>()
+            .firstOrNull()?.values.orEmpty()
+        if (genres.size > 12) {
+            throw IOException("Maksimal 12 genre sekaligus")
+        }
+        if (genres.size <= 1) {
+            return browseOne(page, sort, query, filters, genres.firstOrNull().orEmpty())
+        }
+        val mangas = mutableListOf<SManga>()
+        var hasNext = false
+        for (genre in genres) {
+            val result = browseOne(page, sort, query, filters, genre)
+            mangas += result.mangas
+            if (result.hasNextPage) hasNext = true
+        }
+        val deduped = mangas.distinctBy { it.url }
+        return MangasPage(deduped, deduped.isNotEmpty() && hasNext)
+    }
+
+    private suspend fun browseOne(
+        page: Int,
+        sort: String,
+        query: String,
+        filters: FilterList,
+        genre: String,
+    ): MangasPage {
         val url = "$baseUrl/api/search".toHttpUrl().newBuilder()
             .addQueryParameter("type", "COMIC")
             .addQueryParameter("limit", "30")
@@ -91,9 +154,9 @@ class AinzScans : HttpSource() {
             .addQueryParameter("order", "desc")
             .apply {
                 if (query.isNotBlank()) addQueryParameter("q", query)
+                if (genre.isNotBlank()) addQueryParameter("genre", genre)
                 filters.forEach { f ->
                     when (f) {
-                        is GenreFilter -> if (f.value.isNotBlank()) addQueryParameter("genre", f.value)
                         is StatusFilter -> if (f.value.isNotBlank()) addQueryParameter("status", f.value)
                         is TypeFilter -> if (f.value.isNotBlank()) addQueryParameter("comic_type", f.value)
                         else -> Unit
@@ -115,7 +178,7 @@ class AinzScans : HttpSource() {
                 )
             }
         }
-        if (mangas.isEmpty() && page == 1 && query.isBlank()) {
+        if (mangas.isEmpty() && page == 1 && query.isBlank() && genre.isBlank()) {
             throw IOException("Daftar kosong / empty list — $url")
         }
         return MangasPage(mangas, page < json.optInt("total_pages", page))
@@ -238,14 +301,5 @@ class AinzScans : HttpSource() {
     }
 
     companion object {
-        private val GENRES = arrayOf(
-            "Semua", "Action", "Adult", "Adventure", "Comedy", "Drama", "Ecchi",
-            "Fantasy", "Harem", "Historical", "Horror", "Isekai", "Josei",
-            "Magic", "Martial Arts", "Mature", "Mecha", "Murim", "Mystery",
-            "Psychological", "Regression", "Reincarnation", "Romance",
-            "School Life", "Sci-Fi", "Seinen", "Shoujo", "Shounen",
-            "Slice Of Life", "Smut", "Sports", "Supernatural", "Thriller",
-            "Tragedy", "Wuxia", "Yuri",
-        )
     }
 }
