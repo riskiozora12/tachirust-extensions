@@ -60,8 +60,48 @@ abstract class FsiComicsSource(
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Referer", "$baseUrl/")
 
-    override suspend fun getPopularManga(page: Int): MangasPage =
-        getLatestUpdates(page)
+    // Gelombang 2: Popular asli hanya section "Trending This
+    // Month" homepage (12 judul); wp-json tanpa data views.
+    override suspend fun getPopularManga(page: Int): MangasPage {
+        if (page > 1) return MangasPage(emptyList(), false)
+        val (body, _) = fetchText("$baseUrl/")
+        val doc = Jsoup.parse(body, baseUrl)
+        val mangas = mutableListOf<SManga>()
+        var inTrending = false
+        for (el in doc.body().allElements) {
+            val tag = el.tagName()
+            if (tag in listOf("h1", "h2", "h3", "h4")) {
+                val text = el.text().trim()
+                if (text.contains("Trending", true)) inTrending = true
+                else if (inTrending && text.isNotEmpty()) inTrending = false
+                continue
+            }
+            if (!inTrending || tag != "a") continue
+            val href = el.attr("abs:href").removePrefix(baseUrl)
+                .substringBefore('?')
+            if (!href.matches(Regex("/[^/]+/")) ||
+                href.contains("porn-comics-video") ||
+                href in listOf("/", "/category/", "/tag/")
+            ) continue
+            val title = el.text().trim()
+                .ifEmpty { el.selectFirst("img")?.attr("alt")?.trim().orEmpty() }
+            if (title.isEmpty()) continue
+            mangas += SManga.create().also { manga ->
+                manga.title = title
+                manga.url = href
+                manga.thumbnail_url = el.selectFirst("img")
+                    ?.attr("abs:src")?.ifEmpty { null }
+            }
+        }
+        val items = mangas.distinctBy { it.url }
+        if (items.isEmpty()) {
+            throw IOException(
+                "Section Trending tidak ditemukan / no Trending section — " +
+                    "buka di WebView: $baseUrl/",
+            )
+        }
+        return MangasPage(items, false)
+    }
 
     override suspend fun getLatestUpdates(page: Int): MangasPage =
         fetchPosts(page, null)

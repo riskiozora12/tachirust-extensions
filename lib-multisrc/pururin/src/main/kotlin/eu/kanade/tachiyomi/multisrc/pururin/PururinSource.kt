@@ -226,7 +226,22 @@ abstract class PururinSource(
         // detail thumbs are <i>t.jpg in the same directory.
         val dir = cover?.substringBeforeLast('/', "")
             ?.takeIf { it.isNotBlank() }
+        // Gelombang 2: detail memuat semua thumb asli (203/203);
+        // parse itu utama, sintesis cover-dir hanya fallback.
+        val thumbImages = doc.select("img[src*=/][src$='t.jpg']")
+                .mapNotNull { img ->
+                    img.attr("src").takeIf { it.isNotBlank() }
+                        ?.let { absoluteUrl(it) }
+                        ?.let { thumb ->
+                            THUMB_REGEX.find(thumb)?.let { match ->
+                                match.groupValues[1] +
+                                    match.groupValues[2] + ".jpg"
+                            }
+                        }
+                }.distinct()
         val images = when {
+            thumbImages.isNotEmpty() &&
+                (pages == null || thumbImages.size >= pages) -> thumbImages
             dir != null && pages != null && pages > 0 ->
                 (1..pages).map { i -> "$dir/$i.jpg" }
             else -> doc.select("img[src*=/][src$='t.jpg']")

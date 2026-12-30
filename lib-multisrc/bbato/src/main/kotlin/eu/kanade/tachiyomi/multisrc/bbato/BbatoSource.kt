@@ -95,7 +95,14 @@ abstract class BbatoSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val term = listOf(query.trim(), selectedGenre(filters).orEmpty())
+        val genre = selectedGenre(filters)
+        if (query.isBlank() && genre != null) {
+            // Gelombang 2: rute genre asli /genre/<slug> (41 genre
+            // nav situs, /genre/action terbukti 20 manga).
+            val slug = genre.lowercase().replace(' ', '-')
+            return listing("/genre/$slug?page=$page", page)
+        }
+        val term = listOf(query.trim(), genre.orEmpty())
             .filter { it.isNotBlank() }.joinToString(" ")
         if (term.isBlank()) return getLatestUpdates(page)
         val encoded = URLEncoder.encode(term, "UTF-8")
@@ -238,7 +245,15 @@ abstract class BbatoSource : HttpSource() {
         } else {
             chapters
         }
-        return SMangaUpdate(details, chapterList)
+        // Gelombang 2: urutan chapter terbaru-dulu dipastikan,
+        // tidak ikut urutan API/situs yang bisa ascending.
+        return SMangaUpdate(
+            details,
+            chapterList.sortedWith(
+                compareByDescending<SChapter> { it.chapter_number }
+                    .thenByDescending { it.date_upload },
+            ),
+        )
     }
 
     override suspend fun getPageList(chapter: SChapter): List<Page> {

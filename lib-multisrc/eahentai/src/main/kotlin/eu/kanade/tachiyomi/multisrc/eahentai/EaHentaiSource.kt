@@ -55,8 +55,42 @@ open class EaHentaiSource : HttpSource() {
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Referer", "$baseUrl/")
 
-    override suspend fun getPopularManga(page: Int): MangasPage =
-        listing("$baseUrl/latest?p=$page", page)
+    // Gelombang 2: Popular asli hanya section "Popular" homepage
+    // (14 item, tanpa paginasi); /popular 404, sort=popular diabaikan.
+    override suspend fun getPopularManga(page: Int): MangasPage {
+        if (page > 1) return MangasPage(emptyList(), false)
+        val doc = fetchDoc("$baseUrl/")
+        val mangas = mutableListOf<SManga>()
+        var inPopular = false
+        for (el in doc.body().allElements) {
+            val tag = el.tagName()
+            if (tag in listOf("h1", "h2", "h3")) {
+                inPopular = el.text().trim().equals("Popular", true)
+                continue
+            }
+            if (!inPopular || tag != "a") continue
+            val href = el.attr("href")
+            if (!href.matches(Regex("/a/[0-9]+"))) continue
+            val title = el.attr("aria-label").trim()
+                .ifEmpty { el.selectFirst("img")?.attr("alt")?.trim().orEmpty() }
+            if (title.isEmpty()) continue
+            mangas += SManga.create().also { manga ->
+                manga.title = title
+                manga.url = href
+                manga.thumbnail_url = el.selectFirst("img")
+                    ?.attr("abs:src")?.ifEmpty { null }
+            }
+        }
+        val items = mangas.distinctBy { it.url }
+        if (items.isEmpty()) {
+            // Section berubah: jujur error, jangan samarkan Latest.
+            throw IOException(
+                "Section Popular tidak ditemukan / no Popular section — " +
+                    "buka di WebView: $baseUrl/",
+            )
+        }
+        return MangasPage(items, false)
+    }
 
     override suspend fun getLatestUpdates(page: Int): MangasPage =
         listing("$baseUrl/latest?p=$page", page)
@@ -202,12 +236,27 @@ open class EaHentaiSource : HttpSource() {
                     "buka di WebView: " + baseUrl + chapter.url,
             )
         }
-        return (1..pageCount).map { number ->
+        // Gelombang 2: ekstensi campuran (image16.jpg di tengah
+        // webp) mematahkan sintesis. Daftar asli lengkap ada di
+        // payload detail: galleries/<hash>/image<N>.<ext>.
+        val real = Regex(
+            "/galleries/" + hash + "/image([0-9]+)[.](webp|jpg|png)",
+        ).findAll(doc.html())
+            .map { it.groupValues[1].toInt() to it.groupValues[2] }
+            .distinctBy { it.first }
+            .sortedBy { it.first }
+            .toList()
+        val numbers = if (real.size >= pageCount) {
+            real
+        } else {
+            (1..pageCount).map { it to "webp" }
+        }
+        return numbers.mapIndexed { index, (number, ext) ->
             Page(
-                number - 1,
+                index,
                 baseUrl + chapter.url,
                 "https://i.eahentai.com/file/ea-gallery/galleries/" +
-                    "$hash/image$number.webp",
+                    "$hash/image$number.$ext",
             )
         }
     }

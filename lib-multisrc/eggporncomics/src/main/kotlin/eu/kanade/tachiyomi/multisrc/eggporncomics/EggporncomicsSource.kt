@@ -66,8 +66,14 @@ open class EggporncomicsSource : HttpSource() {
         filters: FilterList,
     ): MangasPage {
         val genre = selectedGenre(filters)
-        val term = listOf(query.trim(), genre.orEmpty())
-            .filter { it.isNotBlank() }.joinToString(" ")
+        if (query.isBlank() && genre != null) {
+            // Gelombang 2: kategori asli situs /category/<id>/<slug>.
+            return parseListing(
+                fetchDocument("$baseUrl/category/$genre?page=$page"),
+                page,
+            )
+        }
+        val term = query.trim()
         if (term.isBlank()) return getLatestUpdates(page)
         val url = "$baseUrl/search?page=$page"
         val body = FormBody.Builder()
@@ -79,13 +85,12 @@ open class EggporncomicsSource : HttpSource() {
     // MED-6: genre filter (search-term backed where the site has no
     // genre API; the term is combined with the query, never replaces it).
     private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
-        "Genre",
-        arrayOf("All", "Action", "Adventure", "Comedy", "Drama", "Ecchi",
-            "Fantasy", "Harem", "Historical", "Horror", "Isekai", "Josei",
-            "Magic", "Martial Arts", "Mature", "Mecha", "Military", "Mystery",
-            "Psychological", "Romance", "School Life", "Sci-Fi", "Seinen",
-            "Shoujo", "Shounen", "Slice of Life", "Sports", "Supernatural",
-            "Thriller", "Tragedy", "Yaoi", "Yuri"),
+        "Category",
+        arrayOf("All", "7/3d-comics", "1/anime-comics", "2/cartoon",
+            "6/dickgirls-shemale", "19/doujinshi", "4/furry",
+            "3/games-comics", "10/hentai-manga", "14/interracial",
+            "11/milf", "15/mindcontrol", "12/western",
+            "8/yaoi-and-gay", "9/yuri-and-lesbian"),
     ) {
         val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
     }

@@ -1,7 +1,7 @@
 package eu.kanade.tachiyomi.extension.en.ezmangatr
 
-import eu.kanade.tachiyomi.multisrc.ezmanga.EzmangaSource
+import eu.kanade.tachiyomi.multisrc.genericen.GenericEnSource
 
-/** EZmanga: dedicated API parser (lib-multisrc:ezmanga), 29 Dec 2026.
- * Generic engine glued chapter dates into names and missed chapters. */
-class Ezmanga : EzmangaSource()
+/** EZmanga: English source added 28 Dec 2026 from the Keiyoushi catalog
+ * (user order: all English sources). Generic multi-theme engine; own icon. */
+class Ezmanga : GenericEnSource("EZmanga", "https://ezmanga.org", firstStrategy = "browse")

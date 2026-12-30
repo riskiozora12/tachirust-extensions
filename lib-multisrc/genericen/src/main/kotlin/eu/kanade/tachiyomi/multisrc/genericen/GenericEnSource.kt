@@ -75,6 +75,21 @@ abstract class GenericEnSource(
     // Scans, 28 Dec 2026) answer with a challenge even after the
     // user solved it in WebView.
     private val madaraOnly: Boolean = false,
+    // Gelombang 2 (30 Des 2026): rute genre asli situs custom,
+    // mis. "/comics?genre={v}" / "/genres/{v}-manhwa". {v} = nilai
+    // situs sesudah genreValues. Null = arsip standar + resolusi
+    // link genre homepage. Rute ini satu-satunya rute genre modul
+    // itu: gagal = error terlihat, tanpa fallback tak-terfilter.
+    private val genreRoute: String? = null,
+    private val genreValues: Map<String, String> = emptyMap(),
+    // Arsip Madara slug custom (toonily: /webtoons/ bukan /manga/).
+    private val archivePath: String? = null,
+    // Strategi listing pertama yang terbukti benar di situs ini
+    // ("home"/"series"/"browse"/"search"): probing URL sampah
+    // sebelumnya memicu Cloudflare padahal listing ini jalan
+    // (myhentaigallery/simplyhentai/webtoonlib/ezmanga/qiscans/
+    // mangahub, riset gelombang 2).
+    private val firstStrategy: String? = null,
 ) : HttpSource() {
     init { HostLock.verify() }
 
@@ -220,7 +235,19 @@ abstract class GenericEnSource(
         return builder.build().toString()
     }
 
-    private fun popularStrategies(): List<Strategy> = if (madaraOnly) listOf(
+    private fun firstStrategies(): List<Strategy> = when (firstStrategy) {
+        "home" -> listOf(Strategy("homepage") { page -> wpUrl("/", page) })
+        "series" -> listOf(Strategy("series archive") { page -> queryUrl("/series/", page) })
+        "browse" -> listOf(Strategy("browse archive") { page -> queryUrl("/browse", page) })
+        "search" -> listOf(Strategy("search archive") { page -> queryUrl("/search", page) })
+        else -> emptyList()
+    }
+
+    private fun popularStrategies(): List<Strategy> = firstStrategies() + if (archivePath != null) listOf(
+        Strategy("Madara views") { page -> wpUrl(archivePath, page, "m_orderby" to "views") },
+        Strategy("Madara trending") { page -> wpUrl(archivePath, page, "m_orderby" to "trending") },
+        Strategy("manga archive") { page -> wpUrl(archivePath, page) },
+    ) else if (madaraOnly) listOf(
         Strategy("Madara views") { page -> wpUrl("/manga/", page, "m_orderby" to "views") },
         Strategy("Madara trending") { page -> wpUrl("/manga/", page, "m_orderby" to "trending") },
         Strategy("manga archive") { page -> wpUrl("/manga/", page) },
@@ -236,7 +263,10 @@ abstract class GenericEnSource(
         Strategy("homepage") { page -> wpUrl("/", page) },
     )
 
-    private fun latestStrategies(): List<Strategy> = if (madaraOnly) listOf(
+    private fun latestStrategies(): List<Strategy> = firstStrategies() + if (archivePath != null) listOf(
+        Strategy("Madara latest") { page -> wpUrl(archivePath, page, "m_orderby" to "latest") },
+        Strategy("manga archive") { page -> wpUrl(archivePath, page) },
+    ) else if (madaraOnly) listOf(
         Strategy("Madara latest") { page -> wpUrl("/manga/", page, "m_orderby" to "latest") },
         Strategy("manga archive") { page -> wpUrl("/manga/", page) },
     ) else listOf(
@@ -339,6 +369,48 @@ abstract class GenericEnSource(
      * (/manga-genre/, /genres/, /genre/) with Madara/Themesia sort.
      * First route parsing into cards wins; none -> visible error.
      */
+    @Volatile private var genreHrefCache: Map<String, String>? = null
+
+    /**
+     * Resolusi dinamis rute genre dari link homepage (gelombang 2):
+     * cocokkan segmen terakhir href / label link dengan slug genre.
+     * Ketemu -> href persis situs (paging ?page= / /page/N/);
+     * tidak ketemu -> null (rute standar + error terlihat lanjut).
+     */
+    private suspend fun resolveGenreHref(genre: String, page: Int): String? {
+        val map = genreHrefCache ?: run {
+            val doc = try {
+                fetchDocument("$baseUrl/")
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                return null
+            }
+            val found = mutableMapOf<String, String>()
+            for (a in doc.select("a[href]")) {
+                val href = a.absUrl("href")
+                if (!href.startsWith(baseUrl)) continue
+                val path = href.removePrefix(baseUrl).substringBefore('?').trim('/')
+                val seg = path.substringAfterLast('/').lowercase(Locale.ROOT)
+                val label = a.text().trim().lowercase(Locale.ROOT)
+                    .replace(Regex("[^a-z0-9]+"), "-").trim('-')
+                val looksGenre = listOf("genre", "tag", "category", "categories")
+                    .any { it in path.lowercase(Locale.ROOT) }
+                if (!looksGenre) continue
+                if (seg.isNotEmpty() && seg !in found) found[seg] = href
+                if (label.isNotEmpty() && label !in found) found[label] = href
+            }
+            genreHrefCache = found
+            found
+        }
+        val href = map[genre] ?: map.entries.firstOrNull {
+            it.key == "$genre-manhwa" || it.key == "$genre-manga" ||
+                it.key.startsWith("$genre-")
+        }?.value ?: return null
+        if (page <= 1) return href
+        return if ('?' in href) "$href&page=$page"
+        else href.trimEnd('/') + "/page/$page/"
+    }
+
     private suspend fun filteredBrowse(
         page: Int, sort: String, genre: String?, status: String?, type: String?,
     ): MangasPage {
@@ -349,18 +421,45 @@ abstract class GenericEnSource(
             "latest" -> "latest"; "az" -> "alphabet"; else -> "views"
         }
         val urls = mutableListOf<String>()
-        // MangaThemesia: /manga/?genre[]=&status=&type=&order=&page=
-        val params = mutableListOf<Pair<String, String>>()
-        if (genre != null) params += "genre[]" to genre
-        if (status != null) params += "status" to status
-        if (type != null) params += "type" to type
-        params += "order" to order
-        urls += queryUrl("/manga/", page, params = params.toTypedArray())
-        if (genre != null && status == null && type == null) {
+        if (genre != null && genreRoute != null) {
+            // Rute genre asli modul ini: satu-satunya rute, tanpa
+            // fallback. Status/type tidak didukung rute custom:
+            // error terlihat, jangan diterima lalu diabaikan diam.
+            if (status != null || type != null) throw IOException(
+                "Filter status/type tidak didukung $name; pakai genre saja.",
+            )
+            val value = genreValues[genre] ?: genre
+            val path = genreRoute.replace("{v}", value)
+            urls += if (page <= 1) {
+                baseUrl + path
+            } else if ('?' in path) {
+                "$baseUrl$path&page=$page"
+            } else {
+                baseUrl + path.trimEnd('/') + "/page/$page/"
+            }
+        } else if (genre != null && status == null && type == null) {
+            // Arsip genre standar DULU. /manga/?genre[]= gelombang 1
+            // terbukti senyap-salah di situs custom (arsip tak
+            // terfilter menang: mangadrama/goda) -- sekarang terakhir.
             for (prefix in listOf("/manga-genre/", "/genres/", "/genre/")) {
                 urls += wpUrl("$prefix$genre/", page, "m_orderby" to madaraOrder)
                 urls += queryUrl("$prefix$genre/", page, params = arrayOf("order" to order))
             }
+            // Resolusi dinamis: link genre persis dari homepage situs
+            // (numerik berlabel, sufiks -manhwa, /manga-tag/, dst).
+            resolveGenreHref(genre, page)?.let { urls += it }
+            val params = mutableListOf<Pair<String, String>>()
+            params += "genre[]" to genre
+            params += "order" to order
+            urls += queryUrl("/manga/", page, params = params.toTypedArray())
+        } else {
+            // MangaThemesia: /manga/?genre[]=&status=&type=&order=&page=
+            val params = mutableListOf<Pair<String, String>>()
+            if (genre != null) params += "genre[]" to genre
+            if (status != null) params += "status" to status
+            if (type != null) params += "type" to type
+            params += "order" to order
+            urls += queryUrl("/manga/", page, params = params.toTypedArray())
         }
         var lastError: String? = null
         for (url in urls) {
@@ -1624,7 +1723,7 @@ abstract class GenericEnSource(
             "/page/(\\d+)|[?&](?:paged|page)=(\\d+)",
         )
         val SERIES_PATH_REGEX = Regex(
-            """/(?:manga|series|comic|comics|title|titles|book|novel|read|manhwa|manhua)/[^/]+""",
+            """/(?:manga|series|comic|comics|title|titles|book|novel|read|read-manga|title-detail|serie|webtoon|webtoons|porncomic|manhwa|manhua)/[^/]+""",
             RegexOption.IGNORE_CASE,
         )
         val CHAPTER_HREF_REGEX = Regex(

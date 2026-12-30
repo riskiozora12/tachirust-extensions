@@ -82,7 +82,17 @@ open class DecadenceScansSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val term = listOf(query.trim(), selectedGenre(filters).orEmpty())
+        val genre = selectedGenre(filters)
+        if (query.isBlank() && genre != null) {
+            val slug = genre.lowercase().replace(' ', '-')
+            val genreUrl = if (page == 1) {
+                "$baseUrl/manga-genre/$slug/?m_orderby=views"
+            } else {
+                "$baseUrl/manga-genre/$slug/page/$page/?m_orderby=views"
+            }
+            return parseListing(genreUrl, page)
+        }
+        val term = listOf(query.trim(), genre.orEmpty())
             .filter { it.isNotBlank() }.joinToString(" ")
         val encoded = URLEncoder.encode(term, "UTF-8")
         val url = if (page == 1) {
@@ -116,12 +126,10 @@ open class DecadenceScansSource : HttpSource() {
     // genre API; the term is combined with the query, never replaces it).
     private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
         "Genre",
-        arrayOf("All", "Action", "Adventure", "Comedy", "Drama", "Ecchi",
-            "Fantasy", "Harem", "Historical", "Horror", "Isekai", "Josei",
-            "Magic", "Martial Arts", "Mature", "Mecha", "Military", "Mystery",
-            "Psychological", "Romance", "School Life", "Sci-Fi", "Seinen",
-            "Shoujo", "Shounen", "Slice of Life", "Sports", "Supernatural",
-            "Thriller", "Tragedy", "Yaoi", "Yuri"),
+        arrayOf("All", "Romance", "Comedy", "Drama", "Fantasy", "Josei",
+            "Historical", "Supernatural", "School Life", "Slice of Life",
+            "Harem", "Shoujo", "Action", "Smut", "Seinen", "Adventure",
+            "Mature", "Tragedy"),
     ) {
         val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
     }
@@ -211,7 +219,15 @@ open class DecadenceScansSource : HttpSource() {
         } else {
             chapters
         }
-        return SMangaUpdate(details, chapterList)
+        // Gelombang 2: urutan chapter terbaru-dulu dipastikan,
+        // tidak ikut urutan API/situs yang bisa ascending.
+        return SMangaUpdate(
+            details,
+            chapterList.sortedWith(
+                compareByDescending<SChapter> { it.chapter_number }
+                    .thenByDescending { it.date_upload },
+            ),
+        )
     }
 
     private fun statusText(document: Document): String? =

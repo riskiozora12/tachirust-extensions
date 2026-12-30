@@ -57,7 +57,20 @@ abstract class EmaqiSource : HttpSource() {
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "en-US,en;q=0.9")
 
-    override fun getFilterList(): FilterList = FilterList()
+    // Gelombang 2: genre asli /search?genre=<slug> terbukti beda
+    // hasil (action vs romance 40 vs 40 judul berbeda total).
+    private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        "Genre",
+        arrayOf("All", "isekai", "fantasy", "action", "romance",
+            "boys-love", "yuri", "rom-com", "adventure", "sports",
+            "horror", "psychological", "slice-of-life", "suspense",
+            "comedy", "sci-fi", "drama", "dark-drama", "mystery",
+            "death-game", "military"),
+    ) {
+        val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
+    }
+
+    override fun getFilterList(): FilterList = FilterList(GenreFilter())
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         listing("$baseUrl/top/ranking", page)
@@ -70,8 +83,15 @@ abstract class EmaqiSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
+        val genre = filters.filterIsInstance<GenreFilter>()
+            .firstOrNull()?.value
         val q = URLEncoder.encode(query.trim(), "UTF-8")
-        return listing("$baseUrl/search?q=$q", page)
+        val url = buildString {
+            append("$baseUrl/search?")
+            if (genre != null) append("genre=$genre&")
+            append("q=$q")
+        }
+        return listing(url, page)
     }
 
     private suspend fun listing(url: String, page: Int): MangasPage {

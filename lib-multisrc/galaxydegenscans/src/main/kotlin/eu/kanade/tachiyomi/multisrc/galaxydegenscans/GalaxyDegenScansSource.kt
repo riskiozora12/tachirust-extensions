@@ -79,6 +79,16 @@ open class GalaxyDegenScansSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
+        val genre = selectedGenre(filters)
+        if (query.isBlank() && genre != null) {
+            val slug = genre.lowercase().replace(' ', '-')
+            val genreUrl = if (page == 1) {
+                "$baseUrl/manga-genre/$slug/?m_orderby=views"
+            } else {
+                "$baseUrl/manga-genre/$slug/page/$page/?m_orderby=views"
+            }
+            return parseListing(genreUrl, page)
+        }
         val encoded = URLEncoder.encode(query.trim(), "UTF-8")
         val url = if (page == 1) {
             "$baseUrl/?s=$encoded&post_type=wp-manga"
@@ -105,6 +115,19 @@ open class GalaxyDegenScansSource : HttpSource() {
             }.distinctBy { it.url }
         return MangasPage(mangas, mangas.size >= PAGE_SIZE)
     }
+
+    // Gelombang 2: 44 genre asli home situs, rute /manga-genre/.
+    private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        "Genre",
+        arrayOf("All", "Romance", "Comedy", "Shoujo", "Drama", "School Life", "Shounen", "Action", "Adult", "Adventure", "Anime", "Comic", "Cooking", "Doujinshi", "Ecchi", "Fantasy", "Gender Bender", "Harem", "Historical", "Horror", "Josei", "Live Action", "Manga", "Manhua", "Manhwa", "Martial Arts", "Mature", "Mecha", "Mystery", "One Shot", "Psychological", "Sci-Fi", "Seinen", "Shoujo Ai", "Shounen Ai", "Slice of Life", "Smut", "Soft Yaoi", "Soft Yuri", "Sports", "Tragedy", "Supernatural", "Webtoon", "Yaoi", "Yuri"),
+    ) {
+        val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
+    }
+
+    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+
+    private fun selectedGenre(filters: FilterList): String? =
+        filters.filterIsInstance<GenreFilter>().firstOrNull()?.value
 
     private suspend fun parseListing(url: String, page: Int): MangasPage {
         val document = fetchDocumentOrNullOn404(url, page)
@@ -192,7 +215,15 @@ open class GalaxyDegenScansSource : HttpSource() {
         } else {
             chapters
         }
-        return SMangaUpdate(details, chapterList)
+        // Gelombang 2: urutan chapter terbaru-dulu dipastikan,
+        // tidak ikut urutan API/situs yang bisa ascending.
+        return SMangaUpdate(
+            details,
+            chapterList.sortedWith(
+                compareByDescending<SChapter> { it.chapter_number }
+                    .thenByDescending { it.date_upload },
+            ),
+        )
     }
 
     private fun statusText(document: Document): String? =

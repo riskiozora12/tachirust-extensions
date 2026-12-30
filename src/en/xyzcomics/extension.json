@@ -3,7 +3,7 @@
   "slug": "xyzcomics",
   "pkg": "eu.kanade.tachiyomi.extension.en.xyzcomicstr",
   "lang": "en",
-  "versionCode": 3,
+  "versionCode": 4,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [

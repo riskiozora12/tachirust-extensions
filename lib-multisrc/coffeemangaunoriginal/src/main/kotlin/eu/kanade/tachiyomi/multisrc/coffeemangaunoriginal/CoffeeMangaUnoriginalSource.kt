@@ -96,12 +96,7 @@ open class CoffeeMangaUnoriginalSource : HttpSource() {
 
     private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
         "Genre",
-        arrayOf("All", "Action", "Adventure", "Comedy", "Drama", "Ecchi",
-            "Fantasy", "Harem", "Historical", "Horror", "Isekai", "Josei",
-            "Magic", "Martial Arts", "Mature", "Mecha", "Military", "Mystery",
-            "Psychological", "Romance", "School Life", "Sci-Fi", "Seinen",
-            "Shoujo", "Shounen", "Slice of Life", "Sports", "Supernatural",
-            "Thriller", "Tragedy", "Yaoi", "Yuri"),
+        arrayOf("All", "romance", "drama", "josei", "smut", "supernatural", "fantasy", "shounen", "shoujo", "adventure", "full-color", "slice-of-life", "ecchi", "harem", "mystery", "psychological", "sci-fi", "tragedy", "horror", "martial-arts", "reincarnation", "sports", "yuri", "royal-family", "webtoon", "regression", "office-workers", "mecha", "manhwa-hot", "childhood-friends", "reverse-harem", "kids", "monsters", "thriller", "shotacon", "vampire", "game", "web-comic", "comedy", "action", "manhwa", "seinen", "school-life", "historical", "mature", "isekai", "adult", "adaptation", "webtoons", "manga", "manhua", "gender-bender", "magic", "shoujo-ai", "royalty", "transmigration", "revenge", "long-strip", "time-travel", "love-romance", "villainess", "comic", "demon", "murim", "cooking", "survival", "crime", "one-shot", "yuri-gl"),
     ) {
         val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
     }
@@ -196,7 +191,15 @@ open class CoffeeMangaUnoriginalSource : HttpSource() {
         } else {
             chapters
         }
-        return SMangaUpdate(details, chapterList)
+        // Gelombang 2: urutan chapter terbaru-dulu dipastikan,
+        // tidak ikut urutan API/situs yang bisa ascending.
+        return SMangaUpdate(
+            details,
+            chapterList.sortedWith(
+                compareByDescending<SChapter> { it.chapter_number }
+                    .thenByDescending { it.date_upload },
+            ),
+        )
     }
 
     private suspend fun fetchChapters(

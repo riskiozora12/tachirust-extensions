@@ -3,7 +3,7 @@
   "slug": "lunatoons",
   "pkg": "eu.kanade.tachiyomi.extension.en.lunatoonstr",
   "lang": "en",
-  "versionCode": 3,
+  "versionCode": 4,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [

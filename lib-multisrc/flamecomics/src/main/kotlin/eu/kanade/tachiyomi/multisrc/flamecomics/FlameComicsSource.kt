@@ -54,11 +54,10 @@ open class FlameComicsSource : HttpSource() {
     override suspend fun getPopularManga(page: Int): MangasPage {
         val series = browseSeries()
         val mangas = series
-            // D-5: rank 0 = unranked, never ahead of rank 1.
-            .sortedBy {
-                it.optInt("popularityRank", Int.MAX_VALUE)
-                    .takeIf { r -> r > 0 } ?: Int.MAX_VALUE
-            }
+            // Gelombang 2: popularityRank tidak ada di payload
+            // browse (168 series) sehingga sort lama = A-Z.
+            // Popular asli = likes terbanyak.
+            .sortedByDescending { it.optInt("likes", 0) }
             .mapNotNull { parseCard(it) }
             .distinctBy { it.url }
         return paginate(mangas, page)
@@ -113,12 +112,15 @@ open class FlameComicsSource : HttpSource() {
     // genre API; the term is combined with the query, never replaces it).
     private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
         "Genre",
-        arrayOf("All", "Action", "Adventure", "Comedy", "Drama", "Ecchi",
-            "Fantasy", "Harem", "Historical", "Horror", "Isekai", "Josei",
-            "Magic", "Martial Arts", "Mature", "Mecha", "Military", "Mystery",
-            "Psychological", "Romance", "School Life", "Sci-Fi", "Seinen",
-            "Shoujo", "Shounen", "Slice of Life", "Sports", "Supernatural",
-            "Thriller", "Tragedy", "Yaoi", "Yuri"),
+        arrayOf("All", "Action", "Fantasy", "Shounen", "Adventure", "Comedy",
+            "Martial Arts", "Romance", "Drama", "Supernatural", "Isekai",
+            "Psychological", "Harem", "Mystery", "Calm Protagonist",
+            "School Life", "Magic", "Monster", "Dungeons", "Sci-fi",
+            "Shoujo", "System", "Seinen", "Slice of Life", "Tragedy",
+            "Murim", "Reincarnation", "Games", "Horror", "Regression",
+            "Survival", "Leveling", "Revenge", "Official", "Mature",
+            "Fusion Fantasy", "Thriller", "Historical", "Ecchi",
+            "Academy", "Cultivation"),
     ) {
         val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
     }
@@ -206,7 +208,15 @@ open class FlameComicsSource : HttpSource() {
         } else {
             chapters
         }
-        return SMangaUpdate(details, chapterList)
+        // Gelombang 2: urutan chapter terbaru-dulu dipastikan,
+        // tidak ikut urutan API/situs yang bisa ascending.
+        return SMangaUpdate(
+            details,
+            chapterList.sortedWith(
+                compareByDescending<SChapter> { it.chapter_number }
+                    .thenByDescending { it.date_upload },
+            ),
+        )
     }
 
     private fun parseChapter(seriesId: String, item: JSONObject): SChapter? {

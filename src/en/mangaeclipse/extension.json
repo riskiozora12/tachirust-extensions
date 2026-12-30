@@ -3,7 +3,7 @@
   "slug": "mangaeclipse",
   "pkg": "eu.kanade.tachiyomi.extension.en.mangaeclipsetr",
   "lang": "en",
-  "versionCode": 3,
+  "versionCode": 4,
   "libVersion": "1.6",
   "contentWarning": "SAFE",
   "sources": [
