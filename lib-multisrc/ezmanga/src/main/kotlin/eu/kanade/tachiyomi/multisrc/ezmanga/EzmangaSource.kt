@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
 import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 import eu.kanade.tachiyomi.multisrc.hostlock.optText
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -60,6 +61,43 @@ abstract class EzmangaSource : HttpSource() {
         .set("Referer", "$baseUrl/")
         .set("Accept", "application/json, text/plain, */*")
 
+    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+
+    private class GenreFilter : Filter.Select<String>(
+        "Genre",
+        arrayOf(
+            "All", "Action", "Adventure", "All Ages",
+            "another world", "Comedy", "crossdressing", "dr",
+            "Drama", "elf", "emale cartoon", "Fantasy",
+            "full color", "Game World", "Gender Bender", "GORE",
+            "Historical", "Horror", "Isekai", "Josei",
+            "love affair", "Magic", "manhwa", "Martial Arts",
+            "Modern", "Mystery", "Psychological", "pure",
+            "Regression", "revenge", "Romance", "Royalty",
+            "School Life", "Science Fiction", "shoujo", "Slice of Life",
+            "Sports", "Supernatural", "Thriller", "Webtoon",
+            "white cat",
+        ),
+    ) {
+        val value: String? get() = VALUES.getOrNull(state)
+
+        companion object {
+            private val VALUES = listOf<String?>(
+                null, "action", "adventure", "all-ages",
+                "another-world", "comedy", "crossdressing", "dr",
+                "drama", "elf", "emale-cartoon", "fantasy",
+                "full-color", "game-world", "gender-bender", "gore",
+                "historical", "horror", "isekai", "josei",
+                "love-affair", "magic", "manhwa", "martial-arts",
+                "modern", "mystery", "psychological", "pure",
+                "regression", "revenge", "romance", "royalty",
+                "school-life", "science-fiction", "shoujo", "slice-of-life",
+                "sports", "supernatural", "thriller", "webtoon",
+                "white-cat",
+            )
+        }
+    }
+
     override suspend fun getPopularManga(page: Int): MangasPage =
         seriesList("$API/series?page=$page&perPage=$PAGE_SIZE&sort=popular", "Populer")
 
@@ -72,7 +110,25 @@ abstract class EzmangaSource : HttpSource() {
         filters: FilterList,
     ): MangasPage {
         val q = query.trim()
-        if (q.isBlank()) return getLatestUpdates(page)
+        if (q.isBlank()) {
+            // Genre filter: 40 genres from the site /genres index
+            // (audit 30 Dec 2026, junk slugs kept as-is). The web
+            // /genres/<slug> page is Cloudflare-WAF 403 from VM
+            // egress, but the API the lib already uses accepts
+            // genre=<slug>: verified live 30 Dec 2026 via
+            // impit_tls, genre=action totalItems=6 (matches the
+            // site count), genre=romance totalItems=695, both
+            // disjoint from the unfiltered latest list.
+            val genre = filters.filterIsInstance<GenreFilter>()
+                .firstOrNull()?.value ?: return getLatestUpdates(page)
+            val url = "$API/series".toHttpUrl().newBuilder()
+                .addQueryParameter("page", page.toString())
+                .addQueryParameter("perPage", PAGE_SIZE.toString())
+                .addQueryParameter("sort", "latest")
+                .addQueryParameter("genre", genre)
+                .build().toString()
+            return seriesList(url, "genre: $genre")
+        }
         val url = "$API/series/search".toHttpUrl().newBuilder()
             .addQueryParameter("page", page.toString())
             .addQueryParameter("perPage", PAGE_SIZE.toString())

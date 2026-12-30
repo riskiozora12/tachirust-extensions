@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
 import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -51,7 +52,39 @@ abstract class ComicAsuraSource : HttpSource() {
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "en-US,en;q=0.9")
 
-    override fun getFilterList(): FilterList = FilterList()
+    private open class SelectFilter(
+        name: String,
+        private val options: List<Pair<String, String>>,
+    ) : Filter.Select<String>(
+        name,
+        options.map { it.first }.toTypedArray(),
+    ) {
+        val value: String get() = options[state].second
+    }
+
+    private class GenreFilter : SelectFilter("Genre", GENRES)
+    private class SortFilter : SelectFilter("Sort", SORTS)
+    private class StatusFilter : SelectFilter("Status", STATUSES)
+    private class TypeFilter : SelectFilter("Type", TYPES)
+
+    // Genres/sort/status/type harvested live 30 Dec 2026 from
+    // /genres + the /advanced-search form (waveA audit).
+    // Submitting genres[] to /advanced-search returns HTTP 500
+    // (re-verified 30 Dec 2026, VM and phone proxy), so genre
+    // uses the proven /manga-list/<slug>?page=N route instead;
+    // sort/status/type then do not apply. Without a genre they
+    // go to /advanced-search, where each was verified to change
+    // the result set.
+    override fun getFilterList(): FilterList = FilterList(
+        Filter.Header(
+            "Filters ignored if using text search; " +
+                "Sort/Status/Type ignored when a genre is selected",
+        ),
+        GenreFilter(),
+        SortFilter(),
+        StatusFilter(),
+        TypeFilter(),
+    )
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         listing("$baseUrl/advanced-search?sort=bookmark&page=$page", page)
@@ -64,8 +97,30 @@ abstract class ComicAsuraSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val q = URLEncoder.encode(query.trim(), "UTF-8")
-        return listing("$baseUrl/advanced-search?name=$q&page=$page", page)
+        val trimmed = query.trim()
+        if (trimmed.isNotBlank()) {
+            val q = URLEncoder.encode(trimmed, "UTF-8")
+            return listing(
+                "$baseUrl/advanced-search?name=$q&page=$page",
+                page,
+            )
+        }
+        val genre = filters.filterIsInstance<GenreFilter>()
+            .firstOrNull()?.value?.takeIf { it.isNotBlank() }
+        if (genre != null) {
+            return listing("$baseUrl/manga-list/$genre?page=$page", page)
+        }
+        val sort = filters.filterIsInstance<SortFilter>()
+            .firstOrNull()?.value ?: "latest"
+        val status = filters.filterIsInstance<StatusFilter>()
+            .firstOrNull()?.value ?: "all"
+        val type = filters.filterIsInstance<TypeFilter>()
+            .firstOrNull()?.value ?: "all"
+        return listing(
+            "$baseUrl/advanced-search?sort=$sort&status=$status" +
+                "&type=$type&page=$page",
+            page,
+        )
     }
 
     private suspend fun listing(url: String, page: Int): MangasPage {
@@ -207,5 +262,88 @@ abstract class ComicAsuraSource : HttpSource() {
         throw e
     } catch (e: Exception) {
         throw IOException("HTTP gagal / request failed: ${e.message} — $url", e)
+    }
+
+    companion object {
+        private val GENRES = listOf(
+            "All genres" to "",
+            "Action" to "action",
+            "Adaptation" to "adaptation",
+            "Adult" to "adult",
+            "Adventure" to "adventure",
+            "Boys Love" to "boys-love",
+            "childhood_friends" to "childhood-friends",
+            "Comedy" to "comedy",
+            "Demons" to "demons",
+            "Doujinshi" to "doujinshi",
+            "Drama" to "drama",
+            "Ecchi" to "ecchi",
+            "Erotica" to "erotica",
+            "Fantasy" to "fantasy",
+            "Full Color" to "full-color",
+            "Gender bender" to "gender-bender",
+            "Harem" to "harem",
+            "Heartwarming" to "heartwarming",
+            "hentai" to "hentai",
+            "Historical" to "historical",
+            "Isekai" to "isekai",
+            "Josei" to "josei",
+            "Long Strip" to "long-strip",
+            "Magic" to "magic",
+            "Manga" to "manga",
+            "Manhua" to "manhua",
+            "Manhwa" to "manhwa",
+            "Martial arts" to "martial-arts",
+            "Mature" to "mature",
+            "Mecha" to "mecha",
+            "Monsters" to "monsters",
+            "Mystery" to "mystery",
+            "netorare" to "netorare",
+            "Office Workers" to "office-workers",
+            "One shot" to "one-shot",
+            "Pornographic" to "pornographic",
+            "Psychological" to "psychological",
+            "Reincarnation" to "reincarnation",
+            "Revenge" to "revenge",
+            "Romance" to "romance",
+            "School life" to "school-life",
+            "Shoujo" to "shoujo",
+            "Shounen" to "shounen",
+            "Slice of life" to "slice-of-life",
+            "sm_bdsm" to "sm-bdsm",
+            "Smut" to "smut",
+            "Super Power" to "super-power",
+            "Supernatural" to "supernatural",
+            "Survival" to "survival",
+            "Time Travel" to "time-travel",
+            "Tragedy" to "tragedy",
+            "Transmigration" to "transmigration",
+            "Vampires" to "vampires",
+            "Villainess" to "villainess",
+            "Webtoons" to "webtoons",
+            "Yaoi" to "yaoi",
+            "Yuri" to "yuri",
+        )
+        private val SORTS = listOf(
+            "Latest" to "latest",
+            "Rating" to "rating",
+            "Bookmark" to "bookmark",
+            "Name A-Z" to "name_asc",
+            "Name Z-A" to "name_desc",
+        )
+        private val STATUSES = listOf(
+            "All" to "all",
+            "Completed" to "completed",
+            "Ongoing" to "ongoing",
+            "Pending" to "pending",
+        )
+        private val TYPES = listOf(
+            "All" to "all",
+            "Manga" to "manga",
+            "One-shot" to "one-shot",
+            "Novel" to "novel",
+            "Manhwa" to "manhwa",
+            "Manhua" to "manhua",
+        )
     }
 }

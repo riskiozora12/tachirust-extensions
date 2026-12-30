@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.multisrc.gedecomix
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
 import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -61,19 +62,42 @@ open class GedeComixSource : HttpSource() {
     override suspend fun getLatestUpdates(page: Int): MangasPage =
         parseListing(fetchDocument(listingUrl(page, "latest")), page)
 
+    override fun getFilterList(): FilterList = FilterList(GenreFilter(GENRES))
+
     override suspend fun getSearchManga(
         page: Int,
         query: String,
         filters: FilterList,
     ): MangasPage {
-        if (query.isBlank()) return getLatestUpdates(page)
+        // Genre filter (30 Dec 2026, waveC audit): the site's own
+        // genre select (14 values on the homepage) submits
+        // /?s=<q>&post_type=wp-manga&genre[]=<slug>; verified live
+        // via impit_tls + phone proxy (genre 3d vs anime differ,
+        // query+genre and /page/2/ genre paging both work).
+        // Consumed with a blank query AND with a text query.
+        val genre = filters.filterIsInstance<GenreFilter>()
+            .firstOrNull()?.value
+        if (query.isBlank() && genre == null) return getLatestUpdates(page)
         val encoded = URLEncoder.encode(query.trim(), "UTF-8")
+        val genreParam = genre?.let {
+            "&genre%5B%5D=" + URLEncoder.encode(it, "UTF-8")
+        }.orEmpty()
         val url = if (page <= 1) {
-            "$baseUrl/?s=$encoded&post_type=wp-manga"
+            "$baseUrl/?s=$encoded&post_type=wp-manga$genreParam"
         } else {
-            "$baseUrl/page/$page/?s=$encoded&post_type=wp-manga"
+            "$baseUrl/page/$page/?s=$encoded&post_type=wp-manga$genreParam"
         }
         return parseListing(fetchDocument(url), page)
+    }
+
+    private class GenreFilter(
+        private val genres: List<Pair<String, String>>,
+    ) : Filter.Select<String>(
+        "Genre",
+        (listOf("Any") + genres.map { it.first }).toTypedArray(),
+        0,
+    ) {
+        val value: String? get() = genres.getOrNull(state - 1)?.second
     }
 
     private fun listingUrl(page: Int, orderBy: String): String =
@@ -247,6 +271,23 @@ open class GedeComixSource : HttpSource() {
     }
 
     companion object {
+        // Site genre select values, harvested live 30 Dec 2026.
+        private val GENRES = listOf(
+            "3D" to "3d",
+            "AI Porn" to "ai-porn",
+            "Anime" to "anime",
+            "Cartoon" to "cartoon",
+            "Doujinshi" to "doujinshi",
+            "Dragon Ball Porn Comics" to "dragon-ball-porn-comics",
+            "Furry" to "furry",
+            "Hentai Manga" to "hentai-manga",
+            "Indian" to "indian",
+            "Interracial" to "interracial",
+            "Manga" to "manga",
+            "Manhwa" to "manhwa",
+            "Porn Comics" to "porn-comics",
+            "Western" to "western",
+        )
         private val COMIC_PATH_REGEX = """/porncomic/[^/?]+/?""".toRegex()
         private val CHAPTER_NUMBER_REGEX =
             """(?i)chapter\s+(\d+(?:\.\d+)?)""".toRegex()

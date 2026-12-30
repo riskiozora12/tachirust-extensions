@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
 import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 import eu.kanade.tachiyomi.multisrc.hostlock.optText
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -62,7 +63,25 @@ abstract class ComizySource : HttpSource() {
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "en-US,en;q=0.9")
 
-    override fun getFilterList(): FilterList = FilterList()
+    private class GenreFilter : Filter.Select<String>(
+        "Genre",
+        arrayOf("All genres", *GENRES.map { it.first }.toTypedArray()),
+    ) {
+        val value: String?
+            get() = if (state == 0) null else GENRES[state - 1].second
+    }
+
+    // Genre slugs harvested live 30 Dec 2026 from /genres
+    // (waveA audit, counts stripped from labels). Consumed via
+    // the titles/search API genres=<slug> parameter, verified
+    // 30 Dec 2026: genres=action returns 24/24 items carrying
+    // the action genre (5/24 overlap with unfiltered),
+    // genres=anthology total 32; genre=/genre_slug= are ignored
+    // by the API and are not used.
+    override fun getFilterList(): FilterList = FilterList(
+        Filter.Header("Genre ignored if using text search"),
+        GenreFilter(),
+    )
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         listing(page, "views_today", "")
@@ -74,15 +93,23 @@ abstract class ComizySource : HttpSource() {
         page: Int,
         query: String,
         filters: FilterList,
-    ): MangasPage = listing(page, "", query.trim())
+    ): MangasPage {
+        val trimmed = query.trim()
+        if (trimmed.isNotBlank()) return listing(page, "", trimmed)
+        val genre = filters.filterIsInstance<GenreFilter>()
+            .firstOrNull()?.value
+        return listing(page, "", "", genre)
+    }
 
     private suspend fun listing(
         page: Int,
         sort: String,
         query: String,
+        genre: String? = null,
     ): MangasPage {
         val params = mutableListOf("page=$page", "limit=24")
         if (sort.isNotBlank()) params += "sort=$sort"
+        if (genre != null) params += "genres=$genre"
         if (query.isNotBlank()) {
             params += "q=" + URLEncoder.encode(query.take(50), "UTF-8")
         }
@@ -322,6 +349,79 @@ abstract class ComizySource : HttpSource() {
     }
 
     companion object {
+        private val GENRES = listOf(
+            "Action" to "action",
+            "Adaptation" to "adaptation",
+            "Adult" to "adult",
+            "Adventure" to "adventure",
+            "Anthology" to "anthology",
+            "Comedy" to "comedy",
+            "Comic" to "comic",
+            "Cooking" to "cooking",
+            "Demons" to "demons",
+            "Doujinshi" to "doujinshi",
+            "Drama" to "drama",
+            "Ecchi" to "ecchi",
+            "Fantasy" to "fantasy",
+            "Full Color" to "full-color",
+            "Game" to "game",
+            "Gender bender" to "gender-bender",
+            "Ghosts" to "ghosts",
+            "Harem" to "harem",
+            "Hentai" to "hentai",
+            "Historical" to "historical",
+            "Horror" to "horror",
+            "Isekai" to "isekai",
+            "Josei" to "josei",
+            "Long strip" to "long-strip",
+            "Magic" to "magic",
+            "Manga" to "manga",
+            "Manhua" to "manhua",
+            "Manhwa" to "manhwa",
+            "Martial arts" to "martial-arts",
+            "Mature" to "mature",
+            "Mecha" to "mecha",
+            "Medical" to "medical",
+            "Military" to "military",
+            "Monster" to "monster",
+            "Monster girls" to "monster-girls",
+            "Monsters" to "monsters",
+            "Music" to "music",
+            "Mystery" to "mystery",
+            "Office workers" to "office-workers",
+            "One shot" to "one-shot",
+            "Police" to "police",
+            "Psychological" to "psychological",
+            "Reincarnation" to "reincarnation",
+            "Romance" to "romance",
+            "School life" to "school-life",
+            "Sci fi" to "sci-fi",
+            "Science fiction" to "science-fiction",
+            "Shoujo" to "shoujo",
+            "Shoujo ai" to "shoujo-ai",
+            "Shounen" to "shounen",
+            "Shounen ai" to "shounen-ai",
+            "Slice of life" to "slice-of-life",
+            "Smut" to "smut",
+            "Soft Yaoi" to "soft-yaoi",
+            "Sports" to "sports",
+            "Super Power" to "super-power",
+            "Superhero" to "superhero",
+            "Supernatural" to "supernatural",
+            "Thriller" to "thriller",
+            "Time travel" to "time-travel",
+            "Tragedy" to "tragedy",
+            "Vampire" to "vampire",
+            "Vampires" to "vampires",
+            "Video games" to "video-games",
+            "Villainess" to "villainess",
+            "Web comic" to "web-comic",
+            "Webtoons" to "webtoons",
+            "Worth the read" to "worth-the-read",
+            "Yaoi" to "yaoi",
+            "Yuri" to "yuri",
+            "Zombies" to "zombies",
+        )
         private const val API = "https://api.comizy.io"
         private val CHAPTER_NUMBER_REGEX =
             """chapter-(\d+(?:\.\d+)?)""".toRegex()

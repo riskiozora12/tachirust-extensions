@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.multisrc.freeadultcomix
 import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
 import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -63,6 +64,52 @@ open class FreeAdultComixSource(
     private val archivePath: String
         get() = if (lang == "es") "/category/spanish/" else "/"
 
+    override fun getFilterList(): FilterList =
+        FilterList(CategoryFilter())
+
+    private class CategoryFilter : Filter.Select<String>(
+        "Category",
+        arrayOf(
+            "All", "3D", "Adult Comix", "AI generated",
+            "Arabatos", "Black & White", "Crazy Dad", "Croc",
+            "Daval3D", "Devin Dickie", "Doujinshi", "Dragon Ball",
+            "Dsan", "Erotic Comics", "Family Sex", "Felsala",
+            "Feminization", "Fred Perry", "Free Comix", "Furry",
+            "Futanari", "Gay | Yaoi", "Gay Comix", "Giantess",
+            "Hentai", "Illustrated", "Interracial", "JABCOMIX",
+            "Jay Marvel", "John Persons", "Kaos Comics", "Lesbian",
+            "LuciusLogan", "Melkor-Mancin", "Milftoon", "Mom-Son",
+            "Nandof", "Naruto", "Parody", "Pegasus Smith",
+            "Pigking", "Porn Comic", "Rabies", "Rule 34",
+            "Shadbase", "Shadman", "Spanish", "Steven Universe",
+            "Super heroes", "Superheroine", "Teen Titans", "The Simpsons",
+            "Tracy Scops", "Transmorpher DDS", "Uncategorized", "western",
+            "Y3DF",
+        ),
+    ) {
+        val value: String? get() = VALUES.getOrNull(state)
+
+        companion object {
+            private val VALUES = listOf<String?>(
+                null, "3d", "adult-comix", "ai-generated",
+                "arabatos", "black-white", "crazy-dad", "croc",
+                "daval3d", "devin-dickie", "doujinshi", "dragon-ball",
+                "dsan", "erotic-comics", "family-sex", "felsala",
+                "feminization", "fred-perry", "free-comix", "furry",
+                "futanari", "gay-yao", "gay-comix", "giantess",
+                "hentai", "illustrated", "interracial", "jabcomix",
+                "jay-marvel", "john-persons", "kaos-comics", "lesbian",
+                "luciuslogan", "melkor-mancin", "milftoon", "mom-son",
+                "nandof", "naruto", "parody", "pegasus-smith",
+                "pigking", "porn-comic", "rabies", "rule-34",
+                "shadbase", "shadman", "spanish", "steven-universe",
+                "super-heroes", "superheroine", "teen-titans", "the-simpsons",
+                "tracy-scops", "transmorpher-dds", "uncategorized", "western",
+                "y3df",
+            )
+        }
+    }
+
     override suspend fun getPopularManga(page: Int): MangasPage =
         getLatestUpdates(page)
 
@@ -80,7 +127,23 @@ open class FreeAdultComixSource(
         query: String,
         filters: FilterList,
     ): MangasPage {
-        if (query.isBlank()) return getLatestUpdates(page)
+        if (query.isBlank()) {
+            // Category filter: the 56 categories from the site
+            // category select (audit 30 Dec 2026; the ~1900 tags
+            // are deliberately not hardcoded). Verified live
+            // 30 Dec 2026 via impit_tls: /category/3d/ = 24 cards
+            // (overlap 4/24 with homepage, 0/24 with
+            // /category/hentai/), /category/3d/page/2/ = 24
+            // different cards.
+            val category = filters.filterIsInstance<CategoryFilter>()
+                .firstOrNull()?.value ?: return getLatestUpdates(page)
+            val url = if (page <= 1) {
+                "$baseUrl/category/$category/"
+            } else {
+                "$baseUrl/category/$category/page/$page/"
+            }
+            return parseListing(fetchDocument(url), page)
+        }
         val encoded = URLEncoder.encode(query.trim(), "UTF-8")
         val url = if (page <= 1) {
             "$baseUrl/?s=$encoded"

@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
 import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.POST
+import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -56,14 +57,41 @@ abstract class CutieComicsSource : HttpSource() {
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "en-US,en;q=0.9")
 
+    private class GenreFilter : Filter.Select<String>(
+        "Genre",
+        arrayOf("All genres", *GENRES.map { it.first }.toTypedArray()),
+    ) {
+        val value: String?
+            get() = if (state == 0) null else GENRES[state - 1].second
+    }
+
+    // Site categories from the nav (waveA audit probe HTML;
+    // the 4,964 /tags/ entries mix authors and are not
+    // hardcoded, and /hentaivideo/ is video, not comics).
+    // Category route /<slug>/ and /<slug>/page/N/ verified
+    // live 30 Dec 2026: /incest/ 20 cards, 2/20 overlap with
+    // homepage, page 2 disjoint from page 1.
+    override fun getFilterList(): FilterList = FilterList(
+        Filter.Header("Genre ignored if using text search"),
+        GenreFilter(),
+    )
+
     override suspend fun getPopularManga(page: Int): MangasPage =
         listing(page)
 
     override suspend fun getLatestUpdates(page: Int): MangasPage =
         listing(page)
 
-    private suspend fun listing(page: Int): MangasPage {
-        val doc = fetchDocument("$baseUrl/page/$page")
+    private suspend fun listing(
+        page: Int,
+        category: String? = null,
+    ): MangasPage {
+        val url = when {
+            category == null -> "$baseUrl/page/$page"
+            page <= 1 -> "$baseUrl/$category/"
+            else -> "$baseUrl/$category/page/$page/"
+        }
+        val doc = fetchDocument(url)
         return parseMangaList(doc, page)
     }
 
@@ -73,7 +101,15 @@ abstract class CutieComicsSource : HttpSource() {
         filters: FilterList,
     ): MangasPage {
         val trimmed = query.trim()
-        if (trimmed.isBlank()) return getLatestUpdates(page)
+        if (trimmed.isBlank()) {
+            val category = filters.filterIsInstance<GenreFilter>()
+                .firstOrNull()?.value
+            return if (category == null) {
+                getLatestUpdates(page)
+            } else {
+                listing(page, category)
+            }
+        }
         if (trimmed.length < 4) {
             throw IOException(
                 "Pencarian minimal 4 karakter / search needs at " +
@@ -246,5 +282,21 @@ abstract class CutieComicsSource : HttpSource() {
             )
         }
         return Jsoup.parse(html, baseUrl)
+    }
+
+    companion object {
+        private val GENRES = listOf(
+            "Game characters" to "gamecharacters",
+            "Incest" to "incest",
+            "Rape" to "rape",
+            "Interracial" to "interracial",
+            "Monsters" to "monsters",
+            "Furry" to "furry",
+            "Futanari" to "futanari",
+            "Cartoons" to "cartoons",
+            "Hentai pictures" to "hentaipictures",
+            "MILF" to "milf",
+            "Other" to "other",
+        )
     }
 }

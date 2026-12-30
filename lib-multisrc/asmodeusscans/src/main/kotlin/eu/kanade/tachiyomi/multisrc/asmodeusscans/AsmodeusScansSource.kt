@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
 import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 import eu.kanade.tachiyomi.multisrc.hostlock.optText
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -93,12 +94,26 @@ abstract class AsmodeusScansSource : HttpSource() {
         return MangasPage(mangas, hasNext)
     }
 
+    override fun getFilterList(): FilterList = FilterList(GenreFilter(GENRES))
+
     override suspend fun getSearchManga(
         page: Int,
         query: String,
         filters: FilterList,
     ): MangasPage {
-        if (page > 1 || query.isBlank()) return MangasPage(emptyList(), false)
+        // Genre filter (30 Dec 2026, waveC audit): the site's browse
+        // form submits /?browse=1&q=<q>&tag[]=<tag> (101 real tags
+        // after dropping 6 typo duplicates); verified live via
+        // impit_tls + phone proxy (action vs romance differ,
+        // q=hero+action 35 cards vs q=hero 40). Consumed with a
+        // blank query AND with a text query; a text query with
+        // genre=Any keeps the old suggest endpoint below.
+        val genre = filters.filterIsInstance<GenreFilter>()
+            .firstOrNull()?.value
+        if (genre != null || query.isBlank()) {
+            return browseManga(page, query.trim(), genre)
+        }
+        if (page > 1) return MangasPage(emptyList(), false)
         val url = "$baseUrl/?_ajax=suggest&q=" + URLEncoder.encode(query.trim(), "UTF-8")
         val json = fetchJson(url)
         val items = json.optJSONArray("items")
@@ -121,6 +136,74 @@ abstract class AsmodeusScansSource : HttpSource() {
             throw IOException("Tidak ada hasil / no results — $name: $query")
         }
         return MangasPage(mangas, false)
+    }
+
+    /**
+     * Browse listing (genre filter / blank query): page 1 is the
+     * server-rendered /?browse=1 page (40 cards,
+     * a[data-type][data-status]); later pages use the site's own
+     * load-more endpoint /?_ajax=search[&q=][&tag[0]=]&offset=
+     * -> {html, has_more} with 20 cards per step (offset 40, 60,
+     * ...), verified live 30 Dec 2026.
+     */
+    private suspend fun browseManga(
+        page: Int,
+        query: String,
+        genre: String?,
+    ): MangasPage {
+        val qParam = if (query.isBlank()) {
+            ""
+        } else {
+            "&q=" + encodeParam(query)
+        }
+        if (page <= 1) {
+            val tagParam = genre?.let { "&tag%5B%5D=" + encodeParam(it) }
+                .orEmpty()
+            val doc = fetchDoc("$baseUrl/?browse=1$qParam$tagParam")
+            val mangas = parseBrowseCards(doc)
+            val hasNext = doc.selectFirst("#load-more-sentinel") != null
+            return MangasPage(mangas, hasNext)
+        }
+        val offset = 40 + (page - 2) * 20
+        val tagParam = genre?.let { "&tag%5B0%5D=" + encodeParam(it) }
+            .orEmpty()
+        val json = fetchJson(
+            "$baseUrl/?_ajax=search$qParam$tagParam&offset=$offset",
+        )
+        val html = json.optText("html") ?: return MangasPage(emptyList(), false)
+        val mangas = parseBrowseCards(Jsoup.parseBodyFragment(html, baseUrl))
+        if (mangas.isEmpty()) return MangasPage(emptyList(), false)
+        return MangasPage(mangas, json.optBoolean("has_more", false))
+    }
+
+    private fun parseBrowseCards(doc: Document): List<SManga> =
+        doc.select("a[data-type][data-status][href]").mapNotNull { card ->
+            val url = card.attr("href").takeIf { it.startsWith("/") }
+                ?: return@mapNotNull null
+            val title = card.selectFirst("h2")?.text()?.trim()
+                ?.takeIf { it.isNotBlank() }
+                ?: card.selectFirst("img")?.attr("alt")?.trim()
+                    ?.takeIf { it.isNotBlank() }
+                ?: return@mapNotNull null
+            SManga.create().also { manga ->
+                manga.title = title
+                manga.url = url
+                manga.thumbnail_url = card.selectFirst("img")
+                    ?.attr("data-src")?.takeIf { it.isNotBlank() }
+            }
+        }.distinctBy { it.url }
+
+    private fun encodeParam(value: String): String =
+        URLEncoder.encode(value, "UTF-8").replace("+", "%20")
+
+    private class GenreFilter(
+        private val genres: List<Pair<String, String>>,
+    ) : Filter.Select<String>(
+        "Genre",
+        (listOf("Any") + genres.map { it.first }).toTypedArray(),
+        0,
+    ) {
+        val value: String? get() = genres.getOrNull(state - 1)?.second
     }
 
     override suspend fun getMangaUpdate(
@@ -239,6 +322,112 @@ abstract class AsmodeusScansSource : HttpSource() {
     }
 
     companion object {
+        // Site browse tags, harvested 30 Dec 2026 (waveB/waveC);
+        // 6 typo duplicates dropped (adeventure/comdey/fantsasy/
+        // monters/romace/villian, correct tags also listed).
+        private val GENRES = listOf(
+            "Academy" to "academy",
+            "Action" to "action",
+            "Adaption" to "adaption",
+            "Adult" to "adult",
+            "Adventure" to "adventure",
+            "Adventurer" to "adventurer",
+            "Apocalypse" to "apocalypse",
+            "Banished" to "banished",
+            "Battle" to "battle",
+            "Battle Fantasy" to "battle fantasy",
+            "Big Breasts" to "big breasts",
+            "Cheat" to "cheat",
+            "Cheat Abilities" to "cheat abilities",
+            "Comedy" to "comedy",
+            "Crafting" to "crafting",
+            "Crossdressing" to "crossdressing",
+            "Cuckold" to "cuckold",
+            "Cultivation" to "cultivation",
+            "Dark Fantasy" to "dark fantasy",
+            "Death Flag" to "death flag",
+            "Demon" to "demon",
+            "Diplomacy" to "diplomacy",
+            "Drama" to "drama",
+            "Ecchi" to "ecchi",
+            "Erotica" to "erotica",
+            "Expulsion" to "expulsion",
+            "Fantasy" to "fantasy",
+            "Fight" to "fight",
+            "Full-Color" to "full-color",
+            "Game" to "game",
+            "Game World" to "game world",
+            "Gender Bender" to "gender bender",
+            "Gyaru" to "gyaru",
+            "Harem" to "harem",
+            "Isekai" to "isekai",
+            "Josei" to "josei",
+            "Kamen Rider" to "kamen rider",
+            "Kingdom Building" to "kingdom building",
+            "Magic" to "magic",
+            "Magic Beasts" to "magic beasts",
+            "Mangatoon" to "mangatoon",
+            "Martial Arts" to "martial arts",
+            "Mecha" to "mecha",
+            "Medical" to "medical",
+            "Military" to "military",
+            "Mind Control" to "mind control",
+            "Monster" to "monster",
+            "Monsters" to "monsters",
+            "Mystery" to "mystery",
+            "Nobility" to "nobility",
+            "Noble" to "noble",
+            "Office Workers" to "office workers",
+            "Official Colored" to "official colored",
+            "Overpower" to "overpower",
+            "Overpowered" to "overpowered",
+            "Overpowered Main Character" to "overpowered main character",
+            "Post-Apocalyptic" to "post-apocalyptic",
+            "Psychological" to "psychological",
+            "Regression" to "regression",
+            "Reincarnation" to "reincarnation",
+            "Retribution" to "retribution",
+            "Revenge" to "revenge",
+            "Reverse Harem" to "reverse harem",
+            "Rom-Com" to "rom-com",
+            "Romance" to "romance",
+            "Royalty & Nobility" to "royalty & nobility",
+            "Saint" to "saint",
+            "Samurai" to "samurai",
+            "School" to "school",
+            "School Life" to "school life",
+            "Sci-Fi" to "sci-fi",
+            "Second Chance" to "second chance",
+            "Seinen" to "seinen",
+            "Serializing" to "serializing",
+            "Shoujo" to "shoujo",
+            "Shounen" to "shounen",
+            "Slavery" to "slavery",
+            "Slice Of Life" to "slice of life",
+            "Spiderlily" to "spiderlily",
+            "Superhero" to "superhero",
+            "Supernatural" to "supernatural",
+            "Superpowered" to "superpowered",
+            "Survival" to "survival",
+            "Suspense" to "suspense",
+            "System" to "system",
+            "Thriller" to "thriller",
+            "Thrilling" to "thrilling",
+            "Time Travel" to "time travel",
+            "Traditional Games" to "traditional games",
+            "Transmigration" to "transmigration",
+            "Tsundere" to "tsundere",
+            "Tukii No Fansub" to "tukii no fansub",
+            "Underworld" to "underworld",
+            "Unparalleled" to "unparalleled",
+            "Video Games" to "video games",
+            "Villain" to "villain",
+            "Villainess" to "villainess",
+            "Violence" to "violence",
+            "War" to "war",
+            "Weak To Strong" to "weak to strong",
+            "Yokai" to "yokai",
+        )
         private val CHAPTER_NUMBER = Regex("""(\d+(?:\.\d+)?)""")
     }
 }

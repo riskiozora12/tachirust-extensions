@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
 import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -60,7 +61,48 @@ abstract class ErofusSource : HttpSource() {
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "en-US,en;q=0.9")
 
-    override fun getFilterList(): FilterList = FilterList()
+    override fun getFilterList(): FilterList =
+        FilterList(GenreFilter(), SortFilter())
+
+    private class GenreFilter : Filter.Select<String>(
+        "Genre / Tag",
+        arrayOf(
+            "All", "3d comics", "Milffur", "Milftoon",
+            "Transformation", "animal", "animatedincest", "attracted",
+            "bestiality", "big boobs", "big dick", "cheating wife",
+            "dog", "doggystyle", "drawingincest", "family",
+            "friends mom", "gender-bender", "giantess", "illustratedinterracial",
+            "incest", "incestchronicles3d", "incestcomics", "interracial",
+            "milf", "mini giantess", "mom", "mom-son",
+            "seduced", "sissy", "young",
+        ),
+    ) {
+        val value: String? get() = VALUES.getOrNull(state)
+
+        companion object {
+            private val VALUES = listOf<String?>(
+                null, "3d comics", "Milffur", "Milftoon",
+                "Transformation", "animal", "animatedincest", "attracted",
+                "bestiality", "big boobs", "big dick", "cheating wife",
+                "dog", "doggystyle", "drawingincest", "family",
+                "friends mom", "gender-bender", "giantess", "illustratedinterracial",
+                "incest", "incestchronicles3d", "incestcomics", "interracial",
+                "milf", "mini giantess", "mom", "mom-son",
+                "seduced", "sissy", "young",
+            )
+        }
+    }
+
+    private class SortFilter : Filter.Select<String>(
+        "Sort",
+        arrayOf("Recent", "Viewed", "Liked", "A-Z"),
+    ) {
+        val value: String get() = VALUES.getOrElse(state) { "recent" }
+
+        companion object {
+            private val VALUES = listOf("recent", "viewed", "liked", "az")
+        }
+    }
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         listing("$baseUrl/?sort=viewed&page=$page", page)
@@ -74,6 +116,27 @@ abstract class ErofusSource : HttpSource() {
         filters: FilterList,
     ): MangasPage {
         val trimmed = query.trim()
+        val sort = filters.filterIsInstance<SortFilter>()
+            .firstOrNull()?.value ?: "recent"
+        if (trimmed.isEmpty()) {
+            // Genre/tag filter (30 tags harvested from the homepage
+            // tag links, audit 30 Dec 2026): the site has no genre
+            // route, a tag is a search term. Verified live 30 Dec
+            // 2026 via impit_tls: /?search=animal&sort=viewed =
+            // 82 cards, overlap 0/82 with /?sort=recent and 1/82
+            // with /?search=milf; sort=az reorders the same tag.
+            val tag = filters.filterIsInstance<GenreFilter>()
+                .firstOrNull()?.value
+            return if (tag == null) {
+                listing("$baseUrl/?sort=$sort&page=$page", page)
+            } else {
+                val q = URLEncoder.encode(tag, "UTF-8")
+                listing(
+                    "$baseUrl/?search=$q&sort=$sort&page=$page",
+                    page,
+                )
+            }
+        }
         if (trimmed.length < 3) {
             throw IOException(
                 "Pencarian minimal 3 karakter / search needs at " +
@@ -81,7 +144,7 @@ abstract class ErofusSource : HttpSource() {
             )
         }
         val q = URLEncoder.encode(trimmed, "UTF-8")
-        return listing("$baseUrl/?search=$q&page=$page", page)
+        return listing("$baseUrl/?search=$q&sort=$sort&page=$page", page)
     }
 
     private data class Card(val url: String, val title: String, val cover: String?)

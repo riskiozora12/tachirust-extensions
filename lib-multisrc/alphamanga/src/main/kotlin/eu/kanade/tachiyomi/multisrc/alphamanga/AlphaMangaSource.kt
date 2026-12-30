@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
 import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 import eu.kanade.tachiyomi.multisrc.hostlock.optText
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -63,6 +64,23 @@ abstract class AlphaMangaSource : HttpSource() {
     override fun headersBuilder(): Headers.Builder = super.headersBuilder()
         .set("Referer", "$baseUrl/")
 
+    private class GenreFilter : Filter.Select<String>(
+        "Genre",
+        arrayOf("All genres", *GENRES.map { it.first }.toTypedArray()),
+    ) {
+        val value: String?
+            get() = if (state == 0) null else GENRES[state - 1].second
+    }
+
+    // Genre ids harvested live 30 Dec 2026 from the homepage
+    // /search?genre=<id> links (waveA audit); consumed via the
+    // same search.json API as text search (genre=1003: total
+    // 105 -> 35, first titles differ, page 2 has_more=false).
+    override fun getFilterList(): FilterList = FilterList(
+        Filter.Header("Genre ignored if using text search"),
+        GenreFilter(),
+    )
+
     override suspend fun getPopularManga(page: Int): MangasPage {
         if (page > 1) return MangasPage(emptyList(), false)
         val document = fetchDocument("$baseUrl/")
@@ -100,11 +118,22 @@ abstract class AlphaMangaSource : HttpSource() {
         page: Int,
         query: String,
         filters: FilterList,
-    ): MangasPage = searchPage(page, query.trim())
+    ): MangasPage {
+        val trimmed = query.trim()
+        if (trimmed.isNotBlank()) return searchPage(page, trimmed)
+        val genre = filters.filterIsInstance<GenreFilter>()
+            .firstOrNull()?.value
+        return searchPage(page, "", genre)
+    }
 
-    private suspend fun searchPage(page: Int, query: String): MangasPage {
+    private suspend fun searchPage(
+        page: Int,
+        query: String,
+        genre: String? = null,
+    ): MangasPage {
         val url = buildString {
             append("$baseUrl/manga/search.json?page=$page")
+            if (genre != null) append("&genre=$genre")
             if (query.isNotBlank()) {
                 append("&query=")
                 append(URLEncoder.encode(query, "UTF-8"))
@@ -299,6 +328,19 @@ abstract class AlphaMangaSource : HttpSource() {
         throw IOException(
             "HTTP gagal / request failed: ${e.message} — $url",
             e,
+        )
+    }
+
+    companion object {
+        private val GENRES = listOf(
+            "Action" to "1003",
+            "Anime" to "1041",
+            "Reincarnation" to "1005",
+            "Romance" to "1033",
+            "Shojo" to "1002",
+            "Shonen" to "1001",
+            "Slice of Life" to "1057",
+            "Villainess" to "1037",
         )
     }
 }
