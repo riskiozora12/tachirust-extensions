@@ -82,23 +82,36 @@ open class DecadenceScansSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val genre = selectedGenre(filters)
-        if (query.isBlank() && genre != null) {
-            val slug = genre.lowercase().replace(' ', '-')
-            val genreUrl = if (page == 1) {
-                "$baseUrl/manga-genre/$slug/?m_orderby=views"
-            } else {
-                "$baseUrl/manga-genre/$slug/page/$page/?m_orderby=views"
-            }
-            return parseListing(genreUrl, page)
-        }
-        val term = listOf(query.trim(), genre.orEmpty())
-            .filter { it.isNotBlank() }.joinToString(" ")
-        val encoded = URLEncoder.encode(term, "UTF-8")
+        // Checklist multi 31 Dec 2026: form Madara genre[] 25 +
+        // op=1 AND (action+romance menyusut), status[] 6, adult,
+        // author/artist/release, m_orderby; q gabung form yang sama.
+        val params = mutableListOf(
+            "s=" + URLEncoder.encode(query.trim(), "UTF-8"),
+            "post_type=wp-manga",
+        )
+        val genres = filters.filterIsInstance<GenreGroup>()
+            .firstOrNull()?.values.orEmpty()
+        genres.forEach { params += "genre%5B%5D=$it" }
+        if (genres.size > 1) params += "op=1"
+        filters.filterIsInstance<StatusGroup>().firstOrNull()?.values
+            ?.forEach { params += "status%5B%5D=$it" }
+        filters.filterIsInstance<AdultFilter>().firstOrNull()?.value
+            ?.let { params += "adult=$it" }
+        filters.filterIsInstance<SortFilter>().firstOrNull()?.value
+            ?.let { params += "m_orderby=$it" }
+        filters.filterIsInstance<AuthorFilter>().firstOrNull()?.state
+            ?.trim()?.takeIf { it.isNotBlank() }
+            ?.let { params += "author=" + URLEncoder.encode(it, "UTF-8") }
+        filters.filterIsInstance<ArtistFilter>().firstOrNull()?.state
+            ?.trim()?.takeIf { it.isNotBlank() }
+            ?.let { params += "artist=" + URLEncoder.encode(it, "UTF-8") }
+        filters.filterIsInstance<ReleaseFilter>().firstOrNull()?.state
+            ?.trim()?.takeIf { it.isNotBlank() }
+            ?.let { params += "release=" + URLEncoder.encode(it, "UTF-8") }
         val url = if (page == 1) {
-            "$baseUrl/?s=$encoded&post_type=wp-manga"
+            "$baseUrl/?" + params.joinToString("&")
         } else {
-            "$baseUrl/page/$page/?s=$encoded&post_type=wp-manga"
+            "$baseUrl/page/$page/?" + params.joinToString("&")
         }
         val document = fetchDocumentOrNullOn404(url, page)
             ?: return MangasPage(emptyList(), false)
@@ -122,22 +135,96 @@ open class DecadenceScansSource : HttpSource() {
         return MangasPage(mangas, mangas.isNotEmpty() && rawCards.size >= PAGE_SIZE)
     }
 
-    // MED-6: genre filter (search-term backed where the site has no
-    // genre API; the term is combined with the query, never replaces it).
-    private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
-        "Genre",
-        arrayOf("All", "Romance", "Comedy", "Drama", "Fantasy", "Josei",
-            "Historical", "Supernatural", "School Life", "Slice of Life",
-            "Harem", "Shoujo", "Action", "Smut", "Seinen", "Adventure",
-            "Mature", "Tragedy"),
+    private class Check(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Group<Check>(
+        label,
+        options.map { Check(it.first) },
     ) {
-        val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
+        private val pairs = options
+        val values: List<String>
+            get() = state.filter { it.state }
+                .map { check -> pairs.first { it.first == check.name }.second }
     }
 
-    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+    private class GenreGroup : CheckGroup(
+        "Genre",
+        listOf(
+            "Action" to "action",
+            "Adventure" to "adventure",
+            "Boys Love" to "boys-love",
+            "Comedy" to "comedy",
+            "Drama" to "drama",
+            "Fantasy" to "fantasy",
+            "Gender Bender" to "gender-bender",
+            "Harem" to "harem",
+            "Historical" to "historical",
+            "Josei" to "josei",
+            "Mature" to "mature",
+            "Mystery" to "mystery",
+            "Psychological" to "psychological",
+            "Romance" to "romance",
+            "School Life" to "school-life",
+            "Sci-Fi" to "sci-fi",
+            "Seinen" to "seinen",
+            "Shoujo" to "shoujo",
+            "Shounen" to "shounen",
+            "Shounen Ai" to "shounen-ai",
+            "Slice of Life" to "slice-of-life",
+            "Smut" to "smut",
+            "Supernatural" to "supernatural",
+            "Tragedy" to "tragedy",
+            "Yaoi" to "yaoi",
+        ),
+    )
 
-    private fun selectedGenre(filters: FilterList): String? =
-        filters.filterIsInstance<GenreFilter>().firstOrNull()?.value
+    private class StatusGroup : CheckGroup(
+        "Status",
+        listOf(
+            "On Going" to "on-going",
+            "End" to "end",
+            "Canceled" to "canceled",
+            "On Hold" to "on-hold",
+            "Upcoming" to "upcoming",
+            "Dropped" to "dropped",
+        ),
+    )
+
+    private class AdultFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+            "Adult content",
+            arrayOf("All", "None adult content", "Only adult content"),
+        ) {
+        val value: String?
+            get() = arrayOf(null, "0", "1").getOrNull(state)
+    }
+
+    private class SortFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+            "Sort",
+            arrayOf("Default", "Views", "Latest"),
+        ) {
+        val value: String?
+            get() = arrayOf(null, "views", "latest").getOrNull(state)
+    }
+
+    private class AuthorFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Text("Author")
+
+    private class ArtistFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Text("Artist")
+
+    private class ReleaseFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Text("Release year")
+
+    override fun getFilterList(): FilterList = FilterList(
+        SortFilter(), GenreGroup(), StatusGroup(), AdultFilter(),
+        AuthorFilter(), ArtistFilter(), ReleaseFilter(),
+    )
 
     private suspend fun parseListing(url: String, page: Int): MangasPage {
         val document = fetchDocumentOrNullOn404(url, page)

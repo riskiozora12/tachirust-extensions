@@ -77,42 +77,102 @@ abstract class WebnexSource : HttpSource() {
 
     override fun getFilterList(): FilterList = FilterList(
         SortFilter(),
-        KindFilter(),
-        StatusFilter(),
-        GenreFilter(),
+        KindGroup(),
+        StatusGroup(),
+        DemographicGroup(),
+        RatedGroup(),
+        LanguageGroup(),
+        GenreGroup(),
+        YearFromFilter(),
+        YearToFilter(),
+        AuthorFilter(),
+        ArtistFilter(),
+        StudioFilter(),
     )
 
+    // Checklist multi 31 Dec 2026: form /browse genre= berulang = AND
+    // (Action 459 hal, Romance 866, keduanya 130); kind/status/
+    // demographic/rated/language checkbox form dikirim berulang juga.
+    // Sort 6 radio form; year from/to + author/artist/studio text
+    // form terbukti menyusutkan hasil. Chapters form tidak dipasang:
+    // chapters=200 memberi 0 kartu dari VM, param belum terbukti.
     private class SortFilter : Filter.Select<String>(
         "Sort",
-        arrayOf("Popular", "Latest updated", "Year newest"),
+        arrayOf(
+            "Popular", "Relevance", "Latest updated",
+            "Year newest", "Year oldest", "Title",
+        ),
         0,
     ) {
-        val value: String? get() = arrayOf(null, "updated", "year_newest")[state]
+        val value: String?
+            get() = arrayOf(
+                null, "relevance", "updated",
+                "year_newest", "year_oldest", "title",
+            )[state]
     }
 
-    private class KindFilter : Filter.Select<String>(
+    private class Check(name: String) : Filter.CheckBox(name)
+
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : Filter.Group<Check>(label, options.map { Check(it.first) }) {
+        private val pairs = options
+        val values: List<String>
+            get() = state.filter { it.state }
+                .map { check -> pairs.first { it.first == check.name }.second }
+    }
+
+    private class KindGroup : CheckGroup(
         "Type",
-        arrayOf("All", "Manga", "Manhwa", "Manhua"),
-        0,
-    ) {
-        val value: String? get() = arrayOf(null, "manga", "manhwa", "manhua")[state]
-    }
+        listOf("Manga" to "manga", "Manhwa" to "manhwa", "Manhua" to "manhua"),
+    )
 
-    private class StatusFilter : Filter.Select<String>(
+    private class StatusGroup : CheckGroup(
         "Status",
-        arrayOf("All", "Completed"),
-        0,
+        listOf(
+            "Ongoing" to "ongoing", "Completed" to "completed",
+            "On hiatus" to "hiatus", "Cancelled" to "cancelled",
+        ),
+    )
+
+    private class DemographicGroup : CheckGroup(
+        "Demographic",
+        listOf(
+            "Shounen" to "shounen", "Shoujo" to "shoujo",
+            "Seinen" to "seinen", "Josei" to "josei",
+        ),
+    )
+
+    private class RatedGroup : CheckGroup(
+        "Content rating",
+        listOf(
+            "Safe" to "safe", "Suggestive" to "suggestive",
+            "Erotica" to "erotica", "Pornographic (18+)" to "pornographic",
+        ),
+    )
+
+    private class LanguageGroup : CheckGroup(
+        "Original language",
+        listOf(
+            "Japanese" to "ja", "Korean" to "ko",
+            "Chinese" to "zh", "Chinese (HK)" to "zh-hk",
+        ),
+    )
+
+    private class GenreGroup : Filter.Group<Check>(
+        "Genre",
+        GENRES.drop(1).map { Check(it) },
     ) {
-        val value: String? get() = arrayOf(null, "completed")[state]
+        val values: List<String>
+            get() = state.filter { it.state }.map { it.name }
     }
 
-    private class GenreFilter : Filter.Select<String>(
-        "Genre",
-        GENRES.toTypedArray(),
-        0,
-    ) {
-        val value: String? get() = GENRES[state].takeIf { state > 0 }
-    }
+    private class YearFromFilter : Filter.Text("Year from")
+    private class YearToFilter : Filter.Text("Year to")
+    private class AuthorFilter : Filter.Text("Author")
+    private class ArtistFilter : Filter.Text("Artist")
+    private class StudioFilter : Filter.Text("Studio")
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         browsePage(page, null, FilterList())
@@ -135,12 +195,33 @@ abstract class WebnexSource : HttpSource() {
         query?.let { params += "q=" + URLEncoder.encode(it, "UTF-8") }
         filters.filterIsInstance<SortFilter>().firstOrNull()?.value
             ?.let { params += "sort=$it" }
-        filters.filterIsInstance<KindFilter>().firstOrNull()?.value
-            ?.let { params += "kind=$it" }
-        filters.filterIsInstance<StatusFilter>().firstOrNull()?.value
-            ?.let { params += "status=$it" }
-        filters.filterIsInstance<GenreFilter>().firstOrNull()?.value
-            ?.let { params += "genre=" + URLEncoder.encode(it, "UTF-8") }
+        filters.filterIsInstance<KindGroup>().firstOrNull()?.values
+            ?.forEach { params += "kind=$it" }
+        filters.filterIsInstance<StatusGroup>().firstOrNull()?.values
+            ?.forEach { params += "status=$it" }
+        filters.filterIsInstance<DemographicGroup>().firstOrNull()?.values
+            ?.forEach { params += "demographic=$it" }
+        filters.filterIsInstance<RatedGroup>().firstOrNull()?.values
+            ?.forEach { params += "rated=$it" }
+        filters.filterIsInstance<LanguageGroup>().firstOrNull()?.values
+            ?.forEach { params += "language=$it" }
+        filters.filterIsInstance<GenreGroup>().firstOrNull()?.values
+            ?.forEach { params += "genre=" + URLEncoder.encode(it, "UTF-8") }
+        filters.filterIsInstance<YearFromFilter>().firstOrNull()?.state
+            ?.trim()?.takeIf { it.isNotBlank() }
+            ?.let { params += "from=" + URLEncoder.encode(it, "UTF-8") }
+        filters.filterIsInstance<YearToFilter>().firstOrNull()?.state
+            ?.trim()?.takeIf { it.isNotBlank() }
+            ?.let { params += "to=" + URLEncoder.encode(it, "UTF-8") }
+        filters.filterIsInstance<AuthorFilter>().firstOrNull()?.state
+            ?.trim()?.takeIf { it.isNotBlank() }
+            ?.let { params += "author=" + URLEncoder.encode(it, "UTF-8") }
+        filters.filterIsInstance<ArtistFilter>().firstOrNull()?.state
+            ?.trim()?.takeIf { it.isNotBlank() }
+            ?.let { params += "artist=" + URLEncoder.encode(it, "UTF-8") }
+        filters.filterIsInstance<StudioFilter>().firstOrNull()?.state
+            ?.trim()?.takeIf { it.isNotBlank() }
+            ?.let { params += "studio=" + URLEncoder.encode(it, "UTF-8") }
         val url = "$baseUrl/browse?" + params.joinToString("&")
         val mangas = parseCards(fetchDocument(url))
         if (mangas.isEmpty() && page == 1) {

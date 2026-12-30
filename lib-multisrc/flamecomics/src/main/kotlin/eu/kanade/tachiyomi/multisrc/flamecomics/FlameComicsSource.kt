@@ -89,46 +89,109 @@ open class FlameComicsSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
+        // Checklist multi 31 Dec 2026: browse 168 series client,
+        // categories 62 unik; semua tercentang harus ada (AND,
+        // Action+Fantasy 114 dari 143/128). Status/type dari field
+        // kartu yang sama.
         val needle = query.trim().lowercase()
-        val genre = selectedGenre(filters)?.lowercase()
-        val mangas = browseSeries()
-            .filter { item ->
-                // MED-6: title + alt titles + genre/categories.
-                val haystack = listOfNotNull(
-                    item.optText("title"),
-                    item.optJSONArray("altTitles")?.joinTexts(),
-                    item.optJSONArray("categories")?.joinTexts(),
-                    item.optJSONArray("tags")?.joinTexts(),
-                ).joinToString(" ").lowercase()
-                (needle.isEmpty() || needle in haystack) &&
-                    (genre == null || genre in haystack)
+        val genres = filters.filterIsInstance<GenreGroup>()
+            .firstOrNull()?.values.orEmpty()
+        val status = filters.filterIsInstance<StatusFilter>()
+            .firstOrNull()?.value
+        val type = filters.filterIsInstance<TypeFilter>()
+            .firstOrNull()?.value
+        val sort = filters.filterIsInstance<SortFilter>()
+            .firstOrNull()?.state ?: 0
+        var items = browseSeries().filter { item ->
+            val haystack = listOfNotNull(
+                item.optText("title"),
+                item.optJSONArray("altTitles")?.joinTexts(),
+                item.optJSONArray("categories")?.joinTexts(),
+                item.optJSONArray("tags")?.joinTexts(),
+            ).joinToString(" ").lowercase()
+            val categories = item.optJSONArray("categories")
+            val categorySet = if (categories == null) {
+                emptySet()
+            } else {
+                (0 until categories.length())
+                    .mapNotNull { categories.optText(it) }.toSet()
             }
-            .mapNotNull { parseCard(it) }
+            (needle.isEmpty() || needle in haystack) &&
+                categorySet.containsAll(genres) &&
+                (status == null || item.optText("status") == status) &&
+                (type == null || item.optText("type") == type)
+        }
+        items = when (sort) {
+            1 -> items.sortedByDescending { it.optInt("likes", 0) }
+            2 -> items.sortedByDescending { it.optLong("time", 0L) }
+            3 -> items.sortedBy { it.optText("title")?.lowercase() }
+            else -> items
+        }
+        val mangas = items.mapNotNull { parseCard(it) }
             .distinctBy { it.url }
         return paginate(mangas, page)
     }
 
-    // MED-6: genre filter (search-term backed where the site has no
-    // genre API; the term is combined with the query, never replaces it).
-    private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
-        "Genre",
-        arrayOf("All", "Action", "Fantasy", "Shounen", "Adventure", "Comedy",
-            "Martial Arts", "Romance", "Drama", "Supernatural", "Isekai",
-            "Psychological", "Harem", "Mystery", "Calm Protagonist",
-            "School Life", "Magic", "Monster", "Dungeons", "Sci-fi",
-            "Shoujo", "System", "Seinen", "Slice of Life", "Tragedy",
-            "Murim", "Reincarnation", "Games", "Horror", "Regression",
-            "Survival", "Leveling", "Revenge", "Official", "Mature",
-            "Fusion Fantasy", "Thriller", "Historical", "Ecchi",
-            "Academy", "Cultivation"),
-    ) {
-        val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
+    private class GenreCheck(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private class GenreGroup :
+        eu.kanade.tachiyomi.source.model.Filter.Group<GenreCheck>(
+            "Genre",
+            listOf(
+                "Action", "Fantasy", "Shounen", "Adventure",
+                "Comedy", "Martial Arts", "Romance", "Drama",
+                "Supernatural", "Isekai", "Psychological", "Harem",
+                "Mystery", "Calm Protagonist", "School Life", "Magic",
+                "Monster", "Dungeons", "Sci-fi", "Shoujo",
+                "System", "Seinen", "Slice of Life", "Tragedy",
+                "Murim", "Reincarnation", "Games", "Horror",
+                "Regression", "Survival", "Leveling", "Revenge",
+                "Official", "Mature", "Fusion Fantasy", "Thriller",
+                "Historical", "Ecchi", "Academy", "Cultivation",
+                "Sword and Magic", "Post-Apocalyptic", "Josei", "Apocalypse",
+                "Modern Fantasy", "Video Games", "Time Travel", "Pokemon",
+                "Military", "Hunter", "Zombies", "Transmigration",
+                "Novel", "Noir", "Shoujo Ai", "VR",
+                "Vampires", "Swordmaster", "Youth", "Ecchi comedy",
+                "Betrayal", "Dragons",
+            ).map { GenreCheck(it) },
+        ) {
+        val values: List<String>
+            get() = state.filter { it.state }.map { it.name }
     }
 
-    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+    private class StatusFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+            "Status",
+            arrayOf(
+                "All", "Ongoing", "Completed", "Hiatus",
+                "Dropped", "Cancelled", "Coming Soon",
+            ),
+        ) {
+        val value: String? get() = values.getOrNull(state)?.takeIf { state > 0 }
+    }
 
-    private fun selectedGenre(filters: FilterList): String? =
-        filters.filterIsInstance<GenreFilter>().firstOrNull()?.value
+    private class TypeFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+            "Type",
+            arrayOf(
+                "All", "Manhwa", "Manga", "Manhua",
+                "Web Novel", "Novel", "Russian", "Comic",
+            ),
+        ) {
+        val value: String? get() = values.getOrNull(state)?.takeIf { state > 0 }
+    }
+
+    private class SortFilter :
+        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+            "Sort",
+            arrayOf("Default", "Popular", "Latest", "Title A-Z"),
+        )
+
+    override fun getFilterList(): FilterList = FilterList(
+        SortFilter(), GenreGroup(), StatusFilter(), TypeFilter(),
+    )
 
     // MED-7: browse list cached 5 minutes instead of refetching
     // the whole catalogue on every Popular/Search call.

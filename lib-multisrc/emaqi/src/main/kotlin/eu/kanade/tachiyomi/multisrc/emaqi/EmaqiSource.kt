@@ -65,18 +65,28 @@ abstract class EmaqiSource : HttpSource() {
 
     // Gelombang 2: genre asli /search?genre=<slug> terbukti beda
     // hasil (action vs romance 40 vs 40 judul berbeda total).
-    private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
-        "Genre",
-        arrayOf("All", "isekai", "fantasy", "action", "romance",
-            "boys-love", "yuri", "rom-com", "adventure", "sports",
-            "horror", "psychological", "slice-of-life", "suspense",
-            "comedy", "sci-fi", "drama", "dark-drama", "mystery",
-            "death-game", "military"),
-    ) {
-        val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
+    // Checklist multi 31 Dec 2026: GraphQL tagSlugGroups, satu grup
+    // per genre = AND (satu grup banyak slug = OR, terbukti audit).
+    private class GenreCheck(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private class GenreGroup :
+        eu.kanade.tachiyomi.source.model.Filter.Group<GenreCheck>(
+            "Genre",
+            listOf(
+                "isekai", "fantasy", "action", "romance",
+                "boys-love", "yuri", "rom-com", "adventure",
+                "sports", "horror", "psychological", "slice-of-life",
+                "suspense", "comedy", "sci-fi", "drama",
+                "dark-drama", "mystery", "death-game", "military",
+                "All",
+            ).map { GenreCheck(it) },
+        ) {
+        val values: List<String>
+            get() = state.filter { it.state }.map { it.name }
     }
 
-    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+    override fun getFilterList(): FilterList = FilterList(GenreGroup())
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         listing("$baseUrl/top/ranking", page)
@@ -92,22 +102,23 @@ abstract class EmaqiSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val genre = filters.filterIsInstance<GenreFilter>()
-            .firstOrNull()?.value
+        val genres = filters.filterIsInstance<GenreGroup>()
+            .firstOrNull()?.values.orEmpty()
         val input = JSONObject()
             .put("keyword", query.trim())
             .put("page", page)
             .put("limit", 40)
-        if (genre != null) {
-            input.put(
-                "tagSlugGroups",
-                JSONArray().put(
+        if (genres.isNotEmpty()) {
+            val groups = JSONArray()
+            genres.forEach { genre ->
+                groups.put(
                     JSONObject().put(
                         "tagSlugs",
                         JSONArray().put(genre),
                     ),
-                ),
-            )
+                )
+            }
+            input.put("tagSlugGroups", groups)
         }
         val payload = JSONObject()
             .put(

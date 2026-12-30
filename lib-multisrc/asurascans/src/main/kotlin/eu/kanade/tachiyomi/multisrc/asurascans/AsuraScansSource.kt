@@ -67,15 +67,52 @@ abstract class AsuraScansSource : HttpSource() {
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "en-US,en;q=0.9")
 
-    private class GenreFilter : Filter.Select<String>(
+    // Checklist multi 31 Dec 2026: /api/series genres= koma = AND
+    // (action 407, comedy 92, action,comedy 87); status/type/sort
+    // API terbukti (ongoing/completed/hiatus, manhwa/manga/manhua,
+    // popular/latest/title asc-desc beda judul pertama).
+    private class GenreCheck(name: String) : Filter.CheckBox(name)
+
+    private class GenreGroup : Filter.Group<GenreCheck>(
         "Genre",
-        arrayOf("All genres", *GENRES.map { it.first }.toTypedArray()),
+        GENRES.map { GenreCheck(it.first) },
     ) {
-        val value: String?
-            get() = if (state == 0) null else GENRES[state - 1].second
+        val values: List<String>
+            get() = state.filter { it.state }
+                .map { GENRES.first { genre -> genre.first == it.name }.second }
     }
 
-    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+    private class StatusFilter : Filter.Select<String>(
+        "Status",
+        arrayOf("All", "Ongoing", "Completed", "Hiatus"),
+    ) {
+        val value: String?
+            get() = arrayOf(null, "ongoing", "completed", "hiatus")
+                .getOrNull(state)
+    }
+
+    private class TypeFilter : Filter.Select<String>(
+        "Type",
+        arrayOf("All", "Manhwa", "Manga", "Manhua"),
+    ) {
+        val value: String?
+            get() = arrayOf(null, "manhwa", "manga", "manhua")
+                .getOrNull(state)
+    }
+
+    private class SortFilter : Filter.Select<String>(
+        "Sort",
+        arrayOf("Latest", "Popular", "Title A-Z", "Title Z-A"),
+    ) {
+        val sort: String
+            get() = arrayOf("latest", "popular", "title", "title")[state]
+        val order: String
+            get() = if (state == 2) "asc" else "desc"
+    }
+
+    override fun getFilterList(): FilterList = FilterList(
+        GenreGroup(), StatusFilter(), TypeFilter(), SortFilter(),
+    )
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         listing("$baseUrl/browse/comics?sort=popular&page=$page", page)
@@ -88,9 +125,21 @@ abstract class AsuraScansSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val genre = filters.filterIsInstance<GenreFilter>()
+        val genres = filters.filterIsInstance<GenreGroup>()
+            .firstOrNull()?.values.orEmpty()
+        val status = filters.filterIsInstance<StatusFilter>()
             .firstOrNull()?.value
-        if (genre != null) return apiListing(page, query.trim(), genre)
+        val type = filters.filterIsInstance<TypeFilter>()
+            .firstOrNull()?.value
+        val sort = filters.filterIsInstance<SortFilter>().firstOrNull()
+        if (genres.isNotEmpty() || status != null || type != null ||
+            (sort != null && sort.state > 0)
+        ) {
+            return apiListing(
+                page, query.trim(), genres, status, type,
+                sort?.sort ?: "latest", sort?.order ?: "desc",
+            )
+        }
         val q = URLEncoder.encode(query.trim(), "UTF-8")
         return listing("$baseUrl/browse/comics?search=$q&page=$page", page)
     }
@@ -99,11 +148,20 @@ abstract class AsuraScansSource : HttpSource() {
     private suspend fun apiListing(
         page: Int,
         query: String,
-        genre: String,
+        genres: List<String>,
+        status: String?,
+        type: String?,
+        sort: String,
+        order: String,
     ): MangasPage {
         val offset = (page - 1) * PAGE_SIZE
-        var url = "$baseUrl/api/series?sort=latest&order=desc" +
-            "&limit=$PAGE_SIZE&offset=$offset&genres=$genre"
+        var url = "$baseUrl/api/series?sort=$sort&order=$order" +
+            "&limit=$PAGE_SIZE&offset=$offset"
+        if (genres.isNotEmpty()) {
+            url += "&genres=" + genres.joinToString(",")
+        }
+        if (status != null) url += "&status=$status"
+        if (type != null) url += "&type=$type"
         if (query.isNotBlank()) {
             url += "&search=" + URLEncoder.encode(query, "UTF-8")
         }

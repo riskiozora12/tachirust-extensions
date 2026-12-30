@@ -76,15 +76,41 @@ abstract class ErisScansSource : HttpSource() {
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "en-US,en;q=0.9")
 
-    private class GenreFilter : Filter.Select<String>(
+    // Checklist multi 31 Dec 2026: kartu /series/ memuat tags +
+    // data-status + data-type; semua genre tercentang harus ada di
+    // tags (AND client, adult+romance 371 dari 407/598).
+    private class GenreCheck(name: String) : Filter.CheckBox(name)
+
+    private class GenreGroup : Filter.Group<GenreCheck>(
         "Genre",
-        arrayOf("All genres", *GENRES.map { it.first }.toTypedArray()),
+        GENRES.map { GenreCheck(it.first) },
     ) {
-        val value: String?
-            get() = if (state == 0) null else GENRES[state - 1].second
+        val values: List<String>
+            get() = state.filter { it.state }
+                .map { GENRES.first { genre -> genre.first == it.name }.second }
     }
 
-    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+    private class StatusFilter : Filter.Select<String>(
+        "Status",
+        arrayOf("All", "Ongoing", "Completed", "Hiatus", "Dropped"),
+    ) {
+        val value: String?
+            get() = arrayOf(null, "ongoing", "completed", "hiatus", "dropped")
+                .getOrNull(state)
+    }
+
+    private class TypeFilter : Filter.Select<String>(
+        "Type",
+        arrayOf("All", "Manhwa", "Mangatoon", "Manhua", "Comic"),
+    ) {
+        val value: String?
+            get() = arrayOf(null, "manhwa", "mangatoon", "manhua", "comic")
+                .getOrNull(state)
+    }
+
+    override fun getFilterList(): FilterList = FilterList(
+        GenreGroup(), StatusFilter(), TypeFilter(),
+    )
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         sectionPage("Trending", page)
@@ -152,8 +178,13 @@ abstract class ErisScansSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val genre = filters.filterIsInstance<GenreFilter>()
-            .firstOrNull()?.value?.trim()?.lowercase()
+        val genres = filters.filterIsInstance<GenreGroup>()
+            .firstOrNull()?.values.orEmpty()
+            .map { it.trim().lowercase() }
+        val status = filters.filterIsInstance<StatusFilter>()
+            .firstOrNull()?.value
+        val type = filters.filterIsInstance<TypeFilter>()
+            .firstOrNull()?.value
         val doc = fetchDocument("$baseUrl/series/")
         val q = query.trim().lowercase()
         val cards = doc.select("button[id][title]")
@@ -177,9 +208,14 @@ abstract class ErisScansSource : HttpSource() {
                 .split(",")
                 .map { it.trim().trim('"').trim() }
                 .filter { it.isNotBlank() }
-            if (genre != null &&
-                tags.none { it.lowercase() == genre }
-            ) {
+            val tagSet = tags.map { it.lowercase() }.toSet()
+            if (!tagSet.containsAll(genres)) {
+                return@mapNotNull null
+            }
+            if (status != null && button.attr("data-status") != status) {
+                return@mapNotNull null
+            }
+            if (type != null && button.attr("data-type") != type) {
                 return@mapNotNull null
             }
             SManga.create().also { manga ->

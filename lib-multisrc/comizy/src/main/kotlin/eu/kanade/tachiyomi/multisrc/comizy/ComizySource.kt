@@ -63,12 +63,25 @@ abstract class ComizySource : HttpSource() {
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "en-US,en;q=0.9")
 
-    private class GenreFilter : Filter.Select<String>(
+    // Checklist multi 31 Dec 2026: API genres= koma = AND
+    // (action/romance cap 10.000, keduanya 5.866; q+genre jalan).
+    private class GenreCheck(name: String) : Filter.CheckBox(name)
+
+    private class GenreGroup : Filter.Group<GenreCheck>(
         "Genre",
-        arrayOf("All genres", *GENRES.map { it.first }.toTypedArray()),
+        GENRES.map { GenreCheck(it.first) },
     ) {
-        val value: String?
-            get() = if (state == 0) null else GENRES[state - 1].second
+        val values: List<String>
+            get() = state.filter { it.state }
+                .map { GENRES.first { genre -> genre.first == it.name }.second }
+    }
+
+    private class SortFilter : Filter.Select<String>(
+        "Sort",
+        arrayOf("Default", "Latest", "Most viewed today"),
+    ) {
+        val value: String
+            get() = arrayOf("", "latest", "views_today")[state]
     }
 
     // Genre slugs harvested live 30 Dec 2026 from /genres
@@ -79,8 +92,8 @@ abstract class ComizySource : HttpSource() {
     // genres=anthology total 32; genre=/genre_slug= are ignored
     // by the API and are not used.
     override fun getFilterList(): FilterList = FilterList(
-        Filter.Header("Genre ignored if using text search"),
-        GenreFilter(),
+        SortFilter(),
+        GenreGroup(),
     )
 
     override suspend fun getPopularManga(page: Int): MangasPage =
@@ -94,22 +107,24 @@ abstract class ComizySource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val trimmed = query.trim()
-        if (trimmed.isNotBlank()) return listing(page, "", trimmed)
-        val genre = filters.filterIsInstance<GenreFilter>()
-            .firstOrNull()?.value
-        return listing(page, "", "", genre)
+        val sort = filters.filterIsInstance<SortFilter>()
+            .firstOrNull()?.value.orEmpty()
+        val genres = filters.filterIsInstance<GenreGroup>()
+            .firstOrNull()?.values.orEmpty()
+        return listing(page, sort, query.trim(), genres)
     }
 
     private suspend fun listing(
         page: Int,
         sort: String,
         query: String,
-        genre: String? = null,
+        genres: List<String> = emptyList(),
     ): MangasPage {
         val params = mutableListOf("page=$page", "limit=24")
         if (sort.isNotBlank()) params += "sort=$sort"
-        if (genre != null) params += "genres=$genre"
+        if (genres.isNotEmpty()) {
+            params += "genres=" + genres.joinToString(",")
+        }
         if (query.isNotBlank()) {
             params += "q=" + URLEncoder.encode(query.take(50), "UTF-8")
         }

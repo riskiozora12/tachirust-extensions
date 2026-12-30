@@ -99,24 +99,24 @@ abstract class MangaBoltSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val genre = selectedGenre(filters)
-        val url = buildString {
-            if (genre != null) {
-                // WaveH audit 30 Dec 2026: /genres/<slug-hash> now 404s;
-                // the site's own search form uses genre[]=<Label>
-                // (46 checkboxes on /search, Action vs Romance results
-                // verified different, .series-card cards).
-                append(baseUrl).append("/search?genre%5B%5D=")
-                    .append(URLEncoder.encode(genre, "UTF-8"))
-                    .append("&page=").append(page)
-            } else {
-                append(baseUrl).append("/directory?page=").append(page)
-            }
-            if (query.isNotBlank()) {
-                append("&q=").append(URLEncoder.encode(query.trim(), "UTF-8"))
-            }
+        // Checklist multi 31 Dec 2026: form /search genre[] checkbox
+        // berulang = AND (Action 2.990, Romance 3.706, keduanya 684;
+        // +q/status/type/sort gabung terbukti). Nilai status/type/sort
+        // persis form situs (status publishing 4.613, finished 4.377,
+        // Ongoing kapital 1; type manga/Manga hasil sama, satu saja).
+        val params = mutableListOf("page=$page")
+        filters.filterIsInstance<GenreGroup>().firstOrNull()?.values
+            ?.forEach { params += "genre%5B%5D=" + URLEncoder.encode(it, "UTF-8") }
+        filters.filterIsInstance<StatusFilter>().firstOrNull()?.value
+            ?.let { params += "status=" + URLEncoder.encode(it, "UTF-8") }
+        filters.filterIsInstance<TypeFilter>().firstOrNull()?.value
+            ?.let { params += "type=" + URLEncoder.encode(it, "UTF-8") }
+        filters.filterIsInstance<SortFilter>().firstOrNull()?.value
+            ?.let { params += "sort=$it" }
+        if (query.isNotBlank()) {
+            params += "q=" + URLEncoder.encode(query.trim(), "UTF-8")
         }
-        val doc = fetchDocument(url)
+        val doc = fetchDocument("$baseUrl/search?" + params.joinToString("&"))
         val mangas = doc.select(".series-card").mapNotNull { card ->
             val link = card.selectFirst("h3 a[href*=/series/]")
                 ?: return@mapNotNull null
@@ -129,17 +129,60 @@ abstract class MangaBoltSource : HttpSource() {
         return MangasPage(mangas, hasNextPage(doc, page))
     }
 
-    private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
-        "Genre",
-        arrayOf("All", "Action", "Adventure", "Cars", "Comedy", "Dementia", "Demons", "Doujinshi", "Drama", "Ecchi", "Fantasy", "Game", "Gender Bender", "Harem", "Historical", "Horror", "Isekai", "Josei", "Kids", "Magic", "Martial Arts", "Mecha", "Military", "Music", "Mystery", "Parody", "Police", "Psychological", "Romance", "Samurai", "School", "Sci-Fi", "Seinen", "Shoujo", "Shoujo Ai", "Shounen", "Shounen Ai", "Slice of Life", "Space", "Sports", "Supernatural", "Super Power", "Thriller", "Tragedy", "Vampire", "Yaoi", "Yuri"),
-    ) {
-        val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
+    private class GenreCheck(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private class GenreGroup :
+        eu.kanade.tachiyomi.source.model.Filter.Group<GenreCheck>(
+            "Genre",
+            listOf(
+                "Action", "Adventure", "Cars", "Comedy",
+                "Dementia", "Demons", "Doujinshi", "Drama",
+                "Ecchi", "Fantasy", "Game", "Gender Bender",
+                "Harem", "Historical", "Horror", "Isekai",
+                "Josei", "Kids", "Magic", "Martial Arts",
+                "Mecha", "Military", "Music", "Mystery",
+                "Parody", "Police", "Psychological", "Romance",
+                "Samurai", "School", "Sci-Fi", "Seinen",
+                "Shoujo", "Shoujo Ai", "Shounen", "Shounen Ai",
+                "Slice of Life", "Space", "Sports", "Supernatural",
+                "Super Power", "Thriller", "Tragedy", "Vampire",
+                "Yaoi", "Yuri",
+            ).map { GenreCheck(it) },
+        ) {
+        val values: List<String>
+            get() = state.filter { it.state }.map { it.name }
     }
 
-    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+    private class StatusFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        "Status",
+        arrayOf("All statuses", "publishing", "finished", "on hiatus", "discontinued", "Ongoing"),
+    ) {
+        val value: String? get() = values.getOrNull(state)?.takeIf { state > 0 }
+    }
 
-    private fun selectedGenre(filters: FilterList): String? =
-        filters.filterIsInstance<GenreFilter>().firstOrNull()?.value
+    private class TypeFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        "Type",
+        arrayOf(
+            "All types", "manga", "manhua", "doujinshi", "novel",
+            "oel", "one-shot", "unknown",
+        ),
+    ) {
+        val value: String? get() = values.getOrNull(state)?.takeIf { state > 0 }
+    }
+
+    private class SortFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        "Sort",
+        arrayOf("Default", "Title A-Z", "Newest added", "Recently updated"),
+    ) {
+        val value: String?
+            get() = arrayOf(null, "title", "newest", "updated")
+                .getOrNull(state)
+    }
+
+    override fun getFilterList(): FilterList = FilterList(
+        GenreGroup(), StatusFilter(), TypeFilter(), SortFilter(),
+    )
 
     override suspend fun getMangaUpdate(
         manga: SManga,
