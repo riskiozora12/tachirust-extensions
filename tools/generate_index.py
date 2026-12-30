@@ -21,8 +21,8 @@ CATALOG_LANGS = {"all", "en", "id"}
 # Disabled modules (30 Dec 2026 owner order): code kept in repo,
 # removed from published catalog. Installed copies need manual
 # uninstall on the phone.
-DISABLED_MODULES = {("en", "yurivan"), ("en", "zazamanga"),
-                    ("en", "zipcomic")}
+DISABLED_MODULES = {("en", "yakshacomics"), ("en", "yurivan"),
+                    ("en", "zazamanga"), ("en", "zipcomic")}
 
 def _verify_apk(path):
     """Fail closed on a corrupt/reused APK (audit A6-03): a real APK is a

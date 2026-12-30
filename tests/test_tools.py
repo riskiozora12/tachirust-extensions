@@ -62,7 +62,8 @@ class ToolsTest(unittest.TestCase):
         self.assertGreater(len(catalog), 500)
         self.assertLess(len(catalog), len(find_extensions()))
         self.assertEqual(DISABLED_MODULES,
-                         {("en", "yurivan"), ("en", "zazamanga"),
+                         {("en", "yakshacomics"), ("en", "yurivan"),
+                          ("en", "zazamanga"),
                           ("en", "zipcomic")})
         self.assertFalse({(m["lang"], m["slug"]) for m in catalog}
                          & DISABLED_MODULES)
