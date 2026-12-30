@@ -103,10 +103,16 @@ open class DoujinIoJ18Source : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val genre = selectedGenre(filters)
+        // Checklist 31 Dec 2026: API tags array AND terbukti
+        // live: tag 62 total 103, +49 jadi 10, +23 jadi 2;
+        // keyword+tags gabung (elf+62 = 0). Sort API tetap
+        // published_at desc (opsi sort situs belum dipetakan).
+        val tags = JSONArray()
+        filters.filterIsInstance<GenreGroup>().firstOrNull()?.values
+            ?.forEach { it.toIntOrNull()?.let { id -> tags.put(id) } }
         val body = JSONObject()
             .put("keyword", query.trim())
-            .put("tags", genre?.let { JSONArray().put(it) } ?: JSONArray())
+            .put("tags", tags)
             .put("page", page)
             .put("sort", "published_at")
             .put("sort_dir", "desc")
@@ -120,51 +126,62 @@ open class DoujinIoJ18Source : HttpSource() {
         return MangasPage(mangas, page < lastPage)
     }
 
-    // MED-6: genre filter (search-term backed where the site has no
-    // genre API; the term is combined with the query, never replaces it).
-    private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
-        "Genre",
-        arrayOf(
-            "All", "Aggressive Sex", "Anal", "BBM",
-            "BSS", "Big Breasts", "Blowjob", "Bondage",
-            "Cheating", "Creampie", "Crossdressing", "Cunnilingus",
-            "Dark Skin", "Defloration", "Demon Girl", "Doll Joints",
-            "Elf", "Exhibitionism", "Family", "Femdom",
-            "Footjob", "Full Color", "Furry", "Futanari",
-            "Gender Bender", "Group", "Gyaru", "Gym Uniform",
-            "Kemonomimi", "Lactation", "Maid Uniform", "Mind Control",
-            "Mindbreak", "Monster Girl", "Muscle", "Netorare",
-            "Ninja Outfit", "Non-H", "Nun Outfit", "Nurse Outfit",
-            "Old Man", "Pay To Play", "Petite", "Pregnant",
-            "Rimjob", "School Uniform", "Small Breasts", "Solo Action",
-            "Swimsuit", "Tanlines", "Tentacles", "Titjob",
-            "Toys", "Urination", "Yaoi",
-        ),
+
+    private class Check(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Group<Check>(
+        label,
+        options.map { Check(it.first) },
     ) {
-        val value: String?
-            get() = listOf<String?>(
-                null, "22", "23", "104",
-                "105", "62", "26", "27",
-                "29", "32", "33", "34",
-                "35", "36", "38", "112",
-                "41", "106", "107", "44",
-                "46", "49", "50", "51",
-                "53", "54", "55", "56",
-                "114", "61", "9", "65",
-                "108", "109", "69", "71",
-                "73", "74", "75", "76",
-                "78", "82", "80", "81",
-                "83", "84", "110", "63",
-                "90", "91", "92", "93",
-                "94", "95", "99",
-            )
-                .getOrNull(state)
+        private val pairs = options
+        val values: List<String>
+            get() = state.mapIndexedNotNull { index, check ->
+                if (check.state) pairs[index].second else null
+            }
     }
 
-    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+    private class SelectFilter(
+        name: String,
+        private val options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        name,
+        options.map { it.first }.toTypedArray(),
+    ) {
+        val value: String get() = options[state].second
+    }
 
-    private fun selectedGenre(filters: FilterList): String? =
-        filters.filterIsInstance<GenreFilter>().firstOrNull()?.value
+    private class TextFilter(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.Text(name)
+
+    private class GenreGroup : CheckGroup(
+        "Genre / Tag",
+        listOf(
+            "Aggressive Sex" to "22", "Anal" to "23", "BBM" to "104",
+            "BSS" to "105", "Big Breasts" to "62", "Blowjob" to "26",
+            "Bondage" to "27", "Cheating" to "29", "Creampie" to "32",
+            "Crossdressing" to "33", "Cunnilingus" to "34", "Dark Skin" to "35",
+            "Defloration" to "36", "Demon Girl" to "38", "Doll Joints" to "112",
+            "Elf" to "41", "Exhibitionism" to "106", "Family" to "107",
+            "Femdom" to "44", "Footjob" to "46", "Full Color" to "49",
+            "Furry" to "50", "Futanari" to "51", "Gender Bender" to "53",
+            "Group" to "54", "Gyaru" to "55", "Gym Uniform" to "56",
+            "Kemonomimi" to "114", "Lactation" to "61", "Maid Uniform" to "9",
+            "Mind Control" to "65", "Mindbreak" to "108", "Monster Girl" to "109",
+            "Muscle" to "69", "Netorare" to "71", "Ninja Outfit" to "73",
+            "Non-H" to "74", "Nun Outfit" to "75", "Nurse Outfit" to "76",
+            "Old Man" to "78", "Pay To Play" to "82", "Petite" to "80",
+            "Pregnant" to "81", "Rimjob" to "83", "School Uniform" to "84",
+            "Small Breasts" to "110", "Solo Action" to "63", "Swimsuit" to "90",
+            "Tanlines" to "91", "Tentacles" to "92", "Titjob" to "93",
+            "Toys" to "94", "Urination" to "95", "Yaoi" to "99",
+        ),
+    )
+
+    override fun getFilterList(): FilterList = FilterList(GenreGroup())
 
     private fun parseList(items: JSONArray?): List<SManga> {
         if (items == null) return emptyList()

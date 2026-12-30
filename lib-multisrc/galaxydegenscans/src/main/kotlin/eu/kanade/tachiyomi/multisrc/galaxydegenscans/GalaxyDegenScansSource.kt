@@ -79,25 +79,42 @@ open class GalaxyDegenScansSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val genre = selectedGenre(filters)
-        if (query.isBlank() && genre != null) {
-            val slug = genre.lowercase().replace(' ', '-')
-            val genreUrl = if (page == 1) {
-                "$baseUrl/manga-genre/$slug/?m_orderby=views"
-            } else {
-                "$baseUrl/manga-genre/$slug/page/$page/?m_orderby=views"
-            }
-            return parseListing(genreUrl, page)
-        }
-        val encoded = URLEncoder.encode(query.trim(), "UTF-8")
+        // Checklist 31 Dec 2026: form Madara genre[] 58
+        // (dilengkapi dari 44) + op=1 AND + status[] 5 +
+        // adult + author/artist/release. Terbukti impit_tls:
+        // cooking 10 judul, villainess 11, keduanya op=1
+        // tepat 9 (irisan), katalog situs memang kecil.
+        val params = mutableListOf(
+            "s=" + URLEncoder.encode(query.trim(), "UTF-8"),
+            "post_type=wp-manga",
+        )
+        val genres = filters.filterIsInstance<GenreGroup>()
+            .firstOrNull()?.values.orEmpty()
+        genres.forEach { params += "genre%5B%5D=$it" }
+        if (genres.size > 1) params += "op=1"
+        filters.filterIsInstance<StatusGroup>().firstOrNull()?.values
+            ?.forEach { params += "status%5B%5D=$it" }
+        filters.filterIsInstance<SelectFilter>().firstOrNull()?.value
+            ?.takeIf { it.isNotBlank() }
+            ?.let { params += "adult=$it" }
+        filters.filterIsInstance<AuthorFilter>().firstOrNull()?.state
+            ?.trim()?.takeIf { it.isNotBlank() }
+            ?.let { params += "author=" + URLEncoder.encode(it, "UTF-8") }
+        filters.filterIsInstance<ArtistFilter>().firstOrNull()?.state
+            ?.trim()?.takeIf { it.isNotBlank() }
+            ?.let { params += "artist=" + URLEncoder.encode(it, "UTF-8") }
+        filters.filterIsInstance<ReleaseFilter>().firstOrNull()?.state
+            ?.trim()?.takeIf { it.isNotBlank() }
+            ?.let { params += "release=" + URLEncoder.encode(it, "UTF-8") }
         val url = if (page == 1) {
-            "$baseUrl/?s=$encoded&post_type=wp-manga"
+            "$baseUrl/?" + params.joinToString("&")
         } else {
-            "$baseUrl/page/$page/?s=$encoded&post_type=wp-manga"
+            "$baseUrl/page/$page/?" + params.joinToString("&")
         }
         val document = fetchDocumentOrNullOn404(url, page)
             ?: return MangasPage(emptyList(), false)
-        val mangas = document.select(".c-tabs-item__content")
+        val rawCards = document.select(".c-tabs-item__content")
+        val mangas = rawCards
             .mapNotNull { card ->
                 val link = card.selectFirst(".post-title a[href]")
                     ?: card.selectFirst(".tab-thumb a[href]")
@@ -113,21 +130,93 @@ open class GalaxyDegenScansSource : HttpSource() {
                     manga.thumbnail_url = thumbnail(card.selectFirst("img"))
                 }
             }.distinctBy { it.url }
-        return MangasPage(mangas, mangas.size >= PAGE_SIZE)
+        return MangasPage(mangas, mangas.isNotEmpty() && rawCards.size >= PAGE_SIZE)
     }
 
-    // Gelombang 2: 44 genre asli home situs, rute /manga-genre/.
-    private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
-        "Genre",
-        arrayOf("All", "Romance", "Comedy", "Shoujo", "Drama", "School Life", "Shounen", "Action", "Adult", "Adventure", "Anime", "Comic", "Cooking", "Doujinshi", "Ecchi", "Fantasy", "Gender Bender", "Harem", "Historical", "Horror", "Josei", "Live Action", "Manga", "Manhua", "Manhwa", "Martial Arts", "Mature", "Mecha", "Mystery", "One Shot", "Psychological", "Sci-Fi", "Seinen", "Shoujo Ai", "Shounen Ai", "Slice of Life", "Smut", "Soft Yaoi", "Soft Yuri", "Sports", "Tragedy", "Supernatural", "Webtoon", "Yaoi", "Yuri"),
+
+    private class Check(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Group<Check>(
+        label,
+        options.map { Check(it.first) },
     ) {
-        val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
+        private val pairs = options
+        val values: List<String>
+            get() = state.mapIndexedNotNull { index, check ->
+                if (check.state) pairs[index].second else null
+            }
     }
 
-    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+    private class SelectFilter(
+        name: String,
+        private val options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        name,
+        options.map { it.first }.toTypedArray(),
+    ) {
+        val value: String get() = options[state].second
+    }
 
-    private fun selectedGenre(filters: FilterList): String? =
-        filters.filterIsInstance<GenreFilter>().firstOrNull()?.value
+    private class TextFilter(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.Text(name)
+
+    private class GenreGroup : CheckGroup(
+        "Genre",
+        listOf(
+            "Action" to "action", "Adult" to "adult", "Adventure" to "adventure",
+            "Anime" to "anime", "Cartoon" to "cartoon", "Comedy" to "comedy",
+            "Comic" to "comic", "Cooking" to "cooking", "Demons" to "demons",
+            "Detective" to "detective", "Doujin" to "doujin", "Doujinshi" to "doujinshi",
+            "Drama" to "drama", "Ecchi" to "ecchi", "Fantasy" to "fantasy",
+            "Gender Bender" to "gender-bender", "Gyaru" to "gyaru", "Harem" to "harem",
+            "Historical" to "historical", "Horror" to "horror", "Incest" to "incest",
+            "Josei" to "josei", "Live action" to "live-action", "Long Strip" to "long-strip",
+            "Manga" to "manga", "Manga Adaptation" to "manga-adaptation", "Manhua" to "manhua",
+            "Manhwa" to "manhwa", "Martial Arts" to "martial-arts", "Mature" to "mature",
+            "Mecha" to "mecha", "Monster Girls" to "monster-girls", "Mystery" to "mystery",
+            "One shot" to "one-shot", "Psychological" to "psychological", "Reincarnation" to "reincarnation",
+            "Romance" to "romance", "School Life" to "school-life", "Sci-fi" to "sci-fi",
+            "Seinen" to "seinen", "Shota" to "shota", "Shoujo" to "shoujo",
+            "Shoujo Ai" to "shoujo-ai", "Shounen" to "shounen", "Shounen Ai" to "shounen-ai",
+            "Slice of Life" to "slice-of-life", "Smut" to "smut", "Soft Yaoi" to "soft-yaoi",
+            "Soft Yuri" to "soft-yuri", "Sports" to "sports", "Supernatural" to "supernatural",
+            "Time Travel" to "time-travel", "Tragedy" to "tragedy", "Video Games" to "video-games",
+            "Villainess" to "villainess", "Webtoon" to "webtoon", "Yaoi" to "yaoi",
+            "Yuri" to "yuri",
+        ),
+    )
+
+    private class StatusGroup : CheckGroup(
+        "Status",
+        listOf(
+            "OnGoing" to "on-going", "Completed" to "end",
+            "Canceled" to "canceled", "On Hold" to "on-hold",
+            "Upcoming" to "upcoming",
+        ),
+    )
+
+    private class AuthorFilter : TextFilter("Author")
+    private class ArtistFilter : TextFilter("Artist")
+    private class ReleaseFilter : TextFilter("Release year")
+
+    override fun getFilterList(): FilterList = FilterList(
+        GenreGroup(),
+        StatusGroup(),
+        SelectFilter(
+            "Adult content",
+            listOf(
+                "All" to "", "None adult content" to "0",
+                "Only adult content" to "1",
+            ),
+        ),
+        AuthorFilter(),
+        ArtistFilter(),
+        ReleaseFilter(),
+    )
 
     private suspend fun parseListing(url: String, page: Int): MangasPage {
         val document = fetchDocumentOrNullOn404(url, page)

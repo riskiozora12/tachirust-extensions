@@ -17,9 +17,11 @@ class P3Test(unittest.TestCase):
         # FlameComics checklist multi 31 Dec 2026: GenreGroup
         # CheckBox AND client menggantikan selectedGenre satu.
         self.assertIn("GenreGroup", read("flamecomics", "FlameComicsSource.kt"))
+        # DoujinIoJ18 checklist multi 31 Dec 2026: GenreGroup
+        # CheckBox tags array AND menggantikan selectedGenre.
+        self.assertIn("GenreGroup", read("doujinioj18", "DoujinIoJ18Source.kt"))
         for lib, name in [("fropi","FropiSource.kt"),
-                          ("hentaihand","HentaiHandSource.kt"),
-                          ("doujinioj18","DoujinIoJ18Source.kt")]:
+                          ("hentaihand","HentaiHandSource.kt")]:
             self.assertIn("selectedGenre", read(lib, name), lib)
     def test_hentaihand_no_query_hijack(self):  # MED-6/7
         src = read("hentaihand", "HentaiHandSource.kt")

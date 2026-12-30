@@ -95,60 +95,126 @@ abstract class BbatoSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val genre = selectedGenre(filters)
-        if (query.isBlank() && genre != null) {
-            // Gelombang 2: rute genre asli /genre/<slug> (41 genre
-            // nav situs, /genre/action terbukti 20 manga).
-            val slug = genre.lowercase().replace(' ', '-')
-            return listing("/genre/$slug?page=$page", page)
+        // Checklist 31 Dec 2026: form /filter genre[] 41 +
+        // type[] 6 + status[] 5 + sort 4 + keyword. Multi genre
+        // server = gabungan/OR: genre_mode=and terbukti TIDAK
+        // menyempitkan (gourmet+kids halaman 1 identik dengan
+        // tanpa mode, berisi judul kedua genre), jadi label
+        // jujur "gabungan", bukan AND palsu. Type novel=2 judul,
+        // gourmet+completed beda, sort title_az beda,
+        // keyword diner+gourmet=2 (impit_tls). Year/minchap
+        // form tidak dipasang: 1930s/minchap=50 hasil identik
+        // tanpa filter (diabaikan server).
+        val params = mutableListOf<String>()
+        if (query.isNotBlank()) {
+            params += "keyword=" + URLEncoder.encode(query.trim(), "UTF-8")
+                .replace("+", "%20")
         }
-        val term = listOf(query.trim(), genre.orEmpty())
-            .filter { it.isNotBlank() }.joinToString(" ")
-        if (term.isBlank()) return getLatestUpdates(page)
-        val encoded = URLEncoder.encode(term, "UTF-8")
-            .replace("+", "%20")
-        return listing("/filter?keyword=$encoded&page=$page", page, emptyIsError = false)
+        filters.filterIsInstance<GenreGroup>().firstOrNull()?.values
+            ?.forEach { params += "genre%5B%5D=$it" }
+        filters.filterIsInstance<TypeGroup>().firstOrNull()?.values
+            ?.forEach { params += "type%5B%5D=$it" }
+        filters.filterIsInstance<StatusGroup>().firstOrNull()?.values
+            ?.forEach { params += "status%5B%5D=$it" }
+        val sort = filters.filterIsInstance<SelectFilter>()
+            .firstOrNull()?.value?.takeIf { it.isNotBlank() }
+        if (sort != null) params += "sort=$sort"
+        params += "page=$page"
+        return listing(
+            "/filter?" + params.joinToString("&"),
+            page,
+            emptyIsError = false,
+        )
     }
 
-    // MED-6: genre filter (search-term backed where the site has no
-    // genre API; the term is combined with the query, never replaces it).
-    private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
-        "Genre",
-        arrayOf(
-            "All", "Action", "Adventure", "Avant Garde",
-            "Boys Love", "Comedy", "Demons", "Drama",
-            "Ecchi", "Fantasy", "Girls Love", "Gourmet",
-            "Harem", "Horror", "Isekai", "Iyashikei",
-            "Josei", "Kids", "Magic", "Mahou Shoujo",
-            "Martial Arts", "Mecha", "Military", "Music",
-            "Mystery", "Parody", "Psychological", "Reverse Harem",
-            "Romance", "School", "Sci-Fi", "Seinen",
-            "Shoujo", "Shounen", "Slice of Life", "Space",
-            "Sports", "Super Power", "Supernatural", "Suspense",
-            "Thriller", "Vampire",
-        ),
+
+    private class Check(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Group<Check>(
+        label,
+        options.map { Check(it.first) },
     ) {
-        val value: String?
-            get() = listOf<String?>(
-                null, "action", "adventure", "avant-garde",
-                "boys-love", "comedy", "demons", "drama",
-                "ecchi", "fantasy", "girls-love", "gourmet",
-                "harem", "horror", "isekai", "iyashikei",
-                "josei", "kids", "magic", "mahou-shoujo",
-                "martial-arts", "mecha", "military", "music",
-                "mystery", "parody", "psychological", "reverse-harem",
-                "romance", "school", "sci-fi", "seinen",
-                "shoujo", "shounen", "slice-of-life", "space",
-                "sports", "super-power", "supernatural", "suspense",
-                "thriller", "vampire",
-            )
-                .getOrNull(state)
+        private val pairs = options
+        val values: List<String>
+            get() = state.mapIndexedNotNull { index, check ->
+                if (check.state) pairs[index].second else null
+            }
     }
 
-    override fun getFilterList(): FilterList = FilterList(GenreFilter())
+    private class SelectFilter(
+        name: String,
+        private val options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+        name,
+        options.map { it.first }.toTypedArray(),
+    ) {
+        val value: String get() = options[state].second
+    }
 
-    private fun selectedGenre(filters: FilterList): String? =
-        filters.filterIsInstance<GenreFilter>().firstOrNull()?.value
+    private class TextFilter(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.Text(name)
+
+    private class GenreGroup : CheckGroup(
+        "Genre (gabungan)",
+        listOf(
+            "Action" to "action", "Adventure" to "adventure", "Avant Garde" to "avant-garde",
+            "Boys Love" to "boys-love", "Comedy" to "comedy", "Demons" to "demons",
+            "Drama" to "drama", "Ecchi" to "ecchi", "Fantasy" to "fantasy",
+            "Girls Love" to "girls-love", "Gourmet" to "gourmet", "Harem" to "harem",
+            "Horror" to "horror", "Isekai" to "isekai", "Iyashikei" to "iyashikei",
+            "Josei" to "josei", "Kids" to "kids", "Magic" to "magic",
+            "Mahou Shoujo" to "mahou-shoujo", "Martial Arts" to "martial-arts", "Mecha" to "mecha",
+            "Military" to "military", "Music" to "music", "Mystery" to "mystery",
+            "Parody" to "parody", "Psychological" to "psychological", "Reverse Harem" to "reverse-harem",
+            "Romance" to "romance", "School" to "school", "Sci-Fi" to "sci-fi",
+            "Seinen" to "seinen", "Shoujo" to "shoujo", "Shounen" to "shounen",
+            "Slice of Life" to "slice-of-life", "Space" to "space", "Sports" to "sports",
+            "Super Power" to "super-power", "Supernatural" to "supernatural", "Suspense" to "suspense",
+            "Thriller" to "thriller", "Vampire" to "vampire",
+        ),
+    )
+
+    private class TypeGroup : CheckGroup(
+        "Type (gabungan)",
+        listOf(
+            "Manga" to "manga", "One Shot" to "one-shot",
+            "Doujinshi" to "doujinshi", "Novel" to "novel",
+            "Manhwa" to "manhwa", "Manhua" to "manhua",
+        ),
+    )
+
+    private class StatusGroup : CheckGroup(
+        "Status (gabungan)",
+        listOf(
+            "Completed" to "completed", "Releasing" to "releasing",
+            "On Hiatus" to "on_hiatus",
+            "Discontinued" to "discontinued",
+            "Not Yet Published" to "info",
+        ),
+    )
+
+    override fun getFilterList(): FilterList = FilterList(
+        eu.kanade.tachiyomi.source.model.Filter.Header(
+            "Genre tercentang digabung (OR) oleh situs; " +
+                "mode AND situs tidak menyempitkan hasil",
+        ),
+        GenreGroup(),
+        TypeGroup(),
+        StatusGroup(),
+        SelectFilter(
+            "Sort",
+            listOf(
+                "Recently updated" to "recently_updated",
+                "Recently added" to "recently_added",
+                "Release date" to "release_date",
+                "Name A-Z" to "title_az",
+            ),
+        ),
+    )
 
     private suspend fun listing(
         path: String,
