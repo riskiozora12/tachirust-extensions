@@ -62,7 +62,7 @@ class ToolsTest(unittest.TestCase):
         self.assertGreater(len(catalog), 500)
         self.assertLess(len(catalog), len(find_extensions()))
         self.assertEqual(DISABLED_MODULES,
-                         {("en", "kmanga"), ("en", "kaizenscan"), ("en", "hivescans"), ("en", "honeytoon"), ("en", "infinitescan"), ("en", "inkora"), ("en", "inkr"), ("en", "hentaixyuri"), ("en", "dreammanga"), ("en", "harimangacouk"), ("en", "harimangauscom"), ("en", "hdporncomics"), ("en", "elftoon"), ("en", "toptoon"), ("en", "uncensoredmanga"), ("en", "violetscans"), ("en", "yakshacomics"), ("en", "yurivan"),
+                         {("en", "kingcomix"), ("en", "kissmangain"), ("en", "kodansha"), ("en", "kmanga"), ("en", "kaizenscan"), ("en", "hivescans"), ("en", "honeytoon"), ("en", "infinitescan"), ("en", "inkora"), ("en", "inkr"), ("en", "hentaixyuri"), ("en", "dreammanga"), ("en", "harimangacouk"), ("en", "harimangauscom"), ("en", "hdporncomics"), ("en", "elftoon"), ("en", "toptoon"), ("en", "uncensoredmanga"), ("en", "violetscans"), ("en", "yakshacomics"), ("en", "yurivan"),
                           ("en", "zazamanga"),
                           ("en", "zipcomic")})
         self.assertFalse({(m["lang"], m["slug"]) for m in catalog}
