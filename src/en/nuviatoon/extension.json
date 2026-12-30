@@ -3,7 +3,7 @@
   "slug": "nuviatoon",
   "pkg": "eu.kanade.tachiyomi.extension.en.nuviatoontr",
   "lang": "en",
-  "versionCode": 2,
+  "versionCode": 3,
   "libVersion": "1.6",
   "contentWarning": "SAFE",
   "sources": [

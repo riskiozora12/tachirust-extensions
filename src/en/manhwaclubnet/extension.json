@@ -3,7 +3,7 @@
   "slug": "manhwaclubnet",
   "pkg": "eu.kanade.tachiyomi.extension.en.manhwaclubnettr",
   "lang": "en",
-  "versionCode": 2,
+  "versionCode": 3,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [

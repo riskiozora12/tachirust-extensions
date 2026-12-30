@@ -406,7 +406,7 @@ abstract class WebnexSource : HttpSource() {
 
     companion object {
         private const val PAGE_SIZE = 36
-        private const val MAX_CHAPTER_PAGES = 40
+        private const val MAX_CHAPTER_PAGES = 200
         private val PAGE_PARAM_REGEX = Regex("""[?&]page=(\d+)""")
         private val NUMBER_REGEX = Regex("""\d+(?:\.\d+)?""")
         private val RELATIVE_DATE_REGEX =

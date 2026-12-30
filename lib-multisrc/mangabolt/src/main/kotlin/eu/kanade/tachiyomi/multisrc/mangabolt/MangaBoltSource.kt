@@ -190,7 +190,7 @@ abstract class MangaBoltSource : HttpSource() {
     override suspend fun getPageList(chapter: SChapter): List<Page> {
         val doc = fetchDocument(baseUrl + chapter.url)
         val images = doc.select("figure.page-slot img")
-            .map { it.attr("src") }
+            .map { it.attr("data-src").ifBlank { it.attr("src") } }
             .filter { it.startsWith("http") }
             .distinct()
         if (images.isEmpty()) {

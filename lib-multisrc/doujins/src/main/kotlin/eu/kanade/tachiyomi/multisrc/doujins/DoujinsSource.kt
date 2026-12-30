@@ -104,7 +104,7 @@ open class DoujinsSource : HttpSource() {
         if (mangas.isEmpty() && page == 1) {
             throw IOException("Tidak ada judul ditemukan / no titles — $url")
         }
-        return MangasPage(mangas, true)
+        return MangasPage(mangas, mangas.isNotEmpty() && page < 60)
     }
 
     override suspend fun getPopularManga(page: Int): MangasPage =

@@ -311,6 +311,12 @@ abstract class GenericEnSource(
             )
         }
         val sort = filters.filterIsInstance<SortFilter>().firstOrNull()?.value ?: "popular"
+        val genre = filters.filterIsInstance<GenreFilter>().firstOrNull()?.value
+        val status = filters.filterIsInstance<StatusFilter>().firstOrNull()?.value
+        val type = filters.filterIsInstance<TypeFilter>().firstOrNull()?.value
+        if (genre != null || status != null || type != null) {
+            return filteredBrowse(page, sort, genre, status, type)
+        }
         return when (sort) {
             "latest" -> getLatestUpdates(page)
             "az" -> runStrategies(
@@ -323,6 +329,64 @@ abstract class GenericEnSource(
             )
             else -> getPopularManga(page)
         }
+    }
+
+    /**
+     * Genre/status/type browse (30 Dec 2026 owner order: filter lengkap).
+     * No fallback to unfiltered listing: a filter that silently does
+     * nothing is worse than a visible error. Routes, in order:
+     * MangaThemesia archive params, then genre archives
+     * (/manga-genre/, /genres/, /genre/) with Madara/Themesia sort.
+     * First route parsing into cards wins; none -> visible error.
+     */
+    private suspend fun filteredBrowse(
+        page: Int, sort: String, genre: String?, status: String?, type: String?,
+    ): MangasPage {
+        val order = when (sort) {
+            "latest" -> "update"; "az" -> "title"; else -> "popular"
+        }
+        val madaraOrder = when (sort) {
+            "latest" -> "latest"; "az" -> "alphabet"; else -> "views"
+        }
+        val urls = mutableListOf<String>()
+        // MangaThemesia: /manga/?genre[]=&status=&type=&order=&page=
+        val params = mutableListOf<Pair<String, String>>()
+        if (genre != null) params += "genre[]" to genre
+        if (status != null) params += "status" to status
+        if (type != null) params += "type" to type
+        params += "order" to order
+        urls += queryUrl("/manga/", page, params = params.toTypedArray())
+        if (genre != null && status == null && type == null) {
+            for (prefix in listOf("/manga-genre/", "/genres/", "/genre/")) {
+                urls += wpUrl("$prefix$genre/", page, "m_orderby" to madaraOrder)
+                urls += queryUrl("$prefix$genre/", page, params = arrayOf("order" to order))
+            }
+        }
+        var lastError: String? = null
+        for (url in urls) {
+            val doc = try {
+                fetchDocument(url)
+            } catch (e: CloudflareException) {
+                throw e
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                lastError = e.message
+                if (page > 1) return MangasPage(emptyList(), false)
+                continue
+            }
+            val items = parseCards(doc)
+            if (items.isNotEmpty()) {
+                return MangasPage(items, hasNextPage(doc, items, page))
+            }
+            if (page > 1) return MangasPage(emptyList(), false)
+        }
+        throw IOException(
+            "Filter tidak menghasilkan judul / no titles for this filter " +
+                "(genre=$genre status=$status type=$type) — situs mungkin " +
+                "tidak punya genre itu atau format filternya beda. " +
+                (lastError ?: ""),
+        )
     }
 
     /**
@@ -931,8 +995,47 @@ abstract class GenericEnSource(
      */
     private suspend fun parseChapters(doc: Document, mangaUrl: String): List<SChapter> {
         val chapters = chapterAnchors(doc, mangaUrl)
-        if (chapters.isNotEmpty()) return chapters
-        return fetchAjaxChapters(doc, mangaUrl)
+        // Partial HTML list + load-more marker: the rest only exists
+        // behind the AJAX endpoint (chapter kepotong). Merge, AJAX
+        // entries win on name/date for the same URL.
+        val loadMore = doc.selectFirst(
+            ".btn-load-more, .load-more-chapters, .show-more-chapters, " +
+                "[class*=load-more][class*=chapter], button:contains(Load More), " +
+                "a:contains(Show more chapters), a:contains(Load more chapters)",
+        ) != null
+        if (chapters.isEmpty() || loadMore) {
+            val ajax = fetchAjaxChapters(doc, mangaUrl)
+            if (ajax.isEmpty()) return chapters
+            if (chapters.isEmpty()) return ajax
+            val byKey = LinkedHashMap<String, SChapter>()
+            chapters.forEach { byKey[normalizeUrlKey(it.url)] = it }
+            ajax.forEach { byKey[normalizeUrlKey(it.url)] = it }
+            return orderChapters(byKey.values.toList())
+        }
+        return chapters
+    }
+
+    /** Newest-first ordering shared by HTML/AJAX/option chapter lists. */
+    private fun orderChapters(chapters: List<SChapter>): List<SChapter> {
+        if (chapters.size < 2) return chapters
+        val numbered = chapters.filter { it.chapter_number >= 0f }
+        if (numbered.size * 2 < chapters.size) {
+            // Mostly unnumbered: detect direction from the numbered
+            // subset instead of trusting document order blindly.
+            if (numbered.size >= 2 &&
+                numbered.first().chapter_number < numbered.last().chapter_number
+            ) {
+                return chapters.reversed()
+            }
+            return chapters
+        }
+        var lastNumber = Float.MAX_VALUE
+        val effective = chapters.map { ch ->
+            if (ch.chapter_number >= 0f) lastNumber = ch.chapter_number
+            ch to if (ch.chapter_number >= 0f) ch.chapter_number
+            else lastNumber - 0.001f
+        }
+        return effective.sortedByDescending { it.second }.map { it.first }
     }
 
     private fun chapterAnchors(root: Element, mangaUrl: String): List<SChapter> {
@@ -957,6 +1060,15 @@ abstract class GenericEnSource(
                 normalizeUrlKey(it.url) !in knownKeys
             }
         }
+        // Dropdown chapter list rendered directly in detail
+        // (MangaThemesia select) — no anchor to scan.
+        val options = optionChapters(root, mangaUrl)
+        if (options.size > chapters.size) {
+            val keys = chapters.map { normalizeUrlKey(it.url) }.toSet()
+            chapters = chapters + options.filter {
+                normalizeUrlKey(it.url) !in keys
+            }
+        }
         // "Latest chapters" widgets link other series; when enough
         // chapters carry this series' slug as a path segment, keep only
         // those. Substring matching mixed solo into solo-leveling.
@@ -975,15 +1087,7 @@ abstract class GenericEnSource(
         // document order (already newest-first on these themes) is safer.
         // Unnumbered chapters (prologue/extra) keep their document
         // neighbourhood instead of sinking to the oldest end (A6-08).
-        val numbered = chapters.count { it.chapter_number >= 0f }
-        if (chapters.isEmpty() || numbered * 2 < chapters.size) return chapters
-        var lastNumber = Float.MAX_VALUE
-        val effective = chapters.map { ch ->
-            if (ch.chapter_number >= 0f) lastNumber = ch.chapter_number
-            ch to if (ch.chapter_number >= 0f) ch.chapter_number
-            else lastNumber - 0.001f
-        }
-        return effective.sortedByDescending { it.second }.map { it.first }
+        return orderChapters(chapters)
     }
 
     private fun isChapterAnchor(anchor: Element): Boolean {
@@ -1019,10 +1123,25 @@ abstract class GenericEnSource(
         // ("Chapter 12 - Jan 5, 2026"); strip only a date-like suffix so
         // real subtitles ("Chapter 12 - The Beginning") survive.
         var name = rawText
-        val suffix = rawText.substringAfter(" - ", "")
-        if (suffix.isNotBlank() && parseDate(suffix) > 0L) {
-            name = rawText.substringBefore(" - ").trim()
+            .replace("\u00A0", " ")
+            .replace(Regex("&(#\\d+|#x[0-9a-fA-F]+|[a-zA-Z]+);"), " ")
+            .replace(WHITESPACE_REGEX, " ").trim()
+        // Date suffix after the LAST separator, only when the whole
+        // suffix is a date (subtitle with its own " - " survives).
+        for (sep in listOf(" - ", " | ", " · ", " • ")) {
+            val suffix = name.substringAfterLast(sep, "")
+            if (suffix.isNotBlank() && suffix.length <= 40 &&
+                parseDate(suffix) > 0L &&
+                suffix.none { it.isLetter() && suffix.length > 25 }
+            ) {
+                name = name.substringBeforeLast(sep).trim()
+                break
+            }
         }
+        // Badge/views junk trailing the real name.
+        name = name.replace(
+            Regex("\\s+(NEW|HOT|VIP|Premium|Free|Locked|\\d+(\\.\\d+)?[KkMm]?\\s*views?)\\s*$", RegexOption.IGNORE_CASE), "",
+        ).trim().trimEnd('-', '|', '·', '•').trim()
         if (name.isBlank() || name.length > 120) {
             name = if (number >= 0f) "Chapter ${formatNumber(number)}" else return null
         }
@@ -1072,27 +1191,37 @@ abstract class GenericEnSource(
             }
             // Full parse, not body fragment: the HTML parser drops
             // <option> rows outside a <select> in fragment context.
-            val fragment = Jsoup.parse(html, baseUrl)
-            val chapters = chapterAnchors(fragment, mangaUrl).ifEmpty {
-                // MangaThemesia get_chapters: <option value="url">Chapter N</option>
-                fragment.select("option[value]").mapNotNull { option ->
-                    val href = option.absUrl("value").ifBlank { option.attr("value") }
-                    val name = option.text().trim()
-                    if (!href.startsWith("http") || name.isBlank()) return@mapNotNull null
-                    SChapter.create().apply {
-                        this.url = pathOf(href)
-                        this.name = name
-                        chapter_number = CHAPTER_TEXT_REGEX.find(name)
-                            ?.groupValues?.get(1)?.toFloatOrNull() ?: -1f
-                        date_upload = 0L
-                    }
-                }.distinctBy { it.url }
-                    .sortedWith(compareByDescending { it.chapter_number })
-            }
+            val fragment = Jsoup.parse(html, mangaUrl)
+            val chapters = chapterAnchors(fragment, mangaUrl)
             if (chapters.isNotEmpty()) return chapters
         }
         return emptyList()
     }
+
+    /** <option value="chapter-url">Chapter N</option> rows. */
+    private fun optionChapters(root: Element, mangaUrl: String): List<SChapter> =
+        root.select("option[value]").mapNotNull { option ->
+            val raw = option.attr("value").trim()
+            if (raw.isBlank() || raw == "#" || raw.startsWith("javascript")) {
+                return@mapNotNull null
+            }
+            val href = option.absUrl("value").ifBlank { raw }
+            if (!href.startsWith("http")) return@mapNotNull null
+            if (pathOf(href) == pathOf(mangaUrl)) return@mapNotNull null
+            val name = option.text().replace(WHITESPACE_REGEX, " ").trim()
+            val number = CHAPTER_TEXT_REGEX.find(name)
+                ?.groupValues?.get(1)?.toFloatOrNull()
+                ?: CHAPTER_HREF_REGEX.find(pathOnly(href))?.let { m ->
+                    (m.groupValues[1].ifBlank { m.groupValues[2] }).toFloatOrNull()
+                } ?: -1f
+            if (name.isBlank() && number < 0f) return@mapNotNull null
+            SChapter.create().apply {
+                url = pathOf(href)
+                this.name = name.ifBlank { "Chapter ${formatNumber(number)}" }
+                chapter_number = number
+                date_upload = 0L
+            }
+        }.distinctBy { normalizeUrlKey(it.url) }
 
     private fun postIdOf(doc: Document): String? {
         doc.selectFirst("link[rel=shortlink]")?.attr("href")

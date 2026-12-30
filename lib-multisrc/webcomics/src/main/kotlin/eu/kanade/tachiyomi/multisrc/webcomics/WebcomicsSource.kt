@@ -238,7 +238,7 @@ abstract class WebcomicsSource(
             val text = anchor.text().trim()
             SChapter.create().also { chapter ->
                 chapter.url = href
-                chapter.name = text.substringBefore(" 20").trim()
+                chapter.name = text.replace(Regex("\\s+20\\d\\d.*$"), "").trim()
                     .ifBlank { "Ch. $number" }
                 chapter.chapter_number = number.toFloatOrNull() ?: -1f
                 chapter.date_upload = DATE_REGEX.find(text)?.value

@@ -135,7 +135,7 @@ abstract class HentaiFoxSource(
             val href = link.attr("href")
             href.contains("/pag/" + (page + 1) + "/") ||
                 href.contains("/page/" + (page + 1) + "/") ||
-                href.contains("page=" + (page + 1))
+                Regex("[?&]page=${page + 1}(?![0-9])").containsMatchIn(href)
         }
 
     override suspend fun getMangaUpdate(

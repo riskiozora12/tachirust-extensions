@@ -3,7 +3,7 @@
   "slug": "mangago",
   "pkg": "eu.kanade.tachiyomi.extension.en.mangagotr",
   "lang": "en",
-  "versionCode": 2,
+  "versionCode": 3,
   "libVersion": "1.6",
   "contentWarning": "MIXED",
   "sources": [

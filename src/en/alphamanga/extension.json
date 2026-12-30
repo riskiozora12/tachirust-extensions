@@ -3,7 +3,7 @@
   "slug": "alphamanga",
   "pkg": "eu.kanade.tachiyomi.extension.en.alphamangatr",
   "lang": "en",
-  "versionCode": 3,
+  "versionCode": 4,
   "libVersion": "1.6",
   "contentWarning": "SAFE",
   "sources": [

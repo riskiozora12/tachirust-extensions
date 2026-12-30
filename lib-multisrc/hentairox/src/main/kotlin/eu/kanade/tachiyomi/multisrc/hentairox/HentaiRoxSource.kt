@@ -148,7 +148,7 @@ abstract class HentaiRoxSource(
 
     private fun hasNextPage(doc: Document, page: Int): Boolean =
         doc.select("a[href*=page=]").any { link ->
-            link.attr("href").contains("page=" + (page + 1))
+            Regex("[?&]page=${page + 1}(?![0-9])").containsMatchIn(link.attr("href"))
         }
 
     override suspend fun getMangaUpdate(
