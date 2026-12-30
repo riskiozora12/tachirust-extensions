@@ -101,6 +101,11 @@ abstract class GenericEnSource(
     // "form:<slug>" = nilai form filter, lain = slug legacy.
     // Null = discovery dinamis dari halaman situs sendiri.
     private val genreList: List<Pair<String, String>>? = null,
+    // MangaThemesia/mangareader browse form sites (Arena Scans
+    // 31 Dec 2026): Popular/Latest/search only via /manga/?order=
+    // and ?q=; Madara m_orderby is ignored there, so Terbaru and
+    // Jelajahi came out identical.
+    private val themesiaBrowse: Boolean = false,
 ) : HttpSource() {
     init { HostLock.verify() }
 
@@ -263,8 +268,29 @@ abstract class GenericEnSource(
                 }
             }
         }
+        // AquaManga genre pills (108): /manga/?genre=<slug> links
+        // in a scoped pill container, not a form.
+        for (a in doc.select(
+            "#aqua-genre-pills a[href*='?genre='], " +
+                ".aqua-genre-pills a[href*='?genre=']",
+        )) {
+            val slug = a.absUrl("href").substringAfter("?genre=", "")
+                .substringBefore('&').trim()
+            val label = cleanGenreLabel(a.text())
+            if (slug.isNotEmpty() && label.isNotEmpty() &&
+                slug !in form
+            ) {
+                form[slug] = label
+            }
+        }
         if (form.size >= 5) {
+            // Dedup duplicate labels (Arena: Action ID 74 and 31;
+            // selecting both = AND = 0 series). First wins.
+            val seenLabels = mutableSetOf<String>()
             return form.entries
+                .filter {
+                    seenLabels.add(it.value.lowercase(Locale.ROOT))
+                }
                 .map { it.value to "form:" + it.key }
                 .sortedBy { it.first.lowercase(Locale.ROOT) }
                 .take(800)
@@ -495,7 +521,9 @@ abstract class GenericEnSource(
         else -> emptyList()
     }
 
-    private fun popularStrategies(): List<Strategy> = firstStrategies() + if (archivePath != null) listOf(
+    private fun popularStrategies(): List<Strategy> = firstStrategies() + if (themesiaBrowse) listOf(
+        Strategy("Themesia popular") { page -> queryUrl("/manga/", page, params = arrayOf("order" to "popular")) },
+    ) else if (archivePath != null) listOf(
         Strategy("Madara views") { page -> wpUrl(archivePath, page, "m_orderby" to "views") },
         Strategy("Madara trending") { page -> wpUrl(archivePath, page, "m_orderby" to "trending") },
         Strategy("manga archive") { page -> wpUrl(archivePath, page) },
@@ -515,7 +543,9 @@ abstract class GenericEnSource(
         Strategy("homepage") { page -> wpUrl("/", page) },
     )
 
-    private fun latestStrategies(): List<Strategy> = firstStrategies() + if (archivePath != null) listOf(
+    private fun latestStrategies(): List<Strategy> = firstStrategies() + if (themesiaBrowse) listOf(
+        Strategy("Themesia update") { page -> queryUrl("/manga/", page, params = arrayOf("order" to "update")) },
+    ) else if (archivePath != null) listOf(
         Strategy("Madara latest") { page -> wpUrl(archivePath, page, "m_orderby" to "latest") },
         Strategy("manga archive") { page -> wpUrl(archivePath, page) },
     ) else if (madaraOnly) listOf(
@@ -541,7 +571,11 @@ abstract class GenericEnSource(
         },
     )
 
-    private fun searchStrategies(query: String): List<Strategy> = if (madaraOnly) listOf(
+    private fun searchStrategies(query: String): List<Strategy> = if (themesiaBrowse) listOf(
+        Strategy("Themesia browse q") { page ->
+            queryUrl("/manga/", page, params = arrayOf("q" to query))
+        },
+    ) else if (madaraOnly) listOf(
         Strategy("WordPress wp-manga search") {
             page -> queryUrl("/", page, "paged", "s" to query, "post_type" to "wp-manga")
         },
@@ -578,7 +612,9 @@ abstract class GenericEnSource(
     )
 
     override suspend fun getSearchManga(page: Int, query: String, filters: FilterList): MangasPage {
-        if (query.isNotBlank()) {
+        val selectedGenres = filters.filterIsInstance<GenreGroup>()
+            .firstOrNull()?.values.orEmpty()
+        if (query.isNotBlank() && selectedGenres.isEmpty()) {
             // Zero results is a legitimate search outcome, not an error --
             // unless every strategy failed at HTTP level (site down /
             // blocked), which runStrategies still surfaces.
@@ -593,11 +629,24 @@ abstract class GenericEnSource(
             )
         }
         val sort = filters.filterIsInstance<SortFilter>().firstOrNull()?.value ?: "popular"
-        val genre = filters.filterIsInstance<GenreFilter>().firstOrNull()?.value
         val status = filters.filterIsInstance<StatusFilter>().firstOrNull()?.value
         val type = filters.filterIsInstance<TypeFilter>().firstOrNull()?.value
-        if (genre != null || status != null || type != null) {
-            return filteredBrowse(page, sort, genre, status, type)
+        if (selectedGenres.isNotEmpty() || status != null || type != null) {
+            return filteredBrowse(
+                page, sort, selectedGenres, status, type,
+                query.trim(),
+            )
+        }
+        if (query.isNotBlank()) {
+            return runStrategies(
+                strategies = searchStrategies(query.trim()),
+                page = page,
+                cachedIndex = searchStrategy,
+                onWinner = { searchStrategy = it },
+                emptyIsError = false,
+                modeLabel = "search",
+                query = query.trim(),
+            )
         }
         return when (sort) {
             "latest" -> getLatestUpdates(page)
@@ -663,9 +712,137 @@ abstract class GenericEnSource(
         else href.trimEnd('/') + "/page/$page/"
     }
 
-    private suspend fun filteredBrowse(
-        page: Int, sort: String, genre: String?, status: String?, type: String?,
+    /**
+     * Multi-genre checklist consumption (31 Dec 2026, proven live
+     * per family, audit-genericen-multi.md):
+     * - form:<v> values: /manga/?genre[]=a&genre[]=b (Themesia /
+     *   mangareader numeric IDs / init-manga) = AND.
+     * - archive path values (/manga-genre/, /genre/, custom
+     *   -category): slug -> Madara advanced search
+     *   /?s=&post_type=wp-manga&genre[]=a&genre[]=b&op=1 = AND
+     *   (op=1 wajib; tanpa op hasilnya OR, /manga/?genre[]= di
+     *   Madara diam-diam unfiltered).
+     * - /genres/<slug>: /manga/?genre[]=a&genre[]=b (manganova).
+     * - ?genre=<v> values: path /manga/ = Madara advanced di atas
+     *   (AquaManga terbukti); path lain = param diulang
+     *   (kewn/mangapill terbukti AND).
+     * - genreRoute custom / slug legacy: form genre[] di /manga/.
+     * Status/type digabung hanya di rute form; rute lain error
+     * terlihat, tidak diam-diam diabaikan.
+     */
+    private suspend fun multiGenreBrowse(
+        page: Int,
+        sort: String,
+        genres: List<String>,
+        status: String?,
+        type: String?,
+        query: String,
     ): MangasPage {
+        val order = when (sort) {
+            "latest" -> "update"; "az" -> "title"; else -> "popular"
+        }
+        val urls = mutableListOf<String>()
+        fun slugOf(value: String): String = value
+            .substringBefore('?').trim('/').substringAfterLast('/')
+        when {
+            genres.all { it.startsWith("form:") } -> {
+                val params = mutableListOf<Pair<String, String>>()
+                if (query.isNotBlank()) params += "q" to query
+                genres.forEach {
+                    params += "genre[]" to it.removePrefix("form:")
+                }
+                if (status != null) params += "status" to status
+                if (type != null) params += "type" to type
+                params += "order" to order
+                urls += queryUrl("/manga/", page, params = params.toTypedArray())
+            }
+            genres.all { it.startsWith("/genres/") } -> {
+                if (status != null || type != null || query.isNotBlank()) {
+                    throw IOException(
+                        "Filter status/type/pencarian tidak bisa digabung multi-genre di $name.",
+                    )
+                }
+                val params = genres.map { "genre[]" to slugOf(it) } +
+                    listOf("order" to order)
+                urls += queryUrl("/manga/", page, params = params.toTypedArray())
+            }
+            genres.all { "?genre=" in it } &&
+                genres.none { it.startsWith("/manga") } -> {
+                if (status != null || type != null || query.isNotBlank()) {
+                    throw IOException(
+                        "Filter status/type/pencarian tidak bisa digabung multi-genre di $name.",
+                    )
+                }
+                val path = genres.first().substringBefore('?')
+                val params = genres.map {
+                    "genre" to it.substringAfter("?genre=")
+                        .substringBefore('&')
+                }
+                urls += queryUrl(path, page, params = params.toTypedArray())
+            }
+            else -> {
+                if (status != null || type != null) {
+                    throw IOException(
+                        "Filter status/type tidak bisa digabung multi-genre di $name; pakai genre saja.",
+                    )
+                }
+                val slugs = genres.map { value ->
+                    when {
+                        value.startsWith("form:") ->
+                            value.removePrefix("form:")
+                        "?genre=" in value -> value
+                            .substringAfter("?genre=").substringBefore('&')
+                        value.startsWith("/") -> slugOf(value)
+                        else -> genreValues[value] ?: value
+                    }
+                }
+                val params = mutableListOf(
+                    "s" to query, "post_type" to "wp-manga",
+                )
+                slugs.forEach { params += "genre[]" to it }
+                params += "op" to "1"
+                urls += queryUrl("/", page, "paged", params = params.toTypedArray())
+            }
+        }
+        var lastError: String? = null
+        for (url in urls) {
+            val doc = try {
+                fetchDocument(url)
+            } catch (e: CloudflareException) {
+                throw e
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                lastError = e.message
+                if (page > 1) return MangasPage(emptyList(), false)
+                continue
+            }
+            harvestGenres(doc)
+            val items = parseCards(doc)
+            if (items.isNotEmpty()) {
+                return MangasPage(items, hasNextPage(doc, items, page))
+            }
+            if (page > 1) return MangasPage(emptyList(), false)
+        }
+        throw IOException(
+            "Multi-genre tidak menghasilkan judul / no titles for " +
+                "genres=$genres — situs mungkin tidak mendukung " +
+                "kombinasi ini. " + (lastError ?: ""),
+        )
+    }
+
+    private suspend fun filteredBrowse(
+        page: Int,
+        sort: String,
+        genres: List<String>,
+        status: String?,
+        type: String?,
+        query: String = "",
+    ): MangasPage {
+        if (genres.size > 1) {
+            return multiGenreBrowse(page, sort, genres, status, type, query)
+        }
+        val genre = genres.firstOrNull()
         val order = when (sort) {
             "latest" -> "update"; "az" -> "title"; else -> "popular"
         }
@@ -1268,7 +1445,10 @@ abstract class GenericEnSource(
             val value = row.selectFirst(
                 ".summary-content, td:last-child, .value, .info_value",
             )?.text()
-                ?: row.text().removePrefix(labelElement?.text().orEmpty())
+                ?: row.text()
+                    .removePrefix(labelElement?.text().orEmpty())
+                    .removePrefix(label)
+                    .trim().trimStart(':', ' ')
             putInfo(label, value)
         }
         doc.select("dt").forEach { dt ->
@@ -1278,17 +1458,30 @@ abstract class GenericEnSource(
         fun infoOf(vararg labels: String): String? =
             labels.firstNotNullOfOrNull { info[it] }
 
-        // Chrome filter matters: header genre menus link every genre.
-        val genres = doc.select(
-            "a[href*=/genre], .genres-content a, .mgen a, .genre a, .genres a",
-        ).filterNot { isInChrome(it) }
-            .map { it.text().trim() }
-            .filter { it.isNotBlank() && it.length <= 40 && !it.equals("genre", true) }
+        // Scoped genre containers first (AquaManga pills live in
+        // <header>, so the chrome filter below would drop them;
+        // Arena .mrc-genres .mgen). Chrome filter matters for the
+        // generic fallback: header genre menus link every genre.
+        val scopedGenres = doc.select(
+            ".aqua-series-genres a[href], .series-genres a[href], " +
+                ".mrc-genres .mgen a[href]",
+        ).map { it.text().trim() }
+            .filter { it.isNotBlank() && it.length <= 40 }
             .distinct()
-            .ifEmpty {
-                infoOf("genre", "genres")?.split(",")?.map { it.trim() }
-                    ?.filter { it.isNotBlank() } ?: emptyList()
-            }
+        val genres = scopedGenres.ifEmpty {
+            doc.select(
+                "a[href*=/genre], .genres-content a, .mgen a, .genre a, .genres a",
+            ).filterNot { isInChrome(it) }
+                .map { it.text().trim() }
+                .filter {
+                    it.isNotBlank() && it.length <= 40 &&
+                        !it.equals("genre", true)
+                }
+                .distinct()
+        }.ifEmpty {
+            infoOf("genre", "genres")?.split(",")?.map { it.trim() }
+                ?.filter { it.isNotBlank() } ?: emptyList()
+        }
 
         val description = doc.selectFirst(
             ".summary__content, .description-summary, .entry-content, " +
@@ -1376,7 +1569,10 @@ abstract class GenericEnSource(
             ".btn-load-more, .load-more-chapters, .show-more-chapters, " +
                 "[class*=load-more][class*=chapter], button:contains(Load More), " +
                 "a:contains(Show more chapters), a:contains(Load more chapters)",
-        ) != null
+        ) != null ||
+            // Madara lazy chapter holder (AllPornComic.io: HTML
+            // keeps only 3 widget anchors, full list is AJAX).
+            doc.selectFirst("#manga-chapters-holder") != null
         if (chapters.isEmpty() || loadMore) {
             val ajax = fetchAjaxChapters(doc, mangaUrl)
             if (ajax.isEmpty()) return chapters
@@ -1417,15 +1613,20 @@ abstract class GenericEnSource(
             "li.wp-manga-chapter a[href], #chapterlist li a[href], .eplister li a[href], " +
                 ".listing-chapters_wrap li a[href], .chapters li a[href], " +
                 ".chapter-list li a[href], ul.chapters a[href], #chapters a[href], " +
-                ".chapterlist a[href], .episodes li a[href], .episode-list a[href]",
+                ".chapterlist a[href], .episodes li a[href], .episode-list a[href], " +
+                    "#aqua-ch-list a.aqua-ch-item[href], .aqua-ch-list a[href]",
         ).filterNot { isInChrome(it) }
+            .filterNot { isQuickChapterButton(it) }
         var chapters = known.mapNotNull { parseChapter(it, mangaUrl) }
             .distinctBy { normalizeUrlKey(it.url) }
         // Audit A6-08: a known selector yielding >= 3 (first/last/latest
         // buttons) used to disable the generic scan entirely. Always
         // scan; merge when the generic list is larger.
         val generic = root.select("a[href]")
-            .filter { anchor -> !isInChrome(anchor) && isChapterAnchor(anchor) }
+            .filter { anchor ->
+                !isInChrome(anchor) && !isQuickChapterButton(anchor) &&
+                    isChapterAnchor(anchor)
+            }
             .mapNotNull { parseChapter(it, mangaUrl) }
             .distinctBy { normalizeUrlKey(it.url) }
         if (generic.size > chapters.size) {
@@ -1464,6 +1665,17 @@ abstract class GenericEnSource(
         return orderChapters(chapters)
     }
 
+    /** First/Latest/Start-reading buttons are not chapters. */
+    private fun isQuickChapterButton(anchor: Element): Boolean {
+        if (anchor.hasClass("aqua-ch-quick-btn")) return true
+        val text = anchor.text().replace(WHITESPACE_REGEX, " ")
+            .trim().lowercase(Locale.ROOT)
+        return text in setOf(
+            "first chapter", "latest chapter", "last chapter",
+            "start reading", "read first", "read last",
+        )
+    }
+
     private fun isChapterAnchor(anchor: Element): Boolean {
         val href = anchor.absUrl("href").ifBlank { anchor.attr("href") }
         if (!href.startsWith("http")) return false
@@ -1480,8 +1692,14 @@ abstract class GenericEnSource(
         val href = anchor.absUrl("href").ifBlank { anchor.attr("href") }
         if (!href.startsWith("http")) return null
         if (pathOf(href) == pathOf(mangaUrl)) return null
-        val rawText = anchor.text().replace(WHITESPACE_REGEX, " ").trim()
-        val number = CHAPTER_TEXT_REGEX.find(rawText)?.groupValues?.get(1)?.toFloatOrNull()
+        val nameElement = anchor.selectFirst(
+            ".aqua-ch-item__name, .chapternum, .chapter-name",
+        )
+        val rawText = (nameElement?.text() ?: anchor.text())
+            .replace(WHITESPACE_REGEX, " ").trim()
+        val number = anchor.attr("data-num").toFloatOrNull()
+            ?: anchor.closest("li")?.attr("data-num")?.toFloatOrNull()
+            ?: CHAPTER_TEXT_REGEX.find(rawText)?.groupValues?.get(1)?.toFloatOrNull()
             ?: Regex("""第\s*(\d+(?:\.\d+)?)\s*[话話回]""").find(rawText)
                 ?.groupValues?.get(1)?.toFloatOrNull()
             // Audit C3-13: chapter-12-5 is 12.5, not 12.
@@ -1519,10 +1737,15 @@ abstract class GenericEnSource(
         if (name.isBlank() || name.length > 120) {
             name = if (number >= 0f) "Chapter ${formatNumber(number)}" else return null
         }
-        val row = anchor.closest("li, tr") ?: anchor.parent()
-        val dateText = row?.selectFirst("time[datetime]")?.attr("datetime")?.ifBlank { null }
-            ?: row?.selectFirst(
-                ".chapter-release-date, .chapterdate, .release-date, .date, time",
+        // Row is the anchor itself when it is the item (AquaManga):
+        // anchor.parent() is the whole list container and its first
+        // date would be borrowed by every chapter.
+        val row = anchor.closest("li, tr") ?: anchor
+        val dateText = row.selectFirst("time[datetime]")
+            ?.attr("datetime")?.ifBlank { null }
+            ?: row.selectFirst(
+                ".aqua-ch-item__time, .chapter-release-date, " +
+                    ".chapterdate, .release-date, .date, time",
             )?.text()?.trim()?.ifBlank { null }
         return SChapter.create().apply {
             url = pathOf(href)
@@ -1982,6 +2205,7 @@ abstract class GenericEnSource(
         const val DAY_MS = 86_400_000L
 
         val CARD_SELECTORS = listOf(
+            ".mrc-title", // Arena/mangareader
             ".page-item-detail", // Madara
             ".c-tabs-item__content", // Madara (alt layout)
             ".bsx", // MangaThemesia
@@ -2064,6 +2288,7 @@ abstract class GenericEnSource(
             "category", "categories", "page", "login", "register",
             "bookmark", "bookmarks", "history", "search", "wp-admin",
             "wp-login.php", "feed", "comments", "manga-genre",
+            "all_comment", "comment", "replies", "list-mode",
         )
         val NAV_WORDS = setOf(
             "home", "manga", "series", "comics", "comic", "browse",
@@ -2074,7 +2299,7 @@ abstract class GenericEnSource(
         val JUNK_TITLES = setOf(
             "read more", "more", "view all", "latest", "popular", "home",
             "next", "previous", "prev", "chapter list", "read now",
-            "start reading", "bookmark", "login", "register",
+            "start reading", "bookmark", "login", "register", "text mode",
         )
     }
 }

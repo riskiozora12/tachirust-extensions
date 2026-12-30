@@ -3,7 +3,7 @@
   "slug": "manhwacomics",
   "pkg": "eu.kanade.tachiyomi.extension.en.manhwacomicstr",
   "lang": "en",
-  "versionCode": 6,
+  "versionCode": 7,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [

@@ -3,7 +3,7 @@
   "slug": "hotcomics",
   "pkg": "eu.kanade.tachiyomi.extension.en.hotcomicstr",
   "lang": "en",
-  "versionCode": 6,
+  "versionCode": 7,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [

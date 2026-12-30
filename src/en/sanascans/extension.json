@@ -3,7 +3,7 @@
   "slug": "sanascans",
   "pkg": "eu.kanade.tachiyomi.extension.en.sanascanstr",
   "lang": "en",
-  "versionCode": 7,
+  "versionCode": 8,
   "libVersion": "1.6",
   "contentWarning": "SAFE",
   "sources": [

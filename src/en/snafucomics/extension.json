@@ -3,7 +3,7 @@
   "slug": "snafucomics",
   "pkg": "eu.kanade.tachiyomi.extension.en.snafucomicstr",
   "lang": "en",
-  "versionCode": 6,
+  "versionCode": 7,
   "libVersion": "1.6",
   "contentWarning": "SAFE",
   "sources": [

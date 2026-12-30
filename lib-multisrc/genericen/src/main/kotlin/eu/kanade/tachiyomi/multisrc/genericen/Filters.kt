@@ -29,14 +29,23 @@ internal class SortFilter : Filter.Select<String>(
     val value: String get() = arrayOf("popular", "latest", "az")[state]
 }
 
-internal class GenreFilter(
-    private val genres: List<Pair<String, String?>>,
-) : Filter.Select<String>(
+// Genre checklist multi-select (user absolute rule 31 Dec 2026:
+// checklist, never single-choice dropdown). Include-only CheckBox:
+// most themes have no server exclude. Multi consumption routes in
+// GenericEnSource.filteredBrowse, proven per family 31 Dec 2026
+// (Madara advanced genre[]+op=1 AND, Themesia/manganova genre[]
+// AND, ?genre= repeat AND on kewn/mangapill).
+internal class GenreCheck(name: String, val value: String) :
+    Filter.CheckBox(name)
+
+internal class GenreGroup(
+    genres: List<Pair<String, String>>,
+) : Filter.Group<GenreCheck>(
     "Genre",
-    genres.map { it.first }.toTypedArray(),
-    0,
+    genres.map { GenreCheck(it.first, it.second) },
 ) {
-    val value: String? get() = genres.getOrNull(state)?.second
+    val values: List<String>
+        get() = state.filter { it.state }.map { it.value }
 }
 
 internal class StatusFilter : Filter.Select<String>(
@@ -59,20 +68,18 @@ internal class TypeFilter : Filter.Select<String>(
 internal fun genericEnFilters(
     genres: List<Pair<String, String>>?,
 ): FilterList {
-    val options = listOf<Pair<String, String?>>("Any" to null) +
-        (genres ?: emptyList()).map { it.first to it.second }
     return if (genres.isNullOrEmpty()) {
         FilterList(
             SortFilter(),
             Filter.Header("Genre dimuat dari situs / loading site genres — tutup & buka lagi filter"),
-            GenreFilter(options),
+            GenreGroup(emptyList()),
             StatusFilter(),
             TypeFilter(),
         )
     } else {
         FilterList(
             SortFilter(),
-            GenreFilter(options),
+            GenreGroup(genres),
             StatusFilter(),
             TypeFilter(),
         )

@@ -3,7 +3,7 @@
   "slug": "mangacrazy",
   "pkg": "eu.kanade.tachiyomi.extension.all.mangacrazytr",
   "lang": "all",
-  "versionCode": 6,
+  "versionCode": 7,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [

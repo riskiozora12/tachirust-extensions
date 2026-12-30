@@ -3,7 +3,7 @@
   "slug": "comix",
   "pkg": "eu.kanade.tachiyomi.extension.en.comixtr",
   "lang": "en",
-  "versionCode": 8,
+  "versionCode": 9,
   "libVersion": "1.6",
   "contentWarning": "MIXED",
   "sources": [

@@ -3,7 +3,7 @@
   "slug": "manhwalike",
   "pkg": "eu.kanade.tachiyomi.extension.en.manhwaliketr",
   "lang": "en",
-  "versionCode": 6,
+  "versionCode": 7,
   "libVersion": "1.6",
   "contentWarning": "NSFW",
   "sources": [

@@ -3,7 +3,7 @@
   "slug": "mangareadorg",
   "pkg": "eu.kanade.tachiyomi.extension.en.mangareadorgtr",
   "lang": "en",
-  "versionCode": 6,
+  "versionCode": 7,
   "libVersion": "1.6",
   "contentWarning": "MIXED",
   "sources": [
