@@ -75,6 +75,64 @@ abstract class NhentaiToSource(
 
     // Tag daftar alfabet /tags/ maks 100 (kode lama);
     // tag di luar daftar lewat Text slug.
+    private class Check(name: String) :
+        eu.kanade.tachiyomi.source.model.Filter.CheckBox(name)
+
+    private abstract class CheckGroup(
+        label: String,
+        options: List<Pair<String, String>>,
+    ) : eu.kanade.tachiyomi.source.model.Filter.Group<Check>(
+        label,
+        options.map { Check(it.first) },
+    ) {
+        private val pairs = options
+        val values: List<String>
+            get() = state.mapIndexedNotNull { index, check ->
+                if (check.state) pairs[index].second else null
+            }
+    }
+
+
+    private class TagGroup : CheckGroup(
+        "Tag",
+        listOf(
+            "0-shift" to "0-shift", "0-72mm-gatling-hou" to "0-72mm-gatling-hou", "04matsuko" to "04matsuko",
+            "08th-mobile-suit-team" to "08th-mobile-suit-team", "0ero" to "0ero", "10-19" to "10-19",
+            "10-chan" to "10-chan", "101-goushitsu" to "101-goushitsu", "10mo-and-okagarisho" to "10mo-and-okagarisho",
+            "1call4am" to "1call4am", "1ch" to "1ch", "1up" to "1up",
+            "2024-beastages" to "2024-beastages", "21-seiki-sekai-seifuku-club" to "21-seiki-sekai-seifuku-club", "35-machi" to "35-machi",
+            "36p" to "36p", "3d" to "3d", "3dlive" to "3dlive",
+            "3on3-freestyle" to "3on3-freestyle", "3p-threepii" to "3p-threepii", "4uu" to "4uu",
+            "5505-project" to "5505-project", "65ml" to "65ml", "7-no-oden-wa-70-yen" to "7-no-oden-wa-70-yen",
+            "774cake" to "774cake", "7andc" to "7andc", "86-saver" to "86-saver",
+            "89-hachikyu" to "89-hachikyu", "95-tan" to "95-tan", "a-kyokufuri" to "a-kyokufuri",
+            "a-little-wisper" to "a-little-wisper", "a-love-ru" to "a-love-ru", "a-to-z" to "a-to-z",
+            "a-ga" to "a-ga", "a-h-e-sesaku-iinkai" to "a-h-e-sesaku-iinkai", "a-kaguya" to "a-kaguya",
+            "a-track" to "a-track", "a-sou" to "a-sou", "a-m-p" to "a-m-p",
+            "a-s-y" to "a-s-y", "a-w-u" to "a-w-u", "aa-aikawadojo" to "aa-aikawadojo",
+            "aako" to "aako", "abby-lord" to "abby-lord", "abe-ryu" to "abe-ryu",
+            "abekawa-mochiko" to "abekawa-mochiko", "abenattsu" to "abenattsu", "abeno-junichi" to "abeno-junichi",
+            "abenobashi-mahou-shotengai" to "abenobashi-mahou-shotengai", "abimeo" to "abimeo", "abishinia" to "abishinia",
+            "abnormal" to "abnormal", "abortion" to "abortion", "absorption" to "absorption",
+            "abu-noumaru" to "abu-noumaru", "aburakatabura" to "aburakatabura", "aburamashimashi" to "aburamashimashi",
+            "aburi-salmon-maru" to "aburi-salmon-maru", "aburitoro-salmon-o-kawari" to "aburitoro-salmon-o-kawari", "abuto-usui" to "abuto-usui",
+            "abyss-ring" to "abyss-ring", "abyssinia" to "abyssinia", "ac2" to "ac2",
+            "achernar-alchemy" to "achernar-alchemy", "achilles-shunsoku-girls" to "achilles-shunsoku-girls", "acid-sea" to "acid-sea",
+            "actraiser" to "actraiser", "adachi-kuraudo" to "adachi-kuraudo", "adachiken" to "adachiken",
+            "adashino-suisan" to "adashino-suisan", "addis-ababa" to "addis-ababa", "additional-eyes" to "additional-eyes",
+            "adette" to "adette", "adette-kilstler" to "adette-kilstler", "adiene" to "adiene",
+            "adieu" to "adieu", "adorablew" to "adorablew", "adventitious-mouth" to "adventitious-mouth",
+            "adventitious-penis" to "adventitious-penis", "adventitious-vagina" to "adventitious-vagina", "aerlie" to "aerlie",
+            "aevum" to "aevum", "afks" to "afks", "afro" to "afro",
+            "after-school-paradise" to "after-school-paradise", "age-progression" to "age-progression", "age-regression" to "age-regression",
+            "agent-k" to "agent-k", "agero" to "agero", "aggressors-of-dark-kombat" to "aggressors-of-dark-kombat",
+            "ah-megami-sama" to "ah-megami-sama", "ah-my-buddha" to "ah-my-buddha", "ah-my-goddes" to "ah-my-goddes",
+            "ahegao" to "ahegao", "ahiru-okano" to "ahiru-okano", "ahoderasouryo" to "ahoderasouryo",
+            "ahru" to "ahru", "ai-ebihara" to "ai-ebihara", "ai-generated" to "ai-generated",
+            "ai-kora" to "ai-kora",
+        ),
+    )
+
     override fun getFilterList(): FilterList = FilterList(
         eu.kanade.tachiyomi.source.model.Filter.Header(
             "Tag tercentang dicari sebagai term AND " +
