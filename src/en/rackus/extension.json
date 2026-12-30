@@ -3,7 +3,7 @@
   "slug": "rackus",
   "pkg": "eu.kanade.tachiyomi.extension.en.rackustr",
   "lang": "en",
-  "versionCode": 6,
+  "versionCode": 7,
   "libVersion": "1.6",
   "contentWarning": "SAFE",
   "sources": [
