@@ -84,12 +84,12 @@ abstract class MangagoSource : HttpSource() {
             )[state]
     }
 
-    private class StatusGroup : Filter.Group<Filter.CheckBox>(
+    private class StatusCheckBox(name: String) :
+        Filter.CheckBox(name, true)
+
+    private class StatusGroup : Filter.Group<StatusCheckBox>(
         "Status",
-        listOf(
-            Filter.CheckBox("Completed", true),
-            Filter.CheckBox("Ongoing", true),
-        ),
+        listOf(StatusCheckBox("Completed"), StatusCheckBox("Ongoing")),
     )
 
     private class GenreCheckBox(name: String) : Filter.CheckBox(name) {
