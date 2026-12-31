@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
 import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -63,46 +64,52 @@ abstract class LusciousSource(
         .set("Referer", "$baseUrl/")
         .set("Accept-Language", "en-US,en;q=0.9")
 
-    // Gelombang 3 genre/kategori asli situs (riset3).
-    private class CategoryFilter :
-        eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+    // Checklist genre asli facet manga situs (47, riset proxy
+    // 31 Des 2026): segmen genres/+id-id2-exc/ = AND + exclude
+    // server-side terbukti (Mature+Futanari 196/7 halaman,
+    // exclude mengubah kartu pertama). Sort/Content/Size facet
+    // situs yang sama; status tidak ada di situs, tidak dikarang.
+    private class GenreFilter(name: String, val id: Int) :
+        Filter.TriState(name)
+
+    private class GenreGroup :
+        Filter.Group<GenreFilter>(
             "Genre",
-            arrayOf(
-            "All", "3D Art", "AI Art", "Artist Collection",
-            "BDSM", "Bestiality Hentai", "Cosplay", "Cross-Dressing",
-            "Defloration / First Time", "Ebony Girls", "Extreme Gore", "Extreme Scat",
-            "Fantasy / Monster Girls", "Fetish", "Furries", "Futanari",
-            "Group Sex", "Harem", "Humor", "Incest",
-            "Interracial", "Kemonomimi / Animal Ears", "Latina Girls", "Lolicon",
-            "Mature", "Members: Original Art", "Military", "Mind Control",
-            "Monsters & Tentacles", "NC / Reluctance", "Netorare / Cheating", "No Genre Given",
-            "Other Ethnicity Girls", "Private to Luscious", "Public Sex", "Romance",
-            "SFW", "School / College", "Sex Workers", "Shotacon",
-            "Softcore / Ecchi", "Superheroes", "TV / Movies", "Tankōbon",
-            "Tits/Ass", "Video Games", "Vintage", "Western",
-            "Workplace Sex",
-        ),
-        ) {
+            GENRES.map { (name, id) -> GenreFilter(name, id) },
+        )
+
+    private class SortFilter : Filter.Select<String>(
+        "Sort",
+        arrayOf("Latest", "Trending", "Featured"),
+    ) {
         val value: String?
-            get() = listOf<String?>(
-                null, "25", "63", "19",
-                "27", "5", "22", "30",
-                "59", "32", "60", "61",
-                "10", "2", "8", "31",
-                "36", "56", "41", "24",
-                "28", "39", "33", "3",
-                "13", "18", "48", "34",
-                "38", "37", "40", "1",
-                "57", "55", "43", "42",
-                "23", "35", "47", "4",
-                "9", "17", "51", "6",
-                "62", "15", "58", "11",
-                "50",
-            )
+            get() = arrayOf<String?>(null, "date_trending", "date_featured")
                 .getOrNull(state)
     }
-    override fun getFilterList(): FilterList = FilterList(CategoryFilter())
 
+    private class ContentFilter : Filter.Select<String>(
+        "Content",
+        arrayOf("Any", "Hentai", "Non-Erotic"),
+    ) {
+        val value: Int?
+            get() = listOf<Int?>(null, 2, 5).getOrNull(state)
+    }
+
+    private class SizeFilter : Filter.Select<String>(
+        "Size (pictures)",
+        arrayOf("Any", "0-25", "25-50", "50-100", "100-200", "200-800"),
+    ) {
+        val value: Int?
+            get() = listOf<Int?>(null, 0, 1, 2, 3, 4).getOrNull(state)
+    }
+
+    override fun getFilterList(): FilterList = FilterList(
+        SortFilter(),
+        ContentFilter(),
+        SizeFilter(),
+        Filter.Separator(),
+        GenreGroup(),
+    )
 
     override suspend fun getPopularManga(page: Int): MangasPage =
         listPage("/albums/list/display/date_trending/album_type/manga/", page)
@@ -119,29 +126,61 @@ abstract class LusciousSource(
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val genre = filters.filterIsInstance<CategoryFilter>()
-            .firstOrNull()?.value
-        if (genre != null) {
-            if (query.isNotBlank()) {
-                throw IOException(
-                    "Kosongkan pencarian untuk memakai filter genre",
-                )
+        val included = mutableListOf<Int>()
+        val excluded = mutableListOf<Int>()
+        var sort: String? = null
+        var content: Int? = null
+        var size: Int? = null
+        filters.forEach { filter ->
+            when (filter) {
+                is GenreGroup -> filter.state.forEach { genre ->
+                    when (genre.state) {
+                        Filter.TriState.STATE_INCLUDE -> included += genre.id
+                        Filter.TriState.STATE_EXCLUDE -> excluded += genre.id
+                    }
+                }
+                is SortFilter -> sort = filter.value
+                is ContentFilter -> content = filter.value
+                is SizeFilter -> size = filter.value
+                else -> Unit
             }
-            return listPage(
-                "/albums/list/display/date_trending/" +
-                    "album_type/manga/genres/+$genre/",
-                page,
-            )
         }
-        val path = if (page > 1) "/albums/list/page/$page/" else "/albums/list/"
-        val doc = fetchDocument(
-            baseUrl + path + "?search_query=" +
-                URLEncoder.encode(query.trim(), "UTF-8"),
-        )
+        val segments = buildString {
+            if (included.isNotEmpty() || excluded.isNotEmpty()) {
+                append("genres/")
+                included.sorted().forEach { append("+$it") }
+                excluded.sorted().forEach { append("-$it") }
+                append("/")
+            }
+            content?.let { append("content_id/$it/") }
+            size?.let { append("size/$it/") }
+            sort?.let { append("display/$it/") }
+        }
+        val trimmed = query.trim()
+        if (trimmed.isEmpty() && segments.isEmpty()) {
+            return getLatestUpdates(page)
+        }
+        // search_query only works on the global list (language
+        // prefix 301s, proven 31 Des 2026); query+genre AND proven
+        // there. Without a query the module language prefix stays.
+        val path = if (trimmed.isNotEmpty()) {
+            "/albums/list/album_type/manga/" + segments
+        } else if (languageSlug != null) {
+            "/languages/$languageSlug/albums/album_type/manga/" + segments
+        } else {
+            "/albums/list/album_type/manga/" + segments
+        }
+        val url = baseUrl + path +
+            (if (page > 1) "page/$page/" else "") +
+            if (trimmed.isNotEmpty()) {
+                "?search_query=" + URLEncoder.encode(trimmed, "UTF-8")
+            } else {
+                ""
+            }
+        val doc = fetchDocument(url)
         val mangas = parseCards(doc)
-        if (mangas.isEmpty() && page == 1) {
-            throw IOException("Tidak ada hasil / no results — $name: $query")
-        }
+        // Zero results for a query/filter combo is a legitimate
+        // outcome, not an error (popular/latest stay strict).
         return MangasPage(mangas, hasNextPage(doc, page, mangas))
     }
 
@@ -315,6 +354,55 @@ abstract class LusciousSource(
 
     companion object {
         private const val PAGE_SIZE = 30
+        private val GENRES: List<Pair<String, Int>> = listOf(
+            "AI Art" to 63,
+            "Artist Collection" to 19,
+            "BDSM" to 27,
+            "Bestiality Hentai" to 5,
+            "Cosplay" to 22,
+            "Cross-Dressing" to 30,
+            "Defloration / First Time" to 59,
+            "Ebony Girls" to 32,
+            "Extreme Gore" to 60,
+            "Extreme Scat" to 61,
+            "Fantasy / Monster Girls" to 10,
+            "Fetish" to 2,
+            "Furries" to 8,
+            "Futanari" to 31,
+            "Group Sex" to 36,
+            "Harem" to 56,
+            "Humor" to 41,
+            "Incest" to 24,
+            "Interracial" to 28,
+            "Kemonomimi / Animal Ears" to 39,
+            "Latina Girls" to 33,
+            "Lolicon" to 3,
+            "Mature" to 13,
+            "Members: Original Art" to 18,
+            "Military" to 48,
+            "Mind Control" to 34,
+            "Monsters & Tentacles" to 38,
+            "NC / Reluctance" to 37,
+            "Netorare / Cheating" to 40,
+            "No Genre Given" to 1,
+            "Other Ethnicity Girls" to 57,
+            "Private to Luscious" to 55,
+            "Public Sex" to 43,
+            "Romance" to 42,
+            "School / College" to 35,
+            "Sex Workers" to 47,
+            "SFW" to 23,
+            "Shotacon" to 4,
+            "Softcore / Ecchi" to 9,
+            "Superheroes" to 17,
+            "Tankōbon" to 6,
+            "Tits/Ass" to 62,
+            "TV / Movies" to 51,
+            "Video Games" to 15,
+            "Vintage" to 58,
+            "Western" to 11,
+            "Workplace Sex" to 50,
+        )
         private const val MAX_ALBUM_PAGES = 100
         private val ALBUM_REGEX = Regex("""/albums/[^/]+_\d+/?$""")
         private val PICTURE_ID_REGEX = Regex("""/pictures/album/[^/]+/id/(\d+)""")
