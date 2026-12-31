@@ -23,7 +23,9 @@ class P3Test(unittest.TestCase):
         # Fropi checklist multi 31 Dec 2026: GenreGroup
         # CheckBox AND client menggantikan selectedGenre.
         self.assertIn("GenreGroup", read("fropi", "FropiSource.kt"))
-        self.assertIn("selectedGenre", read("hentaihand", "HentaiHandSource.kt"))
+        # HentaiHand checklist multi 31 Dec 2026: GenreGroup
+        # CheckBox top-60 tag OR menggantikan selectedGenre.
+        self.assertIn("GenreGroup", read("hentaihand", "HentaiHandSource.kt"))
     def test_hentaihand_no_query_hijack(self):  # MED-6/7
         src = read("hentaihand", "HentaiHandSource.kt")
         self.assertNotIn("lookupExact(query)", src)

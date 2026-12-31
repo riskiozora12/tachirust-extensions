@@ -98,7 +98,7 @@ abstract class HentaiHandSource(
         filters.forEach { filter ->
             when (filter) {
                 is SortFilter -> sort = filter.value
-                is TagGroup -> filter.state.forEach { tag ->
+                is GenreGroup -> filter.state.forEach { tag ->
                     if (tag.state) tagNames += tag.name
                 }
                 else -> Unit
@@ -141,7 +141,7 @@ abstract class HentaiHandSource(
 
     private class TagCheckBox(name: String) : Filter.CheckBox(name)
 
-    private class TagGroup : Filter.Group<TagCheckBox>(
+    private class GenreGroup : Filter.Group<TagCheckBox>(
         "Genre / Tag (OR)",
         TOP_TAGS.map { TagCheckBox(it) },
     )
@@ -153,7 +153,7 @@ abstract class HentaiHandSource(
         ),
         SortFilter(),
         Filter.Separator(),
-        TagGroup(),
+        GenreGroup(),
     )
 
     private fun resolveUrl(raw: String?): String? {
