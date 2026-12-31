@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 import eu.kanade.tachiyomi.multisrc.hostlock.optText
 
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -92,35 +93,68 @@ abstract class HentaiHandSource(
         filters: FilterList,
     ): MangasPage {
         val trimmed = query.trim()
-        val genre = selectedGenre(filters)
-        if (trimmed.isBlank() && genre == null) return getLatestUpdates(page)
-        // MED-6/MED-7: query is always a title search (no 3-request
-        // tag/artist/character probing hijacking it); genre is an
-        // explicit filter resolved through the tags lookup only.
+        var sort = "uploaded_at"
+        val tagNames = mutableListOf<String>()
+        filters.forEach { filter ->
+            when (filter) {
+                is SortFilter -> sort = filter.value
+                is TagGroup -> filter.state.forEach { tag ->
+                    if (tag.state) tagNames += tag.name
+                }
+                else -> Unit
+            }
+        }
+        if (trimmed.isBlank() && tagNames.isEmpty() &&
+            sort == "uploaded_at"
+        ) {
+            return getLatestUpdates(page)
+        }
+        // Tag ids are never guessed: each checked name resolves
+        // live via GET /api/tags?q=<name> (exact match, verified
+        // 31 Dec 2026 via cfbypass+phone proxy). An unresolved
+        // tag errors visibly instead of silently dropping it.
+        // Multiple tags are OR on this site (proven 31 Dec 2026:
+        // one tag 51438, another 37549, combined 83502), so the
+        // group label says OR, not AND.
+        val tagIds = tagNames.map { name ->
+            lookupExact(name, listOf("tags"))?.second
+                ?: throw IOException(
+                    "Tag tidak ditemukan di situs / tag not " +
+                        "found on site: $name",
+                )
+        }
         return listPage(
-            page, sort = null,
+            page, sort = sort,
             query = trimmed.takeIf { it.isNotBlank() },
-            genre = genre,
+            tagIds = tagIds,
             emptyIsError = false,
         )
     }
 
-    private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
-        "Genre",
-        arrayOf("All"),
+    private class SortFilter : Filter.Select<String>(
+        "Sort",
+        arrayOf("Latest", "Popular"),
     ) {
-        val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
+        val value: String
+            get() = if (state == 1) "popularity" else "uploaded_at"
     }
 
-    override fun getFilterList(): FilterList = FilterList(
-        eu.kanade.tachiyomi.source.model.Filter.Header(
-            "Genre situs belum bisa dimuat (Cloudflare) / site genres unavailable",
-        ),
-        GenreFilter(),
+    private class TagCheckBox(name: String) : Filter.CheckBox(name)
+
+    private class TagGroup : Filter.Group<TagCheckBox>(
+        "Genre / Tag (OR)",
+        TOP_TAGS.map { TagCheckBox(it) },
     )
 
-    private fun selectedGenre(filters: FilterList): String? =
-        filters.filterIsInstance<GenreFilter>().firstOrNull()?.value
+    override fun getFilterList(): FilterList = FilterList(
+        Filter.Header(
+            "Tag teratas situs, gabungan OR (bukan AND) / " +
+                "top site tags, combined with OR (not AND)",
+        ),
+        SortFilter(),
+        Filter.Separator(),
+        TagGroup(),
+    )
 
     private fun resolveUrl(raw: String?): String? {
         val url = raw?.trim()?.ifEmpty { null } ?: return null
@@ -138,7 +172,7 @@ abstract class HentaiHandSource(
         query: String?,
         langIds: List<Int> = languageIds,
         allowLangRetry: Boolean = true,
-        genre: String? = null,
+        tagIds: List<String> = emptyList(),
         emptyIsError: Boolean = true,
     ): MangasPage {
         val url = "$baseUrl/api/comics".toHttpUrl().newBuilder()
@@ -152,13 +186,8 @@ abstract class HentaiHandSource(
         if (query != null) {
             url.addQueryParameter("q", query)
         }
-        if (genre != null) {
-            val resolved = lookupExact(genre, listOf("tags"))
-            if (resolved != null) {
-                url.addQueryParameter("${resolved.first}[0]", resolved.second)
-            } else if (query == null) {
-                url.addQueryParameter("q", genre)
-            }
+        tagIds.forEachIndexed { index, id ->
+            url.addQueryParameter("tags[$index]", id)
         }
         val json = fetchJson(url.build().toString())
         val mangas = parseList(json.optJSONArray("data"))
@@ -175,7 +204,7 @@ abstract class HentaiHandSource(
                         return listPage(
                             page, sort, query, resolved,
                             allowLangRetry = false,
-                            genre = genre,
+                            tagIds = tagIds,
                             emptyIsError = emptyIsError,
                         )
                     }
@@ -427,6 +456,73 @@ abstract class HentaiHandSource(
     }
 
     companion object {
+        // Top-60 tags verbatim from https://hentaihand.com
+        // /en/tags page 1 (live via cfbypass Camoucat + phone
+        // proxy 31 Dec 2026, counts descending). Names only;
+        // ids resolve at runtime via /api/tags?q=<name>.
+        private val TOP_TAGS = listOf(
+            "Big Breasts",
+            "Sole Female",
+            "Sole Male",
+            "Group",
+            "Anal",
+            "Nakadashi",
+            "Blowjob",
+            "Stockings",
+            "Schoolgirl Uniform",
+            "Glasses",
+            "Full Color",
+            "Yaoi",
+            "Mosaic Censorship",
+            "Rape",
+            "Ahegao",
+            "Milf",
+            "Bondage",
+            "Incest",
+            "Dark Skin",
+            "Males Only",
+            "Multi-Work Series",
+            "X-Ray",
+            "Paizuri",
+            "Netorare",
+            "Futanari",
+            "Sex Toys",
+            "Double Penetration",
+            "Defloration",
+            "Tankoubon",
+            "Ffm Threesome",
+            "Yuri",
+            "Swimsuit",
+            "Twintails",
+            "Femdom",
+            "Big Penis",
+            "Impregnation",
+            "Ponytail",
+            "Cheating",
+            "Hairy",
+            "Dilf",
+            "Collar",
+            "Full Censorship",
+            "Big Ass",
+            "Kemonomimi",
+            "Anal Intercourse",
+            "Muscle",
+            "Kissing",
+            "Pantyhose",
+            "Bbm",
+            "Sister",
+            "Tentacles",
+            "Masturbation",
+            "Bikini",
+            "Mind Control",
+            "xxx comics",
+            "porn comicis",
+            "comics porn",
+            "comic hentai",
+            "sex comics",
+            "hdporncomic",
+        )
+
         // Module lang -> hentaihand.com language ids, from the
         // upstream Keiyoushi factory mapping (28 Dec 2026).
         // "all" has no entry on purpose (no language filter).

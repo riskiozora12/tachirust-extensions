@@ -6,6 +6,7 @@ import eu.kanade.tachiyomi.multisrc.hostlock.HostLock
 import eu.kanade.tachiyomi.multisrc.hostlock.awaitSuccessRetry
 import eu.kanade.tachiyomi.multisrc.hostlock.optText
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.source.model.Filter
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.Page
@@ -95,14 +96,48 @@ abstract class ComixSource : HttpSource() {
         query: String,
         filters: FilterList,
     ): MangasPage {
-        val term = listOf(query.trim(), selectedGenre(filters).orEmpty())
-            .filter { it.isNotBlank() }.joinToString(" ")
-        if (term.isBlank()) return getLatestUpdates(page)
+        val included = mutableListOf<Int>()
+        val excluded = mutableListOf<Int>()
+        filters.forEach { filter ->
+            if (filter is GenreGroup) {
+                filter.state.forEach { genre ->
+                    when (genre.state) {
+                        Filter.TriState.STATE_INCLUDE ->
+                            included += genre.id
+                        Filter.TriState.STATE_EXCLUDE ->
+                            excluded += genre.id
+                    }
+                }
+            }
+        }
+        val term = query.trim()
+        if (term.isBlank() && included.isEmpty() &&
+            excluded.isEmpty()
+        ) {
+            return getLatestUpdates(page)
+        }
         if (page > 1) return MangasPage(emptyList(), false)
-        val encoded = URLEncoder.encode(term, "UTF-8")
-            .replace("+", "%20")
+        // The browse API is signed (x-enc) and cannot be called
+        // over plain HTTP, so genre filtering loads the real
+        // /browse page in the same hidden WebView search already
+        // used: genres_in=<id,id>&genres_mode=and is AND
+        // server-side (proven 31 Dec 2026: AND 10186 vs OR
+        // 33289), genres_ex excludes. Popular/latest/detail/
+        // chapters/reader are untouched.
+        val params = mutableListOf<String>()
+        if (term.isNotBlank()) {
+            params += "keyword=" + URLEncoder.encode(term, "UTF-8")
+                .replace("+", "%20")
+        }
+        if (included.isNotEmpty()) {
+            params += "genres_in=" + included.joinToString(",")
+            params += "genres_mode=and"
+        }
+        if (excluded.isNotEmpty()) {
+            params += "genres_ex=" + excluded.joinToString(",")
+        }
         val json = renderAndExtract(
-            "$baseUrl/browse?keyword=$encoded",
+            "$baseUrl/browse?" + params.joinToString("&"),
             SEARCH_JS,
         ) ?: return MangasPage(emptyList(), false)
         val mangas = JSONArray(json).let { array ->
@@ -121,22 +156,21 @@ abstract class ComixSource : HttpSource() {
         return MangasPage(mangas, false)
     }
 
-    private class GenreFilter : eu.kanade.tachiyomi.source.model.Filter.Select<String>(
+    private class GenreFilter(name: String, val id: Int) :
+        Filter.TriState(name)
+
+    private class GenreGroup : Filter.Group<GenreFilter>(
         "Genre",
-        arrayOf("All", "Action", "Adventure", "Comedy", "Drama", "Ecchi",
-            "Fantasy", "Harem", "Historical", "Horror", "Isekai", "Josei",
-            "Magic", "Martial Arts", "Mature", "Mecha", "Military", "Mystery",
-            "Psychological", "Romance", "School Life", "Sci-Fi", "Seinen",
-            "Shoujo", "Shounen", "Slice of Life", "Sports", "Supernatural",
-            "Thriller", "Tragedy", "Yaoi", "Yuri"),
-    ) {
-        val value: String? get() = values.getOrNull(state)?.takeIf { it != "All" }
-    }
+        GENRES.map { (name, id) -> GenreFilter(name, id) },
+    )
 
-    override fun getFilterList(): FilterList = FilterList(GenreFilter())
-
-    private fun selectedGenre(filters: FilterList): String? =
-        filters.filterIsInstance<GenreFilter>().firstOrNull()?.value
+    override fun getFilterList(): FilterList = FilterList(
+        Filter.Header(
+            "Genre AND (semua harus cocok), ketuk lagi untuk " +
+                "exclude / genres are AND, tap again to exclude",
+        ),
+        GenreGroup(),
+    )
 
     private fun resolveUrl(raw: String?): String? {
         val url = raw?.trim()?.ifEmpty { null } ?: return null
@@ -386,6 +420,43 @@ abstract class ComixSource : HttpSource() {
     }
 
     companion object {
+        // The site's own 31 browse genres with their ids
+        // (live 31 Dec 2026); the old Select list was stale
+        // (Josei/Magic/Martial Arts/... are not site genres).
+        private val GENRES: List<Pair<String, Int>> = listOf(
+            "Action" to 6,
+            "Adult" to 87264,
+            "Adventure" to 7,
+            "Boys Love" to 8,
+            "Comedy" to 9,
+            "Crime" to 10,
+            "Drama" to 11,
+            "Ecchi" to 87265,
+            "Fantasy" to 12,
+            "Girls Love" to 13,
+            "Harem" to 40,
+            "Hentai" to 87266,
+            "Historical" to 14,
+            "Horror" to 15,
+            "Isekai" to 16,
+            "Magical Girls" to 17,
+            "Mature" to 87267,
+            "Mecha" to 18,
+            "Medical" to 19,
+            "Mystery" to 20,
+            "Philosophical" to 21,
+            "Psychological" to 22,
+            "Romance" to 23,
+            "Sci-Fi" to 24,
+            "Slice of Life" to 25,
+            "Smut" to 87268,
+            "Sports" to 26,
+            "Superhero" to 27,
+            "Thriller" to 28,
+            "Tragedy" to 29,
+            "Wuxia" to 30,
+        )
+
         private const val RENDER_TIMEOUT_MS = 30_000L
         private const val RENDER_POLL_MS = 750L
         private val INITIAL_DATA_REGEX = Regex(

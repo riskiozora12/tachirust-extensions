@@ -102,15 +102,20 @@ class Komikzoid : HttpSource() {
     ): MangasPage {
         var sort = "view"
         var genre = ""
+        var type = ""
         filters.forEach { filter ->
             when (filter) {
                 is OrderFilter -> sort = filter.value
                 is GenreFilter -> genre = filter.value
+                is TypeFilter -> type = filter.value
                 else -> Unit
             }
         }
         // Zero search results is legitimate, not an error.
-        return listing(page, query.trim(), sort, emptyIsError = false, genre = genre)
+        return listing(
+            page, query.trim(), sort,
+            emptyIsError = false, genre = genre, type = type,
+        )
     }
 
     private suspend fun listing(
@@ -119,12 +124,23 @@ class Komikzoid : HttpSource() {
         sort: String,
         emptyIsError: Boolean,
         genre: String = "",
+        type: String = "",
     ): MangasPage {
+        // Site filter params are categorie=<slug>&type=<type>
+        // (live /manga form 31 Dec 2026); the old genre= param
+        // was dead. One genre only: the backend 500s on
+        // multi-genre, so this stays an honest single Select
+        // exactly like the website.
         val url = "$baseUrl/manga".toHttpUrl().newBuilder()
             .addQueryParameter("page", page.toString())
             .addQueryParameter("sort", sort)
             .addQueryParameter("search", query)
-            .apply { if (genre.isNotBlank()) addQueryParameter("genre", genre) }
+            .apply {
+                if (genre.isNotBlank()) {
+                    addQueryParameter("categorie", genre)
+                }
+                if (type.isNotBlank()) addQueryParameter("type", type)
+            }
             .build().toString()
         val doc = fetchDocument(url)
         val items = parseList(doc)
@@ -354,21 +370,28 @@ class Komikzoid : HttpSource() {
     // ------------------------------------------------------------- filters
 
     private class GenreFilter : Filter.Select<String>(
-        "Genre",
-        arrayOf("Semua", "Action", "Adventure", "Comedy", "Drama", "Ecchi",
-            "Fantasy", "Harem", "Historical", "Horror", "Isekai", "Josei",
-            "Magic", "Martial Arts", "Mature", "Mystery", "Psychological",
-            "Romance", "School Life", "Sci-Fi", "Seinen", "Shoujo",
-            "Shounen", "Slice of Life", "Sports", "Supernatural",
-            "Thriller", "Tragedy", "Yuri"),
+        "Genre (satu / single, sesuai situs)",
+        arrayOf("Semua / All") + GENRES.map { it.first }.toTypedArray(),
     ) {
         val value: String
-            get() = if (state == 0) "" else values[state]
-                .lowercase(Locale.ROOT).replace(' ', '-')
+            get() = if (state == 0) "" else GENRES[state - 1].second
+    }
+
+    private class TypeFilter : Filter.Select<String>(
+        "Tipe / Type",
+        arrayOf("Semua / All", "Manga", "Manhwa", "Manhua"),
+    ) {
+        val value: String
+            get() = when (state) {
+                1 -> "manga"
+                2 -> "manhwa"
+                3 -> "manhua"
+                else -> ""
+            }
     }
 
     override fun getFilterList(): FilterList =
-        FilterList(OrderFilter(), GenreFilter())
+        FilterList(OrderFilter(), TypeFilter(), GenreFilter())
 
     private class OrderFilter :
         Filter.Select<String>(
@@ -401,6 +424,27 @@ class Komikzoid : HttpSource() {
     }.getOrDefault(href.removePrefix(baseUrl))
 
     private companion object {
+        // Genre select on /manga (live 31 Dec 2026 via
+        // cfbypass+phone proxy, duplicate sci-fi/seinen
+        // options on the site deduped): SekteKomik's 28
+        // verbatim plus Gore and Magic.
+        val GENRES = listOf(
+            "Action" to "action", "Adventure" to "adventure",
+            "Comedy" to "comedy", "Crime" to "crime", "Drama" to "drama",
+            "Fantasy" to "fantasy", "Gender Bender" to "gender-bender",
+            "Gore" to "gore", "Harem" to "harem",
+            "Historical" to "historical", "Horror" to "horror",
+            "Isekai" to "isekai", "Magic" to "magic",
+            "Martial Arts" to "martial-arts", "Mecha" to "mecha",
+            "Medical" to "medical", "Mystery" to "mystery",
+            "Oneshot" to "oneshot", "Psychological" to "psychological",
+            "Romance" to "romance", "School Life" to "school-life",
+            "Sci-Fi" to "sci-fi", "Seinen" to "seinen",
+            "Shounen" to "shounen", "Slice of Life" to "slice-of-life",
+            "Sports" to "sports", "Superhero" to "superhero",
+            "Supernatural" to "supernatural", "Thriller" to "thriller",
+            "Tragedy" to "tragedy",
+        )
         val DATE_REGEX = Regex("""Date\((\d+)\)""")
         val CHAPTER_NUMBER_REGEX = Regex(
             """(?:chapter|ch\.?|episode|ep\.?)\s*([\d]+(?:\.\d+)?)""",
