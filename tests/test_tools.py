@@ -67,7 +67,8 @@ class ToolsTest(unittest.TestCase):
                           ("en", "zipcomic"),
                           ("en", "paradisescans"),
                           ("en", "xyzcomics"),
-                          ("id", "klikmanga")})
+                          ("id", "klikmanga"),
+                          ("en", "girlstop")})
         self.assertFalse({(m["lang"], m["slug"]) for m in catalog}
                          & DISABLED_MODULES)
 
