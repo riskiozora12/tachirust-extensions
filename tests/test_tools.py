@@ -77,7 +77,11 @@ class ToolsTest(unittest.TestCase):
                           ("en", "kuramanga"),
                           ("en", "lezhincomics"),
                           ("en", "lolobun"),
-                          ("en", "meitoon")})
+                          ("en", "meitoon"),
+                          ("en", "randowiz"),
+                          ("en", "reinbachart"),
+                          ("en", "snafucomics"),
+                          ("en", "solarandsundry")})
         self.assertFalse({(m["lang"], m["slug"]) for m in catalog}
                          & DISABLED_MODULES)
 
